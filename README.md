@@ -12,6 +12,15 @@ Site: https://inference-architecture-lab.vercel.app (explains each lever with a 
 and its evidence by rung). Investigation write-up: [docs/investigation.md](docs/investigation.md); first results:
 [results/investigation/README.md](results/investigation/README.md).
 
+**Questions and short answers.**
+
+- *Which improvement pays most?* Prefix caching: 55% less energy per task in the simulation (median of twelve cells), and a GPU run agrees in sign.
+- *Speed-first or capacity-first?* Capacity-first is cheaper per successful task in 36 of 36 cells of the 70B map; speed-first finishes tasks sooner, and is cheaper only for short interactive turns of a large model.
+- *Does the simulation match real GPUs?* The sign of the change in energy per task agreed in 7 of 9 comparable rows on the first run (one L4).
+- *Where does hardware design decide the answer?* HBM bandwidth binds first on a commodity GPU server; without HBM no design beat the best GPU on cost.
+
+Each answer, with its method and evidence, is on the site; the detail is in the drawers there.
+
 An agent runs a chain of model calls separated by tool waits. Most of each call's input is a prefix already seen, much
 of a session's life is spent waiting, and most outputs are structured tool calls. Each trait points at a lever: prefix
 reuse, keeping or swapping the KV cache over a wait, constrained decoding, idle power, and more (the lever list is

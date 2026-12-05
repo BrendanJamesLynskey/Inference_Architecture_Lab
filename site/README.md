@@ -60,3 +60,7 @@ values to `lab.expected()`, and its animation and calculator to `lab.js`.
 Results hook: when `results/precision_sweep/summary.json` exists, the Number formats section renders its table.
 
 Tile text for the portfolio: "Inference Architecture Lab: Which improvements make agent workloads faster and cheaper, and where does each stop paying? Each is screened in a system simulation driven by real agent traces, checked on real GPUs against predictions committed in advance, and, where the hardware design decides the answer, measured as a mechanism on a test engine."
+
+## Editorial frame (site-14)
+
+`editorial.py` gives every findings page the same shape: the question and a short answer, one graphic, three to five key findings (a short statement, its key number and its evidence tag), then one closed "The detail" drawer and a "Next question" link. The reading order is the nav order: questions, what pays, GPU check, speed or capacity, hardware, proposals, approaches, techniques, method, references, test engine, decisions. Pages state current findings only; `flow.py` rule 7 fails the build on study-history phrases outside closed drawers (and inside them, except on `/decisions` and `/instrument`, which keep dated entries). Rule 2b limits all visible text outside closed drawers, tables and captions included, per page (`CHECK_B`).

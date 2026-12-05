@@ -133,7 +133,7 @@ def check_page(page):
 # the techniques and method, the references, and last the engine and the decision log.
 NAV = [("/questions", "Questions", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPU check", False), ("/levers/speed-vs-capacity", "Speed or capacity", False), ("/hardware", "Hardware", False),
        ("/proposals", "Proposals", False), ("/approaches", "Approaches", False), ("/techniques", "Techniques", False), ("/method", "Method", False), ("/references", "References", False),
-       ("/instrument", "Test engine", False), ("/instrument#spec", "Specification", True), ("/instrument#verification", "Verification", True), ("/decisions", "Decisions", True)]
+       ("/instrument", "Test engine", False), ("/decisions", "Decisions", True)]
 SUMMARY_PAGES = ["what-pays.html", "gpu-check.html", "hardware.html", "architect.html"]
 
 

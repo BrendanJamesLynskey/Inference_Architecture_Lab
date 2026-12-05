@@ -106,6 +106,7 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
       await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }, { name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }]);
       await hook(page, tag);
       await page.goto(base + "/approaches", { waitUntil: "load" });
+      await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));   // the map and task chart sit in the closed detail drawer
       const count = () => page.$eval("#ap-count", (e) => e.textContent);
       const shownMarks = () => page.$$eval("#ap-map [data-class]", (a) => a.filter((e) => !e.classList.contains("rv-off")).map((e) => +e.getAttribute("data-class")));
       const clipW = () => page.$eval("#ap-tl-clip-r", (e) => +e.getAttribute("width"));
@@ -149,6 +150,7 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
       await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }, { name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }]);
       await hook(page, tag);
       await page.goto(base + "/proposals", { waitUntil: "load" });
+      await page.evaluate(() => document.querySelectorAll("details.detail").forEach((d) => { d.open = true; }));   // the diagrams sit in the closed detail drawer
       const ids = await page.$$eval(".pdiag", (a) => a.map((e) => e.id));
       if (ids.length !== 4) bad(`${tag}: ${ids.length} diagrams, expected 4`);
       for (const id of ids) {
