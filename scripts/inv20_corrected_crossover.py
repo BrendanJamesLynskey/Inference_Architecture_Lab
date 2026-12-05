@@ -96,7 +96,7 @@ def cell_record(c):
             "lat_capacity_s": mean([r["lat_capacity_s"] for r in rows]), "lat_speed_s": mean([r["lat_speed_s"] for r in rows]),
             "v_star": mean([r["v_star"] for r in rows]), "v_star_min": min(r["v_star"] for r in rows), "v_star_max": max(r["v_star"] for r in rows),
             "dominates_seeds": sum(1 for r in rows if r["dominates"]),
-            "parity_price_fraction": mean([r["parity_price_fraction"] for r in rows]),
+            "parity_price_fraction": gmean([r["parity_price_fraction"] for r in rows]),     # a ratio: geometric mean over seeds (H&P 1.8)
             "in_progress_capacity": mean([r["in_progress_capacity"] for r in rows]), "in_progress_speed": mean([r["in_progress_speed"] for r in rows]),
             "tool_share_capacity": first["light_capacity"].get("tool_wait_frac"), "tool_share_speed": first["light_speed"].get("tool_wait_frac"),
             "time_split_capacity_s": first["light_capacity"].get("time_split_s"), "time_split_speed_s": first["light_speed"].get("time_split_s"),
@@ -169,7 +169,8 @@ def tool_share_table(cells):
         rr = [c for c in gc if c["share"] == sh]
         rows.append({"share": sh, "cells": len(rr), "ratio_min": min(c["cost_ratio"] for c in rr), "ratio_max": max(c["cost_ratio"] for c in rr),
                      "v_star_min": min(c["v_star"] for c in rr), "v_star_max": max(c["v_star"] for c in rr),
-                     "lat_saved_frac_mean": mean([1 - c["latency_ratio"] for c in rr])})
+                     "lat_saved_frac_gmean": 1 - gmean([c["latency_ratio"] for c in rr]),    # one minus the geometric mean of the latency ratios (H&P 1.8), not a mean of percentages
+                     "lat_saved_frac_min": min(1 - c["latency_ratio"] for c in rr), "lat_saved_frac_max": max(1 - c["latency_ratio"] for c in rr)})
     return rows
 
 

@@ -1,0 +1,221 @@
+{
+ "levers": [
+  {
+   "cells": 12,
+   "gmean_energy_as_reduction": 0.5478633566976231,
+   "gmean_energy_gain": 2.211720759229034,
+   "gmean_latency_as_reduction": 0.44048945123750405,
+   "gmean_latency_gain": 1.787276401154119,
+   "inv06_median_energy_reduction": 0.5484711757166096,
+   "inv06_median_latency_reduction": 0.46615006610543563,
+   "lever": "prefix",
+   "max_energy_gain": 4.072803618436029,
+   "max_latency_gain": 2.6717647719210746,
+   "min_energy_gain": 1.3290315986069139,
+   "min_latency_gain": 1.0764849692644427
+  },
+  {
+   "cells": 12,
+   "gmean_energy_as_reduction": 0.48005863083675593,
+   "gmean_energy_gain": 1.9232937775452017,
+   "gmean_latency_as_reduction": 0.3621275310242803,
+   "gmean_latency_gain": 1.5677114919315707,
+   "inv06_median_energy_reduction": 0.38481552081816883,
+   "inv06_median_latency_reduction": 0.24469003509119208,
+   "lever": "keep",
+   "max_energy_gain": 3.803523905422891,
+   "max_latency_gain": 2.8468319915029565,
+   "min_energy_gain": 1.2701503249571866,
+   "min_latency_gain": 1.0618084611413805
+  },
+  {
+   "cells": 12,
+   "gmean_energy_as_reduction": 0.5772379085346893,
+   "gmean_energy_gain": 2.3653965674499315,
+   "gmean_latency_as_reduction": 0.3700777586010603,
+   "gmean_latency_gain": 1.587497526328308,
+   "inv06_median_energy_reduction": 0.63538724206859,
+   "inv06_median_latency_reduction": 0.4724019289039254,
+   "lever": "swap",
+   "max_energy_gain": 4.045179111068185,
+   "max_latency_gain": 2.7224797783012487,
+   "min_energy_gain": 1.2361688640977622,
+   "min_latency_gain": 0.8500021528751311
+  },
+  {
+   "cells": 12,
+   "gmean_energy_as_reduction": 0.5921283596303878,
+   "gmean_energy_gain": 2.4517517302595557,
+   "gmean_latency_as_reduction": 0.4442187720608647,
+   "gmean_latency_gain": 1.7992691183688414,
+   "inv06_median_energy_reduction": 0.6417991128098688,
+   "inv06_median_latency_reduction": 0.469016035263196,
+   "lever": "adaptive",
+   "max_energy_gain": 4.057970494098123,
+   "max_latency_gain": 2.957225329256405,
+   "min_energy_gain": 1.3054190567048298,
+   "min_latency_gain": 1.0517064810274457
+  },
+  {
+   "cells": 12,
+   "gmean_energy_as_reduction": 0.006004638902042725,
+   "gmean_energy_gain": 1.0060409123996414,
+   "gmean_latency_as_reduction": 0.06698800224389045,
+   "gmean_latency_gain": 1.0717975786002714,
+   "inv06_median_energy_reduction": 0.005796729424930471,
+   "inv06_median_latency_reduction": 0.06879405334414083,
+   "lever": "chunked",
+   "max_energy_gain": 1.030753282145293,
+   "max_latency_gain": 1.1574550193690123,
+   "min_energy_gain": 0.9885043867294486,
+   "min_latency_gain": 1.0043500881099632
+  },
+  {
+   "cells": 12,
+   "gmean_energy_as_reduction": 0.09957760408662852,
+   "gmean_energy_gain": 1.1105898793039448,
+   "gmean_latency_as_reduction": 0.24497116865846214,
+   "gmean_latency_gain": 1.3244527341071155,
+   "inv06_median_energy_reduction": 0.08277069670435247,
+   "inv06_median_latency_reduction": 0.18342270487063372,
+   "lever": "spec",
+   "max_energy_gain": 1.3165088297443597,
+   "max_latency_gain": 1.9855556128200917,
+   "min_energy_gain": 1.0341101509744373,
+   "min_latency_gain": 1.152240320664414
+  },
+  {
+   "cells": 12,
+   "gmean_energy_as_reduction": 0.05593125627050877,
+   "gmean_energy_gain": 1.0592448978339812,
+   "gmean_latency_as_reduction": 0.12610458093142285,
+   "gmean_latency_gain": 1.1443016843661096,
+   "inv06_median_energy_reduction": 0.03696276523068222,
+   "inv06_median_latency_reduction": 0.086030512727648,
+   "lever": "kv-fp8",
+   "max_energy_gain": 1.1948984606311552,
+   "max_latency_gain": 1.462750286040898,
+   "min_energy_gain": 1.0141775937616107,
+   "min_latency_gain": 1.019155577676978
+  },
+  {
+   "cells": 12,
+   "gmean_energy_as_reduction": 0.07383482869267166,
+   "gmean_energy_gain": 1.079721016272346,
+   "gmean_latency_as_reduction": 0.16719862100968608,
+   "gmean_latency_gain": 1.2007665035478174,
+   "inv06_median_energy_reduction": 0.046590811341638644,
+   "inv06_median_latency_reduction": 0.10571358797827751,
+   "lever": "kv-int4",
+   "max_energy_gain": 1.289127168843904,
+   "max_latency_gain": 1.8578334495447024,
+   "min_energy_gain": 1.0078357857101488,
+   "min_latency_gain": 0.9720348380103767
+  },
+  {
+   "cells": 12,
+   "gmean_energy_as_reduction": 0.013217299967920315,
+   "gmean_energy_gain": 1.0133943369370892,
+   "gmean_latency_as_reduction": 0.0034148806753259153,
+   "gmean_latency_gain": 1.0034265820441308,
+   "inv06_median_energy_reduction": 0.013872803412229804,
+   "inv06_median_latency_reduction": 0.00043950097859206676,
+   "lever": "lm-head-last",
+   "max_energy_gain": 1.0326367069990077,
+   "max_latency_gain": 1.0390432394615212,
+   "min_energy_gain": 0.9916358766706237,
+   "min_latency_gain": 0.9680746241936852
+  },
+  {
+   "cells": 12,
+   "gmean_energy_as_reduction": -0.08634106701353139,
+   "gmean_energy_gain": 0.9205212160018102,
+   "gmean_latency_as_reduction": -0.20237820038695165,
+   "gmean_latency_gain": 0.8316850718668869,
+   "inv06_median_energy_reduction": -0.07973580964197026,
+   "inv06_median_latency_reduction": -0.14334359414194997,
+   "lever": "disagg",
+   "max_energy_gain": 1.0093010045626045,
+   "max_latency_gain": 0.9748769028364701,
+   "min_energy_gain": 0.8312876227346744,
+   "min_latency_gain": 0.617280979032816
+  }
+ ],
+ "meta": {
+  "note": "the geometric mean is over the cells' ratios 1 / (1 + change); a reduction of r is a gain of 1 / (1 - r)",
+  "source": "inv02_agentic.json effects (per-cell fractional change in the median task, the INV-06 reference point) and inv06_screening.json ranking"
+ },
+ "places": [
+  {
+   "action": "fixed: one minus the geometric mean of the latency ratios, with the minimum and maximum (`lat_saved_frac_gmean`, `_min`, `_max`)",
+   "finding": "an average of percentages of unlike cells",
+   "statistic": "arithmetic mean of per-cell percentages (`lat_saved_frac_mean`)",
+   "summarises": "latency saved by the speed-first design over six cells of one tool-share row",
+   "where": "scripts/inv20_corrected_crossover.py, tool-share table"
+  },
+  {
+   "action": "fixed: geometric mean; the upper end of the range shown on `/approaches` and `/levers/speed-vs-capacity` moves from 77% to 75%",
+   "finding": "ratios should use the geometric mean",
+   "statistic": "arithmetic mean of a ratio",
+   "summarises": "speed-first price fraction at cost parity over two seeds",
+   "where": "scripts/inv20_corrected_crossover.py, per cell"
+  },
+  {
+   "action": "none",
+   "finding": "already as H&P 1.8",
+   "statistic": "geometric mean with minimum to maximum",
+   "summarises": "cost ratio of the two designs over seeds and cells",
+   "where": "scripts/inv20_corrected_crossover.py, scripts/inv21_coding_corner.py, scripts/inv24_usage_mix.py"
+  },
+  {
+   "action": "none",
+   "finding": "replicates of one quantity in its own unit, not a ratio across unlike cells",
+   "statistic": "arithmetic mean",
+   "summarises": "tool share, sessions in progress, latency in seconds over seeds of one cell",
+   "where": "scripts/inv20_corrected_crossover.py, scripts/inv24_usage_mix.py"
+  },
+  {
+   "action": "not changed; listed here",
+   "finding": "the INV-17 tables are not shown on the site (INV-20's map replaced them); the generator is kept as the record of an earlier method",
+   "statistic": "arithmetic mean of percentages",
+   "summarises": "latency saved over cells, value of time",
+   "where": "scripts/inv17_value_of_latency.py"
+  },
+  {
+   "action": "not changed here: the generator is in the simulator repository. The geometric mean of the per-cell ratios is computed below and in `inv29_amdahl.md`; follow-up for the planner",
+   "finding": "the median of percentages is not a ratio summary, and the rank averages percentages of unlike things",
+   "statistic": "median [lowest, highest] of percentages; the rank is the mean of three medians of unlike metrics (latency, energy, cost)",
+   "summarises": "gain of each lever over twelve cells, in per cent",
+   "where": "Disaggregated_Inference_Sim examples/screening.py (copied as `inv06_screening.md`, `.json`)"
+  },
+  {
+   "action": "the Amdahl table and the pitfalls page give the geometric means; the home text is unchanged until INV-06's generator changes",
+   "finding": "inherits the INV-06 statistic",
+   "statistic": "reads the INV-06 medians",
+   "summarises": "the text 'median of twelve cells' on the home page, what-pays and the lever pages",
+   "where": "site/cards.py, site/editorial.py, site/screen.py, site/r4.py"
+  },
+  {
+   "action": "none",
+   "finding": "replicates, not unlike cells",
+   "statistic": "arithmetic mean of repeats, with the repeats' spread",
+   "summarises": "repeats of one configuration on one GPU",
+   "where": "scripts/inv22*.py, scripts/gpu_power/*.py"
+  },
+  {
+   "action": "none",
+   "finding": "replicates of one configuration",
+   "statistic": "arithmetic mean of a percentage over replicates",
+   "summarises": "greedy agreement over three fine-tune seeds of one engine",
+   "where": "site/sections.py `mean_agree`"
+  },
+  {
+   "action": "none",
+   "finding": "new, as H&P 1.8",
+   "statistic": "geometric mean with minimum to maximum",
+   "summarises": "every ratio across workloads or cells",
+   "where": "scripts/inv29_*.py"
+  }
+ ],
+ "schema": "inv29_summary_audit_v1"
+}
