@@ -890,3 +890,18 @@ a.rql{white-space:nowrap}
   .agrp .anslist.cards li.card .mtag{grid-area:tag;justify-self:start}
   .agrp .anslist.cards li.card .alinks{grid-area:lnk;justify-self:end;margin-top:0}
 }
+
+/* the GB10 check against the committed prediction (INV-26c) */
+svg.gbsvg{min-width:560px;max-width:760px}
+svg.gbsvg text.ptitle{font-weight:650;fill:var(--fg);font-size:13px}
+svg.gbsvg text.ax{fill:var(--mut);font-size:11px}
+svg.gbsvg text.gberr{font-size:11px;font-weight:600;fill:var(--fg)}
+svg.gbsvg .gbgrid{stroke:var(--line);stroke-width:1}
+svg.gbsvg .gbline{fill:none;stroke-width:2}
+svg.gbsvg .gbline.p{stroke:var(--mut);stroke-dasharray:5 4}
+svg.gbsvg .gbline.m{stroke:var(--c-c)}
+svg.gbsvg .gbrng{stroke:var(--c-c);stroke-width:2;opacity:.45}
+svg.gbsvg .gbp{fill:var(--bg);stroke:var(--mut);stroke-width:2}
+svg.gbsvg .gbm{fill:var(--c-c);stroke:var(--bg2);stroke-width:1}
+svg.gbsvg .gbm.above,svg.gbsvg .gbm.below{fill:var(--c-warn)}
+.sw.gbswp{background:var(--bg);border:2px solid var(--mut)}.sw.gbswm{background:var(--c-c)}.sw.gbswo{background:var(--c-warn)}

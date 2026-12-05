@@ -650,10 +650,90 @@ def pred_row(cell, conc=1):
     raise SystemExit(f"entrant.py: no prediction row {cell} at concurrency {conc} in {PRED26}")
 
 
+R1HW = '<span class="mtag r1">R1 GPU measured</span>'
+J26B = f"{INV}/inv26b_gb10_score.json"
+MD26B = f"{INV}/inv26b_gb10_score.md"
+GB_PANELS = [("8b-bf16", "baseline", "Llama-3-8B, BF16, no prefix cache"), ("8b-bf16", "prefix_cache", "Llama-3-8B, BF16, prefix cache"),
+             ("8b-fp8", "baseline", "Llama-3-8B, FP8, no prefix cache"), ("8b-fp8", "prefix_cache", "Llama-3-8B, FP8, prefix cache")]
+GB_WHY = "GB10 run scored against the prediction committed before it, " + J26B
+
+
+def gb_cells():
+    d = J(J26B)
+    return d, {(c["stage"], c["config"], c["concurrency"]): c for c in d["cells"] if c["state"] == "scored"}
+
+
+def gb10_svg():
+    """Predicted against measured tokens/s per user by concurrency, one panel per stage and configuration, one shared scale."""
+    d, cells = gb_cells()
+    PW, PH, L, T, B, GX, GY = 290, 150, 38, 26, 26, 24, 14
+    ymax = 25.0
+    xs = {1: 0, 4: 1, 8: 2, 16: 3}
+    iw, ih = PW - L - 10, PH - T - B
+    X = lambda c: L + 12 + (iw - 24) * xs[c] / 3           # noqa: E731
+    Y = lambda v: T + ih - ih * v / ymax                   # noqa: E731
+    Wd, Hd = 2 * PW + GX, 2 * PH + GY
+    s = [f'<svg class="chart gbsvg" viewBox="0 0 {Wd} {Hd}" role="img" aria-label="Predicted and measured tokens per second per user on a DGX Spark by number of concurrent sessions, for Llama-3-8B in BF16 and FP8, with and without a prefix cache">']
+    for i, (st, cf, title) in enumerate(GB_PANELS):
+        ox, oy = (i % 2) * (PW + GX), (i // 2) * (PH + GY)
+        s.append(f'<g transform="translate({ox},{oy})"><text class="ptitle" x="0" y="14">{escape(title)}</text>')
+        for v in (0, 10, 20):
+            s.append(f'<line class="gbgrid" x1="{L}" x2="{PW - 10}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/><text class="ax" x="{L - 6}" y="{Y(v) + 4:.1f}" text-anchor="end">{v}</text>')
+        for c in xs:
+            s.append(f'<text class="ax" x="{X(c):.1f}" y="{PH - 8}" text-anchor="middle">{c}</text>')
+        pts_p, pts_m, marks = [], [], []
+        for c in xs:
+            m = cells[(st, cf, c)]["metrics"]["tokens_per_s_per_user"]
+            pr, me, lo, hi = m["predicted"], m["measured"], min(m["per_repeat"]), max(m["per_repeat"])
+            pts_p.append(f"{X(c):.1f},{Y(pr):.1f}")
+            pts_m.append(f"{X(c):.1f},{Y(me):.1f}")
+            tip = f"{c} sessions: predicted {pr:.1f}, measured {me:.1f} ({m['error_pct']:+.1f}%, {m['position']}) tokens/s per user; repeats {lo:.1f} and {hi:.1f}"
+            calc(f"{pr:.1f} {me:.1f} {lo:.1f} {hi:.1f} {abs(m['error_pct']):.1f}", GB_WHY)
+            marks.append(f'<line class="gbrng" x1="{X(c):.1f}" x2="{X(c):.1f}" y1="{Y(lo):.1f}" y2="{Y(hi):.1f}"/>'
+                         f'<circle class="gbp" cx="{X(c):.1f}" cy="{Y(pr):.1f}" r="4.5"><title>{escape(tip)}</title></circle>'
+                         f'<circle class="gbm {m["position"]}" cx="{X(c):.1f}" cy="{Y(me):.1f}" r="3.5"><title>{escape(tip)}</title></circle>')
+            if c in (4, 16):
+                above = Y(max(pr, me)) - 8
+                s_err = f"{m['error_pct']:+.0f}%".replace("-", "\u2212")
+                calc(f"{abs(m['error_pct']):.0f}%", GB_WHY)
+                marks.append(f'<text class="gberr {m["position"]}" x="{X(c):.1f}" y="{max(above, T - 2):.1f}" text-anchor="middle">{s_err}</text>')
+        s.append(f'<polyline class="gbline p" points="{" ".join(pts_p)}"/><polyline class="gbline m" points="{" ".join(pts_m)}"/>' + "".join(marks))
+        s.append("</g>")
+    s.append("</svg>")
+    return "".join(s)
+
+
+def gb10_figure():
+    legend = ('<span><span class="sw gbswp"></span> Predicted (committed before the run)</span><span><span class="sw gbswm"></span> Measured, mean of 2 repeats; the bar spans the repeats</span>'
+              '<span><span class="sw gbswo"></span> Outside 10% of the prediction</span>')
+    return ('<figure class="fig"><figcaption><b>Tokens per second per user on a DGX Spark, predicted against measured, by number of concurrent sessions (1, 4, 8 and 16)</b></figcaption>'
+            f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="Predicted and measured tokens per second per user, scrolls sideways on a narrow screen">{gb10_svg()}</div>'
+            f'<p class="legend sblegend">{legend}</p>'
+            f'<p class="src"><b>Method.</b> {R1HW} rung R1-hardware: a rented NVIDIA DGX Spark (GB10, 128 GB of LPDDR5x at 273 GB/s), {blob(J26B, "scored")} against the prediction committed before the run ({blob(PRED26, "7697dba")}). '
+            'The percentage is the error at 4 and 16 sessions; a point is outside when it is more than 10% from the prediction.</p></figure>')
+
+
 def gb10_html():
     must(read(PLAN26), "commit 7697dba", "no energy counter", "a lower bound", "GPU-domain idle (about 4 W)", "yes, by reading")
     must(read(PLAN26), "mean of 1/TPOT over steps in the measured window", "session latency p50", "vLLM's logged KV cache size in tokens (server log) over the harness's mean session context")
-    p = lambda cell: calc(f'{pred_row(cell)["pred"]["tokens_per_s_per_user"]:.1f}', "predicted tokens/s per user at one session, " + PRED26)   # noqa: E731
+    d, cells = gb_cells()
+    pcs = d["position_counts"]
+    n = len(cells)
+    kv, sp, en = pcs["kv_capacity_sessions"], pcs["tokens_per_s_per_user"], pcs["j_per_task_gpu_dynamic"]
+    assert n == 16 and kv["inside"] == 16 and sp["inside"] == 8 and sp["above"] == 3 and sp["below"] == 5, "INV-26b: the score changed; the section text needs redrawing"
+    e = lambda st, cf, cs: [cells[(st, cf, c)]["metrics"]["tokens_per_s_per_user"]["error_pct"] for c in cs]   # noqa: E731
+    fpc, fb = [abs(v) for v in e("8b-fp8", "prefix_cache", (4, 8, 16))], [abs(v) for v in e("8b-fp8", "baseline", (4, 8, 16))]
+    bfc = e("8b-bf16", "prefix_cache", (4, 8, 16))
+    assert max(fpc) < 3 and min(fb) > 36 and min(bfc) > 11, "INV-26b: the score changed; the section text needs redrawing"
+    kvmax = max(abs(c["metrics"]["kv_capacity_sessions"]["error_pct"]) for c in cells.values())
+    dis = d["repeats_disagree"]
+    dis_sp = [x for x in dis if x["metric"] == "tokens_per_s_per_user"]
+    nvals = n * 5
+    f1 = lambda v: calc(f"{v:.1f}%", GB_WHY)       # noqa: E731
+    f0 = lambda v: calc(f"{v:.0f}%", GB_WHY)       # noqa: E731
+    k = lambda v: calc(f"{v}", GB_WHY)             # noqa: E731
+    env = d["stages"][0]["env"]
+    run = d["inputs"]["run_manifest"]
     rows = [("Tokens per second per user", "Mean of 1 over the time per output token, over the measured window", "Yes"),
             ("Tokens per second, total", "Output tokens over the window", "Yes"),
             ("Task latency, median", "Session latency, median", "Yes"),
@@ -662,17 +742,27 @@ def gb10_html():
             ("Joules per task", "GPU-domain joules per task, from 1 Hz power", "No: the prediction is the whole chip's energy and the reading is the GPU domain only, a lower bound"),
             ("Idle power share", "Nothing: the box's idle share cannot be measured", "No: the GPU-domain idle (about 4 W) is reported as such")]
     body = "".join(f'<tr><th scope="row">{escape(a)}</th><td>{escape(b)}</td><td>{escape(c)}</td></tr>' for a, b, c in rows)
-    tab = ('<div class="tw" tabindex="0" role="region" aria-label="What the GB10 run can and cannot score, scrolls sideways"><table><thead><tr><th scope="col">Predicted quantity</th><th scope="col">Scored against</th><th scope="col">Scorable on this machine</th></tr></thead>'
+    tab = ('<div class="tw" tabindex="0" role="region" aria-label="What the GB10 run could and could not score, scrolls sideways"><table><thead><tr><th scope="col">Predicted quantity</th><th scope="col">Scored against</th><th scope="col">Scorable on this machine</th></tr></thead>'
            f'<tbody>{body}</tbody></table></div>')
-    drawer = ('<details class="drawer" id="gb10-plan-detail"><summary>What the run will and will not be able to score</summary>'
-              '<p class="inshort"><b>In short.</b> Speed, latency, KV capacity and the binding limit can be scored against the committed prediction; energy and the idle share cannot, because the machine reports GPU-domain power only, about once a second.</p>'
-              f'{tab}'
-              f'<p>The prediction, at one session, is {p("8b-bf16")} tokens/s per user for Llama-3-8B in BF16, {p("8b-fp8")} in FP8 and {p("70b-fp8")} for Llama-3-70B in FP8, with memory bandwidth the expected limit in every row.</p>'
-              f'<p class="src"><b>Method.</b> {tag("R4")} prediction {blob(PRED26)} (datasheet preset, uncalibrated, no measured Spark data used), scoring note {blob(PLAN26)}. The prediction is not edited after the run.</p></details>')
-    return ('<section id="gb10-plan" data-name="the GB10 measurement plan"><div class="wrap">'
-            '<h2>Planned: a measurement on a 273 GB/s LPDDR5x machine, with the prediction committed before the run (7697dba)</h2>'
-            '<p>INV-26 predicted the decode speed, task latency, KV capacity and binding limit of an NVIDIA DGX Spark (GB10, 128 GB of LPDDR5x) before any run on it. There is no result yet. Energy will be a GPU-domain lower bound.</p>'
-            f'{drawer}</div></section>')
+    method = ('<details class="drawer" id="gb10-method"><summary>How the GB10 check was run and what it cannot say</summary>'
+              '<p class="inshort"><b>In short.</b> Two repeats of each cell on a rented machine; speed, latency and KV capacity are scored against the committed prediction, and energy is a GPU-domain lower bound.</p>'
+              f'<dl class="rec"><dt>Rung</dt><dd>{R1HW} R1-hardware: a measurement on a rented NVIDIA DGX Spark (GB10), set against a prediction committed first. It is not the R1 board result on the lab\'s own FPGA board, which is still unrun.</dd>'
+              f'<dt>Run</dt><dd>vLLM {escape(env["vllm"].split("+")[0])} in the NVIDIA container {escape(run["image"].split("/")[-1])}, Llama-3-8B in BF16 and FP8, {k(run["repeats"])} repeats of each cell, {k(n)} of {k(n + 3)} predicted cells; Llama-3-70B in FP8 was not run.</dd>'
+              f'<dt>Energy</dt><dd>GPU domain only (nvidia-smi power, once a second): a lower bound on the box. It is above the prediction in {k(en["above"])} of {k(n)} cells. Box-level energy per task and the idle share are not scored.</dd>'
+              f'<dt>Where repeats disagree</dt><dd>The two repeats differ by more than 10% (coefficient of variation) or fall on different sides of the 10% band in {k(len(dis))} of {k(nvals)} cell values, {k(len(dis_sp))} of them for tokens per second per user. Those cells are read as a range, not a point.</dd>'
+              f'<dt>Prediction</dt><dd>Datasheet preset, uncalibrated, no measured Spark data used, committed before the run and not edited after it ({blob(PLAN26, "scoring note")}).</dd></dl>'
+              f'<p class="src"><b>Method.</b> {R1HW} {blob(MD26B)}.</p></details>')
+    scorable = ('<details class="drawer" id="gb10-plan-detail"><summary>What could be scored on this machine</summary>'
+                '<p class="inshort"><b>In short.</b> Speed, latency, KV capacity and the binding limit were scored against the committed prediction; energy and the idle share could not be, because the machine reports GPU-domain power only, about once a second.</p>'
+                f'{tab}<p class="src"><b>Method.</b> {tag("R4")} prediction {blob(PRED26)} (datasheet preset), scoring note {blob(PLAN26)}.</p></details>')
+    return ('<section id="gb10-plan" data-name="the GB10 measurement"><div class="wrap">'
+            f'<h2>On a rented DGX Spark, the committed prediction held for memory capacity in {k(kv["inside"])} of {k(n)} cells</h2>'
+            f'<p class="lead">On a rented DGX Spark the committed prediction held for memory capacity in {k(kv["inside"])} of {k(n)} cells (largest error {f1(kvmax)}) and for per-user speed in {k(sp["inside"])} of {k(n)}. '
+            f'With FP8 and a prefix cache it held within {f1(min(fpc))} to {f1(max(fpc))} at 4 to 16 sessions; without a prefix cache, FP8 was {f0(min(fb))} to {f0(max(fb))} slower than predicted, which points to prefill, not decode bandwidth.</p>'
+            f'{gb10_figure()}'
+            f'<p>BF16 with a prefix cache ran {f0(min(bfc))} to {f0(max(bfc))} faster than predicted at 4 to 16 sessions. Energy is the GPU domain only, a lower bound, and above the prediction in {k(en["above"])} of {k(n)} cells. '
+            f'Llama-3-70B was not run. The check supports the bandwidth-bound reading of decode on a 273 GB/s machine; the costs without HBM stay a simulation result ({tag("R4")}).</p>'
+            f'{method}{scorable}</div></section>')
 
 
 # ======================================================================================================================

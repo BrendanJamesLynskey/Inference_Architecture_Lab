@@ -33,11 +33,13 @@ MD22B = f"{INV}/inv22b_respec_score.md"
 MD22C = f"{INV}/inv22c_lookup_real_text.md"
 MD24 = f"{INV}/inv24_usage_mix.md"
 J22B = f"{INV}/inv22b_respec_score.json"
+MD26B = f"{INV}/inv26b_gb10_score.md"
+J26B = f"{INV}/inv26b_gb10_score.json"
 CAL = f"{INV}/inv01_model_check.json"
 DOC = "docs/investigation.md"
 
 INV_FILES = {"INV-02": MD2, "INV-03": MD3, "INV-04": MD4, "INV-06": MD6, "INV-11": MD11, "INV-13": MD13, "INV-17": MD17,
-             "INV-19": MD19, "INV-20": MD20, "INV-22": MD22, "INV-22b": MD22B, "INV-22c": MD22C, "INV-23": MD23, "INV-24": MD24}
+             "INV-19": MD19, "INV-20": MD20, "INV-22": MD22, "INV-22b": MD22B, "INV-22c": MD22C, "INV-23": MD23, "INV-24": MD24, "INV-26b": MD26B}
 
 
 def quote(path, text):
@@ -306,11 +308,12 @@ def cards():
              how=[quote(MD4, "the J/task sign agrees in 7 of 9 comparable rows") + " (INV-06's predictions against INV-04's first run).",
                   quote(MD22, "The committed prediction missed because it modelled a different drafter.") + " INV-22 re-modelled it and named its own result a consistency check.",
                   "INV-22b: a prediction file " + quote(MD22B, "committed before the run and not edited") + ", scored per repeat and as a mean.",
+                  "INV-26b: a second worked example on hardware, a rented DGX Spark scored against a prediction " + quote(MD26B, "committed before the run") + ": KV capacity inside 10% in 16 of 16 cells, and FP8 without a prefix cache " + calc("37%", J26B) + " to " + calc("51%", J26B) + " below the predicted speed, a miss that is kept and explained (<a href=\"/hardware#gb10-plan\">the result</a>).",
                   "INV-22c then replayed the same drafter on recorded agent text: " + quote(MD22C, "the mean acceptance length on drafting steps is 2.79") + ", " + quote(MD22C, "against the L4's 3.80 per verify step on synthetic text") + "; the L4's looping 1B model, not agent text, produced the higher figure."],
              inputs="A prediction file (committed first), the run's raw data, and the scoring script.",
              limits=[quote(MD22B, "The prompts do not explain the acceptance.") + " The acceptance curve stays unconfirmed; it is not re-fitted on two points.",
                      "A range between two curves is not a confidence interval."],
-             used_inv=("INV-04", "INV-22", "INV-22b", "INV-22c"),
+             used_inv=("INV-04", "INV-22", "INV-22b", "INV-22c", "INV-26b"),
              src=["scripts/inv22_ngram_drafter.py", "scripts/inv22b_respec_score.py", "scripts/gpu_power/vs_prediction.py"],
              mini="respec"),
         dict(slug="gpu", title="Measuring energy on a real GPU", rung=tag("GPU"),

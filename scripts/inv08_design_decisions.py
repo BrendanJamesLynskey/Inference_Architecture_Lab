@@ -324,6 +324,36 @@ def _inv26():
 K26 = _inv26()
 
 
+def _inv26b():
+    """Figures of INV-26b (the rented GB10 run scored against the prediction committed before it) for rows 3 and 8, read from `inv26b_gb10_score.json`.
+    Empty when the file is not there. Each block stays under the 70-word paragraph rule."""
+    path = os.path.join(ROOT, "results", "investigation", "inv26b_gb10_score.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    cells = [c for c in o["cells"] if c["state"] == "scored"]
+    pc = o["position_counts"]
+    n = len(cells)
+    kv = pc["kv_capacity_sessions"]
+    sp = pc["tokens_per_s_per_user"]
+    err = lambda st, cf, k: [c["metrics"]["tokens_per_s_per_user"]["error_pct"] for c in cells if c["stage"] == st and c["config"] == cf and c["concurrency"] in k]   # noqa: E731
+    fb = [abs(v) for v in err("8b-fp8", "baseline", (4, 8, 16))]
+    fp = [abs(v) for v in err("8b-fp8", "prefix_cache", (4, 8, 16))]
+    kvmax = max(abs(c["metrics"]["kv_capacity_sessions"]["error_pct"]) for c in cells)
+    en = pc["j_per_task_gpu_dynamic"]
+    assert n == 16 and kv["inside"] == n and min(fb) > 30, "INV-26b: the score changed; the row text needs redrawing"
+    base = "INV-26b (R1-hardware, rented DGX Spark, GB10, 273 GB/s LPDDR5X, Llama-3-8B, two repeats): "
+    K = {}
+    K["r3"] = (" " + base + f"against the prediction committed before the run, KV capacity was inside 10% in {kv['inside']} of {n} cells (largest error {kvmax:.1f}%). Per-user speed at one session was near the 273 GB/s roofline. "
+               f"Energy is the GPU domain only, a lower bound, and above the prediction in {en['above']} of {n} cells. 70B was not run.")
+    K["r8"] = (" " + base + f"per-user speed was inside 10% in {sp['inside']} of {n} cells, above in {sp['above']} and below in {sp['below']}. With FP8 and a prefix cache it was within {min(fp):.1f}% to {max(fp):.1f}% at 4 to 16 sessions; without the cache FP8 was {min(fb):.0f}% to {max(fb):.0f}% below, "
+               f"well under the roofline, likely from prefill (not isolated).")
+    return K
+
+
+K26B = _inv26b()
+
+
 def _inv27():
     """Figures of INV-27 (physical feasibility, RQ-23 to RQ-25) for rows 3, 9 and 12, read from `inv27_physical_feasibility.json`. Empty when the file is not there.
     Each block is a first estimate and stays at 70 words or fewer."""
@@ -429,7 +459,7 @@ ROWS = [
                         "The generic chip's lead rests on an assumed price rule and reverses when DRAM cost doubles. "
                         "INV-13 (R4) re-ran the screen on a third workload, the public-trace preset: the four-stack chip is cheapest in all three models (8B $0.0047 against $0.0081 for B200, 70B $0.0317 against $0.0405), the best SRAM placement costs 1.1 to 37 times the best GPU, and the lead reverses at DRAM cost x2 as before; "
                         "on the measured workload the 8B winner is B200, so the 8B answer depends on the workload while 70B and Mixtral do not."
-                        + " " + K["r3"] + K24.get("r3", "") + K26.get("r3", "") + K27.get("r3", "") + K27B.get("r3", ""),
+                        + " " + K["r3"] + K24.get("r3", "") + K26.get("r3", "") + K26B.get("r3", "") + K27.get("r3", "") + K27B.get("r3", ""),
          sources=["results/investigation/inv27b_routing_and_power.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md", "results/investigation/inv10_pipeline_overlap.json",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv16_model_churn.md"],
          confidence="assumed", next_step="Measure a pipelined multi-chip system, or saturation runs with many more sessions, to settle whether the pipeline bubbles can be filled; replace the price rule with quotes; run FP8 weights (not run here).",
@@ -488,7 +518,7 @@ ROWS = [
                            f"The cause is not the prompts: their repeated-4-gram share fell to {K22B['share2']} (from {K22B['share1']} in the first run) while acceptance rose from {K22B['acc1']} to {K22B['acc']}, and the calibrated curve would need a share of {K22B['implied']}. What matched was therefore text outside the prompts as built, probably the model's own forced-length output (a 1B model at temperature 0 past its natural stop loops or copies; the harness builds each later step's context from that output); the run stored no output, so this is not measured. "
                            "Settled: with outputs forced to length, an n-gram drafter saved energy and time on this GPU by more than the simulator predicted. Not settled: acceptance on a larger model, or on a chip with a slower or faster CPU search; no figure from this run is a figure for an agent." if K22B else "")
                         + (f" INV-22c (R1-GPU for the first part, trace replay for the second): the natural-stop re-run of the same L4 job changed nothing ({K22C['stopped']} of {K22C['reqs']} baseline requests stopped early; energy per task {K22C['j']}; mean acceptance length {K22C['acc_l4']}), so the early-stop explanation is ruled out; the repetition is the 1B model's own output at temperature 0 ({K22C['self']} of its 4-token windows repeat an earlier window of the same output, and {K22C['loop8']} of requests hold one 4-gram at least 8 times). The L4 n-gram gain therefore came mainly from a 1B model repeating itself on synthetic prompts. Replayed on {K22C['turns']} recorded assistant turns from {K22C['n_traj']:,} public agent trajectories (three datasets, written by other models, software repair only), an n-gram drafter of the vLLM kind (draft 4, match 2 to 4 tokens, most recent occurrence) has a mean acceptance length of {K22C['acc']} on drafting steps ({K22C['acc_rng']} by dataset) against {K22C['acc_l4']} on the L4. That is {K22C['tps']} tokens per forward step ({K22C['tps_rng']}), a saving of about {K22C['save']} of the decode steps before verify and search costs, against about {K22C['save_l4']} on the L4. The lookup share of the output windows is {K22C['look']} against {K22C['look_l4']}, and only {K22C['loops_real']} of real turns loop in the same sense. For a chip design: a lookup engine is worth having as a cheap block, not as the reason to choose a chip. The gain sits in the call part of a turn (commands, paths and arguments quoted from earlier text: {K22C['call_tps']} tokens per step) and not in free prose ({K22C['text_tps']}). The INV-22 acceptance curve does not transfer to real text and is not re-fitted: at the real context's repeated-4-gram share the curve gives about 3.8 and the replay 2.7 to 3.1. The replay is exact on recorded text and not a prediction for the serving model's own sampling." if K22C else "")
-                        + (" " + K25["r8"] if K25 else ""),
+                        + (" " + K25["r8"] if K25 else "") + K26B.get("r8", ""),
          sources=["results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv22_ngram_drafter.md", "results/investigation/inv22b_respec_score.md", "results/investigation/inv22c_lookup_real_text.md"],
          confidence="partial", next_step="GPU check of speculative decoding and chunked prefill; INV-08 compares compute-rich and bandwidth-rich chips on the same stack. Next: the replay needs the serving model's own text (a larger model on agent prompts with the harness's outputs stored), tool definitions in the context, and the engine's match rule checked against the vLLM source; a real-agent GPU run would replace the synthetic prompts. Until then the INV-22 acceptance curve stays unconfirmed.",
          rqs=["RQ-7", "RQ-8", "RQ-10", "RQ-12", "RQ-17"]),

@@ -390,9 +390,14 @@ def card3():
         if needle not in must_:
             raise SystemExit(f"proposals.py: {needle!r} is not in {MD27}")
     lk = quote(MD22C, "the mean acceptance length on drafting steps is 2.79")
-    gb10 = sorted(glob.glob(os.path.join(ROOT, INV, "inv26b_gb10_score.*")))
+    gb10 = sorted(glob.glob(os.path.join(ROOT, INV, "inv26b_gb10_score.json")))
     if gb10:
-        gb = f'The GB10 run is scored: <a href="{blob_url(INV + "/" + os.path.basename(gb10[0]))}">{os.path.basename(gb10[0])}</a>.'
+        GBJ = entrant.J26B
+        g = J(GBJ)
+        gp = g["position_counts"]
+        assert gp["kv_capacity_sessions"]["inside"] == 16 and gp["tokens_per_s_per_user"]["inside"] == 8, "INV-26b: the score changed; the proposal text needs redrawing"
+        gb = (f'The GB10 run is scored ({R1G}, a rented DGX Spark, Llama-3-8B): KV capacity inside 10% of the committed prediction in {calc("16", GBJ)} of {calc("16", GBJ)} cells and tokens/s per user inside in {calc("8", GBJ)} of {calc("16", GBJ)}; '
+              f'without a prefix cache FP8 ran {calc("37%", GBJ)} to {calc("51%", GBJ)} slower than predicted, with prefill the likely cause. <a href="{blob_url(INV + "/inv26b_gb10_score.md")}">Score</a>. See <a href="/hardware#gb10-plan">the result</a>.')
     else:
         gb = f'A measurement on a 128 GB LPDDR5X workstation board (GB10) against a prediction committed on 5 Dec is {blob(INV + "/inv26_gb10_run_plan.md", "running")}; it is not in this page.'
     opt = (f'Buildability and cost per task for 8B-class tool-calling models without {T("hbm", "HBM")} or an interposer: eight {T("lpddr", "LPDDR5X")} packages on one die, FP8 weights and KV, and prompt lookup as a cheap extra.')
@@ -417,7 +422,7 @@ def card3():
              f'Assembly: memory-on-package yield and handling of known-good memory is a partner question; no public per-unit substrate price was found ({FIRST}, {rq(25)}).',
              'Routing at 8,533 MT/s over 17 to 23 layers is the board\'s first test: the layer count is a first-order model, not a stack-up tool.']
     nxt = ['Next: re-run INV-26 as the 4-channel chip (R4), so the cost is simulated, not scaled.',
-           f'The GB10 measurement ({"scored" if gb10 else "running"}); then a lookup run on a model at the chip\'s size ({R1G}).']
+           (f'The GB10 check is done: re-run it with 70B in FP8 and with a prefill-only timing ({R1G}); then a lookup run on a model at the chip\'s size ({R1G}).' if gb10 else f'The GB10 measurement (running); then a lookup run on a model at the chip\'s size ({R1G}).')]
     return dict(n=3, id="p-lpddr", title="A small-model appliance on LPDDR, without HBM", opt=opt, why=why, key=key, bullets=bullets,
                 diag=diagram3(), short=('A package of eight LPDDR5X parts around one chip, serving 8B-class sub-agents and tool-calling models. It is the proposal that needs no HBM, '
                                         'and the lab says plainly that it costs more than the best GPU at that size: it is for a buyer who cannot get HBM, or who wants no interposer.'),
