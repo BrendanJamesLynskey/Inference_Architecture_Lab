@@ -4,7 +4,7 @@ covers them). Applied by build.py to every page body after the placeholders are 
 import html
 import re
 
-D = re.compile(r"<details\b|</details>|<section\b|<figure class=\"fig\"|<div class=\"tw\"[^>]*>\s*<table|<div class=\"finding\">|<li class=\"find\">|<p class=\"callout\" id=\"corrected\">")
+D = re.compile(r"<details\b|</details>|<section\b|<figure class=\"fig\"|<div class=\"tw\"[^>]*>\s*<table|<div class=\"finding\">|<li class=\"find\">")
 SEC = re.compile(r"<section\b")
 
 
@@ -58,12 +58,6 @@ def drawerise(body):
                 out.append(body[m.start():end + 5]); pos = end + 5; continue
             out.append('<li class="find">' + h.group(1) + drawer("Numbers, ranges and caveat", h.group(2)) + "</li>")
             pos = end + 5; continue
-        if t.startswith('<p class="callout" id="corrected">'):
-            end = body.index("</p>", m.end())
-            inner = body[m.end():end]
-            short = '<p class="oneline"><b>Corrected 5 Dec 2026.</b> An earlier version of this section rested on a capacity probe that understated one design; the figures below are the corrected ones.</p>'
-            out.append(short + f'<details class="drawer" id="corrected"><summary>The full correction, with the old and new figures</summary><p class="callout">{inner}</p></details>')
-            pos = end + 4; continue
         if t.startswith("<figure"):
             end = body.index("</figure>", m.end()) + 9
             fig = body[m.start():end]

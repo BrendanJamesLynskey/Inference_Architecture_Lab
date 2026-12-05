@@ -303,7 +303,7 @@ def _sign_cell(r):
 
 def _reading_cell(r):
     t = READING_TEXT[r["reading"]]
-    return escape(t + ("; harness artefact suspected, re-run pending" if r["rerun_pending"] else ""))
+    return escape(t + ("; harness artefact suspected; a repeat is pending" if r["rerun_pending"] else ""))
 
 
 def gpu_vs_table(configs=None):
@@ -370,7 +370,7 @@ def gpu_vs_caveats_html():
             f'<li>Structured output changes the workload: the model stops when the JSON is complete, so output tokens per task fell by {f(abs(rows[("structured", 2)]["output_tokens_per_task_vs_baseline_pct"]))}% at 2 sessions and {f(abs(rows[("structured", 8)]["output_tokens_per_task_vs_baseline_pct"]))}% at 8. Its energy per task is a different task, not a speed-up, and whether its output was valid JSON was not checked. '
             'The all-levers row contains it.</li>'
             f'<li>N-gram speculation: the run measured acceptance of {f(100 * s["ngram_acceptance_measured"])}% of drafted tokens, inside the range assumed for the prediction, so the sign miss is mostly a prediction-model gap (a draft head that costs compute against a lookup that costs none). '
-            'The prompt text of the run repeats more than typical source code, which can raise acceptance; a re-run with less repetitive prompts is pending, and so is a re-run of structured output.</li>'
+            'The prompt text of the run repeats more than typical source code, which can raise acceptance; a repeat with less repetitive prompts is pending, and so is a repeat of structured output.</li>'
             '<li>Negative results are kept: both n-gram speculation rows differ in sign, and the structured prediction of no change missed the change of workload.</li></ul>')
 
 
@@ -438,7 +438,7 @@ def ngram_block():
            f'the draft head by {rg([c["head"]["energy_j_p50"] for c in cells])}; the lookup is ahead of the head in {lookup_beats} of {len(cells)} cells on the calibrated curve. With nothing repeating it costs energy in every cell. '
            f'The share was not measured on any agent trace, so it is an axis. The assumed CPU search cost decides the outcome on the fastest chip: at ten times it the lookup costs energy in {x10["power"]} of {len(cells)} cells.</p>')
     mrows = [("Mechanism", "vLLM\'s n-gram method: the last 2 to 4 tokens are searched for earlier in the same request, the tokens that followed are the draft, the target verifies them in one pass. CPU only, no draft model (vLLM speculative decoding documentation; prompt lookup decoding, Saxena 2023; LLMA, Yang et al., arXiv:2304.04487)."),
-             ("Simulator option", "<code>Speculative(drafter=\"lookup\")</code> in Disaggregated_Inference_Sim; the draft head stays the default and every earlier number is bit-identical (golden digests)."),
+             ("Simulator option", "<code>Speculative(drafter=\"lookup\")</code> in Disaggregated_Inference_Sim; the draft head stays the default and every number without the option is bit-identical (golden digests)."),
              ("Acceptance", f'The chance that at least j drafted tokens are accepted, as a power of the share of 4-token windows that repeat an earlier window, one exponent per position, fitted to one run (position rates {", ".join(_ngn(q, 3) for q in o["calibration"]["pooled"]["rates"])}; share {_ngn(o["calibration"]["share"]["share_output_token_weighted"], 3)}). A second curve, proportional to the share, brackets it below that share.'),
              ("Cost of the lookup", f'A CPU search of {o["assumptions"]["lookup_cost_s_per_token"]:.0e} seconds per context token per row per step, an assumption; ten times and a tenth are run.'),
              ("Check", f'Energy per task on the datasheet L4 preset, the harness\'s sessions, 4 drafted tokens; the baseline equals the committed prediction\'s baseline.'),
@@ -465,7 +465,7 @@ def ngram_block():
     pt.append("</tbody></table></div>")
     pred_p = (f'<p class="src">{TAG_PRED} Committed before the next run (<code>{NG_PRED}</code>, <a href="{blob_url(NG_PRED)}">file</a>): concurrency 8, 3 repeats, the version-2 prompts, whose repeated-4-gram share is about '
               f'{_ngn(sum(r["share"] for r in pr["l4"]["repeats"].values()) / len(pr["l4"]["repeats"]), 2)}. The range is the two acceptance curves; the truth may lie outside it. '
-              f'The earlier predictions are untouched.</p>')
+              f'The predictions made before the first run are unchanged by it.</p>')
     lim = ('<ul><li>One run, one repeat, a 1B model on an L4 fixes the acceptance at one share; neither curve is tested at another.</li>'
            '<li>The share of the run\'s prompts leaves out the model\'s own output, which a lookup also matches against, and the output length was forced.</li>'
            '<li>No repeated-n-gram share was measured on real agent context: the traces carry token counts, not text.</li>'

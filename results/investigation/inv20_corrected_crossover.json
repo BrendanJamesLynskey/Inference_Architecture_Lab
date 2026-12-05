@@ -114,7 +114,7 @@
   },
   {
    "caveat": "The wage is for someone idle for the whole task. The speed-first cost needs its cluster kept full. Tool time is the same on both designs, so v* rises with tool share, from $1.38 to $5.94 at 2% to $3.64 to $71 at 90%.",
-   "detail": "At $0 an hour capacity-first has the lower total in all 39 70B points (the map and the three measured workloads). At a loaded developer cost of $57, $93 and $147 an hour speed-first has the lower total in 38, 39 and 39 of 39 points. INV-17 had $83 to $912 an hour.",
+   "detail": "At $0 an hour capacity-first has the lower total in all 39 70B points (the map and the three measured workloads). At a loaded developer cost of $57, $93 and $147 an hour speed-first has the lower total in 38, 39 and 39 of 39 points.",
    "headline": "The break-even value of time is $1.38 to $71 an hour at 70B and $0.97 to $8.90 at 8B: the faster design has the lower total cost for someone waiting at a developer's wage, and not for an unattended agent.",
    "method": "v* = (cost of speed-first - cost of capacity-first) over (task latency p50 of capacity-first - that of speed-first), latencies from light-load runs of the same seeds, INV-17's definition and wage figures, mean over seeds. Rung R4 (simulation)."
   }

@@ -36,10 +36,10 @@ READING = {
     "chunked_prefill": ("like for like", "Same output tokens per task as the baseline."),
     "spec_ngram": ("different mechanism",
                    "Same output tokens per task as the baseline. The prediction used a one-layer draft head that costs compute, at an assumed acceptance of 0.5; "
-                   "the run used n-gram lookup, which costs none. Harness artefact suspected for the prompt text; re-run pending."),
+                   "the run used n-gram lookup, which costs none. Harness artefact suspected for the prompt text; repeat pending."),
     "structured": ("workload changed",
                    "The model stops when the JSON is complete, so the task asks for about half the output; the prediction was no change. "
-                   "Harness artefact suspected; re-run pending. Validity of the output was not checked."),
+                   "Harness artefact suspected; repeat pending. Validity of the output was not checked."),
     "all_on": ("contaminated",
                "Contains structured output, so the task asks for less output and the change is not a clean test of the stack."),
 }

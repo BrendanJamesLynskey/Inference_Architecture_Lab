@@ -81,7 +81,7 @@ side_studies:
   - id: INV-04
     what: GPU power under agent sessions (vLLM with NVML power logging), for an R4 reference point
     status: in progress
-    note: First GPU run measured 4 December 2026 (Llama-3.2-1B, vLLM, one L4) and set against the committed predictions; the re-run of n-gram speculation and structured output is pending
+    note: First GPU run measured 4 December 2026 (Llama-3.2-1B, vLLM, one L4) and set against the committed predictions; a repeat of n-gram speculation and structured output is pending
     source: scripts/gpu_power/
   - id: INV-05
     what: Energy per operation at modern process nodes (published tables and node scaling), for the SRAM-heavy ASIC reference system
@@ -420,6 +420,6 @@ families:
     source: results/investigation/inv08_memory_hierarchy.md
   - slug: speed-vs-capacity
     name: Speed-first or capacity-first
-    short: Where a speed-first SRAM design beats a capacity-first HBM design on cost and on latency per task, as the agent's output-to-input ratio and tool share change, from a system simulation with a measured capacity (corrected 5 Dec 2026)
+    short: Where a speed-first SRAM design beats a capacity-first HBM design on cost and on latency per task, as the agent's output-to-input ratio and tool share change, from a system simulation with a measured capacity
     decisions: [1, 3, 4, 12]
     source: results/investigation/inv20_corrected_crossover.md

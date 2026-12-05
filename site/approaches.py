@@ -3,7 +3,7 @@
 The page names classes, never companies. Every figure is read from the lab's result files by this module (nothing is typed in):
 
   results/investigation/inv20_corrected_crossover.json   speed-first and capacity-first designs, Llama-3-70B, measured capacity
-  results/investigation/inv08_memory_hierarchy.json      the four-stack chip, SRAM placements, H100 and B200 (older capacity probe)
+  results/investigation/inv08_memory_hierarchy.json      the four-stack chip, SRAM placements, H100 and B200 (single seed, coarser capacity probe)
   results/investigation/inv02_agentic.json               one task's time and energy on H100, B200 and the illustrative SRAM chip
   results/investigation/inv06_screening.md               idle gating and disaggregation by system (parsed from its table)
   inv08/inv02/inv03/inv04/inv19 write-ups               a few sentences quoted word for word, each checked to be in its file
@@ -126,8 +126,8 @@ def points():
         dict(id="spd20", cls=3, src="INV-20", solid=True, name=f"speed-first design (SRAM weights over {calc(str(p20['chips_per_instance_speed']), 'chips per instance, ' + M20)} chips, KV in HBM)", cost=p20["usd_speed"], lat=p20["lat_speed_s"]),
         dict(id="cap20", cls=4, src="INV-20", solid=True, name="capacity-first design (four HBM stacks per chip)", cost=p20["usd_capacity"], lat=p20["lat_capacity_s"]),
     ]
-    for pid, cls, placement, name in (("sramonly08", 1, "sram-only", "all weights and KV in SRAM over many chips"), ("sramhbm08", 3, "sram+hbm-kv", "SRAM weights, KV in HBM (INV-20's speed-first design, older probe)"),
-                                      ("sramlp08", 5, "sram+lpddr-kv", "SRAM weights, KV in an LPDDR5X pool"), ("hbm408", 4, "hbm-4", "four-stack chip (INV-20's capacity-first design, older probe)"),
+    for pid, cls, placement, name in (("sramonly08", 1, "sram-only", "all weights and KV in SRAM over many chips"), ("sramhbm08", 3, "sram+hbm-kv", "SRAM weights, KV in HBM (single-seed estimate)"),
+                                      ("sramlp08", 5, "sram+lpddr-kv", "SRAM weights, KV in an LPDDR5X pool"), ("hbm408", 4, "hbm-4", "four-stack chip (single-seed estimate)"),
                                       ("b20008", 4, "b200", "B200"), ("h10008", 4, "h100", "H100")):
         r = row08(placement)
         pts.append(dict(id=pid, cls=cls, src="INV-08", solid=False, name=name, cost=r["usd_per_task"], lat=r["latency_p50_s"], devices=r["devices"]))
@@ -173,7 +173,7 @@ def map_legend():
     lines = {
         1: f'SRAM-first: {escape(pts["sramonly08"]["name"])}; {n(pts["sramonly08"]["devices"], 0, M8)} devices, {usd(pts["sramonly08"]["cost"], 2)} a task (INV-08).',
         2: 'Hard-wired to one model: no model in the lab, so no point.',
-        3: f'Hybrid: SRAM weights with HBM for the KV. {usd(pts["spd20"]["cost"])} a task and {n(pts["spd20"]["lat"], 0, M20)} s with a measured capacity (INV-20); {usd(pts["sramhbm08"]["cost"], 2)} under the older probe (INV-08).',
+        3: f'Hybrid: SRAM weights with HBM for the KV. {usd(pts["spd20"]["cost"])} a task and {n(pts["spd20"]["lat"], 0, M20)} s with a measured capacity (INV-20); {usd(pts["sramhbm08"]["cost"], 2)} as a single-seed estimate (INV-08).',
         4: f'HBM capacity-first: {usd(pts["cap20"]["cost"])} a task and {n(pts["cap20"]["lat"], 0, M20)} s (INV-20); H100 {usd(pts["h10008"]["cost"], 2)} and B200 {usd(pts["b20008"]["cost"], 2)} (INV-08).',
         5: f'Large DRAM: only as KV memory beside SRAM weights, {usd(pts["sramlp08"]["cost"], 2)} a task (INV-08). No card with weights in DRAM.',
         6: 'Tiered KV: shifts a design along the cost axis, by 3.0% at the median for host memory (INV-08).',
@@ -311,7 +311,7 @@ def classes():
         place=(f'On the illustrative SRAM chip design (simulated) (Llama-3-8B, assumed trace, every lever on) a user decodes at {n(r_sram["tok_s_user_p50"], 0, I2)} tokens a second against {n(r_h100["tok_s_user_p50"], 0, I2)} on an H100 '
                f'({times(r_sram["tok_s_user_p50"] / r_h100["tok_s_user_p50"], 1, I2)}), yet a task costs {usd(r_sram["trace"]["usd_per_successful_task"], 3, I2)} against {usd(r_h100["trace"]["usd_per_successful_task"], 3, I2)} because '
                f'{n(r_sram["trace"]["tool_s"]["p50"], 0, I2)} s of its {n(r_sram["trace"]["latency_s"]["p50"], 0, I2)} s are tool waiting ({tag("R4")}, INV-02, {blob(I2)}). '
-               f'At 70B with all weights and KV in SRAM over {n(sram_only["devices"], 0, M8)} chips the task cost {usd(sram_only["usd_per_task"], 2, M8)} against {usd(hbm4["usd_per_task"], 2, M8)} for the four-stack chip, {n(sram_only["latency_p50_s"], 0, M8)} s against {n(hbm4["latency_p50_s"], 0, M8)} s ({tag("R4")}, INV-08, older capacity probe; the write-up calls the SRAM result a floor, because the simulator does not overlap pipeline stages).'),
+               f'At 70B with all weights and KV in SRAM over {n(sram_only["devices"], 0, M8)} chips the task cost {usd(sram_only["usd_per_task"], 2, M8)} against {usd(hbm4["usd_per_task"], 2, M8)} for the four-stack chip, {n(sram_only["latency_p50_s"], 0, M8)} s against {n(hbm4["latency_p50_s"], 0, M8)} s ({tag("R4")}, INV-08, single seed and coarser capacity probe; the write-up calls the SRAM result a floor, because the simulator does not overlap pipeline stages).'),
         need=(f'In the lab\'s map the faster design is dearer in every cell, and for short interactive turns of a 70B model, where a person waits for the first token, it is cheaper ({entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} the cost, INV-24, an assumed 10 s for a first call); so it wins where someone is waiting: the break-even value of time is {crossover.dol(s20["v_star_min"])} to {crossover.dol(s20["v_star_max"])} an hour at 70B (INV-20). '
               f'It needs its cluster kept full ({n(s20["in_progress_speed_min"], 0)} to {n(s20["in_progress_speed_max"], 0)} sessions in progress, against {n(s20["in_progress_capacity_min"], 0)} to {n(s20["in_progress_capacity_max"], 0)} for the capacity-first chip) and low static power through waits: idle gating saves '
               f'{pct(g_idle["sram-asic"])} of a task\'s energy on the SRAM chip and {pct(g_idle["h100"])} on an H100 (INV-06); the one GPU measured, an L4, idled at {quote(MD4, "28.8 to 32.9 W")} with the model loaded (INV-04b). {JT}'),
@@ -323,7 +323,7 @@ def classes():
         n=2, name="Model-specific or hard-wired", status=None, head="no device model in the lab",
         opt="The lowest energy and latency for one model family, by fixing it in silicon.",
         place=("The lab has no model of a device fixed to one model: its cost model takes the model's weights and KV as inputs, and no result here prices a fixed model's lifetime. "
-               f'The nearest evidence is on model change: INV-16 shrank the KV per token down to 1/16 of dense and the corrected result at one cell is that the speed-first design stays dearer ({blob(M20)}, correction table), '
+               f'The nearest evidence is on model change: with the KV per token shrunk to 1/16 of dense at one cell the speed-first design stays dearer ({blob(M20)}, KV ladder), '
                f'which says how much a change of model family could move the answer, not what a fixed device costs. {JT}'),
         need=("It would need the model to stay in use for the life of the part, and an answer to how often agent workloads change the model family; no result here measures either. " + JT),
         no="Everything about the class: a fixed-function device model, its tool-wait power, its life against model releases, and its cost per task.",
@@ -343,9 +343,9 @@ def classes():
     cl.append(dict(
         n=4, name="HBM capacity-first", status="R4", head="modelled; the reference",
         opt="Cost per task: weights and KV in HBM, many sessions per chip, the GPU as the baseline.",
-        place=(f'In the lab\'s map the four-stack capacity-first design is the cheaper one in all {n(s20["cost_capacity_wins"])} of {n(s20["cells"])} 70B cells and all {n(s20_8["cost_capacity_wins"])} 8B cells re-run, by {times(s20["cost_ratio_min"], 1)} to {times(s20["cost_ratio_max"], 0)} (INV-20, {tag("R4")}). '
+        place=(f'In the lab\'s map the four-stack capacity-first design is the cheaper one in all {n(s20["cost_capacity_wins"])} of {n(s20["cells"])} 70B cells and all {n(s20_8["cost_capacity_wins"])} 8B cells run, by {times(s20["cost_ratio_min"], 1)} to {times(s20["cost_ratio_max"], 0)} (INV-20, {tag("R4")}). '
                f'On the measured trace it costs {usd(p["usd_capacity"])} a task with {n(p["in_progress_capacity"], 0)} sessions in progress. Against an H100 and a B200 it was {usd(row08("hbm-4")["usd_per_task"], 3, M8)} against {usd(row08("h100")["usd_per_task"], 3, M8)} and {usd(row08("b200")["usd_per_task"], 3, M8)} '
-               f'under INV-08\'s older probe; on the dense `agent` preset the corrected probe gives the four-stack chip {quote(MD19, "$0.0554")} and the B200 {quote(MD19, "$0.0613")} a task, within seed noise (INV-19). The lead does not hold for short interactive turns of a 70B model, where capacity-first cannot meet a 2 s first token and speed-first costs {entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} (INV-24, {tag("R4")}).'),
+               f'as single-seed estimates (INV-08); on the dense `agent` preset the bracketed probe gives the four-stack chip {quote(MD19, "$0.0554")} and the B200 {quote(MD19, "$0.0613")} a task, within seed noise (INV-19). The lead does not hold for short interactive turns of a 70B model, where capacity-first cannot meet a 2 s first token and speed-first costs {entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} (INV-24, {tag("R4")}).'),
         need=(f'The cost lead rests on an assumed price rule and reverses when DRAM cost doubles ({quote(MD8, "it reverses when DRAM cost doubles")}, INV-08); to hold it, a design needs the most sessions per chip that meet the latency target, '
               f'which is set by HBM capacity for KV. {JT}'),
         no="Real HBM prices and supply; a GPU baseline measured at agent scale (the lab has one small GPU, an L4, for mechanisms only, INV-04b); the price per hour is a rule, not a quote.",
@@ -417,7 +417,7 @@ def method_drawer():
     return (f'<details class="drawer" id="method-approaches"><summary>How the classes were placed, and what the page does not claim</summary>'
             f'<p><b>Classes, not companies.</b> A class is a design bet (where the weights and the KV live, and what the chip is built to be fast at). The lab models a device family, not any real part: its numbers describe the bet under the lab\'s assumptions, and no real product is placed.</p>'
             f'<p><b>Two sets of markers.</b> Solid markers come from INV-20 ({blob(M20)}): both designs scored with INV-19\'s bracketing capacity probe, two seeds, task latency at light load. '
-            f'Hollow markers come from INV-08 ({blob(M8)}): one seed, the older probe, which INV-19 found overstated the cost of some designs, and task latency at the probe\'s load. '
+            f'Hollow markers come from INV-08 ({blob(M8)}): one seed, a coarser capacity probe that can overstate the cost of some designs (INV-19), and task latency at the probe\'s load. '
             f'Compare markers within one set; the arrows join the two readings of the same design. {tag("R4")}</p>'
             f'<p><b>Judgement.</b> A line marked judgement is the page\'s reading of the lab\'s numbers, not a result. The lab\'s cost rests on an assumed price per hour for every device ({quote(MD8, "an assumption, no source")}), '
             f'the workload is one author\'s coding agent plus assumed traces, and nothing here was measured on a chip or at agent scale on a GPU ({tag("R4")}).</p>'
@@ -432,7 +432,7 @@ def body():
                f'<span class="fcount" id="ap-count">6 of 6 classes shown</span></div>'
                f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="Map of the field, scrolls sideways on a narrow screen">{map_svg()}</div>'
                f'<ol class="apleg" id="ap-leg">{map_legend()}</ol>'
-               f'<p class="legend xleg"><span><span class="sw mks"></span> solid: INV-20, measured capacity, light-load latency</span><span><span class="sw mkh"></span> hollow: INV-08, older capacity probe, latency at the probe load</span><span><span class="sw arr"></span> the same design, re-measured</span></p>'
+               f'<p class="legend xleg"><span><span class="sw mks"></span> solid: INV-20, measured capacity, light-load latency</span><span><span class="sw mkh"></span> hollow: INV-08, single seed, coarser capacity probe, latency at the probe load</span><span><span class="sw arr"></span> the same design, re-measured</span></p>'
                f'<p class="src">{tag("R4")} cost per successful task and task latency p50 from {blob(M20)} and {blob(M8)}; the measured trace, Llama-3-70B. Nothing was measured on a chip.</p></figure>')
     fig_tl, rows = tl_figure()
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/#architect">Design decisions</a> 3, 4, 6, 8, 12</p>'

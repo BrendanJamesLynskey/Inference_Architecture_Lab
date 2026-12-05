@@ -2,7 +2,7 @@
 
 Rung R1-GPU: measured on a real GPU, serving a real model with vLLM, under a synthetic agent workload. One repeat per point, so no spread is available for any figure below. Raw data and the regenerated analysis: [`results/gpu_power/colab_l4_2026-12-04/`](../gpu_power/colab_l4_2026-12-04/) (`gpu_power_results.zip`, `analysis/inv04_gpu_energy.md` and `.json`, four charts, `diagnosis.json`). Predictions committed before the run: [`inv06_gpu_predictions.json`](inv06_gpu_predictions.json).
 
-Status of two of the seven configurations: **`spec_ngram` and `structured` are marked "harness artefact suspected; re-run pending".** Their rows stay in every table. The diagnosis below says which part of each is a harness effect, which part is real, and which part is not yet known.
+Status of two of the seven configurations: **`spec_ngram` and `structured` are marked "harness artefact suspected; repeat pending".** Their rows stay in every table. The diagnosis below says which part of each is a harness effect, which part is real, and which part is not yet known.
 
 ## Method
 
@@ -33,10 +33,10 @@ Predicted: the simulator on the datasheet L4 preset (Disaggregated_Inference_Sim
 | fp8 KV cache | 8 | -3.4% | -7.8% | agrees | 0% | like for like |
 | chunked prefill | 2 | +0.8% | +2.6% | agrees | 0% | like for like |
 | chunked prefill | 8 | -0.7% | -4.7% | agrees | 0% | like for like |
-| n-gram speculation | 2 | +6.6% | -33.1% | **differs** | 0% | like for like; harness artefact suspected, re-run pending |
-| n-gram speculation | 8 | +10.1% | -25.1% | **differs** | 0% | like for like; harness artefact suspected, re-run pending |
-| structured output | 2 | 0.0% | -25.4% | not compared (predicted 0) | -49.5% | workload changed; harness artefact suspected, re-run pending |
-| structured output | 8 | 0.0% | -25.1% | not compared (predicted 0) | -55.1% | workload changed; harness artefact suspected, re-run pending |
+| n-gram speculation | 2 | +6.6% | -33.1% | **differs** | 0% | like for like; harness artefact suspected, repeat pending |
+| n-gram speculation | 8 | +10.1% | -25.1% | **differs** | 0% | like for like; harness artefact suspected, repeat pending |
+| structured output | 2 | 0.0% | -25.4% | not compared (predicted 0) | -49.5% | workload changed; harness artefact suspected, repeat pending |
+| structured output | 8 | 0.0% | -25.1% | not compared (predicted 0) | -55.1% | workload changed; harness artefact suspected, repeat pending |
 | all five | 2 | -16.4% | -56.7% | agrees | -41.6% | workload changed (contains structured) |
 | all five | 8 | -24.7% | -59.1% | agrees | -48.1% | workload changed (contains structured) |
 
@@ -100,7 +100,7 @@ The five non-structured configurations produce exactly the same number of output
 
 1. **Prefix caching cut the energy of a task by 15% at concurrency 2 and 36% at concurrency 8, with the same output.** Cache hit rate 84% to 85% (vLLM's prefix-cache counters), output tokens per task identical to the baseline, J/task from the energy counter, the simulator's prediction (-18.5% and -26.9%) within 3.4 and 9.0 percentage points. Caveats: one repeat; a 1B model on a small GPU; sessions are synthetic and share a 2,887-token system prompt by construction, which is what a prefix cache needs; 6 sessions at concurrency 2.
 2. **Between 45% and 73% of the energy of a task was idle power.** The L4 idles at 28.8 to 32.9 W with the model loaded (40% to 46% of its 72 W limit, measured over 60 s with no request); the energy of the window minus the active energy (idle power times the window, `analyse.py` method) is 45% of J per token for the baseline at concurrency 8, 51% at concurrency 2 and 65% to 73% for all five levers on, with tool waits capped at 5 s. Caveats: idle power was measured with no request in flight, not between the steps of a busy session; the wait cap shortens the real tool waits (median 1.1 s, long tail); one repeat; the L4 is an inference part with a low idle, so a larger part would idle at a larger absolute value.
-3. **Two of the seven configurations cannot be quoted yet.** Structured output asked for half the output tokens, so its -25% J/task is a different task, and per token it cost 37% to 57% more energy; n-gram speculation cut J/task by 25% to 33% on prompts that repeat more than typical code. Both stay in the tables, marked "harness artefact suspected; re-run pending". Caveats: one repeat; the structured output was not checked for validity; the Llama tokenizer was not available for the repeat measurement, so the Qwen2.5 one stands in.
+3. **Two of the seven configurations cannot be quoted yet.** Structured output asked for half the output tokens, so its -25% J/task is a different task, and per token it cost 37% to 57% more energy; n-gram speculation cut J/task by 25% to 33% on prompts that repeat more than typical code. Both stay in the tables, marked "harness artefact suspected; repeat pending". Caveats: one repeat; the structured output was not checked for validity; the Llama tokenizer was not available for the repeat measurement, so the Qwen2.5 one stands in.
 
 ## What the idle power means for decision 6 (power through tool waits)
 

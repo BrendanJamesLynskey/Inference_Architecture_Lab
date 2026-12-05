@@ -51,7 +51,7 @@ def finding(o):
               f'the 90% latency target binds first. No cell and no seed of either column favours the speed-first design in either model.')
     method = (f'Speed-first run with the per-stage pipeline of INV-18 and bracketed with INV-19\'s probe (a measured run on each side of the largest session count that meets the 90% target; '
               f'ceiling {n(o["meta"]["stage_n_max"])} sessions); capacity-first is INV-20\'s bracket of the same cell and seed. {n(o["n_stage_brackets"])} brackets for Llama-3-70B; seeds 1 and 2.')
-    caveat = (f'{n(o["n_stage_open"])} of the {n(o["n_stage_brackets"])} per-stage brackets met the target at the ceiling, so their ratios are upper bounds. The map\'s other four shape columns were not re-run with the per-stage model, '
+    caveat = (f'{n(o["n_stage_open"])} of the {n(o["n_stage_brackets"])} per-stage brackets met the target at the ceiling, so their ratios are upper bounds. The map\'s other four shape columns are not run with the per-stage model, '
               f'so the map itself still draws the instance model.')
     return (f'<div class="finding"><h3>{escape(head)}</h3><p>{detail}</p>'
             f'<p class="src"><b>Method.</b> {tag("R4")} {method}</p><p class="caveat"><b>Caveat.</b> {caveat}</p></div>')

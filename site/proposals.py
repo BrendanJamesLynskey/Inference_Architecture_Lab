@@ -421,8 +421,8 @@ def card3():
     risks = [f'Heat: the 4-channel chip is at 98 W/cm2 at its 342 W limit on 350 mm2, above the shipped 50 to 90 W/cm2, with 62 W per device at the simulated load: a cold plate, or a vapour chamber if the limit is not held ({FIRST}, {rq(24)}).',
              f'Assembly: memory-on-package yield and handling of known-good memory is a partner question; no public per-unit substrate price was found ({FIRST}, {rq(25)}).',
              'Routing at 8,533 MT/s over 17 to 23 layers is the board\'s first test: the layer count is a first-order model, not a stack-up tool.']
-    nxt = ['Next: re-run INV-26 as the 4-channel chip (R4), so the cost is simulated, not scaled.',
-           (f'The GB10 check is done: re-run it with 70B in FP8 and with a prefill-only timing ({R1G}); then a lookup run on a model at the chip\'s size ({R1G}).' if gb10 else f'The GB10 measurement (running); then a lookup run on a model at the chip\'s size ({R1G}).')]
+    nxt = ['Next: simulate the 4-channel chip directly (R4), so the cost is simulated, not scaled.',
+           (f'The GB10 check is done; next, repeat it with 70B in FP8 and with a prefill-only timing ({R1G}); then a lookup run on a model at the chip\'s size ({R1G}).' if gb10 else f'The GB10 measurement (running); then a lookup run on a model at the chip\'s size ({R1G}).')]
     return dict(n=3, id="p-lpddr", title="A small-model appliance on LPDDR, without HBM", opt=opt, why=why, key=key, bullets=bullets,
                 diag=diagram3(), short=('A package of eight LPDDR5X parts around one chip, serving 8B-class sub-agents and tool-calling models. It is the proposal that needs no HBM, '
                                         'and the lab says plainly that it costs more than the best GPU at that size: it is for a buyer who cannot get HBM, or who wants no interposer.'),
@@ -505,7 +505,7 @@ def table(cards):
          "A service with people waiting and agents running together", tag("R4") + " " + JT, "Pools sized for a mix that moves; the fleet is not simulated", "Simulate a routed two-pool fleet"),
         ("3. LPDDR appliance", "Buildability and cost per task of small models without HBM",
          f'Best no-HBM design costs {entrant.fx(min([c["no_hbm_over_gpu"] for c in J(J26)["verdict"]["cells"] if c["size"] == "8b" and c["no_hbm_over_gpu"]]), 1, J26)} to {entrant.fx(max([c["no_hbm_over_gpu"] for c in J(J26)["verdict"]["cells"] if c["size"] == "8b" and c["no_hbm_over_gpu"]]), 1, J26)} the best GPU at 8B (INV-26)',
-         "Sub-agents and small tool-calling models, where no one waits on first-token speed", tag("R4") + " " + JT, "Bandwidth binds; 8 channels do not build on one die", "Re-run INV-26 as the 4-channel chip; the GB10 measurement"),
+         "Sub-agents and small tool-calling models, where no one waits on first-token speed", tag("R4") + " " + JT, "Bandwidth binds; 8 channels do not build on one die", "Simulate the 4-channel chip; the GB10 measurement"),
         ("4. Prefix-reuse cluster", "Cost and energy per task, through reused prefixes",
          "Energy per task 15% to 36% lower with prefix caching on an L4 (INV-04)",
          "Repeated long prefixes and many turns per session", R1G + " " + tag("R4"), "A harness that rewrites context drops the hit rate", "Simulate cache-aware routing over several replicas"),

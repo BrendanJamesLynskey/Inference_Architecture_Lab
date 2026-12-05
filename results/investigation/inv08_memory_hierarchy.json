@@ -37,7 +37,7 @@
    },
    {
     "name": "price per device-hour",
-    "value": "$0.1293 per relative-cost unit, set so an H100 (814 mm2, 80 GB HBM3) is $3.00; H100 $3 and B200 $5 as in the earlier sweeps",
+    "value": "$0.1293 per relative-cost unit, set so an H100 (814 mm2, 80 GB HBM3) is $3.00; H100 $3 and B200 $5, as in the lab's other sweeps",
     "label": "assumption (a stated rule, not a quote)"
    },
    {

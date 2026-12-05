@@ -66,7 +66,7 @@
 
 <section id="screen-method"><div class="wrap">
   <h2>The screen (INV-06)</h2>
-  <p class="lead">A one-at-a-time and stacked sweep of every lever through the system simulator, then each lever re-run with one uncertain input moved at a time. It ranks levers and says where each is robust; it is not a factorial design.</p>
+  <p class="lead">A one-at-a-time and stacked sweep of every lever through the system simulator, then each lever repeated with one uncertain input moved at a time. It ranks levers and says where each is robust; it is not a factorial design.</p>
   <ul>
     <li><b>Cells.</b> Twelve: Llama-3-8B and Llama-3-70B on an H100, a B200 and the illustrative SRAM chip design (simulated, not a product), each under the assumed agent trace (INV-01's realistic preset) and the measured one (INV-03). Two colocated instances, or one prefill and one decode instance, at 0.1 sessions per second.</li>
     <li><b>Gain and marginal gain.</b> A gain is the change from the baseline of the same scenario (paged KV, KV freed at every tool wait, no cache), positive better, shown as the median [lowest, highest] over the cells. The marginal gain is one minus the stack's cost with the lever over its cost without it, per cell, so a saving that another lever already removes is not counted twice.</li>

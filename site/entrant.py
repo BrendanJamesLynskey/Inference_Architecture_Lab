@@ -103,7 +103,7 @@ def exception_html():
             f'{fx(f["ratios"]["mix-int80"])} at 80% interactive sessions, {fx(f["ratios"]["mix-today"])} at today\'s session ratio and {fx(f["ratios"]["mix-unatt80"])} at 80% unattended, '
             f'while the KV held by waiting sessions rises from {nm(kv[0])} to {nm(kv[2])} GB per 100 sessions in flight.</p>'
             f'<p class="src"><b>Method.</b> {tag("R4")} INV-24, {blob(J24)}: INV-20\'s two designs and INV-19\'s bracketing probe on a timed interactive preset (TraceLab, INV-23), 70B two seeds, 8B one seed; '
-            f'the usage mixes are one seed each. The 10 s first-call target is an assumption; the steady-arrival check re-runs the five short bursts at a constant arrival rate.</p>'
+            f'the usage mixes are one seed each. The 10 s first-call target is an assumption; the steady-arrival check repeats the five short bursts at a constant arrival rate.</p>'
             f'<p class="caveat"><b>Caveat.</b> One corpus of 52 users; the first-token target, the 90% per-call test and the {calc("131,072", J24)}-token cap are assumptions or protocol choices; nothing is measured on a chip.</p></div>')
 
 
@@ -484,7 +484,7 @@ def limits_svg():
 def limits_figure():
     return ('<figure class="fig"><figcaption><b>The limit that binds first, and the others whose doubling also regains the target</b></figcaption>'
             f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="First limit and other limits per cell, scrolls sideways on a narrow screen">{limits_svg()}</div>'
-            f'<p class="src"><b>Method.</b> {tag("R4")} INV-25: at the first burst that misses the target, one resource is doubled (HBM capacity, HBM bandwidth, compute) in a re-run; the doubling that gives the largest gain names the first limit, and any other doubling that also regains 90% is listed. '
+            f'<p class="src"><b>Method.</b> {tag("R4")} INV-25: at the first burst that misses the target, one resource is doubled (HBM capacity, HBM bandwidth, compute) in a repeat of the run; the doubling that gives the largest gain names the first limit, and any other doubling that also regains 90% is listed. '
             'Twelve cells; Mixtral-8x7B was not tested.</p></figure>')
 
 

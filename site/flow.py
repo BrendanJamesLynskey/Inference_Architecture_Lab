@@ -579,6 +579,46 @@ def flow(body, path):
     return plain_labels(body)
 
 
+# ---- 7. no account of the study's own history -----------------------------------------------------------------------
+# Public pages state current findings and limits only; what an earlier result said lives in git, the results files and
+# the decision log (/decisions, inside closed drawers). Text outside closed drawers may not narrate the study's history,
+# and neither may a drawer on any other page.
+HISTORY = re.compile(r"\bcorrected\b|\bcorrections?\b|\bearlier (?:version|probe|figures?|runs?|results?|sweeps?|reading|estimate|capacity)\b|\bsupersed\w*|\bpreviously\b|\bno longer\b"
+                     r"|\bwas wrong\b|\bre-?runs?\b|\bre-?ran\b|\bINV-\d+[a-z]? had\b|\bnow (?:says|shows)\b|\b(?:old|older) (?:probe|version|capacity)\b|\bwas replaced\b|\bhad been\b"
+                     r"|\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* 20\d\d\W{0,3}\w{0,12}\W{0,3}correct", re.I)
+HISTORY_OK = re.compile(r"[\w/.\-]+\.(?:json|md|py|csv|txt|yaml|yml|ipynb)\b|error-corrected|corrected for idle power|bit-corrected|ECC-corrected|single-error-correct\w*", re.I)
+
+
+def strip_drawers(fragment):
+    while True:
+        m = re.search(r"<details\b", fragment)
+        if not m:
+            return fragment
+        fragment = fragment[:m.start()] + " " + fragment[find_close(fragment, m.start()):]
+
+
+def plain_text(fragment):
+    fragment = re.sub(r"(?is)<(script|style|svg)\b.*?</\1>", " ", fragment)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", fragment)))
+
+
+def history_hits(page, path):
+    """(where, phrase, context) for every history phrase outside closed drawers and, except on /decisions, inside them."""
+    main = main_of(page)
+    outs = [("visible", plain_text(strip_drawers(main)))]
+    if path not in ("decisions.html", "instrument.html"):     # the log and the engine's build record keep dated entries in drawers
+        outs.append(("drawer", plain_text(main)))
+    hits, seen = [], set()
+    for where, t in outs:
+        t = HISTORY_OK.sub(" ", t)
+        for m in HISTORY.finditer(t):
+            ctx = t[max(0, m.start() - 40):m.end() + 40]
+            if ctx not in seen:
+                seen.add(ctx)
+                hits.append((where, m.group(0), ctx))
+    return hits
+
+
 def check(page, path):
     """Rules 1 to 4 for one built page; returns error strings."""
     errs = []
@@ -590,6 +630,8 @@ def check(page, path):
     for p in re.findall(r"<p(?:\s[^>]*)?>((?:(?!</p>).)*)</p>", main_of(page), re.S):
         if wc(p) > PARA_MAX + 15 and "<table" not in p:
             errs.append(f"a paragraph of {wc(p)} words (limit {PARA_MAX}): {html.unescape(re.sub('<[^>]+>', '', p))[:60]!r} (rule 3)")
+    for where, ph, ctx in history_hits(page, path):
+        errs.append(f"study history ({where}): {ph!r} in ...{ctx}... (rule 7)")
     if re.search(r">\s*Screen\s*<|The screen:", page):
         errs.append("the label 'Screen' is back (rule 4)")
     return errs
