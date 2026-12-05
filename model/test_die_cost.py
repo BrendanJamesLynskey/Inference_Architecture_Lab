@@ -38,7 +38,7 @@ def test_yield_limits():
 
 def test_negative_binomial_tends_to_poisson():
     x = 0.4
-    assert dc.die_yield(100.0, x, 1e4) == pytest.approx(math.exp(-x), rel=1e-3)
+    assert dc.die_yield_nb(100.0, x, 1e5) == pytest.approx(math.exp(-x), rel=1e-3)
 
 
 def test_cost_per_good_die_scales_with_wafer_cost():

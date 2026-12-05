@@ -1,0 +1,1293 @@
+{
+ "cells": [
+  {
+   "design": "hbm-4",
+   "id": "70B agent",
+   "model": "70B",
+   "seeds": [
+    {
+     "capital": 0.055161827173215425,
+     "energy": 0.001010553208579055
+    },
+    {
+     "capital": 0.055142870716697864,
+     "energy": 0.0009706698537570638
+    }
+   ],
+   "workload": "agent"
+  },
+  {
+   "design": "hbm-4",
+   "id": "70B agent-measured",
+   "model": "70B",
+   "seeds": [
+    {
+     "capital": 0.07168008789728138,
+     "energy": 0.000922314777481383
+    },
+    {
+     "capital": 0.07160474991801082,
+     "energy": 0.0009210723593444187
+    }
+   ],
+   "workload": "agent-measured"
+  },
+  {
+   "design": "hbm-4",
+   "id": "70B agent-public",
+   "model": "70B",
+   "seeds": [
+    {
+     "capital": 0.01269716311365036,
+     "energy": 0.0002329303527996039
+    },
+    {
+     "capital": 0.01204005553410277,
+     "energy": 0.00022002942755143507
+    }
+   ],
+   "workload": "agent-public"
+  },
+  {
+   "design": "hbm-4",
+   "id": "8B interactive hbm-4",
+   "model": "8B",
+   "seeds": [
+    {
+     "capital": 0.007699012739206914,
+     "energy": 0.00012214915807518947
+    }
+   ],
+   "workload": "interactive"
+  },
+  {
+   "design": "lp8",
+   "id": "8B interactive lp8",
+   "model": "8B",
+   "seeds": [
+    {
+     "capital": 0.02076130247014688,
+     "energy": 0.00014751239877445964
+    }
+   ],
+   "workload": "interactive"
+  },
+  {
+   "design": "hbm-4",
+   "id": "8B public hbm-4",
+   "model": "8B",
+   "seeds": [
+    {
+     "capital": 0.001902268400227258,
+     "energy": 3.946983470071479e-05
+    }
+   ],
+   "workload": "public"
+  },
+  {
+   "design": "lp8",
+   "id": "8B public lp8",
+   "model": "8B",
+   "seeds": [
+    {
+     "capital": 0.0035558473796632995,
+     "energy": 3.153092488362743e-05
+    }
+   ],
+   "workload": "public"
+  }
+ ],
+ "meta": {
+  "anchor_usd_per_hour_h100": 3.0,
+  "reticle_mm2": 858.0,
+  "rung": "R4 (system-level simulation priced with a die-cost model; nothing measured on hardware)",
+  "sim_price_per_hour": {
+   "hbm-4": 2.132701421800948,
+   "lp8": 1.66
+  },
+  "sources": {
+   "ATECH": "AnandTech, 'Better Yield on 5nm than 7nm: TSMC Update on Defect Rates for N5' (25 Aug 2020): N5 at 0.10 to 0.11 defects per cm2, expected below 0.10",
+   "CSET": "CSET (Georgetown), 'AI Chips: What They Are and Why They Matter' (2020): modelled TSMC 300 mm wafer price, 7 nm $9,346 and 5 nm $16,988 (model estimates, not price lists)",
+   "H&P": "Hennessy and Patterson, Computer Architecture: A Quantitative Approach, 6th ed., section 1.6 (dies per wafer, die yield)",
+   "HBMP": "HBM3E $300 to $400 per 36 GB module long-term, about $2,100 spot (INV-27, source S14)",
+   "TRENDFORCE": "TrendForce (28 Apr 2026): CoWoS wafer average selling price near $10,000 (as used in INV-27)"
+  }
+ },
+ "prices": [
+  {
+   "area_mm2": 875.0,
+   "design": "hbm-4",
+   "feasible": false,
+   "node": "12",
+   "size_7nm_mm2": 350.0
+  },
+  {
+   "area_mm2": 1750.0,
+   "design": "hbm-4",
+   "feasible": false,
+   "node": "12",
+   "size_7nm_mm2": 700.0
+  },
+  {
+   "area_mm2": 350.0,
+   "board_usd": 400.0,
+   "chip_usd": 1745.0280510879138,
+   "chip_usd_high": 7182.609006884323,
+   "chip_usd_low": 1255.3863330571708,
+   "design": "hbm-4",
+   "die_usd": 74.93212366784323,
+   "die_yield": 0.7498394901408861,
+   "dies_per_wafer": 166.33721537906067,
+   "feasible": true,
+   "memory_usd": 1065.6,
+   "node": "7",
+   "package_usd": 200.0,
+   "price_per_hour": 2.5134871364447133,
+   "price_per_hour_high": 0.0,
+   "price_per_hour_low": 2.7367438909381785,
+   "rule_price_per_hour": 2.132701421800948,
+   "sim_price_per_hour": 2.132701421800948,
+   "size_7nm_mm2": 350.0,
+   "test_usd": 4.495927420070593
+  },
+  {
+   "area_mm2": 700.0,
+   "board_usd": 400.0,
+   "chip_usd": 1888.4816136380887,
+   "chip_usd_high": 7433.307363374594,
+   "chip_usd_low": 1346.901624408019,
+   "design": "hbm-4",
+   "die_usd": 210.26567324347997,
+   "die_yield": 0.5864619579016949,
+   "dies_per_wafer": 75.79098523994551,
+   "feasible": true,
+   "memory_usd": 1065.6,
+   "node": "7",
+   "package_usd": 200.0,
+   "price_per_hour": 2.7201134333241477,
+   "price_per_hour_high": 0.0,
+   "price_per_hour_low": 2.9362473489071252,
+   "rule_price_per_hour": 2.5850926324859973,
+   "sim_price_per_hour": 2.132701421800948,
+   "size_7nm_mm2": 700.0,
+   "test_usd": 12.615940394608797
+  },
+  {
+   "area_mm2": 244.99999999999997,
+   "board_usd": 400.0,
+   "chip_usd": 1760.153771375823,
+   "chip_usd_high": 7225.039200084142,
+   "chip_usd_low": 1259.284911860723,
+   "design": "hbm-4",
+   "die_usd": 89.20167110926701,
+   "die_yield": 0.774365037588293,
+   "dies_per_wafer": 245.93680419054877,
+   "feasible": true,
+   "memory_usd": 1065.6,
+   "node": "5",
+   "package_usd": 200.0,
+   "price_per_hour": 2.535273779558799,
+   "price_per_hour_high": 0.0,
+   "price_per_hour_low": 2.745242797962266,
+   "rule_price_per_hour": 2.123653597587247,
+   "sim_price_per_hour": 2.132701421800948,
+   "size_7nm_mm2": 350.0,
+   "test_usd": 5.35210026655602
+  },
+  {
+   "area_mm2": 489.99999999999994,
+   "board_usd": 400.0,
+   "chip_usd": 1919.0293474476211,
+   "chip_usd_high": 7557.80715994372,
+   "chip_usd_low": 1347.5867319570125,
+   "design": "hbm-4",
+   "die_usd": 239.08429004492578,
+   "die_yield": 0.62246302502586,
+   "dies_per_wafer": 114.1504566746629,
+   "feasible": true,
+   "memory_usd": 1065.6,
+   "node": "5",
+   "package_usd": 200.0,
+   "price_per_hour": 2.764113491621164,
+   "price_per_hour_high": 0.0,
+   "price_per_hour_low": 2.9377408842834245,
+   "rule_price_per_hour": 2.5669969840585956,
+   "sim_price_per_hour": 2.132701421800948,
+   "size_7nm_mm2": 700.0,
+   "test_usd": 14.345057402695547
+  },
+  {
+   "area_mm2": 203.0,
+   "board_usd": 400.0,
+   "chip_usd": 1761.677259563665,
+   "chip_usd_high": 7260.682880287609,
+   "chip_usd_low": 1252.1861871786355,
+   "design": "hbm-4",
+   "die_usd": 90.63892411666532,
+   "die_yield": 0.8052282888012315,
+   "dies_per_wafer": 301.43169464325416,
+   "feasible": true,
+   "memory_usd": 1065.6,
+   "node": "3",
+   "package_usd": 200.0,
+   "price_per_hour": 2.5374681671849917,
+   "price_per_hour_high": 0.0,
+   "price_per_hour_low": 2.729767568628006,
+   "rule_price_per_hour": null,
+   "sim_price_per_hour": 2.132701421800948,
+   "size_7nm_mm2": 350.0,
+   "test_usd": 5.438335446999919
+  },
+  {
+   "area_mm2": 406.0,
+   "board_usd": 400.0,
+   "chip_usd": 1912.5252958107203,
+   "chip_usd_high": 7674.132017951639,
+   "chip_usd_low": 1325.90209881994,
+   "design": "hbm-4",
+   "die_usd": 232.94839227426448,
+   "die_yield": 0.6696623907251416,
+   "dies_per_wafer": 141.02855445321916,
+   "feasible": true,
+   "memory_usd": 1065.6,
+   "node": "3",
+   "package_usd": 200.0,
+   "price_per_hour": 2.7547452467302405,
+   "price_per_hour_high": 0.0,
+   "price_per_hour_low": 2.8904683549413224,
+   "rule_price_per_hour": null,
+   "sim_price_per_hour": 2.132701421800948,
+   "size_7nm_mm2": 700.0,
+   "test_usd": 13.976903536455868
+  },
+  {
+   "area_mm2": 969.0,
+   "design": "lp8",
+   "feasible": false,
+   "node": "12",
+   "size_7nm_mm2": 350.0
+  },
+  {
+   "area_mm2": 1844.0,
+   "design": "lp8",
+   "feasible": false,
+   "node": "12",
+   "size_7nm_mm2": 700.0
+  },
+  {
+   "area_mm2": 387.6,
+   "board_usd": 400.0,
+   "chip_usd": 1851.4280519345082,
+   "chip_usd_high": 3753.7927094887764,
+   "chip_usd_low": 1124.7549505149773,
+   "design": "lp8",
+   "die_usd": 86.25287918349832,
+   "die_yield": 0.7295824344094617,
+   "dies_per_wafer": 148.51756026956585,
+   "feasible": true,
+   "memory_usd": 1280.0,
+   "node": "7",
+   "package_usd": 80.0,
+   "price_per_hour": 2.6667425716675988,
+   "price_per_hour_high": 0.0,
+   "price_per_hour_low": 2.451967301673784,
+   "rule_price_per_hour": 1.664282636794485,
+   "sim_price_per_hour": 1.66,
+   "size_7nm_mm2": 350.0,
+   "test_usd": 5.1751727510098995
+  },
+  {
+   "area_mm2": 737.6,
+   "board_usd": 400.0,
+   "chip_usd": 2002.997715072598,
+   "chip_usd_high": 4023.5862537984303,
+   "chip_usd_low": 1220.1332237137685,
+   "design": "lp8",
+   "die_usd": 229.24312742697938,
+   "die_yield": 0.5718438579741731,
+   "dies_per_wafer": 71.2938373865096,
+   "feasible": true,
+   "memory_usd": 1280.0,
+   "node": "7",
+   "package_usd": 80.0,
+   "price_per_hour": 2.8850590613855362,
+   "price_per_hour_high": 0.0,
+   "price_per_hour_low": 2.6598920652558147,
+   "rule_price_per_hour": 2.116673847479535,
+   "sim_price_per_hour": 1.66,
+   "size_7nm_mm2": 700.0,
+   "test_usd": 13.754587645618763
+  },
+  {
+   "area_mm2": 271.32,
+   "board_usd": 400.0,
+   "chip_usd": 1868.2612494656967,
+   "chip_usd_high": 3802.863351505919,
+   "chip_usd_low": 1128.7062069277326,
+   "design": "lp8",
+   "die_usd": 102.13325421292139,
+   "die_yield": 0.7558241309704365,
+   "dies_per_wafer": 220.0666990205824,
+   "feasible": true,
+   "memory_usd": 1280.0,
+   "node": "5",
+   "package_usd": 80.0,
+   "price_per_hour": 2.6909886148377913,
+   "price_per_hour_high": 0.0,
+   "price_per_hour_low": 2.4605810459566335,
+   "rule_price_per_hour": 1.6542628177509693,
+   "sim_price_per_hour": 1.66,
+   "size_7nm_mm2": 350.0,
+   "test_usd": 6.127995252775283
+  },
+  {
+   "area_mm2": 516.3199999999999,
+   "board_usd": 400.0,
+   "chip_usd": 2035.0523508294502,
+   "chip_usd_high": 4159.96732812331,
+   "chip_usd_low": 1219.907494780652,
+   "design": "lp8",
+   "die_usd": 259.48334983910394,
+   "die_yield": 0.6085897972831139,
+   "dies_per_wafer": 107.57419109619265,
+   "feasible": true,
+   "memory_usd": 1280.0,
+   "node": "5",
+   "package_usd": 80.0,
+   "price_per_hour": 2.9312296169751955,
+   "price_per_hour_high": 0.0,
+   "price_per_hour_low": 2.6593999758786664,
+   "rule_price_per_hour": 2.0976062042223176,
+   "sim_price_per_hour": 1.66,
+   "size_7nm_mm2": 700.0,
+   "test_usd": 15.569000990346236
+  },
+  {
+   "area_mm2": 224.808,
+   "board_usd": 400.0,
+   "chip_usd": 1869.4760341068911,
+   "chip_usd_high": 3844.5834598027654,
+   "chip_usd_low": 1120.42510096684,
+   "design": "lp8",
+   "die_usd": 103.27927745933124,
+   "die_yield": 0.7890022692050106,
+   "dies_per_wafer": 269.97977906847404,
+   "feasible": true,
+   "memory_usd": 1280.0,
+   "node": "3",
+   "package_usd": 80.0,
+   "price_per_hour": 2.6927383549450004,
+   "price_per_hour_high": 0.0,
+   "price_per_hour_low": 2.4425282238476864,
+   "rule_price_per_hour": null,
+   "sim_price_per_hour": 1.66,
+   "size_7nm_mm2": 350.0,
+   "test_usd": 6.196756647559874
+  },
+  {
+   "area_mm2": 427.808,
+   "board_usd": 400.0,
+   "chip_usd": 2026.8775794314715,
+   "chip_usd_high": 4288.771905890493,
+   "chip_usd_low": 1196.14324463203,
+   "design": "lp8",
+   "die_usd": 251.77130135044473,
+   "die_yield": 0.6569621905330968,
+   "dies_per_wafer": 133.00748462584386,
+   "feasible": true,
+   "memory_usd": 1280.0,
+   "node": "3",
+   "package_usd": 80.0,
+   "price_per_hour": 2.9194549164256047,
+   "price_per_hour_high": 0.0,
+   "price_per_hour_low": 2.6075938786603,
+   "rule_price_per_hour": null,
+   "sim_price_per_hour": 1.66,
+   "size_7nm_mm2": 700.0,
+   "test_usd": 15.106278081026684
+  }
+ ],
+ "schema": "inv29_die_cost_v1",
+ "tasks": [
+  {
+   "cell": "70B agent",
+   "design": "hbm-4",
+   "energy_factor": 1.6,
+   "model": "70B",
+   "node": "12",
+   "sim_usd_per_task": 0.05614295276784836,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": null,
+    "low": 0.07257291145956551,
+    "mid": null
+   },
+   "workload": "agent"
+  },
+  {
+   "cell": "70B agent",
+   "design": "hbm-4",
+   "energy_factor": 1.6,
+   "model": "70B",
+   "node": "12",
+   "sim_usd_per_task": 0.05614295276784836,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": null,
+    "low": null,
+    "mid": null
+   },
+   "workload": "agent"
+  },
+  {
+   "cell": "70B agent",
+   "design": "hbm-4",
+   "energy_factor": 1.0,
+   "model": "70B",
+   "node": "7",
+   "sim_usd_per_task": 0.05614295276784836,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.0009904107911291975,
+    "low": 0.071763687024909,
+    "mid": 0.0659901949511286
+   },
+   "workload": "agent"
+  },
+  {
+   "cell": "70B agent",
+   "design": "hbm-4",
+   "energy_factor": 1.0,
+   "model": "70B",
+   "node": "7",
+   "sim_usd_per_task": 0.05614295276784836,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.0009904107911291975,
+    "low": 0.07692291111706373,
+    "mid": 0.07133361799905151
+   },
+   "workload": "agent"
+  },
+  {
+   "cell": "70B agent",
+   "design": "hbm-4",
+   "energy_factor": 0.85,
+   "model": "70B",
+   "node": "5",
+   "sim_usd_per_task": 0.05614295276784836,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.000940890251572738,
+    "low": 0.0718348810476317,
+    "mid": 0.06640501420173614
+   },
+   "workload": "agent"
+  },
+  {
+   "cell": "70B agent",
+   "design": "hbm-4",
+   "energy_factor": 0.85,
+   "model": "70B",
+   "node": "5",
+   "sim_usd_per_task": 0.05614295276784836,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.000940890251572738,
+    "low": 0.07681294390932689,
+    "mid": 0.0723228832985752
+   },
+   "workload": "agent"
+  },
+  {
+   "cell": "70B agent",
+   "design": "hbm-4",
+   "energy_factor": 0.72,
+   "model": "70B",
+   "node": "3",
+   "sim_usd_per_task": 0.05614295276784836,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.0008418491724598177,
+    "low": 0.07130590810435675,
+    "mid": 0.06633298331870466
+   },
+   "workload": "agent"
+  },
+  {
+   "cell": "70B agent",
+   "design": "hbm-4",
+   "energy_factor": 0.72,
+   "model": "70B",
+   "node": "3",
+   "sim_usd_per_task": 0.05614295276784836,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.0008418491724598177,
+    "low": 0.07546168246071712,
+    "mid": 0.07195183894648503
+   },
+   "workload": "agent"
+  },
+  {
+   "cell": "70B agent-measured",
+   "design": "hbm-4",
+   "energy_factor": 1.6,
+   "model": "70B",
+   "node": "12",
+   "sim_usd_per_task": 0.07256410237368631,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": null,
+    "low": 0.09368741816125133,
+    "mid": null
+   },
+   "workload": "agent-measured"
+  },
+  {
+   "cell": "70B agent-measured",
+   "design": "hbm-4",
+   "energy_factor": 1.6,
+   "model": "70B",
+   "node": "12",
+   "sim_usd_per_task": 0.07256410237368631,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": null,
+    "low": null,
+    "mid": null
+   },
+   "workload": "agent-measured"
+  },
+  {
+   "cell": "70B agent-measured",
+   "design": "hbm-4",
+   "energy_factor": 1.0,
+   "model": "70B",
+   "node": "7",
+   "sim_usd_per_task": 0.07256410237368631,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.0009216933590695983,
+    "low": 0.09285529606249113,
+    "mid": 0.08535558159004612
+   },
+   "workload": "agent-measured"
+  },
+  {
+   "cell": "70B agent-measured",
+   "design": "hbm-4",
+   "energy_factor": 1.0,
+   "model": "70B",
+   "node": "7",
+   "sim_usd_per_task": 0.07256410237368631,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.0009216933590695983,
+    "low": 0.0995570819700529,
+    "mid": 0.09229664024966121
+   },
+   "workload": "agent-measured"
+  },
+  {
+   "cell": "70B agent-measured",
+   "design": "hbm-4",
+   "energy_factor": 0.85,
+   "model": "70B",
+   "node": "5",
+   "sim_usd_per_task": 0.07256410237368631,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.0008756086911161188,
+    "low": 0.09300254014275525,
+    "mid": 0.08594919168009485
+   },
+   "workload": "agent-measured"
+  },
+  {
+   "cell": "70B agent-measured",
+   "design": "hbm-4",
+   "energy_factor": 0.85,
+   "model": "70B",
+   "node": "5",
+   "sim_usd_per_task": 0.07256410237368631,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.0008756086911161188,
+    "low": 0.09946899929726372,
+    "mid": 0.09363645070308638
+   },
+   "workload": "agent-measured"
+  },
+  {
+   "cell": "70B agent-measured",
+   "design": "hbm-4",
+   "energy_factor": 0.72,
+   "model": "70B",
+   "node": "3",
+   "sim_usd_per_task": 0.07256410237368631,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.0007834393552091585,
+    "low": 0.09236287100103718,
+    "mid": 0.0859030861344338
+   },
+   "workload": "agent-measured"
+  },
+  {
+   "cell": "70B agent-measured",
+   "design": "hbm-4",
+   "energy_factor": 0.72,
+   "model": "70B",
+   "node": "3",
+   "sim_usd_per_task": 0.07256410237368631,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.0007834393552091585,
+    "low": 0.09776118477470525,
+    "mid": 0.09320192939537914
+   },
+   "workload": "agent-measured"
+  },
+  {
+   "cell": "70B agent-public",
+   "design": "hbm-4",
+   "energy_factor": 1.6,
+   "model": "70B",
+   "node": "12",
+   "sim_usd_per_task": 0.012590633203330431,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": null,
+    "low": 0.016276545390699903,
+    "mid": null
+   },
+   "workload": "agent-public"
+  },
+  {
+   "cell": "70B agent-public",
+   "design": "hbm-4",
+   "energy_factor": 1.6,
+   "model": "70B",
+   "node": "12",
+   "sim_usd_per_task": 0.012590633203330431,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": null,
+    "low": null,
+    "mid": null
+   },
+   "workload": "agent-public"
+  },
+  {
+   "cell": "70B agent-public",
+   "design": "hbm-4",
+   "energy_factor": 1.0,
+   "model": "70B",
+   "node": "7",
+   "sim_usd_per_task": 0.012590633203330431,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.00022638801246057755,
+    "low": 0.016092543444444017,
+    "mid": 0.014798222010355444
+   },
+   "workload": "agent-public"
+  },
+  {
+   "cell": "70B agent-public",
+   "design": "hbm-4",
+   "energy_factor": 1.0,
+   "model": "70B",
+   "node": "7",
+   "sim_usd_per_task": 0.012590633203330431,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.00022638801246057755,
+    "low": 0.017249156163263297,
+    "mid": 0.015996129081542704
+   },
+   "workload": "agent-public"
+  },
+  {
+   "cell": "70B agent-public",
+   "design": "hbm-4",
+   "energy_factor": 0.85,
+   "model": "70B",
+   "node": "5",
+   "sim_usd_per_task": 0.012590633203330431,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.00021506861183754873,
+    "low": 0.01610785722965669,
+    "mid": 0.014890570874310824
+   },
+   "workload": "agent-public"
+  },
+  {
+   "cell": "70B agent-public",
+   "design": "hbm-4",
+   "energy_factor": 0.85,
+   "model": "70B",
+   "node": "5",
+   "sim_usd_per_task": 0.012590633203330431,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.00021506861183754873,
+    "low": 0.01722385660747748,
+    "mid": 0.01621725926468556
+   },
+   "workload": "agent-public"
+  },
+  {
+   "cell": "70B agent-public",
+   "design": "hbm-4",
+   "energy_factor": 0.72,
+   "model": "70B",
+   "node": "3",
+   "sim_usd_per_task": 0.012590633203330431,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.00019242981059149086,
+    "low": 0.015988709758410383,
+    "mid": 0.014873862247671628
+   },
+   "workload": "agent-public"
+  },
+  {
+   "cell": "70B agent-public",
+   "design": "hbm-4",
+   "energy_factor": 0.72,
+   "model": "70B",
+   "node": "3",
+   "sim_usd_per_task": 0.012590633203330431,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.00019242981059149086,
+    "low": 0.01692036565669352,
+    "mid": 0.01613351677313276
+   },
+   "workload": "agent-public"
+  },
+  {
+   "cell": "8B interactive hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 1.6,
+   "model": "8B",
+   "node": "12",
+   "sim_usd_per_task": 0.007821161897282108,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": null,
+    "low": 0.010105027532006594,
+    "mid": null
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 1.6,
+   "model": "8B",
+   "node": "12",
+   "sim_usd_per_task": 0.007821161897282108,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": null,
+    "low": null,
+    "mid": null
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 1.0,
+   "model": "8B",
+   "node": "7",
+   "sim_usd_per_task": 0.007821161897282108,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.00012214915807518938,
+    "low": 0.010001744053495238,
+    "mid": 0.00919579129358772
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 1.0,
+   "model": "8B",
+   "node": "7",
+   "sim_usd_per_task": 0.007821161897282108,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.00012214915807518938,
+    "low": 0.010721947851700483,
+    "mid": 0.009941708408692634
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 0.85,
+   "model": "8B",
+   "node": "5",
+   "sim_usd_per_task": 0.007821161897282108,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.00011604170017142997,
+    "low": 0.01001410257715615,
+    "mid": 0.009256118299093459
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 0.85,
+   "model": "8B",
+   "node": "5",
+   "sim_usd_per_task": 0.007821161897282108,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.00011604170017142997,
+    "low": 0.01070901711311029,
+    "mid": 0.010082225432700943
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 0.72,
+   "model": "8B",
+   "node": "3",
+   "sim_usd_per_task": 0.007821161897282108,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.00010382678436391096,
+    "low": 0.009942357894555314,
+    "mid": 0.009248160607341327
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 0.72,
+   "model": "8B",
+   "node": "3",
+   "sim_usd_per_task": 0.007821161897282108,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.00010382678436391096,
+    "low": 0.010522484764814545,
+    "mid": 0.010032526851137398
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive lp8",
+   "design": "lp8",
+   "energy_factor": 1.6,
+   "model": "8B",
+   "node": "12",
+   "sim_usd_per_task": 0.020908814868921335,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": null,
+    "low": 0.03104481290421611,
+    "mid": null
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive lp8",
+   "design": "lp8",
+   "energy_factor": 1.6,
+   "model": "8B",
+   "node": "12",
+   "sim_usd_per_task": 0.020908814868921335,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": null,
+    "low": null,
+    "mid": null
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive lp8",
+   "design": "lp8",
+   "energy_factor": 1.0,
+   "model": "8B",
+   "node": "7",
+   "sim_usd_per_task": 0.020908814868921335,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.00014751239877445964,
+    "low": 0.030813798421039103,
+    "mid": 0.03349995163998432
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive lp8",
+   "design": "lp8",
+   "energy_factor": 1.0,
+   "model": "8B",
+   "node": "7",
+   "sim_usd_per_task": 0.020908814868921335,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.00014751239877445964,
+    "low": 0.03341427366667785,
+    "mid": 0.036230394216643834
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive lp8",
+   "design": "lp8",
+   "energy_factor": 0.85,
+   "model": "8B",
+   "node": "5",
+   "sim_usd_per_task": 0.020908814868921335,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.0001401367788357367,
+    "low": 0.030899402013305304,
+    "mid": 0.0337810654042408
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive lp8",
+   "design": "lp8",
+   "energy_factor": 0.85,
+   "model": "8B",
+   "node": "5",
+   "sim_usd_per_task": 0.020908814868921335,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.0001401367788357367,
+    "low": 0.033385992339150045,
+    "mid": 0.03678571366394311
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive lp8",
+   "design": "lp8",
+   "energy_factor": 0.72,
+   "model": "8B",
+   "node": "3",
+   "sim_usd_per_task": 0.020908814868921335,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 0.00012538553895829067,
+    "low": 0.0306544422085468,
+    "mid": 0.033783772457225365
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B interactive lp8",
+   "design": "lp8",
+   "energy_factor": 0.72,
+   "model": "8B",
+   "node": "3",
+   "sim_usd_per_task": 0.020908814868921335,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 0.00012538553895829067,
+    "low": 0.03271888677902723,
+    "mid": 0.03661927312462927
+   },
+   "workload": "interactive"
+  },
+  {
+   "cell": "8B public hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 1.6,
+   "model": "8B",
+   "node": "12",
+   "sim_usd_per_task": 0.001941738234927972,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": null,
+    "low": 0.002511608235395846,
+    "mid": null
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 1.6,
+   "model": "8B",
+   "node": "12",
+   "sim_usd_per_task": 0.001941738234927972,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": null,
+    "low": null,
+    "mid": null
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 1.0,
+   "model": "8B",
+   "node": "7",
+   "sim_usd_per_task": 0.001941738234927972,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 3.94698347007148e-05,
+    "low": 0.0024805154353786077,
+    "mid": 0.0022813810113711504
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 1.0,
+   "model": "8B",
+   "node": "7",
+   "sim_usd_per_task": 0.001941738234927972,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 3.94698347007148e-05,
+    "low": 0.0026584630467746356,
+    "mid": 0.0024656818568583776
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 0.85,
+   "model": "8B",
+   "node": "5",
+   "sim_usd_per_task": 0.001941738234927972,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 3.749634296567908e-05,
+    "low": 0.0024821755816815685,
+    "mid": 0.0022948931873188524
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 0.85,
+   "model": "8B",
+   "node": "5",
+   "sim_usd_per_task": 0.001941738234927972,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 3.749634296567908e-05,
+    "low": 0.002653874734206978,
+    "mid": 0.0024990073443796855
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 0.72,
+   "model": "8B",
+   "node": "3",
+   "sim_usd_per_task": 0.001941738234927972,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 3.354935949560757e-05,
+    "low": 0.0024632413334215774,
+    "mid": 0.0022917193983732305
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public hbm-4",
+   "design": "hbm-4",
+   "energy_factor": 0.72,
+   "model": "8B",
+   "node": "3",
+   "sim_usd_per_task": 0.001941738234927972,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 3.354935949560757e-05,
+    "low": 0.0026065788041854648,
+    "mid": 0.0024855202362624672
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public lp8",
+   "design": "lp8",
+   "energy_factor": 1.6,
+   "model": "8B",
+   "node": "12",
+   "sim_usd_per_task": 0.003587378304546926,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": null,
+    "low": 0.005327159178180779,
+    "mid": null
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public lp8",
+   "design": "lp8",
+   "energy_factor": 1.6,
+   "model": "8B",
+   "node": "12",
+   "sim_usd_per_task": 0.003587378304546926,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": null,
+    "low": null,
+    "mid": null
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public lp8",
+   "design": "lp8",
+   "energy_factor": 1.0,
+   "model": "8B",
+   "node": "7",
+   "sim_usd_per_task": 0.003587378304546926,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 3.153092488362742e-05,
+    "low": 0.005283833036134722,
+    "mid": 0.005743898145185314
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public lp8",
+   "design": "lp8",
+   "energy_factor": 1.0,
+   "model": "8B",
+   "node": "7",
+   "sim_usd_per_task": 0.003587378304546926,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 3.153092488362742e-05,
+    "low": 0.005729223834779463,
+    "mid": 0.006211548818619542
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public lp8",
+   "design": "lp8",
+   "energy_factor": 0.85,
+   "model": "8B",
+   "node": "5",
+   "sim_usd_per_task": 0.003587378304546926,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 2.9954378639446055e-05,
+    "low": 0.005297554698629444,
+    "mid": 0.005791105391437069
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public lp8",
+   "design": "lp8",
+   "energy_factor": 0.85,
+   "model": "8B",
+   "node": "5",
+   "sim_usd_per_task": 0.003587378304546926,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 2.9954378639446055e-05,
+    "low": 0.00572344010284072,
+    "mid": 0.006305720052845485
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public lp8",
+   "design": "lp8",
+   "energy_factor": 0.72,
+   "model": "8B",
+   "node": "3",
+   "sim_usd_per_task": 0.003587378304546926,
+   "size_7nm_mm2": 350.0,
+   "usd_per_task": {
+    "high": 2.6801286151083297e-05,
+    "low": 0.00525478514815865,
+    "mid": 0.005790754448777685
+   },
+   "workload": "public"
+  },
+  {
+   "cell": "8B public lp8",
+   "design": "lp8",
+   "energy_factor": 0.72,
+   "model": "8B",
+   "node": "3",
+   "sim_usd_per_task": 0.003587378304546926,
+   "size_7nm_mm2": 700.0,
+   "usd_per_task": {
+    "high": 2.6801286151083297e-05,
+    "low": 0.005608368447036869,
+    "mid": 0.006276398720504839
+   },
+   "workload": "public"
+  }
+ ],
+ "verdict": {
+  "cost_3nm_over_7nm": {
+   "gmean": 1.0053891875320093,
+   "max": 1.006414396506807,
+   "min": 1.004531635421944
+  },
+  "energy_3nm_over_7nm": 0.72,
+  "hbm_chip_long_term_usd": 1745.0280510879138,
+  "hbm_chip_spot_usd": 7147.428051087913,
+  "hbm_spot_over_long_term": 4.095881465419394,
+  "held": true,
+  "memory_choice_repriced": {
+   "gmean": 3.0285307726481907,
+   "max": 3.642965631825946,
+   "min": 2.517728567282643
+  },
+  "memory_choice_simulated": {
+   "gmean": 2.222400459462782,
+   "max": 2.6733642831491893,
+   "min": 1.8475087115334052
+  },
+  "node_effect_corners": {
+   "gmean": 1.091817210363822,
+   "max": 1.1764705882352944,
+   "min": 1.006925609119609,
+   "n": 20
+  },
+  "node_effect_ratio": {
+   "gmean": 1.0101750909834644,
+   "max": 1.014516351297306,
+   "min": 1.0059228054763114,
+   "n": 10
+  },
+  "size_effect_ratio": {
+   "gmean": 1.084976771246737,
+   "max": 1.0894395732260485,
+   "min": 1.0807847722798654,
+   "n": 15
+  }
+ }
+}

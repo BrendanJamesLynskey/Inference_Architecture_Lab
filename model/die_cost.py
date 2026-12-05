@@ -34,10 +34,15 @@ def dies_per_wafer(area_mm2, wafer_mm=WAFER_MM):
 
 
 def die_yield(area_mm2, d0_per_cm2, n, wafer_yield=1.0):
-    """H&P 1.6 die yield: wafer yield / (1 + D0 A)^N with A in cm2. This is the negative binomial yield with N as the
-    clustering parameter: N near 3 is the clustered-defect value used for large dies, H&P's N of 10 to 14 belongs to
-    their defect densities."""
+    """H&P 1.6 die yield: wafer yield / (1 + D0 A)^N with A in cm2 (the book's form; N is its process-complexity factor,
+    7.5 to 9.5 at 28 nm and 10 to 14 at 16 nm in 2017)."""
     return wafer_yield / (1.0 + d0_per_cm2 * area_mm2 / 100.0) ** n
+
+
+def die_yield_nb(area_mm2, d0_per_cm2, alpha, wafer_yield=1.0):
+    """The standard negative binomial yield, wafer yield x (1 + D0 A / alpha)^-alpha; it tends to the Poisson model
+    exp(-D0 A) as alpha grows. alpha near 3 is the usual clustered-defect value for large dies. The chip cost uses this form."""
+    return wafer_yield * (1.0 + d0_per_cm2 * area_mm2 / 100.0 / alpha) ** (-alpha)
 
 
 def murphy_yield(area_mm2, d0_per_cm2):
@@ -46,12 +51,13 @@ def murphy_yield(area_mm2, d0_per_cm2):
     return 1.0 if x == 0 else ((1.0 - math.exp(-x)) / x) ** 2
 
 
-def good_dies(area_mm2, d0, n, wafer_yield=1.0):
-    return dies_per_wafer(area_mm2) * die_yield(area_mm2, d0, n, wafer_yield)
+def good_dies(area_mm2, d0, n, wafer_yield=1.0, form="hp"):
+    y = die_yield(area_mm2, d0, n, wafer_yield) if form == "hp" else die_yield_nb(area_mm2, d0, n, wafer_yield)
+    return dies_per_wafer(area_mm2) * y
 
 
-def cost_per_good_die(wafer_cost, area_mm2, d0, n, wafer_yield=1.0):
-    g = good_dies(area_mm2, d0, n, wafer_yield)
+def cost_per_good_die(wafer_cost, area_mm2, d0, n, wafer_yield=1.0, form="nb"):
+    g = good_dies(area_mm2, d0, n, wafer_yield, form)
     return math.inf if g <= 0 else wafer_cost / g
 
 
@@ -73,6 +79,8 @@ class Node:
 
 
 NODES = {
+    "12": Node("12 nm class", (3300, 3984, 4800), "public", "CSET (modelled price $3,984 for 16/12 nm), range assumed", (0.03, 0.05, 0.09),
+               "assumed; H&P gives 0.016 to 0.047 per cm2 for 16 nm in 2017", (2.2, 2.5, 2.9), (1.3, 1.6, 2.0), "assumed: a 12 nm die of the same logic is about 2.5x the 7 nm area"),
     "7": Node("7 nm class", (8000, 9346, 11000), "public", "CSET (modelled price $9,346), range assumed", (0.05, 0.08, 0.12),
               "assumed range around the mature-node figures in ATECH", (1.0, 1.0, 1.0), (1.0, 1.0, 1.0)),
     "5": Node("5 nm class", (15000, 16988, 20000), "public", "CSET (modelled price $16,988), range assumed", (0.06, 0.10, 0.15),
@@ -81,7 +89,7 @@ NODES = {
               (0.06, 0.10, 0.18), "assumed (no source read)", (0.48, 0.58, 0.68), (0.60, 0.72, 0.85), "assumed, from published density claims of about 1.3x to 1.6x per step, derated"),
 }
 
-CLUSTER_N = (2.0, 3.0, 5.0)        # negative-binomial clustering parameter, assumed; H&P's own N (10 to 14) is used only to reproduce their example
+CLUSTER_N = (2.0, 3.0, 5.0)        # negative-binomial clustering parameter alpha, assumed (a smaller alpha means more clustering and a higher yield)
 WAFER_YIELD = (0.95, 0.98, 1.0)    # assumed
 TEST_FRACTION = (0.03, 0.06, 0.10)  # wafer sort and final test, share of the good-die cost, assumed
 
@@ -130,14 +138,14 @@ def chip_cost(chip, i=MID, node=None, j=None):
         return {"feasible": False, "area_mm2": a, "total": math.inf}
     wafer = nd.wafer_usd[i]
     d0 = nd.d0[i]
-    n = CLUSTER_N[i]                # a larger N means a lower yield, so index 2 is the high-cost corner
+    n = CLUSTER_N[i]                # alpha of 5 gives the lowest yield, so index 2 is the high-cost corner
     wy = WAFER_YIELD[2 - i]
     die = cost_per_good_die(wafer, a, d0, n, wy)
     test = die * TEST_FRACTION[i]
     mem = MEM_USD_PER_GB[chip.memory][0][j] * chip.memory_gb
     pkg = PACKAGE_USD[chip.package][0][j]
     board = BOARD_USD[0][j]
-    return {"feasible": True, "area_mm2": a, "dies_per_wafer": dies_per_wafer(a), "die_yield": die_yield(a, d0, n, wy), "die": die,
+    return {"feasible": True, "area_mm2": a, "dies_per_wafer": dies_per_wafer(a), "die_yield": die_yield_nb(a, d0, n, wy), "die": die,
             "test": test, "memory": mem, "package": pkg, "board": board, "total": die + test + mem + pkg + board}
 
 
@@ -146,7 +154,7 @@ def h100_reference():
     return Chip("H100 anchor", 814.0 / NODES["5"].area_vs_7nm[MID], "hbm3e", 80.0, "cowos", 0.0, "5")   # 814 mm2 at 5 nm
 
 
-def price_per_hour(chip, usd_per_hour_anchor=3.00, i=MID, node=None):
+def price_per_hour(chip, usd_per_hour_anchor=3.00, i=MID, node=None):   # call with i= as a keyword
     """Price of a device-hour relative to the H100 anchor: anchor x chip cost / H100 cost, both at the same corner."""
     c = chip_cost(chip, i, node)["total"]
     return usd_per_hour_anchor * c / chip_cost(h100_reference(), i)["total"]
