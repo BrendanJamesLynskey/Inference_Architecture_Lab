@@ -1,0 +1,631 @@
+{
+ "designs": [
+  {
+   "chips_per_instance": 2,
+   "id": "b200",
+   "kind": "sim",
+   "kv_bytes_per_token": 327680.0,
+   "levels": {
+    "hbm": {
+     "bandwidth_tb_s": 8.0,
+     "capacity_gb": 180.0
+    }
+   },
+   "model": "Llama-3-70B",
+   "name": "Best GPU (B200)",
+   "note": "8 x B200 node, two chips per instance (INV-25)",
+   "peak_tflops": 2250.0,
+   "phases": {
+    "b_fit": 28,
+    "decode_1": {
+     "attainable_tflops": 8.417087613641275,
+     "batch": 1,
+     "binding": "memory bandwidth",
+     "bytes": 145557028864.0,
+     "flops": 191432228864,
+     "oi": 1.3151699396314493,
+     "time_s": 0.01137164288
+    },
+    "decode_fit": {
+     "attainable_tflops": 106.36962973559974,
+     "batch": 28,
+     "binding": "memory bandwidth",
+     "bytes": 322504228864.0,
+     "flops": 5360102408192,
+     "oi": 16.620254646187462,
+     "time_s": 0.02519564288
+    },
+    "prefill": {
+     "attainable_tflops": 1237.5,
+     "binding": "compute",
+     "bytes": 145854234624.0,
+     "flops": 173629031579648,
+     "oi": 1190.4284577492665,
+     "time_s": 0.07015314407258505,
+     "tokens": 907
+    },
+    "prefill_cold": {
+     "attainable_tflops": 1237.5,
+     "binding": "compute",
+     "bytes": 146228117504.0,
+     "flops": 392053204713472,
+     "oi": 2681.106830926327,
+     "time_s": 0.15840533523776645,
+     "tokens": 2048
+    },
+    "resume": {
+     "cheaper": "swap",
+     "kv_bytes": 6553600000.0,
+     "link": "PCIe Gen5 x16",
+     "recompute_s": 1.3350935665777777,
+     "swap_round_trip_s": 0.1024
+    }
+   },
+   "ridge_flop_per_byte": {
+    "hbm": 193.359375
+   },
+   "weights_gb": 139.003428864,
+   "weights_level": "hbm"
+  },
+  {
+   "chips_per_instance": 3,
+   "id": "cap",
+   "kind": "sim",
+   "kv_bytes_per_token": 327680.0,
+   "levels": {
+    "hbm": {
+     "bandwidth_tb_s": 4.8,
+     "capacity_gb": 96.0
+    }
+   },
+   "model": "Llama-3-70B",
+   "name": "Capacity-first (4 HBM3e stacks)",
+   "note": "INV-20's capacity-first chip, three chips per instance",
+   "peak_tflops": 1000.0,
+   "phases": {
+    "b_fit": 18,
+    "decode_1": {
+     "attainable_tflops": 5.0502525681847645,
+     "batch": 1,
+     "binding": "memory bandwidth",
+     "bytes": 145557028864.0,
+     "flops": 191432228864,
+     "oi": 1.3151699396314493,
+     "time_s": 0.012635158755555556
+    },
+    "decode_fit": {
+     "attainable_tflops": 51.4919518166683,
+     "batch": 18,
+     "binding": "memory bandwidth",
+     "bytes": 256968228864.0,
+     "flops": 3445780119552,
+     "oi": 13.40936245225737,
+     "time_s": 0.022306269866666666
+    },
+    "prefill": {
+     "attainable_tflops": 550.0000000000001,
+     "binding": "compute",
+     "bytes": 145854234624.0,
+     "flops": 173629031579648,
+     "oi": 1190.4284577492665,
+     "time_s": 0.10522971610887756,
+     "tokens": 907
+    },
+    "prefill_cold": {
+     "attainable_tflops": 550.0000000000001,
+     "binding": "compute",
+     "bytes": 146228117504.0,
+     "flops": 392053204713472,
+     "oi": 2681.106830926327,
+     "time_s": 0.23760800285664965,
+     "tokens": 2048
+    },
+    "resume": {
+     "cheaper": "swap",
+     "kv_bytes": 6553600000.0,
+     "link": "PCIe Gen5 x16",
+     "recompute_s": 2.0026403498666663,
+     "swap_round_trip_s": 0.06826666666666667
+    }
+   },
+   "ridge_flop_per_byte": {
+    "hbm": 143.22916666666669
+   },
+   "weights_gb": 139.003428864,
+   "weights_level": "hbm"
+  },
+  {
+   "chips_per_instance": 280,
+   "id": "speed",
+   "kind": "sim",
+   "kv_bytes_per_token": 327680.0,
+   "levels": {
+    "hbm": {
+     "bandwidth_tb_s": 1.2,
+     "capacity_gb": 24.0
+    },
+    "sram": {
+     "bandwidth_tb_s": 40.0,
+     "capacity_gb": 1.073741824
+    }
+   },
+   "model": "Llama-3-70B",
+   "name": "Speed-first (1 GiB SRAM + 1 HBM stack)",
+   "note": "INV-20's speed-first chip, 280 chips per instance (weights in SRAM, KV in HBM)",
+   "peak_tflops": 1000.0,
+   "phases": {
+    "b_fit": 922,
+    "decode_1": {
+     "attainable_tflops": 28.0418304,
+     "batch": 1,
+     "binding": "memory bandwidth",
+     "bytes": 145557028864.0,
+     "flops": 191432228864,
+     "oi": 1.3151699396314493,
+     "time_s": 2.438095238095238e-05
+    },
+    "decode_fit": {
+     "attainable_tflops": 28.041830400000002,
+     "batch": 922,
+     "binding": "memory bandwidth",
+     "bytes": 6181422628864.0,
+     "flops": 176500515012608,
+     "oi": 28.553380930215514,
+     "time_s": 0.022479238095238094
+    },
+    "prefill": {
+     "attainable_tflops": 550.0000000000001,
+     "binding": "compute",
+     "bytes": 145854234624.0,
+     "flops": 173629031579648,
+     "oi": 1190.4284577492665,
+     "time_s": 0.0011274612440236881,
+     "tokens": 907
+    },
+    "prefill_cold": {
+     "attainable_tflops": 550.0000000000001,
+     "binding": "compute",
+     "bytes": 146228117504.0,
+     "flops": 392053204713472,
+     "oi": 2681.106830926327,
+     "time_s": 0.0025458000306069605,
+     "tokens": 2048
+    },
+    "resume": {
+     "cheaper": "swap",
+     "kv_bytes": 6553600000.0,
+     "link": "PCIe Gen5 x16",
+     "recompute_s": 0.021456860891428568,
+     "swap_round_trip_s": 0.0007314285714285715
+    }
+   },
+   "ridge_flop_per_byte": {
+    "hbm": 572.9166666666667,
+    "sram": 17.187500000000004
+   },
+   "weights_gb": 139.003428864,
+   "weights_level": "sram"
+  },
+  {
+   "chips_per_instance": 8,
+   "id": "lp8",
+   "kind": "sim",
+   "kv_bytes_per_token": 327680.0,
+   "levels": {
+    "dram": {
+     "bandwidth_tb_s": 1.2288,
+     "capacity_gb": 256.0
+    }
+   },
+   "model": "Llama-3-70B",
+   "name": "No-HBM: LPDDR5X, 8 channels",
+   "note": "INV-26, eight chips per instance",
+   "peak_tflops": 1000.0,
+   "phases": {
+    "b_fit": 260,
+    "decode_1": {
+     "attainable_tflops": 1.2928646574552998,
+     "batch": 1,
+     "binding": "memory bandwidth",
+     "bytes": 145557028864.0,
+     "flops": 191432228864,
+     "oi": 1.3151699396314493,
+     "time_s": 0.018508533333333334
+    },
+    "decode_fit": {
+     "attainable_tflops": 26.549022274921427,
+     "batch": 260,
+     "binding": "memory bandwidth",
+     "bytes": 1842939428864.0,
+     "flops": 49772379504640,
+     "oi": 27.007062047242663,
+     "time_s": 0.23434186666666668
+    },
+    "prefill": {
+     "attainable_tflops": 550.0000000000001,
+     "binding": "compute",
+     "bytes": 145854234624.0,
+     "flops": 173629031579648,
+     "oi": 1190.4284577492665,
+     "time_s": 0.03946114354082909,
+     "tokens": 907
+    },
+    "prefill_cold": {
+     "attainable_tflops": 550.0000000000001,
+     "binding": "compute",
+     "bytes": 146228117504.0,
+     "flops": 392053204713472,
+     "oi": 2681.106830926327,
+     "time_s": 0.08910300107124362,
+     "tokens": 2048
+    },
+    "resume": {
+     "cheaper": "swap",
+     "kv_bytes": 6553600000.0,
+     "link": "PCIe Gen5 x16",
+     "recompute_s": 0.7509901311999999,
+     "swap_round_trip_s": 0.0256
+    }
+   },
+   "ridge_flop_per_byte": {
+    "dram": 559.4889322916667
+   },
+   "weights_gb": 139.003428864,
+   "weights_level": "dram"
+  },
+  {
+   "chips_per_instance": 8,
+   "id": "lp4",
+   "kind": "sim",
+   "kv_bytes_per_token": 327680.0,
+   "levels": {
+    "dram": {
+     "bandwidth_tb_s": 0.6144,
+     "capacity_gb": 128.0
+    }
+   },
+   "model": "Llama-3-70B",
+   "name": "No-HBM: LPDDR5X, 4 channels",
+   "note": "INV-26, eight chips per instance",
+   "peak_tflops": 1000.0,
+   "phases": {
+    "b_fit": 119,
+    "decode_1": {
+     "attainable_tflops": 0.6464323287276499,
+     "batch": 1,
+     "binding": "memory bandwidth",
+     "bytes": 145557028864.0,
+     "flops": 191432228864,
+     "oi": 1.3151699396314493,
+     "time_s": 0.03701706666666667
+    },
+    "decode_fit": {
+     "attainable_tflops": 12.18550544247838,
+     "batch": 119,
+     "binding": "memory bandwidth",
+     "bytes": 918881828864.0,
+     "flops": 22780435234816,
+     "oi": 24.791474288896445,
+     "time_s": 0.23368373333333334
+    },
+    "prefill": {
+     "attainable_tflops": 550.0000000000001,
+     "binding": "compute",
+     "bytes": 145854234624.0,
+     "flops": 173629031579648,
+     "oi": 1190.4284577492665,
+     "time_s": 0.03946114354082909,
+     "tokens": 907
+    },
+    "prefill_cold": {
+     "attainable_tflops": 550.0000000000001,
+     "binding": "compute",
+     "bytes": 146228117504.0,
+     "flops": 392053204713472,
+     "oi": 2681.106830926327,
+     "time_s": 0.08910300107124362,
+     "tokens": 2048
+    },
+    "resume": {
+     "cheaper": "swap",
+     "kv_bytes": 6553600000.0,
+     "link": "PCIe Gen5 x16",
+     "recompute_s": 0.7509901311999999,
+     "swap_round_trip_s": 0.0256
+    }
+   },
+   "ridge_flop_per_byte": {
+    "dram": 1118.9778645833335
+   },
+   "weights_gb": 139.003428864,
+   "weights_level": "dram"
+  },
+  {
+   "chips_per_instance": 8,
+   "id": "ddr5",
+   "kind": "sim",
+   "kv_bytes_per_token": 327680.0,
+   "levels": {
+    "dram": {
+     "bandwidth_tb_s": 0.4096,
+     "capacity_gb": 512.0
+    }
+   },
+   "model": "Llama-3-70B",
+   "name": "No-HBM: DDR5, 8 channels",
+   "note": "INV-26, eight chips per instance",
+   "peak_tflops": 1000.0,
+   "phases": {
+    "b_fit": 541,
+    "decode_1": {
+     "attainable_tflops": 0.4309548858184333,
+     "batch": 1,
+     "binding": "memory bandwidth",
+     "bytes": 145557028864.0,
+     "flops": 191432228864,
+     "oi": 1.3151699396314493,
+     "time_s": 0.0555256
+    },
+    "decode_fit": {
+     "attainable_tflops": 9.21050778223321,
+     "batch": 541,
+     "binding": "memory bandwidth",
+     "bytes": 3684501028864.0,
+     "flops": 103564835815424,
+     "oi": 28.108239081522242,
+     "time_s": 1.4055256
+    },
+    "prefill": {
+     "attainable_tflops": 390.0795970352797,
+     "binding": "memory bandwidth",
+     "bytes": 145854234624.0,
+     "flops": 173629031579648,
+     "oi": 1190.4284577492665,
+     "time_s": 0.055638975,
+     "tokens": 907
+    },
+    "prefill_cold": {
+     "attainable_tflops": 550.0000000000001,
+     "binding": "compute",
+     "bytes": 146228117504.0,
+     "flops": 392053204713472,
+     "oi": 2681.106830926327,
+     "time_s": 0.08910300107124362,
+     "tokens": 2048
+    },
+    "resume": {
+     "cheaper": "swap",
+     "kv_bytes": 6553600000.0,
+     "link": "PCIe Gen5 x16",
+     "recompute_s": 0.7509901311999999,
+     "swap_round_trip_s": 0.0256
+    }
+   },
+   "ridge_flop_per_byte": {
+    "dram": 1678.4667968750002
+   },
+   "weights_gb": 139.003428864,
+   "weights_level": "dram"
+  },
+  {
+   "chips_per_instance": 1,
+   "id": "gb10",
+   "kind": "measured",
+   "kv_bytes_per_token": 131072.0,
+   "levels": {
+    "dram": {
+     "bandwidth_tb_s": 0.273,
+     "capacity_gb": 128.0
+    }
+   },
+   "model": "Llama-3-8B",
+   "name": "DGX Spark GB10 (measured)",
+   "note": "Llama-3-8B BF16 on a rented DGX Spark (INV-26b); unified memory, so a KV park is a copy inside one pool",
+   "peak_tflops": 125.0,
+   "phases": {
+    "b_fit": 38,
+    "decode_1": {
+     "attainable_tflops": 0.3158188176519568,
+     "batch": 1,
+     "binding": "memory bandwidth",
+     "bytes": 17630756864.0,
+     "flops": 25495076864,
+     "oi": 1.4460568573807542,
+     "time_s": 0.0807269087179487
+    },
+    "decode_fit": {
+     "attainable_tflops": 1.8459369229924805,
+     "batch": 38,
+     "binding": "memory bandwidth",
+     "bytes": 114624036864.0,
+     "flops": 968812920832,
+     "oi": 8.452092138243957,
+     "time_s": 0.5248353336263736
+    },
+    "prefill": {
+     "attainable_tflops": 68.75,
+     "binding": "compute",
+     "bytes": 17749639168.0,
+     "flops": 23124034715648,
+     "oi": 1302.7890030202557,
+     "time_s": 0.3363495958639709,
+     "tokens": 907
+    },
+    "prefill_cold": {
+     "attainable_tflops": 68.75000000000001,
+     "binding": "compute",
+     "bytes": 17899192320.0,
+     "flops": 52213917417472,
+     "oi": 2917.110251903925,
+     "time_s": 0.7594751624359563,
+     "tokens": 2048
+    },
+    "resume": {
+     "cheaper": null,
+     "kv_bytes": 2621440000.0,
+     "link": null,
+     "recompute_s": 5.891548178618181,
+     "swap_round_trip_s": null
+    }
+   },
+   "ridge_flop_per_byte": {
+    "dram": 314.7893772893773
+   },
+   "weights_gb": 15.009316864,
+   "weights_level": "dram"
+  },
+  {
+   "chips_per_instance": 1,
+   "id": "l4",
+   "kind": "measured",
+   "kv_bytes_per_token": 32768.0,
+   "levels": {
+    "dram": {
+     "bandwidth_tb_s": 0.3,
+     "capacity_gb": 24.0
+    }
+   },
+   "model": "Llama-3.2-1B",
+   "name": "NVIDIA L4 (measured)",
+   "note": "Llama-3.2-1B BF16 on a Colab L4 (INV-04)",
+   "peak_tflops": 121.0,
+   "phases": {
+    "b_fit": 29,
+    "decode_1": {
+     "attainable_tflops": 0.3909054325955734,
+     "batch": 1,
+     "binding": "memory bandwidth",
+     "bytes": 3126853632.0,
+     "flops": 5092933632,
+     "oi": 1.6287726358148893,
+     "time_s": 0.0130285568
+    },
+    "decode_fit": {
+     "attainable_tflops": 1.6504599160238256,
+     "batch": 29,
+     "binding": "memory bandwidth",
+     "bytes": 21476933632.0,
+     "flops": 147695075328,
+     "oi": 6.876916316765941,
+     "time_s": 0.08948722346666667
+    },
+    "prefill": {
+     "attainable_tflops": 66.55000000000001,
+     "binding": "compute",
+     "bytes": 3156574208.0,
+     "flops": 4619290804224,
+     "oi": 1463.387362323655,
+     "time_s": 0.06941083101764087,
+     "tokens": 907
+    },
+    "prefill_cold": {
+     "attainable_tflops": 66.55000000000001,
+     "binding": "compute",
+     "bytes": 3193962496.0,
+     "flops": 10430328078336,
+     "oi": 3265.638870650033,
+     "time_s": 0.15672919727026294,
+     "tokens": 2048
+    },
+    "resume": {
+     "cheaper": "swap",
+     "kv_bytes": 655360000.0,
+     "link": "PCIe Gen4 x16",
+     "recompute_s": 1.136653232757325,
+     "swap_round_trip_s": 0.04096
+    }
+   },
+   "ridge_flop_per_byte": {
+    "dram": 277.2916666666667
+   },
+   "weights_gb": 2.471493632,
+   "weights_level": "dram"
+  }
+ ],
+ "measured": [
+  {
+   "achieved_tflops": 0.25648506192800513,
+   "bandwidth_implied_gb_s": 226.50156823376437,
+   "concurrency": 1,
+   "design": "gb10",
+   "label": "measured, 1 sessions",
+   "note": "decode only, context taken as half the session's end length; the tokens per second per user include time in prefill, so the point is a lower bound on decode",
+   "oi": 1.240940632228219,
+   "source": "inv26b_gb10_score.json (cells, binding), stage 8b-bf16, baseline",
+   "tokens_per_s_per_user": 12.664555043108885
+  },
+  {
+   "achieved_tflops": 0.5075938085870122,
+   "bandwidth_implied_gb_s": 149.28430853454782,
+   "concurrency": 4,
+   "design": "gb10",
+   "label": "measured, 4 sessions",
+   "note": "decode only, context taken as half the session's end length; the tokens per second per user include time in prefill, so the point is a lower bound on decode",
+   "oi": 4.0,
+   "source": "inv26b_gb10_score.json (cells, binding), stage 8b-bf16, baseline",
+   "tokens_per_s_per_user": 6.265910458945114
+  },
+  {
+   "achieved_tflops": 0.6832002299798122,
+   "bandwidth_implied_gb_s": 130.7041380058523,
+   "concurrency": 8,
+   "design": "gb10",
+   "label": "measured, 8 sessions",
+   "note": "decode only, context taken as half the session's end length; the tokens per second per user include time in prefill, so the point is a lower bound on decode",
+   "oi": 6.354857283869376,
+   "source": "inv26b_gb10_score.json (cells, binding), stage 8b-bf16, baseline",
+   "tokens_per_s_per_user": 4.2168278987689645
+  },
+  {
+   "achieved_tflops": 0.7516831317076572,
+   "bandwidth_implied_gb_s": 107.40111585660145,
+   "concurrency": 16,
+   "design": "gb10",
+   "label": "measured, 16 sessions",
+   "note": "decode only, context taken as half the session's end length; the tokens per second per user include time in prefill, so the point is a lower bound on decode",
+   "oi": 9.005770239552369,
+   "source": "inv26b_gb10_score.json (cells, binding), stage 8b-bf16, baseline",
+   "tokens_per_s_per_user": 2.319758001920269
+  },
+  {
+   "achieved_tflops": 0.45696095797543146,
+   "bandwidth_implied_gb_s": null,
+   "concurrency": 2,
+   "design": "l4",
+   "label": "measured, 2 sessions",
+   "note": "decode only, context taken as 3,400 tokens; a lower bound on decode (the rate includes time in prefill)",
+   "oi": 2.16540182914964,
+   "source": "results/gpu_power/colab_l4_2026-12-04/analysis/inv04_gpu_energy.json (aggregate), baseline",
+   "tokens_per_s_per_user": 78.32349554665075
+  },
+  {
+   "achieved_tflops": 0.9497189323783682,
+   "bandwidth_implied_gb_s": null,
+   "concurrency": 8,
+   "design": "l4",
+   "label": "measured, 8 sessions",
+   "note": "decode only, context taken as 3,400 tokens; a lower bound on decode (the rate includes time in prefill)",
+   "oi": 6.939819145618959,
+   "source": "results/gpu_power/colab_l4_2026-12-04/analysis/inv04_gpu_energy.json (aggregate), baseline",
+   "tokens_per_s_per_user": 40.69565751321055
+  }
+ ],
+ "meta": {
+  "assumptions": [
+   "session context 20,000 tokens (INV-26's sessions end near 19,700)",
+   "new input per step 907 tokens: median of the author's interactive steps (INV-03)",
+   "weights are read once per step; KV is read once per sequence in the step",
+   "the batch that fits is the number of 20,000-token sessions whose KV fits in the memory left after the weights, at 90% of capacity",
+   "a KV resume compares a round trip over the host link (each chip its own link) with recomputing the context as a prefill; no overlap with compute"
+  ],
+  "bw_eff": 0.8,
+  "cold_chunk_tokens": 2048,
+  "context_tokens": 20000,
+  "flops_eff": 0.55,
+  "mem_util": 0.9,
+  "new_tokens_per_step": 907,
+  "rung": "R4 for the simulated points (the simulator's cost model, nothing measured); R1 for the GB10 and L4 decode points",
+  "weights_precision": "BF16 weights and BF16 KV (the INV-25 stack's FP8 KV is not applied)"
+ },
+ "schema": "inv29_roofline_v1"
+}
