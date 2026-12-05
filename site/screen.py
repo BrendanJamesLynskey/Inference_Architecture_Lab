@@ -104,7 +104,9 @@ def ranking_table(which):
     hdr, rows = _tbl("Ranking and routing" if False else which, "Rank")
     out = [f'<div class="tw" tabindex="0" role="region" aria-label="INV-06 ranking of {escape(which.lower())}, scrolls sideways"><table class="screen"><thead><tr>'
            '<th scope="col">Rank</th><th scope="col">Lever</th><th scope="col">Energy per task</th><th scope="col">Task latency (median)</th><th scope="col">Cost per successful task</th>'
-           '<th scope="col">Robust?</th><th scope="col">Depends on</th><th scope="col">Input it is most sensitive to</th><th scope="col">Where it is verified</th></tr></thead><tbody>']
+           '<th scope="col">Robust?</th><th scope="col">Depends on</th><th scope="col">Input it is most sensitive to</th><th scope="col">Where it is verified</th>'
+           '<th scope="col">Amdahl bound on task time: baseline</th><th scope="col">After the stack</th></tr></thead><tbody>']
+    import hp
     for r in rows:
         rank, lever, lat, en, cost, rob, dep, lim, rung = r
         c = lever.strip("`")
@@ -112,7 +114,8 @@ def ranking_table(which):
         if "idle-gate" in c:
             note = ' <span class="asm">saving assumed: no source</span>'
         out.append(f'<tr><td>{escape(rank)}</td><th scope="row">{name_cell(lever)}{note}</th><td>{escape(minus(en))}</td><td>{escape(minus(lat))}</td><td>{escape(minus(cost))}</td>'
-                   f'<td>{robust_cell(rob)}</td><td>{depends_cell(dep)}</td><td>{escape(lim)}</td><td>{where_cell(rung)}</td></tr>')
+                   f'<td>{robust_cell(rob)}</td><td>{depends_cell(dep)}</td><td>{escape(lim)}</td><td>{where_cell(rung)}</td>'
+                   + ("<td>n/a: more than one lever</td><td>n/a</td>" if which == "Stacks" else "<td>{}</td><td>{}</td>".format(*hp.amdahl_cells(c))) + '</tr>')
     out.append("</tbody></table></div>")
     return "".join(out)
 

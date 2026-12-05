@@ -28,6 +28,8 @@ MD25 = f"{INV}/inv25_reference_bottlenecks.md"
 MD26 = f"{INV}/inv26_memory_without_hbm.md"
 MD27 = f"{INV}/inv27_physical_feasibility.md"
 MD27B = f"{INV}/inv27b_routing_and_power.md"
+JD29 = f"{INV}/inv29_die_cost.json"
+MD29D = f"{INV}/inv29_die_cost.md"
 JT = '<span class="jt">judgement</span>'
 J26 = f"{INV}/inv26_memory_without_hbm.json"
 PLAN26 = f"{INV}/inv26_gb10_run_plan.md"
@@ -176,6 +178,7 @@ def dec_links(ids):
 
 
 def cards():
+    d29 = J(JD29)["verdict"]
     d25 = J(J25)
     f = facts24()
     mx = f["mx"]
@@ -275,13 +278,16 @@ def cards():
              short="Idle power through tool waits and sessions held per watt are expected to remain the durable edge; the run tests that.",
              ran=["Nothing yet."], limits=["A projection of products that do not exist yet: part simulation, part judgement."],
              dec=(12, 5), mdfile=None, inv=None),
-        dict(rq=21, q="What does a first chip on an older process node deliver, at a real price?", status="pend", status_t="Open: planned",
-             exp=None, exp_t="Not yet tested",
-             big="open", big_l="no result yet", rung=tag("R3") + " " + tag("R4"),
-             ans="Open: planned. A later investigation will replace the assumed price rule with a cost model of an older node and a stated price.",
-             short="Tool waits and memory set most of the cost per task, so the node may matter less than the memory choice; the run tests that.",
-             ran=["Nothing yet."], limits=["Wafer and design costs are public estimates, not quotes."],
-             dec=(12,), mdfile=None, inv=None),
+        dict(rq=21, q="What does a first chip on an older process node deliver, at a real price?", status="met", status_t="Answered",
+             exp="met", exp_t="Held",
+             big=f"{fx(d29['node_effect_ratio']['gmean'], 2, JD29)} against {fx(d29['memory_choice_simulated']['gmean'], 1, JD29)}", big_l="cost per successful task: the process node (7, 5 or 3 nm) against the memory choice (HBM or LPDDR5X)",
+             rung=tag("R4"),
+             ans="The node barely moves the cost per task. Across 7, 5 and 3 nm it changes by 1%; the choice between HBM and LPDDR5X changes it 2.2 times.",
+             short=f"A die-cost and yield model replaced the price rule. HBM, package and board are most of a chip's cost, and HBM at its spot price lifts the chip by {fx(d29['hbm_spot_over_long_term'], 1, JD29)}, more than any node. A 12 nm die of the 350 mm2 design is over the reticle limit.",
+             ran=["INV-29: a die-cost and yield model after Hennessy and Patterson 1.6 (dies per wafer, negative-binomial yield, wafer cost, test, memory, package, board), every input a range with a source or marked assumed, priced on the cells of INV-20 and INV-26 at four nodes and two die sizes.",
+                  quote(MD29D, "Across the 7, 5 and 3 nm nodes the cost per task of the four-stack chip differs by 1.01x")],
+             limits=["The model prices a chip; the simulation was not repeated at a node, so the energy factor per node is an assumption.", "The absolute price rests on the H100 anchor of $3.00 an hour (assumed); wafer prices are modelled estimates, not quotes."],
+             dec=(12,), mdfile=MD29D, inv="INV-29"),
         dict(rq=22, q="What is the minimum proof a buyer needs from a first board?", status="pend", status_t="Open: planned",
              exp=None, exp_t="Not yet tested",
              big="open", big_l="no result yet", rung=tag("R1") + " " + tag("R2") + " " + tag("judgement"),

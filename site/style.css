@@ -920,3 +920,24 @@ details.detail>summary{font-weight:600}
 .nextq{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;width:calc(100% - 40px);max-width:1040px;margin:26px auto 40px;padding:14px 0;border-top:2px solid var(--line)}
 .nextq span{font:12px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
 .nextq a{font-size:clamp(17px,2.2vw,20px);min-height:44px;display:inline-flex;align-items:center}
+
+/* INV-29: rooflines, Amdahl chart, die cost, pitfalls (colour from classes; both themes) */
+svg.chart.rf{max-width:960px;min-width:760px}
+svg.chart.rf text.ptitle{fill:var(--fg);font-weight:600;font-size:12px}
+svg.chart.rf .grid,svg.chart.am .grid,svg.chart.dc .grid{stroke:var(--line);stroke-width:1}
+svg.chart .roof{fill:none;stroke:var(--mut);stroke-width:2}
+svg.chart .ph{stroke:var(--bg);stroke-width:1}
+svg.chart .ph.pf{fill:var(--c-a)}svg.chart .ph.d1{fill:var(--c-c)}svg.chart .ph.df{fill:var(--c-ok)}
+svg.chart .ph.meas{fill:var(--fg);stroke:var(--bg);stroke-width:1.5}
+.sw.rfsq,.sw.rfci,.sw.rftr,.sw.rfdi{display:inline-block;width:12px;height:12px}
+.sw.rfsq{background:var(--c-a)}.sw.rfci{background:var(--c-c);border-radius:50%}.sw.rftr{background:var(--c-ok);clip-path:polygon(50% 0,0 100%,100% 100%)}.sw.rfdi{background:var(--fg);transform:rotate(45deg) scale(.8)}
+svg.chart.am .am-gain{fill:var(--c-c)}svg.chart.am .am-loss{fill:var(--c-warn)}
+svg.chart.am .whisk{stroke:var(--fg);stroke-width:1.5}
+svg.chart.am .bnd{stroke:var(--c-warn);stroke-width:2.5}
+svg.chart.am .bnd2{fill:var(--bg);stroke:var(--c-d);stroke-width:2.5}
+.sw.amg,.sw.amb,.sw.amc,.sw.dc1,.sw.dc2,.sw.dc3,.sw.dc4,.sw.dc5{display:inline-block;width:14px;height:12px}
+.sw.amg{background:var(--c-c)}.sw.amb{background:var(--c-warn);width:4px}.sw.amc{background:var(--bg);border:2.5px solid var(--c-d);border-radius:50%;width:12px}
+svg.chart.dc .bar.d1{fill:var(--c-c)}svg.chart.dc .bar.d2{fill:var(--c-b)}svg.chart.dc .bar.d3{fill:var(--c-a)}svg.chart.dc .bar.d4{fill:var(--c-d)}svg.chart.dc .bar.d5{fill:var(--mut)}
+.sw.dc1{background:var(--c-c)}.sw.dc2{background:var(--c-b)}.sw.dc3{background:var(--c-a)}.sw.dc4{background:var(--c-d)}.sw.dc5{background:var(--mut)}
+details.pitfall summary .pfk{font:12px/1 var(--mono);border:1px solid var(--line);border-radius:4px;padding:3px 6px;margin-right:6px;white-space:nowrap}
+.pfline{font-weight:600}

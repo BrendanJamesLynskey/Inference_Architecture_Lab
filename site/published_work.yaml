@@ -336,3 +336,20 @@ panels:
       flags: []
       says: "Published per-step prefixes are 61K to 126K tokens, AgentSysBench reports up to 11 GB of KV for one Claude Code session on a large model, and AgentPerfBench measures 17.7 GB for one 128K-token sequence on an 8B model."
       lab: "INV-24's 16 to 69 GB of KV held by waiting sessions per 100 in flight is about 0.7 GB a session at the top: the average parked context or the KV bytes per token may be understated. If so, the case for capacity first is stronger than INV-24 shows. Not yet checked."
+  # ------------------------------------------------------------------------------------------------------- /pitfalls
+  pitfalls:
+    - refs: [hp]
+      verdict: agrees
+      flags: []
+      says: "The textbook gives dies per wafer as the wafer area over the die area less the dies lost at the edge, a die yield of 1 / (1 + defects per area x die area)^N, the geometric mean as the summary of ratios, Amdahl's law, MTTF and FIT, and a chapter of fallacies and pitfalls. Its worked example finds 270 dies per wafer for a die 1.5 cm on a side and 120 good dies."
+      lab: "The lab's die-cost model reproduces 270 and 640 dies per wafer. The book's printed 120 and 444 good dies follow from N of about 8, not the printed 12, which gives 81 and 369."
+    - refs: [roofline]
+      verdict: agrees
+      flags: []
+      says: "The roofline model bounds attainable performance by the lower of the peak compute rate and the memory bandwidth times the operational intensity, in FLOP per byte read from memory."
+      lab: "The lab places prefill, decode of one sequence and decode at the batch that fits on the roofline of eight designs: decode sits at 1.32 FLOP per byte, under every ridge."
+    - refs: [llama3]
+      verdict: adds
+      flags: [authors]
+      says: "A 54-day snapshot of pre-training on 16,384 H100 GPUs had 466 job interruptions, 47 planned and 419 unexpected; the paper attributes most of the unexpected ones to hardware."
+      lab: "The lab takes this as the only public failure rate for a large GPU fleet and carries it to inference as an assumed range: 19,733 FIT per chip, a failure somewhere in a 16,384-chip cluster every 3.1 hours."

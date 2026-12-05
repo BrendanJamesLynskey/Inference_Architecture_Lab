@@ -180,6 +180,7 @@ def verdict(B):
             "cost_3nm_over_7nm": {"gmean": gmean(cost_7_3), "min": min(cost_7_3), "max": max(cost_7_3)},
             "energy_3nm_over_7nm": energy_7_3,
             "hbm_chip_long_term_usd": long_term, "hbm_chip_spot_usd": spot, "hbm_spot_over_long_term": spot / long_term,
+            "capital_share": min(sd["capital"] / (sd["capital"] + sd["energy"]) for c in B["cells"] for sd in c["seeds"]),
             "held": gmean(node_eff) < gmean(mem_sim) and max(node_eff) < min(mem_sim)}
 
 
@@ -199,7 +200,7 @@ def render(B, V):
          "## Question and answer", "",
          f"**RQ-21 held.** The process node moves the cost per successful task by {fx(V['node_effect_ratio']['gmean'])} (geometric mean over {V['node_effect_ratio']['n']} cell and die-size cases, {fx(V['node_effect_ratio']['min'])} to {fx(V['node_effect_ratio']['max'])}), "
          f"and by at most {fx(V['node_effect_corners']['max'])} with every input at its low or its high corner; the memory choice moves it {fx(V['memory_choice_simulated']['gmean'], 1)} ({fx(V['memory_choice_simulated']['min'], 1)} to {fx(V['memory_choice_simulated']['max'], 1)}, simulated, INV-26). "
-         f"A 3 nm die uses {(1 - V['energy_3nm_over_7nm']) * 100:.0f}% less dynamic energy per operation than 7 nm in the assumed ranges, but the cost per task changes by only {(V['cost_3nm_over_7nm']['gmean'] - 1) * 100:+.1f}%, because HBM, package and board are most of the chip's cost and idle time is most of a task.",
+         f"A 3 nm die uses {(1 - V['energy_3nm_over_7nm']) * 100:.0f}% less dynamic energy per operation than 7 nm in the assumed ranges, but the cost per task changes by only {(V['cost_3nm_over_7nm']['gmean'] - 1) * 100:+.1f}%, because HBM, package and board are most of the chip's cost and the capital cost is at least {V['capital_share'] * 100:.0f}% of the cost per task in every cell.",
          "", f"The die is a small part of the four-stack chip: at 7 nm and 350 mm2 the die is {usd([p for p in P if p['design'] == 'hbm-4' and p['node'] == '7' and p['size_7nm_mm2'] == 350.0][0]['die_usd'])} of "
          f"{usd([p for p in P if p['design'] == 'hbm-4' and p['node'] == '7' and p['size_7nm_mm2'] == 350.0][0]['chip_usd'])}. HBM at the spot price instead of the long-term price lifts the chip by {fx(V['hbm_spot_over_long_term'])}, which moves the cost per task more than any node does.",
          "", "## Method", "",

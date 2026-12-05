@@ -33,7 +33,7 @@ VERDICT = {"agrees": "Agrees", "partly": "Partly agrees", "disagrees": "Disagree
 FLAG = {"vendor": "vendor self-report", "authors": "authors' own baseline", "sim": "simulation or model only", "abstract": "read at abstract level only",
         "single": "single author, not replicated", "secondary": "secondary source", "unchecked": "figure not checked against the paper's tables",
         "community": "community measurement"}
-KIND = {"paper": "paper", "preprint": "preprint", "dataset": "dataset", "benchmark": "benchmark", "project": "open-source project", "blog": "blog or report",
+KIND = {"book": "book", "paper": "paper", "preprint": "preprint", "dataset": "dataset", "benchmark": "benchmark", "project": "open-source project", "blog": "blog or report",
         "docs": "project documentation", "discussion": "community discussion"}
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 CITE_RE = re.compile(r'<a class="cite"[^>]*>.*?</a>', re.S)
@@ -42,7 +42,7 @@ CITE_RE = re.compile(r'<a class="cite"[^>]*>.*?</a>', re.S)
 SLOT_WHERE = {f"rq{n}": (f"RQ-{n}", f"/questions#rq{n}") for n in range(8, 23)}
 SLOT_WHERE.update({"hardware": ("Hardware: bottlenecks", "/hardware#pw-hardware"), "park-resume": ("Lever: park and resume", "/levers/park-resume#pw-park-resume"),
                    "prefix-reuse": ("Lever: prefix reuse", "/levers/prefix-reuse#pw-prefix-reuse"), "idle-power": ("Lever: idle power", "/levers/idle-power#pw-idle-power"),
-                   "approaches": ("Approaches", "/approaches#pw-approaches"), "gaps": ("Disagreements and gaps", "/questions#gaps")})
+                   "approaches": ("Approaches", "/approaches#pw-approaches"), "gaps": ("Disagreements and gaps", "/questions#gaps"), "pitfalls": ("Fallacies and pitfalls", "/pitfalls#pw-pitfalls")})
 LEVER_SLOTS = ("park-resume", "prefix-reuse", "idle-power")
 
 _CACHE = {}

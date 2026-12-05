@@ -27,6 +27,8 @@ NEXT = {
     "hardware.html": ("/proposals", "What would a system built from these findings look like?"),
     "proposals.html": ("/approaches", "How do the classes of design bet in the field compare?"),
     "approaches.html": ("/techniques", "How is each answer obtained, and what can it not show?"),
+    "techniques.html": ("/method", "How is each figure read, and what are its limits?"),
+    "method.html": ("/pitfalls", "Which numbers mislead when a chip is judged for agent work?"),
 }
 
 # question, answer, findings (statement, key number, tags), the title of the closing drawer
@@ -39,7 +41,7 @@ SPEC = {
         finds=[("Prefix caching alone cuts energy per task by 55%, median of twelve cells.", "55%", ("R4",)),
                ("Tool waits are 7.1 times the model's time in unattended coding and 1.1 times in interactive coding.", "7.1 times", ("R1",)),
                ("Two of the twelve single levers hold their sign in every cell and under every moved input.", "2 of 12", ("R4",))],
-        detail="The detail: the workload, the twelve levers, stacks and sensitivity"),
+        detail="The detail: the workload, the twelve levers, stacks and sensitivity", graphic=None),
     "gpu-check.html": dict(
         q="Do real GPU runs match what the simulation predicted?",
         a="On the first GPU run, a 1B model on one L4, the sign of the change in energy per task agreed with the prediction in 7 of 9 comparable rows. "
@@ -123,8 +125,17 @@ def next_question(path):
     return f'<nav class="nextq" aria-label="Next question"><span>Next question</span><a href="{nxt[0]}">{html.escape(nxt[1])} →</a></nav>'
 
 
+def pitfalls_spec():
+    import hp
+    return dict(q="Which numbers mislead when a chip, or a system, is judged for agent workloads?",
+                a="Nine: peak tokens per second without a session count, per-user speed as the only metric, a faster model assumed to give a proportionally faster task, "
+                  "capacity assumed to help, peak FLOP/s read as decode capability, arithmetic averages of ratios, an unchecked simulator, the node chosen before the memory, "
+                  "and an instance's failure rate taken as a chip's. Each is set against the lab's evidence.",
+                finds=hp.pitfalls_findings(), detail="The detail: the evidence for each item, with the literature", graphic=None)
+
+
 def frame(body, path):
-    sp = SPEC.get(path)
+    sp = pitfalls_spec() if path == "pitfalls.html" else SPEC.get(path)
     if not sp:
         return body + next_question(path)
     m = HERO.search(body)
