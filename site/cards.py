@@ -145,22 +145,22 @@ def topic_cards(approaches):
     en_big = re.match(r"\+?(\d+%)", en_prefix).group(1)
     tn, _ = arch.tool_numbers()
     cs = [
-        card("workload", "Tool waits outlast the model, and most input is a reused prefix", f"{r[1]["ratio"]} times",
+        card("workload", "How much of an agent task is spent waiting?", f"{r[1]["ratio"]} times",
              f"the model's time is spent waiting for tools in unattended coding ({r[0]["ratio"]} times in interactive coding)", tg("r1","R1 measured traces"), spark_workload(), "/what-pays#workload", "The measured workload"),
-        card("pays", esc(screen_title), en_big, "less energy per task from prefix caching alone, median of twelve cells", lab.mtag("R4"), spark_screen(), "/what-pays#screen", "The simulation study"),
-        card("tools", esc(h_tools), f'{round(tn["tool_share"] * 100, 1)}%', "of a task's time is the tool running, on the best software stack", lab.mtag("R4"), spark_tools(), "/levers/tool-calls", "Tool calls"),
-        card("memory", esc(h_mem), "5 of 6", "cells where the four-stack HBM chip is the cheapest, on an assumed price rule", lab.mtag("R4"), spark_memory(), "/levers/memory-hierarchy", "Memory hierarchy"),
-        card("speed", "Capacity wins on cost, except where a person waits for a large model", "36 of 36", 'map cells where <a href="/proposals#p-capacity">capacity-first</a> is cheaper; not short interactive turns of a 70B model', lab.mtag("R4"), spark_speed(), "/levers/speed-vs-capacity", "Speed-first or capacity-first"),
-        card("gpu", f'On the first GPU run, the predicted direction was right in {s["sign_agrees"]} of {s["sign_compared"]} comparable rows', f'{s["sign_agrees"]} of {s["sign_compared"]}',
+        card("pays", "Which improvement pays most?", en_big, "less energy per task from prefix caching alone, median of twelve cells", lab.mtag("R4"), spark_screen(), "/what-pays#screen", "The simulation study"),
+        card("tools", "Is the tool or the model the slow part?", f'{round(tn["tool_share"] * 100, 1)}%', "of a task's time is the tool running, on the best software stack", lab.mtag("R4"), spark_tools(), "/levers/tool-calls", "Tool calls"),
+        card("memory", "How firm is the HBM chip's cost lead?", "5 of 6", "cells where the four-stack HBM chip is the cheapest, on an assumed price rule", lab.mtag("R4"), spark_memory(), "/levers/memory-hierarchy", "Memory hierarchy"),
+        card("speed", "Speed-first or capacity-first: which is cheaper?", "36 of 36", 'map cells where <a href="/proposals#p-capacity">capacity-first</a> is cheaper; not short interactive turns of a 70B model', lab.mtag("R4"), spark_speed(), "/levers/speed-vs-capacity", "Speed-first or capacity-first"),
+        card("gpu", "Do real GPU runs match the predictions?", f'{s["sign_agrees"]} of {s["sign_compared"]}',
              "rows where the sign of the change in energy per task matched the prediction (a 1B model, one L4)", tg("r1","R1 GPU measured") + " " + lab.mtag("R4"), spark_gpu(), "/gpu-check", "The GPU check"),
-        card("hardware", "On the test engine, a mask of 5 allowed tokens cuts a generated token's cycles by 27%", "27%", "fewer cycles per generated token, bit-exact in RTL simulation", lab.mtag("R2"), spark_hw(), "/hardware", "Where the hardware design matters"),
-        card("method", "Every figure names its rung and its method", "4 rungs", "of evidence, from a real GPU to a system simulation", "", spark_method(), "/techniques", "How each answer is obtained"),
+        card("hardware", "What can a small test engine show?", "27%", "fewer cycles per generated token, bit-exact in RTL simulation", lab.mtag("R2"), spark_hw(), "/hardware", "Where the hardware design matters"),
+        card("method", "How is each answer obtained?", "4 rungs", "of evidence, from a real GPU to a system simulation", "", spark_method(), "/techniques", "How each answer is obtained"),
     ]
     if approaches:
-        cs.append(card("approaches", "Six classes of design bet for agentic inference, placed on the lab's own results", "6 classes", "of design, not companies; where the lab has no model, the page says so", "", "", "/approaches", "Approaches in the field"))
+        cs.append(card("approaches", "How do the design bets in the field compare?", "6 classes", "of design, not companies; where the lab has no model, the page says so", "", "", "/approaches", "Approaches in the field"))
     else:
         cs.append('<li class="tcard slot" id="card-approaches"><h3>Approaches in the field</h3><p class="tt">In preparation: how published designs treat these levers.</p></li>')
-    return ('<section id="topics"><div class="wrap"><h2>What was found, topic by topic</h2>'
+    return ('<section id="topics"><div class="wrap"><h2>Topic by topic: each question and its answer</h2>'
             f'<ol class="tcards">{"".join(cs)}</ol></div></section>')
 
 

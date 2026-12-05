@@ -501,7 +501,7 @@ def gpu_answer():
     s = d["summary"]
     assert s["sign_differs"] == ["spec_ngram@2", "spec_ngram@8"]
     return (f'On the first GPU run (a 1B model on one L4), the sign of the change in energy per task agreed with the prediction in {s["sign_agrees"]} of {s["sign_compared"]} comparable rows; '
-            f'the two that differed are the n-gram speculation rows. <a href="{blob_url(WRITEUP)}">INV-04 write-up</a>.')
+            f'the two that differed are the n-gram speculation rows.')
 
 
 NO_GPU_RUN = {

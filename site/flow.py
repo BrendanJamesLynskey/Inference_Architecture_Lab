@@ -10,7 +10,12 @@ from mdlite import read
 
 TAG = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>")
 VOID = {"br", "img", "hr", "input", "meta", "link", "source", "col", "wbr"}
-BUDGET = {"index.html": 700, "instrument.html": 500, "decisions.html": 500}   # every other page: 300
+BUDGET = {"index.html": 700, "instrument.html": 500, "decisions.html": 500}   # the fold pass folds sections into "More:" drawers down to this; every other page: 300
+# What --check enforces (site-14): words outside closed drawers, counted two ways. A is the fold pass's count (paragraphs and lists, not
+# tables, figures or cards); B is all visible text outside closed drawers, tables, figure captions and cards included.
+CHECK_A = {"index.html": 400, "instrument.html": 500, "decisions.html": 500}   # every other page: 300
+CHECK_B = {"index.html": 700, "questions.html": 830, "hardware.html": 340, "proposals.html": 240, "approaches.html": 380, "what-pays.html": 210,
+           "gpu-check.html": 280, "levers/speed-vs-capacity.html": 400, "decisions.html": 340, "architect.html": 210}   # before site-14: 1159, 1393, 1035, 2010, 607, 426, 455, 899, 327, 203
 PARA_MAX = 70
 DRAWER_SHORT = 150
 
@@ -229,6 +234,8 @@ def fold_section(inner, title, level, hero=False):
             keep.append(b); continue
         if hero and (name == "h1" or re.search(r'class="(kicker|lead|stats)"', attrs)):
             keep.append(b); continue
+        if 'class="viewpoint"' in attrs:                  # the framing line is never folded away
+            keep.append(b); continue
         if name == "details" or name == "nav":
             keep.append(b) if name == "nav" else rest.append(b); continue
         if re.search(r'class="[^"]*\b(anim|calc)\b', attrs) or re.search(r'id="(anim|calc)-', attrs):
@@ -375,7 +382,7 @@ def _model_name(key):
 
 
 INV23 = "results/investigation/inv23_timed_public_traces.json"
-HERO_BARS = (("Author's sessions (INV-03)", "author"), ("Public traces, 52 users (TraceLab, INV-23)", "public"))
+HERO_BARS = (("Author's sessions", "author"), ("Public traces, 52 users (TraceLab)", "public"))
 
 
 def hero_source(mode, who):
@@ -543,10 +550,9 @@ def hero_graphic(doc):
                '<li><b>Source.</b> INV-03 (<code class="brk">results/investigation/inv03_real_traces.md</code>, <a href="/what-pays#workload">workload detail</a>) and INV-23 (<code class="brk">results/investigation/inv23_timed_public_traces.json</code>).</li></ul></details>')
     figs = ""
     for mode, title in (("interactive", "Interactive use (a person reads and replies between turns)"), ("unattended", "Unattended use (one brief, no person)")):
-        cap = ("One human turn, Claude Code class. " + method if mode == "interactive" else
-               "One session, Claude class, 50+ steps. " + method.replace("; person = median gap (indicative)", ""))
+        cap = "One human turn, Claude Code class." if mode == "interactive" else "One session, Claude class, 50+ steps."
         figs += (f'<figure class="fig hero-fig"><h3 class="sub">{title}</h3><div class="only-wide">' + hero_svg(mode, False) + '</div><div class="only-narrow">' + hero_svg(mode, True) + f'</div><figcaption>{cap}</figcaption></figure>')
-    return ('<section class="herofig" id="hero-graphic"><div class="wrap"><h2 class="h-sm">An agent task over time, and where each lever acts</h2>' + intro + '<div class="hero-pair">' + figs + '</div>'
+    return ('<section class="herofig" id="hero-graphic"><div class="wrap"><h2 class="h-sm">Where an agent task\'s time goes</h2>' + intro + '<div class="hero-pair">' + figs + '</div>'
             + reading +
             f'<details class="drawer" id="where-levers"><summary>Which levers act on the model call or the tool wait</summary><div class="actrow">{acts}</div></details></div></section>')
 
@@ -559,7 +565,7 @@ def cards(rows):
     out = []
     for row in rows:
         n, t, c, g, h = row[:5]
-        rq = f'<a href="/questions#q-rq{row[6][3:]}">{row[6]} \u2192</a>' if len(row) > 6 else ""
+        rq = f'<a href="/questions#q-rq{row[6][3:]}">The question \u2192</a>' if len(row) > 6 else ""
         plain_t = re.sub(r"<[^>]+>", "", t)
         m = NUM_RE.search(plain_t)
         big = f'<span class="kn">{html.escape(row[5] if len(row) > 5 else m.group(1).strip())}</span>' if (m or len(row) > 5) else ""
@@ -624,9 +630,12 @@ def check(page, path):
     errs = []
     if re.search(r"<details\b[^>]*\sopen[\s>]", page):
         errs.append("a <details> is open by default (rule 1)")
-    n, lim = words_of(main_of(page)), budget_for(path)
+    n, lim = words_of(main_of(page)), CHECK_A.get(path, 300)
     if n > lim:
         errs.append(f"{n} visible words outside closed drawers, budget {lim} (rule 2)")
+    nb = len(plain_text(strip_drawers(main_of(page))).split())
+    if path in CHECK_B and nb > CHECK_B[path]:
+        errs.append(f"{nb} words of visible text outside closed drawers (tables and captions included), budget {CHECK_B[path]} (rule 2b)")
     for p in re.findall(r"<p(?:\s[^>]*)?>((?:(?!</p>).)*)</p>", main_of(page), re.S):
         if wc(p) > PARA_MAX + 15 and "<table" not in p:
             errs.append(f"a paragraph of {wc(p)} words (limit {PARA_MAX}): {html.unescape(re.sub('<[^>]+>', '', p))[:60]!r} (rule 3)")

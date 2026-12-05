@@ -159,7 +159,7 @@ def map_svg():
     for p in pts:
         x, y = px(p["lat"]), py(p["cost"])
         s.append(f'<g class="mk {"solid" if p["solid"] else "hollow"} {CLS_CLASS[p["cls"]]}" data-class="{p["cls"]}" data-id="{p["id"]}" data-src="{p["src"]}" data-cost="{p["cost"]:.6f}" data-lat="{p["lat"]:.4f}" transform="translate({x:.1f} {y:.1f})">'
-                 f'<title>{escape(p["name"])}: {p["src"]}, ${calc(f"{p['cost']:.3f}", "cost per successful task, " + (M20 if p["src"] == "INV-20" else M8))} per successful task, task latency {calc(f"{p['lat']:.0f}", "task latency p50, " + (M20 if p["src"] == "INV-20" else M8))} s</title><circle r="11"/><text y="4.5" text-anchor="middle">{p["cls"]}</text></g>')
+                 f'<title>{escape(p["name"])}: ${calc(f"{p['cost']:.3f}", "cost per successful task, " + (M20 if p["src"] == "INV-20" else M8))} per successful task, task latency {calc(f"{p['lat']:.0f}", "task latency p50, " + (M20 if p["src"] == "INV-20" else M8))} s</title><circle r="11"/><text y="4.5" text-anchor="middle">{p["cls"]}</text></g>')
         short = {"b20008": "B200", "h10008": "H100"}.get(p["id"])
         if short:
             s.append(f'<text class="mlab" data-class="{p["cls"]}" x="{x:.1f}" y="{y + 25:.1f}" text-anchor="middle">{short}</text>')
@@ -181,6 +181,7 @@ def map_legend():
     host = J(M8)["kv_placement_effect"]["park-host"]["median"] - 1
     lines[6] = f'Tiered KV outside the chip: a shift of any design, by {pct(host, 1, M8)} in cost at the median for host memory (INV-08), not a point.'
     assert abs(p20["usd_speed"] / p20["usd_capacity"] - p20["cost_ratio"]) < 0.2, "INV-20 preset cost ratio no longer matches its two costs"
+    lines = {k: re.sub(r" \(INV-\d+\)", "", v) for k, v in lines.items()}       # the evidence ids sit in the method drawer and the figure source
     return "".join(f'<li data-cap="{k}"><span class="cn {CLS_CLASS[k]}">{k}</span> {v}</li>' for k, v in lines.items())
 
 
@@ -432,7 +433,7 @@ def body():
                f'<span class="fcount" id="ap-count">6 of 6 classes shown</span></div>'
                f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="Map of the field, scrolls sideways on a narrow screen">{map_svg()}</div>'
                f'<ol class="apleg" id="ap-leg">{map_legend()}</ol>'
-               f'<p class="legend xleg"><span><span class="sw mks"></span> solid: INV-20, measured capacity, light-load latency</span><span><span class="sw mkh"></span> hollow: INV-08, single seed, coarser capacity probe, latency at the probe load</span><span><span class="sw arr"></span> the same design, re-measured</span></p>'
+               f'<p class="legend xleg"><span><span class="sw mks"></span> solid: measured capacity, light-load latency</span><span><span class="sw mkh"></span> hollow: single seed, coarser capacity probe, latency at the probe load</span><span><span class="sw arr"></span> the same design, re-measured</span></p>'
                f'<p class="src">{tag("R4")} cost per successful task and task latency p50 from {blob(M20)} and {blob(M8)}; the measured trace, Llama-3-70B. Nothing was measured on a chip.</p></figure>')
     fig_tl, rows = tl_figure()
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/#architect">Design decisions</a> 3, 4, 6, 8, 12</p>'

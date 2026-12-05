@@ -322,7 +322,7 @@ def cards():
 
 def card_html(c):
     exp_t = c["exp_t"]
-    expc = f'<span class="st {c["exp"]}">{escape(exp_t)}</span>' if c["exp"] else f'<span class="st pend">{escape(exp_t)}</span>'
+    expc = f'<span class="st {c["exp"]}">{escape(exp_t.split(":")[0])}</span>' if c["exp"] else f'<span class="st pend">{escape(exp_t)}</span>'
     ev = (blob(c["mdfile"], f'<code>{escape(c["mdfile"].split("/")[-1])}</code>') + f" ({c['inv']})") if c["mdfile"] else "none yet"
     exp, res, cells = rq_parts(c["rq"])
     res_row = f'<dt>The result</dt><dd><p>{escape(res)}</p></dd>' if res else '<dt>The result</dt><dd><p>None yet.</p></dd>'
@@ -331,8 +331,8 @@ def card_html(c):
     ran = "".join(f"<li>{x}</li>" for x in c["ran"])
     lim = "".join(f"<li>{x}</li>" for x in c["limits"])
     drawer = (f'<details class="drawer" id="rq{c["rq"]}"><summary>In short, what was run, the result and its limits</summary>'
-              f'<p class="inshort"><b>In short.</b> {c["short"]}</p>'
-              f'<dl class="rec"><dt>The question as written</dt><dd>{escape(cells[2])}</dd>'
+              f'<p class="inshort"><b>In short.</b> {escape(c["ans"])} {c["short"]}</p>'
+              f'<dl class="rec"><dt>Question number</dt><dd>RQ-{c["rq"]}</dd><dt>Status</dt><dd>{escape(c["status_t"])}; expectation: {escape(c["exp_t"])}</dd><dt>The question as written</dt><dd>{escape(cells[2])}</dd>'
               f'<dt>What was run</dt><dd><ul>{ran}</ul></dd>'
               f'<dt>The expectation as written</dt><dd><p>{escape(exp)}</p></dd>'
               f'{res_row}'
@@ -340,10 +340,10 @@ def card_html(c):
               f'{pw_row}'
               f'<dt>Decisions it changed</dt><dd>{dec_links(c["dec"])} of <a href="/architect">the 14</a>; the log is <a href="/decisions">Decisions</a>.</dd>'
               f'<dt>Evidence</dt><dd>{ev}; <a href="{blob_link(DOC)}"><code>docs/investigation.md</code></a>, RQ-{c["rq"]}.</dd></dl></details>')
-    return (f'<li class="lcard tqcard qcard" id="q-rq{c["rq"]}"><p class="qid">RQ-{c["rq"]}</p><h3>{escape(c["q"])}</h3>'
+    return (f'<li class="lcard tqcard qcard" id="q-rq{c["rq"]}"><h3>{escape(c["q"])}</h3>'
             f'<p class="qkey"><span class="kn">{c["big"]}</span><span class="kl">{escape(c["big_l"])}</span></p>'
-            f'<p class="qstat"><span class="st {c["status"]}">{escape(c["status_t"])}</span>{expc}{c["rung"]}</p>'
-            f'<p class="qans">{escape(c["ans"])}</p>{drawer}</li>')
+            f'<p class="qstat"><span class="st {c["status"]}">{escape(c["status_t"].split(":")[0])}</span>{expc}{c["rung"]}</p>'
+            f'{drawer}</li>')
 
 
 def blob_link(path):
@@ -359,12 +359,20 @@ def questions_body():
     held = sum(1 for c in cs if c["exp"] == "met")
     contr = sum(1 for c in cs if c["exp"] == "not")
     partly = sum(1 for c in cs if c["exp"] == "part")
+    import editorial
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/">Home</a> · questions</p>'
             '<h1>Questions for building a new agentic system</h1>'
-            f'<p class="lead">These are questions raised while steering the investigation. Each had an expectation written before anything was measured, and a contradicted expectation stays visible.</p>'
-            '<nav class="lnav" aria-label="On this page"><a href="#questions">The questions</a><a href="/decisions">Decisions →</a><a href="/architect">The 14 decisions →</a><a href="/proposals">Systems to build →</a></nav></div></section>')
-    strip = (f'<p class="qsum"><b>{len(cs)} questions:</b> {n_ans} answered, {n_part} partly answered, {n_open} open. '
-             f'Of the {n_ans + n_part} with a result, the expectation held for {held}, held in part for {partly} and was contradicted for {contr}.</p>')
+            '<p class="lead qline"><b>Question.</b> What must be known before building a chip, and a system, for agent workloads, and how much of it is answered?</p>'
+            f'<p class="answer"><b>Answer.</b> {len(cs)} questions, {n_ans} answered, {n_part} partly answered and {n_open} open. Of the {n_ans + n_part} with a result, the expectation written beforehand held for {held}, '
+            f'held in part for {partly} and was contradicted for {contr}. A contradicted expectation stays visible.</p>'
+            '<nav class="lnav" aria-label="On this page"><a href="#questions">The questions</a><a href="/architect">The 14 decisions →</a><a href="/proposals">Systems to build →</a></nav></div></section>')
+    finds = editorial.findings([
+        ("Capacity-first stays cheaper as use moves to unattended work, but its lead narrows from 3.0x to 2.2x.", "2.2x", ("R4",)),
+        ("On a commodity GPU system HBM bandwidth binds first, in 9 of 12 cells, with KV capacity a close second.", "9 of 12", ("R4",)),
+        ("No design without HBM beat the best GPU: 1.5x to 2.3x dearer per successful task at 8B.", "1.5x to 2.3x", ("R4",)),
+        ("Prompt-lookup speculation accepts 2.79 tokens on recorded agent turns, against 3.80 on the L4's looping 1B model.", "2.79", ("trace",)),
+        ("The long tool tail holds in public Claude Code sessions, but the tool share does not: 46% there against 53% for the author.", "46%", ("trace",))])
+    hero += f'<section class="keyfind" id="key-findings"><div class="wrap">{finds}</div></section>'
     VAL = (13, 14, 16)
     icon = ('<svg class="gico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2"/></svg>')
 
@@ -375,14 +383,15 @@ def questions_body():
                 f'<ul class="lgrid tqgrid">{"".join(card_html(c) for c in items)}</ul></div>')
     arch = grp("arch", "Architecture", "What to build, and why", [c for c in cs if c["rq"] not in VAL])
     val = grp("valid", "Is this study valid?", "How far the answers can be trusted", [c for c in cs if c["rq"] in VAL], icon)
-    sec = ('<section id="questions"><div class="wrap"><h2>Each question, its answer and whether the expectation held</h2>'
-           f'{strip}{arch}{val}'
+    sec = ('<section id="questions"><div class="wrap"><h2>The questions</h2>'
+           f'{arch}{val}'
            '<p class="src">Every result is simulated (R4) or counted from recorded traces unless its tag says otherwise. The expectation and the result of each question are copied from '
-           f'<a href="{blob_link(DOC)}"><code>docs/investigation.md</code></a>; open a card to read them in full. Each card\'s drawer ends with a "Published work" row: what a literature search of 5 Dec 2026 found beside that result.</p></div></section>')
-    gaps = ('<section id="gaps" data-name="where published work disagrees"><div class="wrap"><h2>Where published work disagrees with the lab, or shows a gap in it</h2>'
-            '<p>The literature mostly agrees with the lab. These points do not, or show something the lab\'s results lack; they stay visible.</p>'
+           f'<a href="{blob_link(DOC)}"><code>docs/investigation.md</code></a>; open a card to read them in full, with the published work set beside each result.</p></div></section>')
+    gaps = ('<section id="gaps" data-name="where published work disagrees"><div class="wrap"><h2>Where published work disagrees with the lab</h2>'
+            '<details class="drawer" id="gap-list"><summary>Where published work disagrees with the lab, or shows a gap in it</summary>'
+            '<p>The literature mostly agrees with the lab. These points do not, or show something the lab\'s results lack.</p>'
             f'{refs.gap_list()}'
-            '<p class="src">Numbers are the sources\' own, with the method each states; <a href="/references">the references</a> hold every source, and <a href="/techniques#t-literature">the technique card</a> says how the search was run and what it cannot show.</p></div></section>')
+            '<p class="src">Numbers are the sources\' own, with the method each states; <a href="/references">the references</a> hold every source, and <a href="/techniques#t-literature">the technique card</a> says how the search was run and what it cannot show.</p></details></div></section>')
     return hero + sec + gaps
 
 

@@ -905,3 +905,18 @@ svg.gbsvg .gbp{fill:var(--bg);stroke:var(--mut);stroke-width:2}
 svg.gbsvg .gbm{fill:var(--c-c);stroke:var(--bg2);stroke-width:1}
 svg.gbsvg .gbm.above,svg.gbsvg .gbm.below{fill:var(--c-warn)}
 .sw.gbswp{background:var(--bg);border:2px solid var(--mut)}.sw.gbswm{background:var(--c-c)}.sw.gbswo{background:var(--c-warn)}
+
+/* site-14: question and answer, key findings, one detail drawer, next question */
+.hero .qline{color:var(--fg);font-size:clamp(18px,2.4vw,22px);max-width:62ch;margin:10px 0 6px}
+.hero .answer{max-width:66ch;margin:0 0 10px}
+.keyfind .wrap{padding-top:6px;padding-bottom:6px}
+.keyfinds{list-style:none;margin:14px 0 6px;padding:0;display:grid;gap:10px}
+.keyfinds li{display:grid;grid-template-columns:minmax(96px,150px) 1fr;gap:4px 14px;align-items:baseline;border-top:1px solid var(--line);padding-top:10px}
+.keyfinds .kn{font:600 clamp(18px,2.2vw,24px)/1.2 var(--mono)}
+.keyfinds .kt{max-width:64ch}
+@media (max-width:560px){.keyfinds li{grid-template-columns:1fr}}
+details.detail{width:calc(100% - 40px);max-width:1040px;margin:18px auto}
+details.detail>summary{font-weight:600}
+.nextq{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;width:calc(100% - 40px);max-width:1040px;margin:26px auto 40px;padding:14px 0;border-top:2px solid var(--line)}
+.nextq span{font:12px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.nextq a{font-size:clamp(17px,2.2vw,20px);min-height:44px;display:inline-flex;align-items:center}

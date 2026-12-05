@@ -40,6 +40,7 @@ import cards  # noqa: E402
 import entrant  # noqa: E402
 import refs  # noqa: E402
 import proposals  # noqa: E402
+import editorial  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
@@ -128,20 +129,19 @@ def check_page(page):
     return errors
 
 
-NAV = [("answers", "Key results", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPUs", False), ("/approaches", "Approaches", False), ("/proposals", "Proposals", False), ("/method", "Method", False), ("/techniques", "Techniques", False), ("/questions", "Questions", False), ("/instrument", "Test engine", False),
-       ("/instrument#spec", "Specification", True), ("/instrument#verification", "Verification", True), ("/decisions", "Decisions", True)]
+# Reading order for a newcomer: the questions, the findings (what pays, the GPU check, speed against capacity, hardware), the proposals,
+# the techniques and method, the references, and last the engine and the decision log.
+NAV = [("/questions", "Questions", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPU check", False), ("/levers/speed-vs-capacity", "Speed or capacity", False), ("/hardware", "Hardware", False),
+       ("/proposals", "Proposals", False), ("/approaches", "Approaches", False), ("/techniques", "Techniques", False), ("/method", "Method", False), ("/references", "References", False),
+       ("/instrument", "Test engine", False), ("/instrument#spec", "Specification", True), ("/instrument#verification", "Verification", True), ("/decisions", "Decisions", True)]
 SUMMARY_PAGES = ["what-pays.html", "gpu-check.html", "hardware.html", "architect.html"]
 
 
 def nav(page):
     out = []
+    here = url_of(page)
     for href, lab_, key in NAV:
-        if not href.startswith("/"):
-            href = ("#" if page == "index.html" else "/#") + href
-        cur = {"method.html": "/method", "instrument.html": "/instrument", "decisions.html": "/decisions", "approaches.html": "/approaches", "proposals.html": "/proposals", "techniques.html": "/techniques", "questions.html": "/questions", "what-pays.html": "/what-pays", "gpu-check.html": "/gpu-check"}.get(page)
-        if page.startswith("levers/") and lab_ == "Levers":
-            cur = href
-        a = ' aria-current="page"' if href == cur else ""
+        a = ' aria-current="page"' if href == here else ""
         out.append(f'<a href="{href}"{" class=\"key\"" if key else ""}{a}>{lab_}</a>')
     return "".join(out)
 
@@ -149,10 +149,14 @@ def nav(page):
 def add_viewpoint(body):
     """Put the viewpoint line directly after the first lead paragraph that follows the h1 (the lead itself is not touched)."""
     h = body.find("<h1")
-    m = re.compile(r'<p class="lead">.*?</p>', re.S).search(body, h) if h >= 0 else None
+    m = re.compile(r'<p class="lead(?: qline)?">.*?</p>', re.S).search(body, h) if h >= 0 else None
     if not m:
         sys.exit("build.py: no h1 + lead to put the viewpoint line after")
-    return body[:m.end()] + viewpoint_p() + body[m.end():]
+    end = m.end()
+    ans = re.compile(r'<p class="answer">.*?</p>', re.S).match(body, end)       # the answer to the page's question stays beside it
+    if ans:
+        end = ans.end()
+    return body[:end] + viewpoint_p() + body[end:]
 
 
 def url_of(page):
@@ -250,6 +254,7 @@ def build():
             body = drawers.fold_sections(body)
         body = flow.flow(add_viewpoint(body), path)
         body = refs.inject_lever(path, body)
+        body = editorial.frame(body, path)
         scr = '<script src="/app.js"></script>'
         if path == "approaches.html":
             scr += '\n<script src="/approaches.js"></script>'
