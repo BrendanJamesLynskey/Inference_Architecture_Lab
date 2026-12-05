@@ -1,0 +1,2265 @@
+{
+ "after_stack": {
+  "adaptive": {
+   "bound_energy": {
+    "gmean": 1.0,
+    "max": 1.0,
+    "min": 1.0,
+    "n": 6
+   },
+   "bound_time": {
+    "gmean": 1.0,
+    "max": 1.0,
+    "min": 1.0,
+    "n": 6
+   },
+   "cells": [
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|interactive",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|public",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|reasoning",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|interactive",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|public",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|reasoning",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    }
+   ],
+   "in_stack": true,
+   "p_energy": {
+    "max": 0.0,
+    "median": 0.0,
+    "min": 0.0
+   },
+   "p_time": {
+    "max": 0.0,
+    "median": 0.0,
+    "min": 0.0
+   },
+   "touches": []
+  },
+  "chunked": {
+   "bound_energy": {
+    "gmean": 1.0,
+    "max": 1.0,
+    "min": 1.0,
+    "n": 6
+   },
+   "bound_time": {
+    "gmean": 1.0,
+    "max": 1.0,
+    "min": 1.0,
+    "n": 6
+   },
+   "cells": [
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|interactive",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|public",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|reasoning",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|interactive",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|public",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|reasoning",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    }
+   ],
+   "in_stack": true,
+   "p_energy": {
+    "max": 0.0,
+    "median": 0.0,
+    "min": 0.0
+   },
+   "p_time": {
+    "max": 0.0,
+    "median": 0.0,
+    "min": 0.0
+   },
+   "touches": []
+  },
+  "disagg": {
+   "bound_energy": {
+    "gmean": 340.33272992674836,
+    "max": 5338.685334563379,
+    "min": 32.1220312787676,
+    "n": 6
+   },
+   "bound_time": {
+    "gmean": 4.733477364254653,
+    "max": 13.15330258307835,
+    "min": 1.8814345233609653,
+    "n": 6
+   },
+   "cells": [
+    {
+     "bound_energy": 5338.685334563379,
+     "bound_time": 4.0963895180410015,
+     "cell": "b200|interactive",
+     "p_energy": 0.9998126879676676,
+     "p_time": 0.7558825898767982
+    },
+    {
+     "bound_energy": 32.1220312787676,
+     "bound_time": 1.8814345233609653,
+     "cell": "b200|public",
+     "p_energy": 0.9688687184405741,
+     "p_time": 0.46849067156819496
+    },
+    {
+     "bound_energy": 622.5710671145525,
+     "bound_time": 9.424953360079362,
+     "cell": "b200|reasoning",
+     "p_energy": 0.9983937576723012,
+     "p_time": 0.893898679198177
+    },
+    {
+     "bound_energy": 149.565950609731,
+     "bound_time": 5.395290389949303,
+     "cell": "h100|interactive",
+     "p_energy": 0.9933139862654345,
+     "p_time": 0.8146531645705549
+    },
+    {
+     "bound_energy": 68.20528283504309,
+     "bound_time": 2.1820395978714227,
+     "cell": "h100|public",
+     "p_energy": 0.9853383791044671,
+     "p_time": 0.5417131746942178
+    },
+    {
+     "bound_energy": 1426.7415069138426,
+     "bound_time": 13.15330258307835,
+     "cell": "h100|reasoning",
+     "p_energy": 0.9992991021883403,
+     "p_time": 0.9239734664595571
+    }
+   ],
+   "in_stack": false,
+   "p_energy": {
+    "max": 0.9998126879676676,
+    "median": 0.9958538719688679,
+    "min": 0.9688687184405741
+   },
+   "p_time": {
+    "max": 0.9239734664595571,
+    "median": 0.7852678772236765,
+    "min": 0.46849067156819496
+   },
+   "touches": [
+    "prefill",
+    "decode"
+   ]
+  },
+  "idle-gate": {
+   "bound_energy": {
+    "gmean": 1.000000529617623,
+    "max": 1.0000019560087559,
+    "min": 1.0,
+    "n": 6
+   },
+   "bound_time": {
+    "gmean": 1.0,
+    "max": 1.0,
+    "min": 1.0,
+    "n": 6
+   },
+   "cells": [
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|interactive",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|public",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.000001221698801,
+     "bound_time": 1.0,
+     "cell": "b200|reasoning",
+     "p_energy": 1.2216973083872847e-06,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|interactive",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|public",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0000019560087559,
+     "bound_time": 1.0,
+     "cell": "h100|reasoning",
+     "p_energy": 1.956004929847128e-06,
+     "p_time": 0.0
+    }
+   ],
+   "in_stack": false,
+   "p_energy": {
+    "max": 1.956004929847128e-06,
+    "median": 0.0,
+    "min": 0.0
+   },
+   "p_time": {
+    "max": 0.0,
+    "median": 0.0,
+    "min": 0.0
+   },
+   "touches": [
+    "static energy burnt in tool waits"
+   ]
+  },
+  "kv-fp8": {
+   "bound_energy": {
+    "gmean": 1.0,
+    "max": 1.0,
+    "min": 1.0,
+    "n": 6
+   },
+   "bound_time": {
+    "gmean": 1.0,
+    "max": 1.0,
+    "min": 1.0,
+    "n": 6
+   },
+   "cells": [
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|interactive",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|public",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|reasoning",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|interactive",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|public",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|reasoning",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    }
+   ],
+   "in_stack": true,
+   "p_energy": {
+    "max": 0.0,
+    "median": 0.0,
+    "min": 0.0
+   },
+   "p_time": {
+    "max": 0.0,
+    "median": 0.0,
+    "min": 0.0
+   },
+   "touches": []
+  },
+  "kv-int4": {
+   "bound_energy": {
+    "gmean": 8.331962319344813,
+    "max": 66.30693167981434,
+    "min": 2.1005876382834816,
+    "n": 6
+   },
+   "bound_time": {
+    "gmean": 4.544845320231218,
+    "max": 13.109666521510256,
+    "min": 1.8607663032544615,
+    "n": 6
+   },
+   "cells": [
+    {
+     "bound_energy": 2.1005876382834816,
+     "bound_time": 3.77647465245129,
+     "cell": "b200|interactive",
+     "p_energy": 0.5239427378439868,
+     "p_time": 0.7352027771850911
+    },
+    {
+     "bound_energy": 3.624246791706742,
+     "bound_time": 1.8607663032544615,
+     "cell": "b200|public",
+     "p_energy": 0.7240806000606055,
+     "p_time": 0.46258700071523756
+    },
+    {
+     "bound_energy": 41.730661278525076,
+     "bound_time": 9.403664841831809,
+     "cell": "b200|reasoning",
+     "p_energy": 0.976036804369678,
+     "p_time": 0.89365848136659
+    },
+    {
+     "bound_energy": 3.388609633568169,
+     "bound_time": 4.729932229789053,
+     "cell": "h100|interactive",
+     "p_energy": 0.704893715081896,
+     "p_time": 0.7885804803498002
+    },
+    {
+     "bound_energy": 4.686940877715801,
+     "bound_time": 2.150762870375309,
+     "cell": "h100|public",
+     "p_energy": 0.7866412173546866,
+     "p_time": 0.5350486965466817
+    },
+    {
+     "bound_energy": 66.30693167981434,
+     "bound_time": 13.109666521510256,
+     "cell": "h100|reasoning",
+     "p_energy": 0.9849186205021695,
+     "p_time": 0.9237204090310607
+    }
+   ],
+   "in_stack": false,
+   "p_energy": {
+    "max": 0.9849186205021695,
+    "median": 0.755360908707646,
+    "min": 0.5239427378439868
+   },
+   "p_time": {
+    "max": 0.9237204090310607,
+    "median": 0.7618916287674457,
+    "min": 0.46258700071523756
+   },
+   "touches": [
+    "decode"
+   ]
+  },
+  "lm-head-last": {
+   "bound_energy": {
+    "gmean": 1.2895268158078084,
+    "max": 1.9079234251803985,
+    "min": 1.014590297187674,
+    "n": 6
+   },
+   "bound_time": {
+    "gmean": 1.0101202845950397,
+    "max": 1.0267706673776715,
+    "min": 1.0002402555404468,
+    "n": 6
+   },
+   "cells": [
+    {
+     "bound_energy": 1.9079234251803985,
+     "bound_time": 1.021116497913258,
+     "cell": "b200|interactive",
+     "p_energy": 0.47586995012368083,
+     "p_time": 0.020679812691707128
+    },
+    {
+     "bound_energy": 1.3241317097062417,
+     "bound_time": 1.0059387311670518,
+     "cell": "b200|public",
+     "p_energy": 0.24478811837996864,
+     "p_time": 0.00590367085295738
+    },
+    {
+     "bound_energy": 1.0228682169613421,
+     "bound_time": 1.0002402555404468,
+     "cell": "b200|reasoning",
+     "p_energy": 0.022356953302623217,
+     "p_time": 0.00024019783158703967
+    },
+    {
+     "bound_energy": 1.4053239004759945,
+     "bound_time": 1.0267706673776715,
+     "cell": "h100|interactive",
+     "p_energy": 0.2884202711835386,
+     "p_time": 0.026072684220754715
+    },
+    {
+     "bound_energy": 1.2479676250538054,
+     "bound_time": 1.006709191407056,
+     "cell": "h100|public",
+     "p_energy": 0.19869716174978055,
+     "p_time": 0.006664478147536034
+    },
+    {
+     "bound_energy": 1.014590297187674,
+     "bound_time": 1.000253121482768,
+     "cell": "h100|reasoning",
+     "p_energy": 0.014380481686170827,
+     "p_time": 0.00025305742849651523
+    }
+   ],
+   "in_stack": false,
+   "p_energy": {
+    "max": 0.47586995012368083,
+    "median": 0.2217426400648746,
+    "min": 0.014380481686170827
+   },
+   "p_time": {
+    "max": 0.026072684220754715,
+    "median": 0.0062840745002467075,
+    "min": 0.00024019783158703967
+   },
+   "touches": [
+    "prefill"
+   ]
+  },
+  "prefix": {
+   "bound_energy": {
+    "gmean": 1.0,
+    "max": 1.0,
+    "min": 1.0,
+    "n": 6
+   },
+   "bound_time": {
+    "gmean": 1.0,
+    "max": 1.0,
+    "min": 1.0,
+    "n": 6
+   },
+   "cells": [
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|interactive",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|public",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "b200|reasoning",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|interactive",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|public",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    },
+    {
+     "bound_energy": 1.0,
+     "bound_time": 1.0,
+     "cell": "h100|reasoning",
+     "p_energy": 0.0,
+     "p_time": 0.0
+    }
+   ],
+   "in_stack": true,
+   "p_energy": {
+    "max": 0.0,
+    "median": 0.0,
+    "min": 0.0
+   },
+   "p_time": {
+    "max": 0.0,
+    "median": 0.0,
+    "min": 0.0
+   },
+   "touches": []
+  },
+  "spec": {
+   "bound_energy": {
+    "gmean": 8.331962319344813,
+    "max": 66.30693167981434,
+    "min": 2.1005876382834816,
+    "n": 6
+   },
+   "bound_time": {
+    "gmean": 4.544845320231218,
+    "max": 13.109666521510256,
+    "min": 1.8607663032544615,
+    "n": 6
+   },
+   "cells": [
+    {
+     "bound_energy": 2.1005876382834816,
+     "bound_time": 3.77647465245129,
+     "cell": "b200|interactive",
+     "p_energy": 0.5239427378439868,
+     "p_time": 0.7352027771850911
+    },
+    {
+     "bound_energy": 3.624246791706742,
+     "bound_time": 1.8607663032544615,
+     "cell": "b200|public",
+     "p_energy": 0.7240806000606055,
+     "p_time": 0.46258700071523756
+    },
+    {
+     "bound_energy": 41.730661278525076,
+     "bound_time": 9.403664841831809,
+     "cell": "b200|reasoning",
+     "p_energy": 0.976036804369678,
+     "p_time": 0.89365848136659
+    },
+    {
+     "bound_energy": 3.388609633568169,
+     "bound_time": 4.729932229789053,
+     "cell": "h100|interactive",
+     "p_energy": 0.704893715081896,
+     "p_time": 0.7885804803498002
+    },
+    {
+     "bound_energy": 4.686940877715801,
+     "bound_time": 2.150762870375309,
+     "cell": "h100|public",
+     "p_energy": 0.7866412173546866,
+     "p_time": 0.5350486965466817
+    },
+    {
+     "bound_energy": 66.30693167981434,
+     "bound_time": 13.109666521510256,
+     "cell": "h100|reasoning",
+     "p_energy": 0.9849186205021695,
+     "p_time": 0.9237204090310607
+    }
+   ],
+   "in_stack": false,
+   "p_energy": {
+    "max": 0.9849186205021695,
+    "median": 0.755360908707646,
+    "min": 0.5239427378439868
+   },
+   "p_time": {
+    "max": 0.9237204090310607,
+    "median": 0.7618916287674457,
+    "min": 0.46258700071523756
+   },
+   "touches": [
+    "decode"
+   ]
+  },
+  "token-mask": {
+   "bound_energy": {
+    "gmean": 8.331962319344813,
+    "max": 66.30693167981434,
+    "min": 2.1005876382834816,
+    "n": 6
+   },
+   "bound_time": {
+    "gmean": 4.544845320231218,
+    "max": 13.109666521510256,
+    "min": 1.8607663032544615,
+    "n": 6
+   },
+   "cells": [
+    {
+     "bound_energy": 2.1005876382834816,
+     "bound_time": 3.77647465245129,
+     "cell": "b200|interactive",
+     "p_energy": 0.5239427378439868,
+     "p_time": 0.7352027771850911
+    },
+    {
+     "bound_energy": 3.624246791706742,
+     "bound_time": 1.8607663032544615,
+     "cell": "b200|public",
+     "p_energy": 0.7240806000606055,
+     "p_time": 0.46258700071523756
+    },
+    {
+     "bound_energy": 41.730661278525076,
+     "bound_time": 9.403664841831809,
+     "cell": "b200|reasoning",
+     "p_energy": 0.976036804369678,
+     "p_time": 0.89365848136659
+    },
+    {
+     "bound_energy": 3.388609633568169,
+     "bound_time": 4.729932229789053,
+     "cell": "h100|interactive",
+     "p_energy": 0.704893715081896,
+     "p_time": 0.7885804803498002
+    },
+    {
+     "bound_energy": 4.686940877715801,
+     "bound_time": 2.150762870375309,
+     "cell": "h100|public",
+     "p_energy": 0.7866412173546866,
+     "p_time": 0.5350486965466817
+    },
+    {
+     "bound_energy": 66.30693167981434,
+     "bound_time": 13.109666521510256,
+     "cell": "h100|reasoning",
+     "p_energy": 0.9849186205021695,
+     "p_time": 0.9237204090310607
+    }
+   ],
+   "in_stack": false,
+   "p_energy": {
+    "max": 0.9849186205021695,
+    "median": 0.755360908707646,
+    "min": 0.5239427378439868
+   },
+   "p_time": {
+    "max": 0.9237204090310607,
+    "median": 0.7618916287674457,
+    "min": 0.46258700071523756
+   },
+   "touches": [
+    "decode"
+   ]
+  }
+ },
+ "baseline": {
+  "adaptive": {
+   "bound_energy": {
+    "gmean": 21.88891878937241,
+    "max": 129.15134527213354,
+    "min": 2.785375294463756,
+    "n": 12
+   },
+   "bound_time": {
+    "gmean": 6.307980263933077,
+    "max": 26.504329143048267,
+    "min": 1.5139587681062363,
+    "n": 12
+   },
+   "cells": [
+    {
+     "bound_energy": 32.88411114003016,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.815551128297136,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent",
+     "gain_energy": 4.404125914827095,
+     "gain_time": 2.38488319906863
+    },
+    {
+     "bound_energy": 81.00723496101325,
+     "bound_energy_exceeded": false,
+     "bound_time": 18.10868653965376,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent-measured",
+     "gain_energy": 2.9963587451351663,
+     "gain_time": 2.024524828385405
+    },
+    {
+     "bound_energy": 13.401592613629273,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.0452688456563735,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent",
+     "gain_energy": 3.4504852814820293,
+     "gain_time": 1.8801722847344715
+    },
+    {
+     "bound_energy": 30.376441865856357,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.788530013938479,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent-measured",
+     "gain_energy": 2.5224336005226915,
+     "gain_time": 2.103111907296755
+    },
+    {
+     "bound_energy": 3.1640272339780697,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.6946373692685597,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent",
+     "gain_energy": 1.7226933742625359,
+     "gain_time": 1.1746756424457632
+    },
+    {
+     "bound_energy": 6.8230290296423535,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.8123090574758676,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent-measured",
+     "gain_energy": 1.4671576964456452,
+     "gain_time": 1.2396426301964318
+    },
+    {
+     "bound_energy": 59.2973036784128,
+     "bound_energy_exceeded": false,
+     "bound_time": 11.507423210283369,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent",
+     "gain_energy": 5.326421302749317,
+     "gain_time": 3.1351103601402515
+    },
+    {
+     "bound_energy": 129.15134527213354,
+     "bound_energy_exceeded": false,
+     "bound_time": 26.504329143048267,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent-measured",
+     "gain_energy": 3.7211485198724503,
+     "gain_time": 2.4570972089395107
+    },
+    {
+     "bound_energy": 51.81780374511324,
+     "bound_energy_exceeded": false,
+     "bound_time": 10.149745378685193,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent",
+     "gain_energy": 4.892391345316521,
+     "gain_time": 3.1227715560831224
+    },
+    {
+     "bound_energy": 113.18628768605804,
+     "bound_energy_exceeded": false,
+     "bound_time": 22.106824164907675,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent-measured",
+     "gain_energy": 3.50292811289365,
+     "gain_time": 2.673614275078026
+    },
+    {
+     "bound_energy": 2.785375294463756,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.5139587681062363,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent",
+     "gain_energy": 1.7189693374939066,
+     "gain_time": 1.1687699507793323
+    },
+    {
+     "bound_energy": 4.130290904893748,
+     "bound_energy_exceeded": false,
+     "bound_time": 2.3240168018666045,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent-measured",
+     "gain_energy": 1.4839164085365704,
+     "gain_time": 1.22724395779851
+    }
+   ],
+   "exceeded_energy": 0,
+   "exceeded_time": 0,
+   "gain_energy": {
+    "gmean": 2.8186970100017037,
+    "max": 5.326421302749317,
+    "min": 1.4671576964456452,
+    "n": 12
+   },
+   "gain_time": {
+    "gmean": 1.9234750893820693,
+    "max": 3.1351103601402515,
+    "min": 1.1687699507793323,
+    "n": 12
+   },
+   "share_of_bound_time": 0.35726464343884823
+  },
+  "chunked": {
+   "bound_energy": {
+    "gmean": 21.88891878937241,
+    "max": 129.15134527213354,
+    "min": 2.785375294463756,
+    "n": 12
+   },
+   "bound_time": {
+    "gmean": 6.307980263933077,
+    "max": 26.504329143048267,
+    "min": 1.5139587681062363,
+    "n": 12
+   },
+   "cells": [
+    {
+     "bound_energy": 32.88411114003016,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.815551128297136,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent",
+     "gain_energy": 1.0016163231999722,
+     "gain_time": 1.0695418875677578
+    },
+    {
+     "bound_energy": 81.00723496101325,
+     "bound_energy_exceeded": false,
+     "bound_time": 18.10868653965376,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent-measured",
+     "gain_energy": 1.0075541903287577,
+     "gain_time": 1.0872063248736792
+    },
+    {
+     "bound_energy": 13.401592613629273,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.0452688456563735,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent",
+     "gain_energy": 0.9964983125020603,
+     "gain_time": 1.037613289674649
+    },
+    {
+     "bound_energy": 30.376441865856357,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.788530013938479,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent-measured",
+     "gain_energy": 1.0015622071358479,
+     "gain_time": 1.0786614966599448
+    },
+    {
+     "bound_energy": 3.1640272339780697,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.6946373692685597,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent",
+     "gain_energy": 1.0040690498876303,
+     "gain_time": 1.0339136929327148
+    },
+    {
+     "bound_energy": 6.8230290296423535,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.8123090574758676,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent-measured",
+     "gain_energy": 1.0256907968303326,
+     "gain_time": 1.0990360545766824
+    },
+    {
+     "bound_energy": 59.2973036784128,
+     "bound_energy_exceeded": false,
+     "bound_time": 11.507423210283369,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent",
+     "gain_energy": 1.000225205601965,
+     "gain_time": 1.0495288325545529
+    },
+    {
+     "bound_energy": 129.15134527213354,
+     "bound_energy_exceeded": false,
+     "bound_time": 26.504329143048267,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent-measured",
+     "gain_energy": 1.0097767903866208,
+     "gain_time": 1.0639888289221926
+    },
+    {
+     "bound_energy": 51.81780374511324,
+     "bound_energy_exceeded": false,
+     "bound_time": 10.149745378685193,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent",
+     "gain_energy": 1.001389438376375,
+     "gain_time": 1.046279105308882
+    },
+    {
+     "bound_energy": 113.18628768605804,
+     "bound_energy_exceeded": false,
+     "bound_time": 22.106824164907675,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent-measured",
+     "gain_energy": 1.0002594856745568,
+     "gain_time": 1.0658174226769193
+    },
+    {
+     "bound_energy": 2.785375294463756,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.5139587681062363,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent",
+     "gain_energy": 0.9948358735741546,
+     "gain_time": 1.010900728585021
+    },
+    {
+     "bound_energy": 4.130290904893748,
+     "bound_energy_exceeded": false,
+     "bound_time": 2.3240168018666045,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent-measured",
+     "gain_energy": 1.0022162042468385,
+     "gain_time": 1.0294043826738954
+    }
+   ],
+   "exceeded_energy": 0,
+   "exceeded_time": 0,
+   "gain_energy": {
+    "gmean": 1.00377876827975,
+    "max": 1.0256907968303326,
+    "min": 0.9948358735741546,
+    "n": 12
+   },
+   "gain_time": {
+    "gmean": 1.0556993459150052,
+    "max": 1.0990360545766824,
+    "min": 1.010900728585021,
+    "n": 12
+   },
+   "share_of_bound_time": 0.03414307487086256
+  },
+  "disagg": {
+   "bound_energy": {
+    "gmean": 21.88891878937241,
+    "max": 129.15134527213354,
+    "min": 2.785375294463756,
+    "n": 12
+   },
+   "bound_time": {
+    "gmean": 6.307980263933077,
+    "max": 26.504329143048267,
+    "min": 1.5139587681062363,
+    "n": 12
+   },
+   "cells": [
+    {
+     "bound_energy": 32.88411114003016,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.815551128297136,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent",
+     "gain_energy": 0.9103826489929987,
+     "gain_time": 0.7392778543096454
+    },
+    {
+     "bound_energy": 81.00723496101325,
+     "bound_energy_exceeded": false,
+     "bound_time": 18.10868653965376,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent-measured",
+     "gain_energy": 0.9520046821151442,
+     "gain_time": 0.915711260169999
+    },
+    {
+     "bound_energy": 13.401592613629273,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.0452688456563735,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent",
+     "gain_energy": 0.929100517016372,
+     "gain_time": 0.7949314367209271
+    },
+    {
+     "bound_energy": 30.376441865856357,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.788530013938479,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent-measured",
+     "gain_energy": 0.950578222091877,
+     "gain_time": 0.90830395022094
+    },
+    {
+     "bound_energy": 3.1640272339780697,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.6946373692685597,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent",
+     "gain_energy": 0.9965932889626249,
+     "gain_time": 0.9689336656724419
+    },
+    {
+     "bound_energy": 6.8230290296423535,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.8123090574758676,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent-measured",
+     "gain_energy": 0.9075113340626159,
+     "gain_time": 0.6933455426364292
+    },
+    {
+     "bound_energy": 59.2973036784128,
+     "bound_energy_exceeded": false,
+     "bound_time": 11.507423210283369,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent",
+     "gain_energy": 0.8755937042123211,
+     "gain_time": 0.6713093336442048
+    },
+    {
+     "bound_energy": 129.15134527213354,
+     "bound_energy_exceeded": false,
+     "bound_time": 26.504329143048267,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent-measured",
+     "gain_energy": 0.8808246531936847,
+     "gain_time": 0.7544894239825812
+    },
+    {
+     "bound_energy": 51.81780374511324,
+     "bound_energy_exceeded": false,
+     "bound_time": 10.149745378685193,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent",
+     "gain_energy": 0.8677090905605515,
+     "gain_time": 0.6704660075090186
+    },
+    {
+     "bound_energy": 113.18628768605804,
+     "bound_energy_exceeded": false,
+     "bound_time": 22.106824164907675,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent-measured",
+     "gain_energy": 0.8548150639070663,
+     "gain_time": 0.7231944510679854
+    },
+    {
+     "bound_energy": 2.785375294463756,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.5139587681062363,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent",
+     "gain_energy": 0.9614652695623582,
+     "gain_time": 0.9281597027975481
+    },
+    {
+     "bound_energy": 4.130290904893748,
+     "bound_energy_exceeded": false,
+     "bound_time": 2.3240168018666045,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent-measured",
+     "gain_energy": 1.0025239532232901,
+     "gain_time": 0.9225987598545529
+    }
+   ],
+   "exceeded_energy": 0,
+   "exceeded_time": 0,
+   "gain_energy": {
+    "gmean": 0.9228813435248168,
+    "max": 1.0025239532232901,
+    "min": 0.8548150639070663,
+    "n": 12
+   },
+   "gain_time": {
+    "gmean": 0.8003276977868192,
+    "max": 0.9689336656724419,
+    "min": 0.6704660075090186,
+    "n": 12
+   },
+   "share_of_bound_time": null
+  },
+  "keep": {
+   "bound_energy": {
+    "gmean": 21.88891878937241,
+    "max": 129.15134527213354,
+    "min": 2.785375294463756,
+    "n": 12
+   },
+   "bound_time": {
+    "gmean": 6.307980263933077,
+    "max": 26.504329143048267,
+    "min": 1.5139587681062363,
+    "n": 12
+   },
+   "cells": [
+    {
+     "bound_energy": 32.88411114003016,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.815551128297136,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent",
+     "gain_energy": 4.1622576301731415,
+     "gain_time": 2.475040574185408
+    },
+    {
+     "bound_energy": 81.00723496101325,
+     "bound_energy_exceeded": false,
+     "bound_time": 18.10868653965376,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent-measured",
+     "gain_energy": 1.4303628022730654,
+     "gain_time": 1.2557315300618406
+    },
+    {
+     "bound_energy": 13.401592613629273,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.0452688456563735,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent",
+     "gain_energy": 3.41026216273527,
+     "gain_time": 1.9098074118362307
+    },
+    {
+     "bound_energy": 30.376441865856357,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.788530013938479,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent-measured",
+     "gain_energy": 2.5076726248489005,
+     "gain_time": 2.177756205856512
+    },
+    {
+     "bound_energy": 3.1640272339780697,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.6946373692685597,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent",
+     "gain_energy": 1.752743044838096,
+     "gain_time": 1.1983146235082303
+    },
+    {
+     "bound_energy": 6.8230290296423535,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.8123090574758676,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent-measured",
+     "gain_energy": 1.4776631093765815,
+     "gain_time": 1.2695905460750792
+    },
+    {
+     "bound_energy": 59.2973036784128,
+     "bound_energy_exceeded": false,
+     "bound_time": 11.507423210283369,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent",
+     "gain_energy": 4.784508410817488,
+     "gain_time": 3.0235336829190134
+    },
+    {
+     "bound_energy": 129.15134527213354,
+     "bound_energy_exceeded": false,
+     "bound_time": 26.504329143048267,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent-measured",
+     "gain_energy": 1.5095157219571411,
+     "gain_time": 1.2852638517741632
+    },
+    {
+     "bound_energy": 51.81780374511324,
+     "bound_energy_exceeded": false,
+     "bound_time": 10.149745378685193,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent",
+     "gain_energy": 4.83483719421612,
+     "gain_time": 3.1179206634588965
+    },
+    {
+     "bound_energy": 113.18628768605804,
+     "bound_energy_exceeded": false,
+     "bound_time": 22.106824164907675,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent-measured",
+     "gain_energy": 1.9810373624942632,
+     "gain_time": 1.616536740735714
+    },
+    {
+     "bound_energy": 2.785375294463756,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.5139587681062363,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent",
+     "gain_energy": 1.733415696988662,
+     "gain_time": 1.1709567105128678
+    },
+    {
+     "bound_energy": 4.130290904893748,
+     "bound_energy_exceeded": false,
+     "bound_time": 2.3240168018666045,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent-measured",
+     "gain_energy": 1.469991257968825,
+     "gain_time": 1.21926517335193
+    }
+   ],
+   "exceeded_energy": 0,
+   "exceeded_time": 0,
+   "gain_energy": {
+    "gmean": 2.311308241945358,
+    "max": 4.83483719421612,
+    "min": 1.4303628022730654,
+    "n": 12
+   },
+   "gain_time": {
+    "gmean": 1.6918392805013176,
+    "max": 3.1179206634588965,
+    "min": 1.1709567105128678,
+    "n": 12
+   },
+   "share_of_bound_time": 0.3208744713382741
+  },
+  "kv-fp8": {
+   "bound_energy": {
+    "gmean": 21.88891878937241,
+    "max": 129.15134527213354,
+    "min": 2.785375294463756,
+    "n": 12
+   },
+   "bound_time": {
+    "gmean": 6.307980263933077,
+    "max": 26.504329143048267,
+    "min": 1.5139587681062363,
+    "n": 12
+   },
+   "cells": [
+    {
+     "bound_energy": 32.88411114003016,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.815551128297136,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent",
+     "gain_energy": 1.0300587379480872,
+     "gain_time": 1.059199358286541
+    },
+    {
+     "bound_energy": 81.00723496101325,
+     "bound_energy_exceeded": false,
+     "bound_time": 18.10868653965376,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent-measured",
+     "gain_energy": 1.1052215440227016,
+     "gain_time": 1.2182339673217537
+    },
+    {
+     "bound_energy": 13.401592613629273,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.0452688456563735,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent",
+     "gain_energy": 1.0349833340102244,
+     "gain_time": 1.0474156645584016
+    },
+    {
+     "bound_energy": 30.376441865856357,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.788530013938479,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent-measured",
+     "gain_energy": 1.0892386146545485,
+     "gain_time": 1.2091988683293076
+    },
+    {
+     "bound_energy": 3.1640272339780697,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.6946373692685597,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent",
+     "gain_energy": 1.0734393019710637,
+     "gain_time": 1.0905442255180102
+    },
+    {
+     "bound_energy": 6.8230290296423535,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.8123090574758676,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent-measured",
+     "gain_energy": 1.1876383468478593,
+     "gain_time": 1.4455762967260755
+    },
+    {
+     "bound_energy": 59.2973036784128,
+     "bound_energy_exceeded": false,
+     "bound_time": 11.507423210283369,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent",
+     "gain_energy": 1.0112229698157342,
+     "gain_time": 1.021359080570451
+    },
+    {
+     "bound_energy": 129.15134527213354,
+     "bound_energy_exceeded": false,
+     "bound_time": 26.504329143048267,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent-measured",
+     "gain_energy": 1.0544452677258123,
+     "gain_time": 1.1112450357528165
+    },
+    {
+     "bound_energy": 51.81780374511324,
+     "bound_energy_exceeded": false,
+     "bound_time": 10.149745378685193,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent",
+     "gain_energy": 1.0151395749471235,
+     "gain_time": 1.0246714454066022
+    },
+    {
+     "bound_energy": 113.18628768605804,
+     "bound_energy_exceeded": false,
+     "bound_time": 22.106824164907675,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent-measured",
+     "gain_energy": 1.0414096180301904,
+     "gain_time": 1.0917182665843121
+    },
+    {
+     "bound_energy": 2.785375294463756,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.5139587681062363,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent",
+     "gain_energy": 1.0210579776289075,
+     "gain_time": 1.0238993407819015
+    },
+    {
+     "bound_energy": 4.130290904893748,
+     "bound_energy_exceeded": false,
+     "bound_time": 2.3240168018666045,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent-measured",
+     "gain_energy": 1.0446571571564738,
+     "gain_time": 1.1267617907958474
+    }
+   ],
+   "exceeded_energy": 0,
+   "exceeded_time": 0,
+   "gain_energy": {
+    "gmean": 1.0580089138659179,
+    "max": 1.1876383468478593,
+    "min": 1.0112229698157342,
+    "n": 12
+   },
+   "gain_time": {
+    "gmean": 1.117030930213438,
+    "max": 1.4455762967260755,
+    "min": 1.021359080570451,
+    "n": 12
+   },
+   "share_of_bound_time": 0.07973096650752608
+  },
+  "kv-int4": {
+   "bound_energy": {
+    "gmean": 21.88891878937241,
+    "max": 129.15134527213354,
+    "min": 2.785375294463756,
+    "n": 12
+   },
+   "bound_time": {
+    "gmean": 6.307980263933077,
+    "max": 26.504329143048267,
+    "min": 1.5139587681062363,
+    "n": 12
+   },
+   "cells": [
+    {
+     "bound_energy": 32.88411114003016,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.815551128297136,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent",
+     "gain_energy": 1.0449597431557778,
+     "gain_time": 1.113025603241399
+    },
+    {
+     "bound_energy": 81.00723496101325,
+     "bound_energy_exceeded": false,
+     "bound_time": 18.10868653965376,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent-measured",
+     "gain_energy": 1.1557105438178725,
+     "gain_time": 1.3610187014148085
+    },
+    {
+     "bound_energy": 13.401592613629273,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.0452688456563735,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent",
+     "gain_energy": 1.048561459571287,
+     "gain_time": 1.0806614122972118
+    },
+    {
+     "bound_energy": 30.376441865856357,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.788530013938479,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent-measured",
+     "gain_energy": 1.14052704214095,
+     "gain_time": 1.3430674028031684
+    },
+    {
+     "bound_energy": 3.1640272339780697,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.6946373692685597,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent",
+     "gain_energy": 1.0965866377293314,
+     "gain_time": 1.1247315924476182
+    },
+    {
+     "bound_energy": 6.8230290296423535,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.8123090574758676,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent-measured",
+     "gain_energy": 1.2630515844656167,
+     "gain_time": 1.724969620282602
+    },
+    {
+     "bound_energy": 59.2973036784128,
+     "bound_energy_exceeded": false,
+     "bound_time": 11.507423210283369,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent",
+     "gain_energy": 1.0188908502065037,
+     "gain_time": 1.030521980586723
+    },
+    {
+     "bound_energy": 129.15134527213354,
+     "bound_energy_exceeded": false,
+     "bound_time": 26.504329143048267,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent-measured",
+     "gain_energy": 1.0698739901046503,
+     "gain_time": 1.1742565632346023
+    },
+    {
+     "bound_energy": 51.81780374511324,
+     "bound_energy_exceeded": false,
+     "bound_time": 10.149745378685193,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent",
+     "gain_energy": 1.0197772577557613,
+     "gain_time": 1.0307018293871484
+    },
+    {
+     "bound_energy": 113.18628768605804,
+     "bound_energy_exceeded": false,
+     "bound_time": 22.106824164907675,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent-measured",
+     "gain_energy": 1.0650758880210165,
+     "gain_time": 1.1224286684413618
+    },
+    {
+     "bound_energy": 2.785375294463756,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.5139587681062363,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent",
+     "gain_energy": 1.0313053769049156,
+     "gain_time": 1.0367335919766205
+    },
+    {
+     "bound_energy": 4.130290904893748,
+     "bound_energy_exceeded": false,
+     "bound_time": 2.3240168018666045,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent-measured",
+     "gain_energy": 1.0651655239686484,
+     "gain_time": 1.1721569846730577
+    }
+   ],
+   "exceeded_energy": 0,
+   "exceeded_time": 0,
+   "gain_energy": {
+    "gmean": 1.082942069044387,
+    "max": 1.2630515844656167,
+    "min": 1.0188908502065037,
+    "n": 12
+   },
+   "gain_time": {
+    "gmean": 1.179585261096513,
+    "max": 1.724969620282602,
+    "min": 1.030521980586723,
+    "n": 12
+   },
+   "share_of_bound_time": 0.11692994547473955
+  },
+  "lm-head-last": {
+   "bound_energy": {
+    "gmean": 21.88891878937241,
+    "max": 129.15134527213354,
+    "min": 2.785375294463756,
+    "n": 12
+   },
+   "bound_time": {
+    "gmean": 6.307980263933077,
+    "max": 26.504329143048267,
+    "min": 1.5139587681062363,
+    "n": 12
+   },
+   "cells": [
+    {
+     "bound_energy": 32.88411114003016,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.815551128297136,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent",
+     "gain_energy": 1.0309509740243188,
+     "gain_time": 1.0303675493701503
+    },
+    {
+     "bound_energy": 81.00723496101325,
+     "bound_energy_exceeded": false,
+     "bound_time": 18.10868653965376,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent-measured",
+     "gain_energy": 1.0195379714780586,
+     "gain_time": 1.0321215131172012
+    },
+    {
+     "bound_energy": 13.401592613629273,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.0452688456563735,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent",
+     "gain_energy": 1.0285331791480996,
+     "gain_time": 1.0203371142194138
+    },
+    {
+     "bound_energy": 30.376441865856357,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.788530013938479,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent-measured",
+     "gain_energy": 1.0201864295687582,
+     "gain_time": 1.0144351582417261
+    },
+    {
+     "bound_energy": 3.1640272339780697,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.6946373692685597,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent",
+     "gain_energy": 1.0206933421601567,
+     "gain_time": 1.0050853211434634
+    },
+    {
+     "bound_energy": 6.8230290296423535,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.8123090574758676,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent-measured",
+     "gain_energy": 1.0099216425413153,
+     "gain_time": 1.0104192809880383
+    },
+    {
+     "bound_energy": 59.2973036784128,
+     "bound_energy_exceeded": false,
+     "bound_time": 11.507423210283369,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent",
+     "gain_energy": 1.0063963517684904,
+     "gain_time": 1.0049651000031032
+    },
+    {
+     "bound_energy": 129.15134527213354,
+     "bound_energy_exceeded": false,
+     "bound_time": 26.504329143048267,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent-measured",
+     "gain_energy": 1.0097896964856365,
+     "gain_time": 1.0112033459527061
+    },
+    {
+     "bound_energy": 51.81780374511324,
+     "bound_energy_exceeded": false,
+     "bound_time": 10.149745378685193,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent",
+     "gain_energy": 1.0056153178115779,
+     "gain_time": 1.0125930034769195
+    },
+    {
+     "bound_energy": 113.18628768605804,
+     "bound_energy_exceeded": false,
+     "bound_time": 22.106824164907675,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent-measured",
+     "gain_energy": 1.000857819967115,
+     "gain_time": 0.9920680726759518
+    },
+    {
+     "bound_energy": 2.785375294463756,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.5139587681062363,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent",
+     "gain_energy": 1.0057950053584945,
+     "gain_time": 1.0011405510623688
+    },
+    {
+     "bound_energy": 4.130290904893748,
+     "bound_energy_exceeded": false,
+     "bound_time": 2.3240168018666045,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent-measured",
+     "gain_energy": 1.0066623388388076,
+     "gain_time": 1.00395987744008
+    }
+   ],
+   "exceeded_energy": 0,
+   "exceeded_time": 0,
+   "gain_energy": {
+    "gmean": 1.0137012490215687,
+    "max": 1.0309509740243188,
+    "min": 1.000857819967115,
+    "n": 12
+   },
+   "gain_time": {
+    "gmean": 1.0114965399145814,
+    "max": 1.0321215131172012,
+    "min": 0.9920680726759518,
+    "n": 12
+   },
+   "share_of_bound_time": 0.007971801951483093
+  },
+  "prefix": {
+   "bound_energy": {
+    "gmean": 21.88891878937241,
+    "max": 129.15134527213354,
+    "min": 2.785375294463756,
+    "n": 12
+   },
+   "bound_time": {
+    "gmean": 6.307980263933077,
+    "max": 26.504329143048267,
+    "min": 1.5139587681062363,
+    "n": 12
+   },
+   "cells": [
+    {
+     "bound_energy": 32.88411114003016,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.815551128297136,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent",
+     "gain_energy": 5.329257050474923,
+     "gain_time": 2.8332403062252896
+    },
+    {
+     "bound_energy": 81.00723496101325,
+     "bound_energy_exceeded": false,
+     "bound_time": 18.10868653965376,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent-measured",
+     "gain_energy": 2.2507668344678065,
+     "gain_time": 1.8071482646578945
+    },
+    {
+     "bound_energy": 13.401592613629273,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.0452688456563735,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent",
+     "gain_energy": 3.8081698797571986,
+     "gain_time": 2.034898644842798
+    },
+    {
+     "bound_energy": 30.376441865856357,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.788530013938479,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent-measured",
+     "gain_energy": 2.390022649602521,
+     "gain_time": 2.1411146117050293
+    },
+    {
+     "bound_energy": 3.1640272339780697,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.6946373692685597,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent",
+     "gain_energy": 1.833873481215741,
+     "gain_time": 1.2370649635473818
+    },
+    {
+     "bound_energy": 6.8230290296423535,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.8123090574758676,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent-measured",
+     "gain_energy": 1.4720353848908643,
+     "gain_time": 1.311942644151955
+    },
+    {
+     "bound_energy": 59.2973036784128,
+     "bound_energy_exceeded": false,
+     "bound_time": 11.507423210283369,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent",
+     "gain_energy": 6.668754463564547,
+     "gain_time": 3.6573304940300653
+    },
+    {
+     "bound_energy": 129.15134527213354,
+     "bound_energy_exceeded": false,
+     "bound_time": 26.504329143048267,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent-measured",
+     "gain_energy": 2.530269126963353,
+     "gain_time": 1.992983223974982
+    },
+    {
+     "bound_energy": 51.81780374511324,
+     "bound_energy_exceeded": false,
+     "bound_time": 10.149745378685193,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent",
+     "gain_energy": 5.955779864557787,
+     "gain_time": 3.6060784694880197
+    },
+    {
+     "bound_energy": 113.18628768605804,
+     "bound_energy_exceeded": false,
+     "bound_time": 22.106824164907675,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent-measured",
+     "gain_energy": 2.9241739661653234,
+     "gain_time": 2.4873125635712303
+    },
+    {
+     "bound_energy": 2.785375294463756,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.5139587681062363,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent",
+     "gain_energy": 1.7800500100308698,
+     "gain_time": 1.1871159885086482
+    },
+    {
+     "bound_energy": 4.130290904893748,
+     "bound_energy_exceeded": false,
+     "bound_time": 2.3240168018666045,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent-measured",
+     "gain_energy": 1.4544828057437758,
+     "gain_time": 1.246040863146378
+    }
+   ],
+   "exceeded_energy": 0,
+   "exceeded_time": 0,
+   "gain_energy": {
+    "gmean": 2.7918458419896335,
+    "max": 6.668754463564547,
+    "min": 1.4544828057437758,
+    "n": 12
+   },
+   "gain_time": {
+    "gmean": 1.974022838704332,
+    "max": 3.6573304940300653,
+    "min": 1.1871159885086482,
+    "n": 12
+   },
+   "share_of_bound_time": 0.3876738623639779
+  },
+  "spec": {
+   "bound_energy": {
+    "gmean": 21.88891878937241,
+    "max": 129.15134527213354,
+    "min": 2.785375294463756,
+    "n": 12
+   },
+   "bound_time": {
+    "gmean": 6.307980263933077,
+    "max": 26.504329143048267,
+    "min": 1.5139587681062363,
+    "n": 12
+   },
+   "cells": [
+    {
+     "bound_energy": 32.88411114003016,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.815551128297136,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent",
+     "gain_energy": 1.0024860481187021,
+     "gain_time": 1.1067792324002104
+    },
+    {
+     "bound_energy": 81.00723496101325,
+     "bound_energy_exceeded": false,
+     "bound_time": 18.10868653965376,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent-measured",
+     "gain_energy": 1.092236497664676,
+     "gain_time": 1.3016797762599603
+    },
+    {
+     "bound_energy": 13.401592613629273,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.0452688456563735,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent",
+     "gain_energy": 1.0191764032012967,
+     "gain_time": 1.1018893483368204
+    },
+    {
+     "bound_energy": 30.376441865856357,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.788530013938479,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent-measured",
+     "gain_energy": 1.092805276952876,
+     "gain_time": 1.32978105118118
+    },
+    {
+     "bound_energy": 3.1640272339780697,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.6946373692685597,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent",
+     "gain_energy": 1.1074431910923568,
+     "gain_time": 1.1962770189080616
+    },
+    {
+     "bound_energy": 6.8230290296423535,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.8123090574758676,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent-measured",
+     "gain_energy": 1.2795316416380338,
+     "gain_time": 1.8618161361934393
+    },
+    {
+     "bound_energy": 59.2973036784128,
+     "bound_energy_exceeded": false,
+     "bound_time": 11.507423210283369,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent",
+     "gain_energy": 1.0260699584583926,
+     "gain_time": 1.0998318328963559
+    },
+    {
+     "bound_energy": 129.15134527213354,
+     "bound_energy_exceeded": false,
+     "bound_time": 26.504329143048267,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent-measured",
+     "gain_energy": 1.0839684124211464,
+     "gain_time": 1.2273018142136132
+    },
+    {
+     "bound_energy": 51.81780374511324,
+     "bound_energy_exceeded": false,
+     "bound_time": 10.149745378685193,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent",
+     "gain_energy": 1.0380900634893826,
+     "gain_time": 1.1030817783007958
+    },
+    {
+     "bound_energy": 113.18628768605804,
+     "bound_energy_exceeded": false,
+     "bound_time": 22.106824164907675,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent-measured",
+     "gain_energy": 1.0864191990376213,
+     "gain_time": 1.198727722025509
+    },
+    {
+     "bound_energy": 2.785375294463756,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.5139587681062363,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent",
+     "gain_energy": 1.0997255232768623,
+     "gain_time": 1.1444717320256141
+    },
+    {
+     "bound_energy": 4.130290904893748,
+     "bound_energy_exceeded": false,
+     "bound_time": 2.3240168018666045,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent-measured",
+     "gain_energy": 1.161319797611983,
+     "gain_time": 1.4383428103109435
+    }
+   ],
+   "exceeded_energy": 0,
+   "exceeded_time": 0,
+   "gain_energy": {
+    "gmean": 1.0885586194507646,
+    "max": 1.2795316416380338,
+    "min": 1.0024860481187021,
+    "n": 12
+   },
+   "gain_time": {
+    "gmean": 1.244592279628839,
+    "max": 1.8618161361934393,
+    "min": 1.0998318328963559,
+    "n": 12
+   },
+   "share_of_bound_time": 0.17856657898838657
+  },
+  "swap": {
+   "bound_energy": {
+    "gmean": 21.88891878937241,
+    "max": 129.15134527213354,
+    "min": 2.785375294463756,
+    "n": 12
+   },
+   "bound_time": {
+    "gmean": 6.307980263933077,
+    "max": 26.504329143048267,
+    "min": 1.5139587681062363,
+    "n": 12
+   },
+   "cells": [
+    {
+     "bound_energy": 32.88411114003016,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.815551128297136,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent",
+     "gain_energy": 4.321301505893246,
+     "gain_time": 2.254077191211536
+    },
+    {
+     "bound_energy": 81.00723496101325,
+     "bound_energy_exceeded": false,
+     "bound_time": 18.10868653965376,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|h100|agent-measured",
+     "gain_energy": 2.9691492194457947,
+     "gain_time": 2.0199608995529417
+    },
+    {
+     "bound_energy": 13.401592613629273,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.0452688456563735,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent",
+     "gain_energy": 3.3757245722694087,
+     "gain_time": 1.685018000715622
+    },
+    {
+     "bound_energy": 30.376441865856357,
+     "bound_energy_exceeded": false,
+     "bound_time": 6.788530013938479,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|b200|agent-measured",
+     "gain_energy": 2.490237008467603,
+     "gain_time": 1.8497797010399506
+    },
+    {
+     "bound_energy": 3.1640272339780697,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.6946373692685597,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent",
+     "gain_energy": 1.6164170543574337,
+     "gain_time": 1.0331670942976583
+    },
+    {
+     "bound_energy": 6.8230290296423535,
+     "bound_energy_exceeded": false,
+     "bound_time": 3.8123090574758676,
+     "bound_time_exceeded": false,
+     "cell": "llama3-8b|sram-asic|agent-measured",
+     "gain_energy": 1.4375041328407119,
+     "gain_time": 1.1012987167118256
+    },
+    {
+     "bound_energy": 59.2973036784128,
+     "bound_energy_exceeded": false,
+     "bound_time": 11.507423210283369,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent",
+     "gain_energy": 5.126767786460919,
+     "gain_time": 2.643664707786866
+    },
+    {
+     "bound_energy": 129.15134527213354,
+     "bound_energy_exceeded": false,
+     "bound_time": 26.504329143048267,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|h100|agent-measured",
+     "gain_energy": 3.6334645103282095,
+     "gain_time": 2.3792518958294067
+    },
+    {
+     "bound_energy": 51.81780374511324,
+     "bound_energy_exceeded": false,
+     "bound_time": 10.149745378685193,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent",
+     "gain_energy": 4.694214986670693,
+     "gain_time": 2.544276530985661
+    },
+    {
+     "bound_energy": 113.18628768605804,
+     "bound_energy_exceeded": false,
+     "bound_time": 22.106824164907675,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|b200|agent-measured",
+     "gain_energy": 3.4644019054852744,
+     "gain_time": 2.4276840228523358
+    },
+    {
+     "bound_energy": 2.785375294463756,
+     "bound_energy_exceeded": false,
+     "bound_time": 1.5139587681062363,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent",
+     "gain_energy": 1.3984794106622633,
+     "gain_time": 0.8646263745045167
+    },
+    {
+     "bound_energy": 4.130290904893748,
+     "bound_energy_exceeded": false,
+     "bound_time": 2.3240168018666045,
+     "bound_time_exceeded": false,
+     "cell": "llama3-70b|sram-asic|agent-measured",
+     "gain_energy": 1.3382032864096818,
+     "gain_time": 0.8657365191401578
+    }
+   ],
+   "exceeded_energy": 0,
+   "exceeded_time": 0,
+   "gain_energy": {
+    "gmean": 2.6876903530554683,
+    "max": 5.126767786460919,
+    "min": 1.3382032864096818,
+    "n": 12
+   },
+   "gain_time": {
+    "gmean": 1.6697218249342525,
+    "max": 2.643664707786866,
+    "min": 0.8646263745045167,
+    "n": 12
+   },
+   "share_of_bound_time": 0.29417540601093867
+  }
+ },
+ "baseline_cells": {
+  "llama3-70b|b200|agent": {
+   "model_share": 0.8067312364222805,
+   "p_energy": 0.980701613582102,
+   "p_time": 0.901475360938607,
+   "queue_share": 0.09474412451632662,
+   "static_energy_share": 0.1958737083611415,
+   "tool_share": 0.09852463906139296
+  },
+  "llama3-70b|b200|agent-measured": {
+   "model_share": 0.791065328321468,
+   "p_energy": 0.991165007524819,
+   "p_time": 0.9547650991141732,
+   "queue_share": 0.1636997707927051,
+   "static_energy_share": 0.19531362514711012,
+   "tool_share": 0.04523490088582688
+  },
+  "llama3-70b|h100|agent": {
+   "model_share": 0.8160021476463692,
+   "p_energy": 0.9831358267920022,
+   "p_time": 0.9130995721869019,
+   "queue_share": 0.0970974245405325,
+   "static_energy_share": 0.19406317819595278,
+   "tool_share": 0.08690042781309816
+  },
+  "llama3-70b|h100|agent-measured": {
+   "model_share": 0.6722651240734011,
+   "p_energy": 0.9922571460801054,
+   "p_time": 0.9622703146115175,
+   "queue_share": 0.29000519053811646,
+   "static_energy_share": 0.20521914879942874,
+   "tool_share": 0.03772968538848256
+  },
+  "llama3-70b|sram-asic|agent": {
+   "model_share": 0.32418299998887057,
+   "p_energy": 0.6409819524185443,
+   "p_time": 0.3394800300599542,
+   "queue_share": 0.015297030071083843,
+   "static_energy_share": 0.5435385210443268,
+   "tool_share": 0.6605199699400458
+  },
+  "llama3-70b|sram-asic|agent-measured": {
+   "model_share": 0.5573550252256153,
+   "p_energy": 0.7578863031620469,
+   "p_time": 0.5697105119047248,
+   "queue_share": 0.012355486679109304,
+   "static_energy_share": 0.5626762994134406,
+   "tool_share": 0.43028948809527523
+  },
+  "llama3-8b|b200|agent": {
+   "model_share": 0.5987805685312867,
+   "p_energy": 0.9253820028089041,
+   "p_time": 0.6716217678362446,
+   "queue_share": 0.07284119930495808,
+   "static_energy_share": 0.22723186217131913,
+   "tool_share": 0.32837823216375533
+  },
+  "llama3-8b|b200|agent-measured": {
+   "model_share": 0.8118584250126968,
+   "p_energy": 0.9670797519862253,
+   "p_time": 0.8526927040247653,
+   "queue_share": 0.04083427901206848,
+   "static_energy_share": 0.2234800917078083,
+   "tool_share": 0.14730729597523473
+  },
+  "llama3-8b|h100|agent": {
+   "model_share": 0.7663976077993779,
+   "p_energy": 0.9695901769781246,
+   "p_time": 0.853276722428484,
+   "queue_share": 0.0868791146291059,
+   "static_energy_share": 0.2072597036080595,
+   "tool_share": 0.14672327757151607
+  },
+  "llama3-8b|h100|agent-measured": {
+   "model_share": 0.6595731904099649,
+   "p_energy": 0.9876554236114679,
+   "p_time": 0.9447778833760121,
+   "queue_share": 0.28520469296604734,
+   "static_energy_share": 0.22354406428473977,
+   "tool_share": 0.05522211662398785
+  },
+  "llama3-8b|sram-asic|agent": {
+   "model_share": 0.3934430367561642,
+   "p_energy": 0.6839470946200676,
+   "p_time": 0.40990325238040715,
+   "queue_share": 0.016460215624243053,
+   "static_energy_share": 0.5355950641227335,
+   "tool_share": 0.5900967476195929
+  },
+  "llama3-8b|sram-asic|agent-measured": {
+   "model_share": 0.7281251959206131,
+   "p_energy": 0.8534375281629987,
+   "p_time": 0.7376917807754808,
+   "queue_share": 0.009566584854867555,
+   "static_energy_share": 0.5587414388702517,
+   "tool_share": 0.26230821922451925
+  }
+ },
+ "meta": {
+  "assumption": "a model-side lever touches every part of a baseline task except the tool wait (model calls and the queue they cause): an upper bound for a narrow lever, which touches part of it",
+  "baseline_cells": "INV-02: Llama-3-8B and 70B on H100, B200 and the SRAM chip; `agent` and `agent-measured` workloads; paged KV, KV freed at tool waits, no cache; one seed",
+  "bound": "gain <= 1 / (1 - p), p the share of task time or energy the lever touches",
+  "rung": "R4 (system-level simulation; nothing measured on hardware)",
+  "stack_cells": "INV-25: Llama-3-70B on 8 x H100 and 8 x B200; interactive, public and reasoning-heavy workloads; INV-06's stack; seed 1",
+  "tool_share_baseline": {
+   "gmean": 0.15852934824759454,
+   "max": 0.6605199699400458,
+   "min": 0.03772968538848256,
+   "n": 12
+  }
+ },
+ "schema": "inv29_amdahl_v1",
+ "stack_task_shares": {
+  "b200|interactive": {
+   "decode": 0.7352027771850911,
+   "host": 0.023184980093421036,
+   "prefill": 0.020679812691707128,
+   "queue": 0.09770982807250116,
+   "tool": 0.12322260195727962
+  },
+  "b200|public": {
+   "decode": 0.46258700071523756,
+   "host": 0.08042645814660682,
+   "prefill": 0.00590367085295738,
+   "queue": 0.003061490270298316,
+   "tool": 0.4480213800148999
+  },
+  "b200|reasoning": {
+   "decode": 0.89365848136659,
+   "host": 0.0142394788273866,
+   "prefill": 0.00024019783158703967,
+   "queue": 0.013966864730928008,
+   "tool": 0.07789497724350831
+  },
+  "h100|interactive": {
+   "decode": 0.7885804803498002,
+   "host": 0.02061674147186276,
+   "prefill": 0.026072684220754715,
+   "queue": 0.04109141235592464,
+   "tool": 0.12363868160165771
+  },
+  "h100|public": {
+   "decode": 0.5350486965466817,
+   "host": 0.034373841444937436,
+   "prefill": 0.006664478147536034,
+   "queue": 0.002644398780866324,
+   "tool": 0.42126858507997844
+  },
+  "h100|reasoning": {
+   "decode": 0.9237204090310607,
+   "host": 0.004664746847624045,
+   "prefill": 0.00025305742849651523,
+   "queue": 0.00010564245959199959,
+   "tool": 0.07125614423322674
+  }
+ }
+}
