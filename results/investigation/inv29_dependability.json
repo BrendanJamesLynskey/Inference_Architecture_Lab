@@ -1,0 +1,253 @@
+{
+ "fleets": [
+  {
+   "chips": 8,
+   "interval_h": 6334.625298329356,
+   "per_day": 0.0037887008101851853
+  },
+  {
+   "chips": 1000,
+   "interval_h": 50.67700238663484,
+   "per_day": 0.47358760127314814
+  },
+  {
+   "chips": 16384,
+   "interval_h": 3.093078758949881,
+   "per_day": 7.7592592592592595
+  }
+ ],
+ "meta": {
+  "anchor": {
+   "days": 54,
+   "fit": 19732.816719714505,
+   "gpus": 16384,
+   "mttf_chip_h": 50677.00238663485,
+   "mttf_chip_years": 5.7810862864059835,
+   "note": "all unexpected interruptions of a training job (GPU, HBM3, host, network, software); GPU and HBM3 causes were over half",
+   "rate_per_chip_hour": 1.9732816719714506e-05,
+   "source": "The Llama 3 Herd of Models, arXiv 2407.21783 (pre-training reliability, 54-day snapshot)",
+   "unexpected_interruptions": 419
+  },
+  "assumptions": {
+   "lost_work_restart": 0.5,
+   "lost_work_resume": 0.02,
+   "mttr_h": [
+    0.08333333333333333,
+    0.16666666666666666,
+    1.0
+   ],
+   "not_retryable": [
+    0.0,
+    0.05,
+    0.2
+   ],
+   "rate_spread": [
+    0.25,
+    1.0,
+    4.0
+   ]
+  },
+  "rung": "R4 task durations (INV-20) with an assumed failure model; one public anchor for the rate"
+ },
+ "rows": [
+  {
+   "cases": {
+    "high": {
+     "extra_cost_share": 0.0002535038552046342,
+     "instance_mttf_h": 4223.08353221957,
+     "p_hit": 2.387150652580016e-05,
+     "unavailable_share": 0.00023679380063657408
+    },
+    "low": {
+     "extra_cost_share": 1.2631404281394067e-06,
+     "instance_mttf_h": 67569.33651551312,
+     "p_hit": 1.49196915786251e-06,
+     "unavailable_share": 1.2333010449821566e-06
+    },
+    "middle": {
+     "extra_cost_share": 1.3148740507154775e-05,
+     "instance_mttf_h": 16892.33412887828,
+     "p_hit": 5.96787663145004e-06,
+     "unavailable_share": 9.866408359857253e-06
+    }
+   },
+   "chips_per_instance": 3,
+   "cost_per_task_usd": 0.05617238038179448,
+   "design": "capacity-first",
+   "instance_mttf_h": 16892.33412887828,
+   "instances_simulated": 2,
+   "p_task_hit": 5.96787663145004e-06,
+   "rate_multiple_for_1pct": 760.5291164243895,
+   "sessions_disturbed_per_failure": 15.971526239919424,
+   "sessions_per_instance": 15.971526239919424,
+   "task_latency_s": 362.9209179541632,
+   "workload": "agent"
+  },
+  {
+   "cases": {
+    "high": {
+     "extra_cost_share": 0.023250154335170043,
+     "instance_mttf_h": 45.2473235594954,
+     "p_hit": 0.0016419994415568541,
+     "unavailable_share": 0.022100754726080245
+    },
+    "low": {
+     "extra_cost_share": 0.000117160596833614,
+     "instance_mttf_h": 723.9571769519264,
+     "p_hit": 0.00010262496509730338,
+     "unavailable_share": 0.00011510809753166793
+    },
+    "middle": {
+     "extra_cost_share": 0.001146639703467411,
+     "instance_mttf_h": 180.9892942379816,
+     "p_hit": 0.00041049986038921353,
+     "unavailable_share": 0.0009208647802533435
+    }
+   },
+   "chips_per_instance": 280,
+   "cost_per_task_usd": 0.1164214692516977,
+   "design": "speed-first",
+   "instance_mttf_h": 180.9892942379816,
+   "instances_simulated": 2,
+   "p_task_hit": 0.00041049986038921353,
+   "rate_multiple_for_1pct": 8.721135304978748,
+   "sessions_disturbed_per_failure": 429.6810786088714,
+   "sessions_per_instance": 429.6810786088714,
+   "task_latency_s": 267.4658880598815,
+   "workload": "agent"
+  },
+  {
+   "cases": {
+    "high": {
+     "extra_cost_share": 0.0002502450815538408,
+     "instance_mttf_h": 4223.08353221957,
+     "p_hit": 1.921611559609528e-05,
+     "unavailable_share": 0.00023679380063657408
+    },
+    "low": {
+     "extra_cost_share": 1.2573211894772757e-06,
+     "instance_mttf_h": 67569.33651551312,
+     "p_hit": 1.201007224755955e-06,
+     "unavailable_share": 1.2333010449821566e-06
+    },
+    "middle": {
+     "extra_cost_share": 1.2508624254320355e-05,
+     "instance_mttf_h": 16892.33412887828,
+     "p_hit": 4.80402889902382e-06,
+     "unavailable_share": 9.866408359857253e-06
+    }
+   },
+   "chips_per_instance": 3,
+   "cost_per_task_usd": 0.07260240267476276,
+   "design": "capacity-first",
+   "instance_mttf_h": 16892.33412887828,
+   "instances_simulated": 2,
+   "p_task_hit": 4.80402889902382e-06,
+   "rate_multiple_for_1pct": 799.4484282750839,
+   "sessions_disturbed_per_failure": 9.55854366886702,
+   "sessions_per_instance": 9.55854366886702,
+   "task_latency_s": 292.14454077755147,
+   "workload": "agent-measured"
+  },
+  {
+   "cases": {
+    "high": {
+     "extra_cost_share": 0.022863254174460654,
+     "instance_mttf_h": 45.2473235594954,
+     "p_hit": 0.001089284926257728,
+     "unavailable_share": 0.022100754726080245
+    },
+    "low": {
+     "extra_cost_share": 0.00011646970368949009,
+     "instance_mttf_h": 723.9571769519264,
+     "p_hit": 6.8080307891108e-05,
+     "unavailable_share": 0.00011510809753166793
+    },
+    "middle": {
+     "extra_cost_share": 0.001070641457613781,
+     "instance_mttf_h": 180.9892942379816,
+     "p_hit": 0.000272321231564432,
+     "unavailable_share": 0.0009208647802533435
+    }
+   },
+   "chips_per_instance": 280,
+   "cost_per_task_usd": 0.11013778388900682,
+   "design": "speed-first",
+   "instance_mttf_h": 180.9892942379816,
+   "instances_simulated": 2,
+   "p_task_hit": 0.000272321231564432,
+   "rate_multiple_for_1pct": 9.340195010090259,
+   "sessions_disturbed_per_failure": 305.1323890907025,
+   "sessions_per_instance": 305.1323890907025,
+   "task_latency_s": 177.4340190247122,
+   "workload": "agent-measured"
+  },
+  {
+   "cases": {
+    "high": {
+     "extra_cost_share": 0.0002445403166231559,
+     "instance_mttf_h": 4223.08353221957,
+     "p_hit": 1.1066451409402532e-05,
+     "unavailable_share": 0.00023679380063657408
+    },
+    "low": {
+     "extra_cost_share": 1.2471341092439098e-06,
+     "instance_mttf_h": 67569.33651551312,
+     "p_hit": 6.916532130876583e-07,
+     "unavailable_share": 1.2333010449821566e-06
+    },
+    "middle": {
+     "extra_cost_share": 1.1388045428650101e-05,
+     "instance_mttf_h": 16892.33412887828,
+     "p_hit": 2.766612852350633e-06,
+     "unavailable_share": 9.866408359857253e-06
+    }
+   },
+   "chips_per_instance": 3,
+   "cost_per_task_usd": 0.012930093466449966,
+   "design": "capacity-first",
+   "instance_mttf_h": 16892.33412887828,
+   "instances_simulated": 2,
+   "p_task_hit": 2.766612852350633e-06,
+   "rate_multiple_for_1pct": 878.1138135295764,
+   "sessions_disturbed_per_failure": 51.75401902993936,
+   "sessions_per_instance": 51.75401902993936,
+   "task_latency_s": 168.24437534576117,
+   "workload": "agent-public"
+  },
+  {
+   "cases": {
+    "high": {
+     "extra_cost_share": 0.022723813550922962,
+     "instance_mttf_h": 45.2473235594954,
+     "p_hit": 0.0008900840354895993,
+     "unavailable_share": 0.022100754726080245
+    },
+    "low": {
+     "extra_cost_share": 0.00011622070257602993,
+     "instance_mttf_h": 723.9571769519264,
+     "p_hit": 5.5630252218099956e-05,
+     "unavailable_share": 0.00011510809753166793
+    },
+    "middle": {
+     "extra_cost_share": 0.0010432513351331634,
+     "instance_mttf_h": 180.9892942379816,
+     "p_hit": 0.00022252100887239982,
+     "unavailable_share": 0.0009208647802533435
+    }
+   },
+   "chips_per_instance": 280,
+   "cost_per_task_usd": 0.05012243274812562,
+   "design": "speed-first",
+   "instance_mttf_h": 180.9892942379816,
+   "instances_simulated": 2,
+   "p_task_hit": 0.00022252100887239982,
+   "rate_multiple_for_1pct": 9.585417878927107,
+   "sessions_disturbed_per_failure": 685.0725898812088,
+   "sessions_per_instance": 685.0725898812088,
+   "task_latency_s": 144.98611325618143,
+   "workload": "agent-public"
+  }
+ ],
+ "schema": "inv29_dependability_v1"
+}
