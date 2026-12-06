@@ -79,3 +79,30 @@ def test_seed_one_of_the_seeds_block_matches_the_cell_view():
 def test_stats_of_equal_values_have_no_spread():
     s = m.stats([2.0, 2.0, 2.0])
     assert s["mean"] == 2.0 and s["sd"] == 0.0 and s["cv"] == 0.0
+
+
+def test_tables_at_three_seeds_cover_sensitivity_robustness_and_kv():
+    """INV-41: the sensitivity, robustness and KV tables carry one value per seed, a mean inside the range, and a sign flag that follows the seeds."""
+    T = m.build()["seeds"]["tables"]
+    assert T["seeds"] == [1, 2, 3]
+    assert len(T["robustness"]) == 6 * 6 and len(T["sensitivity"]) >= 6
+    for x in T["robustness"] + T["sensitivity"]:
+        v = x["four_stack_vs_best_gpu"] if "four_stack_vs_best_gpu" in x else x["four_stack_to_baseline"]
+        assert len(v["per_seed"]) == 3 and v["min"] <= v["mean"] <= v["max"]
+        assert x["sign_settled"] == (x["verdict"] != "not settled")
+    for k, v in T["kv_placement_effect"].items():
+        assert v["pairs"] > 0 and len(v["per_seed"]) == 3 and v["median_min"] <= v["median_mean"] <= v["median_max"]
+
+
+def test_verdict_of_follows_the_signs():
+    assert m.verdict_of([0.9, 0.95]) == {"verdict": "cheaper", "sign_settled": True}
+    assert m.verdict_of([1.1, 1.2])["verdict"] == "dearer"
+    assert m.verdict_of([0.99, 1.01])["sign_settled"] is False
+
+
+def test_per_placement_three_seed_rows_sit_between_their_seeds():
+    T = m.build()["seeds"]["tables"]
+    full = [x for x in T["per_placement"] if "headline" in x]
+    assert any(x["placement"] == "hbm-4" for x in full)
+    for x in full:
+        assert x["headline"]["min"] <= x["headline"]["mean"] <= x["headline"]["max"] and len(x["headline"]["per_seed"]) == 3

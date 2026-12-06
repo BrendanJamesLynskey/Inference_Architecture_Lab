@@ -3,7 +3,7 @@
 The page names classes, never companies. Every figure is read from the lab's result files by this module (nothing is typed in):
 
   results/investigation/inv20_crossover_map.json   speed-first and capacity-first designs, Llama-3-70B, measured capacity
-  results/investigation/inv36_inv08_bracketed.json       the SRAM placements, H100 and B200 (single seed, measured capacity, simulator price rule)
+  results/investigation/inv36_inv08_bracketed.json       the SRAM placements, H100 and B200 (mean of three seeds, measured capacity, simulator price rule)
   results/investigation/inv02_agentic.json               one task's time and energy on H100, B200 and the illustrative SRAM chip
   results/investigation/inv06_screening.md               idle gating and disaggregation by system (parsed from its table)
   inv08/inv02/inv03/inv04/inv19 write-ups               a few sentences quoted word for word, each checked to be in its file
@@ -74,11 +74,17 @@ def row36(placement, preset=PRESET, model=MODEL):
     if len(rows) != 1 or rows[0]["usd_per_task_rule"] is None:
         raise SystemExit(f"approaches.py: {len(rows)} usable rows for {model}/{preset}/{placement} in {M36}")
     r = rows[0]
-    return dict(r, usd_per_task=r["usd_per_task_rule"], lat=r["latency_p50_light_s"])
+    out = dict(r, usd_per_task=r["usd_per_task_rule"], lat=r["latency_p50_light_s"], cost_lo=None, cost_hi=None, nseeds=1)
+    t3 = [x for x in J(M36)["seeds"]["tables"]["per_placement"] if (x["model"], x["preset"], x["placement"]) == (model, preset, placement) and "rule" in x]
+    if t3:                                     # INV-41: the marker is the mean of three seeds (latency stays seed 1: the light-load run was made at seed 1 only)
+        rr = t3[0]["rule"]
+        out.update(usd_per_task=rr["mean"], cost_lo=rr["min"], cost_hi=rr["max"], nseeds=len(rr["per_seed"]))
+    return out
 
 
 def kv36():
-    return J(M36)["kv_placement_effect"]
+    """The KV-parking effect at three seeds (INV-41): the median is the mean of the seeds' medians."""
+    return {k: dict(v, median=v["median_mean"]) for k, v in J(M36)["seeds"]["tables"]["kv_placement_effect"].items()}
 
 
 def row02(system, lever="all", model="llama3-8b", preset="agent"):
@@ -138,7 +144,7 @@ def points():
     for pid, cls, placement, name in (("sramonly36", 1, "sram-only", "all weights and KV in SRAM over many chips"), ("sramhbm36", 3, "sram+hbm-kv", "SRAM weights, KV in HBM, no pipeline overlap"),
                                       ("sramlp36", 5, "sram+lpddr-kv", "SRAM weights, KV in an LPDDR5X pool"), ("b20036", 4, "b200", "B200"), ("h10036", 4, "h100", "H100")):
         r = row36(placement)
-        pts.append(dict(id=pid, cls=cls, src="INV-36", solid=True, name=name, cost=r["usd_per_task"], lat=r["lat"], devices=r["devices"]))
+        pts.append(dict(id=pid, cls=cls, src="INV-36", solid=True, name=name, cost=r["usd_per_task"], lat=r["lat"], devices=r["devices"], lo=r["cost_lo"], hi=r["cost_hi"]))
     return pts
 
 
@@ -160,6 +166,8 @@ def map_svg():
              f'<text class="nt" x="{px(225) + 8:.1f}" y="{py(1.9) + 71:.1f}"><tspan class="cn c6">6</tspan> tiered KV outside the chip:</text><text class="nt" x="{px(225) + 8:.1f}" y="{py(1.9) + 88:.1f}">moves any point, not a point</text></g>')
     for p in pts:
         x, y = px(p["lat"]), py(p["cost"])
+        if p.get("lo") is not None:           # range of the three seeds (a line from the cheapest to the dearest seed)
+            s.append(f'<line class="eb" data-class="{p["cls"]}" data-id="{p["id"]}" x1="{x:.1f}" x2="{x:.1f}" y1="{py(p["lo"]):.1f}" y2="{py(p["hi"]):.1f}" stroke="currentColor" stroke-width="2" opacity=".55"/>')
         s.append(f'<g class="mk {"solid" if p["solid"] else "hollow"} {CLS_CLASS[p["cls"]]}" data-class="{p["cls"]}" data-id="{p["id"]}" data-src="{p["src"]}" data-cost="{p["cost"]:.6f}" data-lat="{p["lat"]:.4f}" transform="translate({x:.1f} {y:.1f})">'
                  f'<title>{escape(p["name"])}: ${calc(f"{p['cost']:.3f}", "cost per successful task, " + (M20 if p["src"] == "INV-20" else M36))} per successful task, task latency {calc(f"{p['lat']:.0f}", "task latency p50, " + (M20 if p["src"] == "INV-20" else M36))} s</title><circle r="11"/><text y="4.5" text-anchor="middle">{p["cls"]}</text></g>')
         short = {"b20036": "B200", "h10036": "H100"}.get(p["id"])
@@ -314,7 +322,7 @@ def classes():
         place=(f'On the illustrative SRAM chip design (simulated) (Llama-3-8B, assumed trace, every lever on) a user decodes at {n(r_sram["tok_s_user_p50"], 0, I2)} tokens a second against {n(r_h100["tok_s_user_p50"], 0, I2)} on an H100 '
                f'({times(r_sram["tok_s_user_p50"] / r_h100["tok_s_user_p50"], 1, I2)}), yet a task costs {usd(r_sram["trace"]["usd_per_successful_task"], 3, I2)} against {usd(r_h100["trace"]["usd_per_successful_task"], 3, I2)} because '
                f'{n(r_sram["trace"]["tool_s"]["p50"], 0, I2)} s of its {n(r_sram["trace"]["latency_s"]["p50"], 0, I2)} s are tool waiting ({tag("R4")}, INV-02, {blob(I2)}). '
-               f'At 70B with all weights and KV in SRAM over {n(sram_only["devices"], 0, M36)} chips the task cost {usd(sram_only["usd_per_task"], 2, M36)} against {usd(hbm4["usd_per_task"], 2, M36)} for the four-stack chip, {n(sram_only["lat"], 0, M36)} s against {n(hbm4["lat"], 0, M36)} s ({tag("R4")}, INV-36, one seed, measured capacity; the SRAM cost is a floor on what pipelining could save, because the simulator does not overlap pipeline stages).'),
+               f'At 70B with all weights and KV in SRAM over {n(sram_only["devices"], 0, M36)} chips the task cost {usd(sram_only["usd_per_task"], 2, M36)} against {usd(hbm4["usd_per_task"], 2, M36)} for the four-stack chip, {n(sram_only["lat"], 0, M36)} s against {n(hbm4["lat"], 0, M36)} s ({tag("R4")}, INV-36, mean of three seeds, measured capacity, latency of seed 1; the SRAM cost is a floor on what pipelining could save, because the simulator does not overlap pipeline stages).'),
         need=(f'In the lab\'s map the faster design is dearer in every cell at the simulator\'s price rule and at 2026 middle memory prices ({repriced.c(str(repriced.facts()["n_hi"]))} of {repriced.c("36")} at HBM spot price), and for short interactive turns of a 70B model, where a person waits for the first token, it is cheaper ({entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} the cost, INV-24, an assumed 10 s for a first call); so it wins where someone is waiting: the break-even value of time is {crossover.dol(s20["v_star_min"])} to {crossover.dol(s20["v_star_max"])} an hour at 70B (INV-20). '
               f'It needs its cluster kept full ({n(s20["in_progress_speed_min"], 0)} to {n(s20["in_progress_speed_max"], 0)} sessions in progress, against {n(s20["in_progress_capacity_min"], 0)} to {n(s20["in_progress_capacity_max"], 0)} for the capacity-first chip) and low static power through waits: idle gating saves '
               f'{pct(g_idle["sram-asic"])} of a task\'s energy on the SRAM chip and {pct(g_idle["h100"])} on an H100 (INV-06); the one GPU measured, an L4, idled at {quote(MD4, "28.8 to 32.9 W")} with the model loaded (INV-04b). {JT}'),
@@ -347,7 +355,7 @@ def classes():
         n=4, name="HBM capacity-first", status="R4", head="modelled; the reference",
         opt="Cost per task: weights and KV in HBM, many sessions per chip, the GPU as the baseline.",
         place=(f'In the lab\'s map the four-stack capacity-first design is the cheaper one in all {n(s20["cost_capacity_wins"])} of {n(s20["cells"])} 70B cells and all {n(s20_8["cost_capacity_wins"])} 8B cells run, by {times(s20["cost_ratio_min"], 1)} to {times(s20["cost_ratio_max"], 0)} (INV-20, {tag("R4")}). '
-               f'On the measured trace it costs {usd(p["usd_capacity"])} a task with {n(p["in_progress_capacity"], 0)} sessions in progress. Against an H100 and a B200 on the same trace one seed gave {usd(hbm4["usd_per_task"], 3, M36)} for the four-stack chip against {usd(h100["usd_per_task"], 3, M36)} and {usd(b200["usd_per_task"], 3, M36)} '
+               f'On the measured trace it costs {usd(p["usd_capacity"])} a task with {n(p["in_progress_capacity"], 0)} sessions in progress. Against an H100 and a B200 on the same trace the mean of three seeds gave {usd(hbm4["usd_per_task"], 3, M36)} for the four-stack chip against {usd(h100["usd_per_task"], 3, M36)} and {usd(b200["usd_per_task"], 3, M36)} '
                f'(INV-36): at 70B the B200 is the cheaper of the three; on the dense `agent` preset the bracketed probe gives the four-stack chip {quote(MD19, "$0.0554")} and the B200 {quote(MD19, "$0.0613")} a task, within seed noise (INV-19). The cost lead over the GPUs does not hold for short interactive turns of a 70B model, where capacity-first cannot meet a 2 s first token and speed-first costs {entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} (INV-24, {tag("R4")}).'),
         need=(f'Any cost lead over the GPUs rests on an assumed price rule: with DRAM cost doubled the four-stack chip is {pct(min(dram2), 0, M36)} to {pct(max(dram2), 0, M36)} dearer than the best GPU in every cell (INV-36); to hold a lead, a design needs the most sessions per chip that meet the latency target, '
               f'which is set by HBM capacity for KV. {JT}'),
@@ -419,7 +427,7 @@ def method_drawer():
     return (f'<details class="drawer" id="method-approaches"><summary>How the classes were placed, and what the page does not claim</summary>'
             f'<p><b>Classes, not companies.</b> A class is a design bet (where the weights and the KV live, and what the chip is built to be fast at). The lab models a device family, not any real part: its numbers describe the bet under the lab\'s assumptions, and no real product is placed.</p>'
             f'<p><b>Two sets of markers.</b> Every marker is a measured capacity (INV-19\'s bracketing probe: the most sessions that meet the latency target, a run on each side) and the task latency of the unloaded system, at the lab\'s price rule. '
-            f'The two INV-20 markers ({blob(M20)}) are the means of two seeds; the others ({blob(M36)}) are one seed, and a session count near the threshold can flip between seeds, so a gap under about 30% between two markers is not a finding. {tag("R4")}</p>'
+            f'The two INV-20 markers ({blob(M20)}) are the means of two seeds; the others ({blob(M36)}) are the means of three seeds (the short vertical line through a marker spans the cheapest to the dearest seed), with the task latency of seed 1. A session count near the threshold can flip between seeds and a bracket is up to 12% wide, so a gap under about 12% between two markers is not a finding. {tag("R4")}</p>'
             f'<p><b>Judgement.</b> A line marked judgement is the page\'s reading of the lab\'s numbers, not a result. The lab\'s cost rests on an assumed price per hour for every device ({quote(MD8, "an assumption, no source")}), '
             f'the workload is one author\'s coding agent plus assumed traces, and nothing here was measured on a chip or at agent scale on a GPU ({tag("R4")}).</p>'
             f'<p><b>Sources.</b> {blob(M20)}, {blob(M36)}, {blob(M8)}, {blob(I2)}, {blob(S6)}, {blob(MD2)}, {blob(MD4)}, {blob(MD3)}, {blob(MD19)}.</p></details>')
@@ -433,7 +441,7 @@ def body():
                f'<span class="fcount" id="ap-count">6 of 6 classes shown</span></div>'
                f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="Map of the field, scrolls sideways on a narrow screen">{map_svg()}</div>'
                f'<ol class="apleg" id="ap-leg">{map_legend()}</ol>'
-               f'<p class="legend xleg"><span><span class="sw mks"></span> solid: measured capacity, light-load latency; one seed except the two INV-20 markers (two seeds)</span></p>'
+               f'<p class="legend xleg"><span><span class="sw mks"></span> solid: measured capacity (mean of three seeds, line: range), light-load latency of seed 1; the two INV-20 markers are two seeds</span></p>'
                f'<p class="src">{tag("R4")} cost per successful task and task latency p50 from {blob(M20)} and {blob(M36)}; the measured trace, Llama-3-70B. Nothing was measured on a chip.</p></figure>')
     fig_tl, rows = tl_figure()
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/#architect">Design decisions</a> 3, 4, 6, 8, 12</p>'

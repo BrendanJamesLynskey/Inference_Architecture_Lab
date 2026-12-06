@@ -47,6 +47,7 @@ MEM = {"sram-only": (None, 0.0, "organic"), "sram+hbm-kv": ("hbm3e", 24.0, "cowo
 YEARS = (2026, 2027)
 CORNERS = ("low", "middle", "high")
 HEAD = (2026, "middle")
+SRAM_BEST = {"llama3-8b": "sram-cache+hbm", "llama3-70b": "sram+hbm-kv", "mixtral-8x7b": "sram-cache+hbm"}   # the cheapest SRAM placement of each model at seed 1 (INV-36)
 MAP_MODEL, MAP_PRESET = "llama3-70b", "agent-measured"
 
 
@@ -172,11 +173,7 @@ def seeds_block(raws, head_fn):
     sds = sorted(raws)
     cfgs = set.intersection(*[{cfg_of(r) for r in raws[sd]["rows"]} for sd in sds])
     fns = {"rule": lambda r: r["usd_per_chip_hour"], "headline": head_fn}
-    sram_pl = {}
-    for sd in sds[1:]:                      # the SRAM placement each extra seed ran (seed 1 ran all of them)
-        for r in raws[sd]["rows"]:
-            if r["placement"].startswith("sram"):
-                sram_pl.setdefault((r["model"], r["preset"]), r["placement"])
+    sram_pl = {(m, p): SRAM_BEST[m] for m in NAMES for p in PRESETS}
     cells = []
     for m in NAMES:
         for p in PRESETS:
@@ -210,6 +207,123 @@ def seeds_block(raws, head_fn):
                     "sram_to_best_gpu": stats([r["sram_to_best_gpu"] for r in recs if r["sram_to_best_gpu"]]) if all(r["sram_to_best_gpu"] for r in recs) else None}
             cells.append(cell)
     return {"seeds": sds, "configurations_compared": len(cfgs), "cells": cells}
+
+
+def spread(xs, shift=0.0):
+    """mean, min, max, cv of `xs` (minus `shift` for the first three: ratios are reported as differences from 1)."""
+    st = stats(xs)
+    return {"mean": st["mean"] - shift, "min": st["min"] - shift, "max": st["max"] - shift, "cv": st["cv"], "per_seed": list(xs)}
+
+
+def verdict_of(ratios):
+    below = {r < 1 for r in ratios}
+    return {"verdict": "cheaper" if below == {True} else "dearer" if below == {False} else "not settled", "sign_settled": len(below) == 1}
+
+
+def seeds_tables(raws, rule_fn, price_fns, cases):
+    """INV-41: the seed-1 tables of INV-36 at every seed, the same configurations at each (the ones every seed ran), the cheapest per placement.
+    price_fns: {(year, corner): fn}; cases: the simulator's re-scoring cases. Returns per-placement costs, sensitivities, robustness and the KV effect."""
+    sds = sorted(raws)
+    cfgs = set.intersection(*[{cfg_of(r) for r in raws[sd]["rows"]} for sd in sds])
+    cells = [(m, p) for m in NAMES for p in PRESETS]
+
+    def best(fn):
+        """{seed: {(model, preset, placement): (cost, row)}}"""
+        return {sd: seed_cost(raws[sd]["rows"], fn, cfgs) for sd in sds}
+
+    def covered(b, m, p):
+        """placements with a usable configuration at every seed"""
+        return [pl for pl in PLACEMENTS + BASELINES if all((m, p, pl) in b[sd] for sd in sds)]
+
+    def lead(b, m, p, pl_sram=None):
+        cov = covered(b, m, p)
+        g = {sd: min(b[sd][(m, p, x)][0] for x in BASELINES if x in cov) for sd in sds} if all(x in cov for x in BASELINES) else None
+        if not g or "hbm-4" not in cov:
+            return None
+        out = {"four_stack": [b[sd][(m, p, "hbm-4")][0] / g[sd] for sd in sds], "covered": [x for x in cov if x in PLACEMENTS]}
+        gen = [x for x in cov if x in PLACEMENTS]
+        out["winner"] = [min(gen, key=lambda x: b[sd][(m, p, x)][0]) for sd in sds]
+        out["winner_ratio"] = [min(b[sd][(m, p, x)][0] for x in gen) / g[sd] for sd in sds]
+        if pl_sram and pl_sram in cov:
+            out["sram"] = [b[sd][(m, p, pl_sram)][0] / g[sd] for sd in sds]
+        return out
+
+    sram_of = lambda m, p: SRAM_BEST[m]  # noqa: E731
+    # per-placement cost at both price bases
+    per = []
+    bh = {}
+    for key, fn in price_fns.items():
+        bh[key] = best(fn)
+    brule = best(rule_fn)
+    head = bh[(2026, "middle")]
+    for m, p in cells:
+        for pl in PLACEMENTS + BASELINES:
+            rec = {"model": m, "preset": p, "placement": pl}
+            if not all((m, p, pl) in head[sd] for sd in sds):
+                seen = [sd for sd in sds if (m, p, pl) in head[sd]]
+                rec["seeds_with_result"] = seen
+                per.append(rec)
+                continue
+            rec["seeds_with_result"] = sds
+            rec["headline"] = spread([head[sd][(m, p, pl)][0] for sd in sds])
+            rec["rule"] = spread([brule[sd][(m, p, pl)][0] for sd in sds])
+            rec["sessions_per_chip"] = spread([head[sd][(m, p, pl)][1]["sessions_per_chip"] for sd in sds])
+            rec["config"] = [{"sram_gib": head[sd][(m, p, pl)][1]["sram_gib"], "kv": head[sd][(m, p, pl)][1]["kv"]} for sd in sds]
+            rec["bracket_width_max"] = max(width(head[sd][(m, p, pl)][1]) or 0 for sd in sds)
+            per.append(rec)
+    # robustness
+    rob = []
+    for (y, c), b in sorted(bh.items()):
+        for m, p in cells:
+            L = lead(b, m, p, sram_of(m, p))
+            if not L:
+                continue
+            ratios = L["four_stack"]
+            rob.append({"year": y, "corner": c, "model": m, "preset": p, "four_stack_vs_best_gpu": spread(ratios, 1.0), **verdict_of(ratios),
+                        "winners": L["winner"], "winner_vs_best_gpu": spread(L["winner_ratio"], 1.0),
+                        "sram_to_best_gpu": spread(L["sram"]) if "sram" in L else None, "placements_compared": L["covered"]})
+    # sensitivities (exact re-scorings of each seed's measured runs)
+    sens = []
+    for case in cases:
+        fn = lambda r, case=case: None if r["recost"].get(case) is None else r["recost"][case]  # noqa: E731
+        costs = {}
+        for sd in sds:
+            out = {}
+            for r in usable(raws[sd]["rows"]):
+                if cfg_of(r) in cfgs and r["recost"].get(case) is not None:
+                    k = (r["model"], r["preset"], r["placement"])
+                    if k not in out or r["recost"][case] < out[k][0]:
+                        out[k] = (r["recost"][case], r)
+            costs[sd] = out
+        for m, p in cells:
+            L = lead(costs, m, p, sram_of(m, p))
+            if not L:
+                continue
+            sens.append({"case": case, "model": m, "preset": p, "four_stack_to_baseline": spread(L["four_stack"]), **verdict_of(L["four_stack"]),
+                         "winners": L["winner"], "winner_to_baseline": spread(L["winner_ratio"]), "sram_to_baseline": spread(L["sram"]) if "sram" in L else None,
+                         "placements_compared": L["covered"]})
+    # KV placement effect: matched pairs usable at every seed
+    pairs = {}
+    for sd in sds:
+        by = defaultdict(dict)
+        for r in usable(raws[sd]["rows"]):
+            if cfg_of(r) in cfgs:
+                by[(r["model"], r["preset"], r["placement"], r["sram_gib"])][r["kv"]] = repriced(r, r["usd_per_chip_hour"])
+        pairs[sd] = by
+    keys = set.intersection(*[set(pairs[sd]) for sd in sds])
+    kv = {}
+    for kvname in ("park-host", "park-lpddr"):
+        ks = [k for k in keys if all("native" in pairs[sd][k] and kvname in pairs[sd][k] for sd in sds)]
+        if not ks:
+            continue
+        per_seed = []
+        for sd in sds:
+            rs = [pairs[sd][k][kvname] / pairs[sd][k]["native"] for k in ks]
+            per_seed.append({"seed": sd, "median": statistics.median(rs), "min": min(rs), "max": max(rs)})
+        kv[kvname] = {"pairs": len(ks), "per_seed": per_seed, "median_mean": sum(x["median"] for x in per_seed) / len(per_seed),
+                      "median_min": min(x["median"] for x in per_seed), "median_max": max(x["median"] for x in per_seed),
+                      "min": min(x["min"] for x in per_seed), "max": max(x["max"] for x in per_seed)}
+    return {"seeds": sds, "configurations_compared": len(cfgs), "per_placement": per, "robustness": rob, "sensitivity": sens, "kv_placement_effect": kv}
 
 
 def build(raw_path=None, seed_paths=None):
@@ -326,6 +440,7 @@ def build(raw_path=None, seed_paths=None):
     extra = load_seed_raws()
     if extra:
         res["seeds"] = seeds_block({1: raw, **extra}, head_fn)
+        res["seeds"]["tables"] = seeds_tables({1: raw, **extra}, rule, {k: at(*k) for k in tabs}, cases)
         res["seeds"]["runs"] = {str(sd): {"brackets": r["meta"]["n_brackets"], "new_runs": r["meta"]["new_runs_in_cache"],
                                           "new_runs_by_stage": r["meta"]["new_runs_by_stage"]} for sd, r in extra.items()}
     res["findings"] = findings(res, old)
@@ -365,6 +480,23 @@ def seed_summary(res, basis):
 
 def sign(x):
     return "cheaper" if x < 0 else "dearer"
+
+
+def sens3(res, case):
+    """INV-41: the four-stack chip over the best GPU under a sensitivity case, mean of the seeds, per cell (empty without seeds)."""
+    T = (res.get("seeds") or {}).get("tables")
+    return [x for x in T["sensitivity"] if x["case"] == case] if T else []
+
+
+def sens3_text(xs):
+    if not xs:
+        return None
+    means = [x["four_stack_to_baseline"]["mean"] - 1 for x in xs]
+    mins = [x["four_stack_to_baseline"]["min"] - 1 for x in xs]
+    maxs = [x["four_stack_to_baseline"]["max"] - 1 for x in xs]
+    n_set = sum(1 for x in xs if x["sign_settled"])
+    return (f"mean of {len(xs[0]['four_stack_to_baseline']['per_seed'])} seeds {min(means) * 100:+.0f}% to {max(means) * 100:+.0f}% over the cells (single seeds {min(mins) * 100:+.0f}% to {max(maxs) * 100:+.0f}%), "
+            f"sign settled in {n_set} of {len(xs)} cells" + ("" if n_set == len(xs) else ": not settled in " + "; ".join(f"{NAMES[x['model']]} {x['preset']}" for x in xs if not x["sign_settled"])))
 
 
 def old_sens(old, case):
@@ -410,6 +542,9 @@ def findings(res, old=None):
         "best generic placement " + fmt([ds[k]["generic_to_baseline"] - 1 for k in ds]) + " against the best GPU, dearer in every cell",
         "four-stack chip " + fmt([v["four_stack_to_baseline"] - 1 for v in dn.values() if v["four_stack_to_baseline"]]) + " against the best GPU",
         "keeps its sign" if all(v["four_stack_to_baseline"] > 1 for v in dn.values() if v["four_stack_to_baseline"]) else "moves")
+    if sens3(res, "DRAM cost x2"):
+        F[-1]["new"] = "four-stack chip against the best GPU, " + sens3_text(sens3(res, "DRAM cost x2"))
+        F[-1]["status"] = "keeps its sign" if all(x["sign_settled"] and x["four_stack_to_baseline"]["mean"] > 1 for x in sens3(res, "DRAM cost x2")) else "sign not settled in every cell"
     srm_new = [c["rule"]["sram_to_gpu"] for c in cells if c["rule"]["sram_to_gpu"]]
     srm_old = [c["old_inv08"]["sram_to_gpu"] for c in cells if c["old_inv08"]["sram_to_gpu"]]
     add("F2", "3, 12", "No SRAM-based placement beats the best GPU as simulated (best placement with SRAM over the best GPU)",
@@ -429,6 +564,11 @@ def findings(res, old=None):
         add("F3", "4", "Where the KV is parked during a tool wait barely changes the cost", f"host DRAM {(old['kv_placement_effect']['park-host']['median'] - 1) * 100:+.1f}% (median of {old['kv_placement_effect']['park-host']['pairs']} pairs), LPDDR5X pool {(old['kv_placement_effect']['park-lpddr']['median'] - 1) * 100:+.1f}%",
             "; ".join(f"{k} {(v['median'] - 1) * 100:+.1f}% (median of {v['pairs']} pairs, {(v['min'] - 1) * 100:+.0f}% to {(v['max'] - 1) * 100:+.0f}%)" for k, v in kv.items()),
             "keeps its sign" if all(abs(v["median"] - 1) < 0.15 for v in kv.values()) else "moves", "matched pairs exist where both configurations of a placement were run")
+        k3 = (res.get("seeds") or {}).get("tables", {}).get("kv_placement_effect")
+        if k3:
+            F[-1]["new"] = "; ".join(f"{k} median {(v['median_mean'] - 1) * 100:+.1f}% (mean of the seed medians; {(v['median_min'] - 1) * 100:+.1f}% to {(v['median_max'] - 1) * 100:+.1f}% across {len(v['per_seed'])} seeds; {v['pairs']} matched pairs, "
+                                     f"single pairs {(v['min'] - 1) * 100:+.0f}% to {(v['max'] - 1) * 100:+.0f}%)" for k, v in k3.items())
+            F[-1]["status"] = "keeps its sign" if all(abs(v["median_max"] - 1) < 0.15 and abs(v["median_min"] - 1) < 0.15 for v in k3.values()) else "moves"
     sc = {k: pp[(k[0], k[1], "sram-cache+hbm")]["usd_per_task_rule"] / pp[(k[0], k[1], "h100")]["usd_per_task_rule"]
           for k in sorted({(c["model"], c["preset"]) for c in cells}) if pp.get((k[0], k[1], "sram-cache+hbm")) and pp[(k[0], k[1], "sram-cache+hbm")]["usd_per_task_rule"]
           and pp.get((k[0], k[1], "h100")) and pp[(k[0], k[1], "h100")]["usd_per_task_rule"]}
@@ -446,6 +586,10 @@ def findings(res, old=None):
         f"priced as an H100: {fmt([v['generic_to_baseline'] - 1 for v in o_flat.values()])}; logic area x2: {fmt([v['generic_to_baseline'] - 1 for v in o_lg.values()])}",
         f"priced as an H100: {fmt([v - 1 for v in flat.values() if v])}; logic area x2: {fmt([v - 1 for v in lg.values() if v])} (four-stack chip against the best GPU)",
         "keeps its sign" if all(v > 1 for v in flat.values() if v) else "moves")
+    f3, l3 = sens3(res, "generic chips priced as an H100 ($3.00/h)"), sens3(res, "logic area x2 (700 mm2)")
+    if f3 and l3:
+        F[-1]["new"] = f"priced as an H100: {sens3_text(f3)}; logic area x2: {sens3_text(l3)} (four-stack chip against the best GPU)"
+        F[-1]["status"] = "keeps its sign" if all(x["sign_settled"] and x["four_stack_to_baseline"]["mean"] > 1 for x in f3) else "sign not settled in every cell"
     od = {r["placement"] + "|" + r["preset"] + "|" + r["model"]: r["sessions_per_chip"] for r in old["best_per_placement"]}
     sg = res["decision_figures"]["sessions_per_chip_gpu"]
     add("F6", "4", "Sessions per chip at the latency target (capacity estimate)",
@@ -476,7 +620,7 @@ def render_seeds(R):
     L = ["## Seeds (INV-38)\n"]
     L.append(f"Seeds 2 and 3 (`agentic` seed key: a different draw of tasks and arrival times) repeat the configurations that decide the four-stack chip against the best GPU: both shortlisted configurations of the four-stack chip, the configuration INV-08 reported for H100 and B200, "
              f"and the configuration of the cell's cheapest SRAM placement in the seed-1 table. {sd['configurations_compared']} configurations are compared at every seed; seed 1 is restricted to the same set, and each seed takes the cheapest configuration per placement. "
-             f"Extra seeds ran {sum(r['brackets'] for r in runs.values())} brackets and {sum(r['new_runs'] for r in runs.values())} simulator runs ({', '.join(f'seed {k}: {v['brackets']} brackets, {v['new_runs']} runs' for k, v in sorted(runs.items()))}; no light-load runs). "
+             f"Extra seeds ran (with INV-41's additions) {sum(r['brackets'] for r in runs.values())} brackets and {sum(r['new_runs'] for r in runs.values())} simulator runs ({', '.join(f'seed {k}: {v['brackets']} brackets, {v['new_runs']} runs' for k, v in sorted(runs.items()))}; no light-load runs). "
              "A cell's sign is settled when every seed puts the four-stack chip on the same side of the best GPU; the bracket width is the relative gap between the largest passing and the smallest failing session count, the resolution of one measurement.\n")
     for basis, name in (("rule", "the simulator's price rule"), ("headline", "INV-33's 2026 middle memory prices")):
         L.append(f"**Four-stack chip against the best of H100 and B200, at {name}** (negative: cheaper)\n")
@@ -504,6 +648,86 @@ def render_seeds(R):
         L.append(f"| {NAMES[c['model']]} | {c['preset']} | {pr('four_stack')} | {pr('h100')} | {pr('b200')} | {c['sram_placement']} | "
                  + (f"{sr['mean']:.2f}x ({sr['min']:.2f}x to {sr['max']:.2f}x)" if sr else "n/a") + " |")
     L.append("")
+    return L
+
+
+def pcs(x, nd=0):
+    return f"{x * 100:+.{nd}f}%"
+
+
+def render_tables(R):
+    """INV-41: the seed-1 tables at every seed."""
+    T = R["seeds"]["tables"]
+    sds = T["seeds"]
+    ns = len(sds)
+    runs = R["seeds"]["runs"]
+    L = ["## Tables at three seeds (INV-41)\n"]
+    L.append(f"The tables below repeat the sensitivities, the robustness table, the KV-parking effect and the per-placement costs at seeds {', '.join(map(str, sds))}: the same {T['configurations_compared']} configurations at every seed, the cheapest of them per placement at each seed, "
+             "and a placement appears only where every seed has a configuration that met the target (the placements that met the target at no count of 4 sessions or more at seed 1 were not repeated). "
+             "Ratios are the four-stack chip's cost over the best of H100 and B200 (as a difference from 1, negative: cheaper); the sign is settled when every seed puts it on the same side. A bracket is up to 12% wide, so a gap under that is not resolved by more seeds.\n")
+    L.append("**Sensitivities at the simulator's price rule: four-stack chip over the best of H100 and B200 (mean of the seeds, min to max)**\n")
+    cases = []
+    for x in T["sensitivity"]:
+        if x["case"] not in cases:
+            cases.append(x["case"])
+    L.append("| Case | " + " | ".join(f"{NAMES[m]} {p}" for m in NAMES for p in PRESETS) + " |")
+    L.append("|---|" + "---|" * 6)
+    for case in cases:
+        row = []
+        for m in NAMES:
+            for p in PRESETS:
+                x = next((y for y in T["sensitivity"] if y["case"] == case and y["model"] == m and y["preset"] == p), None)
+                v = x["four_stack_to_baseline"] if x else None
+                row.append("n/a" if not v else f"{pcs(v['mean'] - 1)} ({pcs(v['min'] - 1)} to {pcs(v['max'] - 1)}), " + ("settled" if x["sign_settled"] else "not settled"))
+        L.append(f"| {case} | " + " | ".join(row) + " |")
+    L.append("\n**Robustness: four-stack chip over the best GPU at each INV-33 table and corner (mean of the seeds, min to max)**\n")
+    L.append("| Year | Memory corner | " + " | ".join(f"{NAMES[m]} {p}" for m in NAMES for p in PRESETS) + " |")
+    L.append("|---|---|" + "---|" * 6)
+    for y in YEARS:
+        for cn in CORNERS:
+            row = []
+            for m in NAMES:
+                for p in PRESETS:
+                    x = next((z for z in T["robustness"] if (z["year"], z["corner"], z["model"], z["preset"]) == (y, cn, m, p)), None)
+                    v = x["four_stack_vs_best_gpu"] if x else None
+                    row.append("n/a" if not v else f"{pcs(v['mean'])} ({pcs(v['min'])} to {pcs(v['max'])}), " + ("settled" if x["sign_settled"] else "not settled"))
+            L.append(f"| {y} | {cn} | " + " | ".join(row) + " |")
+    L.append("")
+    L.append("**Cheapest generic placement among those every seed ran, at each corner (hbm-4 = four-stack chip)**\n")
+    L.append("| Year | Memory corner | " + " | ".join(f"{NAMES[m]} {p}" for m in NAMES for p in PRESETS) + " |")
+    L.append("|---|---|" + "---|" * 6)
+    for y in YEARS:
+        for cn in CORNERS:
+            row = []
+            for m in NAMES:
+                for p in PRESETS:
+                    x = next((z for z in T["robustness"] if (z["year"], z["corner"], z["model"], z["preset"]) == (y, cn, m, p)), None)
+                    row.append("n/a" if not x else ("/".join(sorted(set(x["winners"]))) + ("" if len(set(x["winners"])) == 1 else " (varies)")))
+            L.append(f"| {y} | {cn} | " + " | ".join(row) + " |")
+    L.append("")
+    L.append("**KV parking: cost per task with the parking tier over without it, matched pairs of the same placement, size, model and workload that every seed ran**\n")
+    L.append("| Tier | Pairs | " + " | ".join(f"Seed {k}: median (min to max)" for k in sds) + " | Mean of the medians | Range of the medians |")
+    L.append("|---|---|" + "---|" * (ns + 2))
+    for kvn, v in T["kv_placement_effect"].items():
+        L.append(f"| {kvn} | {v['pairs']} | " + " | ".join(f"{pcs(x['median'] - 1, 1)} ({pcs(x['min'] - 1)} to {pcs(x['max'] - 1)})" for x in v["per_seed"])
+                 + f" | {pcs(v['median_mean'] - 1, 1)} | {pcs(v['median_min'] - 1, 1)} to {pcs(v['median_max'] - 1, 1)} |")
+    L.append("")
+    L.append("**Per-placement cost per successful task, mean of the seeds (min to max), INV-33 2026 middle prices; sessions per chip mean**\n")
+    for m in NAMES:
+        for p in PRESETS:
+            L.append(f"**{NAMES[m]}, `{p}`**\n")
+            L.append("| Placement | $ per task (INV-33) | $ per task (rule) | Sessions per chip | Largest bracket width | Seeds |")
+            L.append("|---|---|---|---|---|---|")
+            for pl in PLACEMENTS + BASELINES:
+                x = next((z for z in T["per_placement"] if (z["model"], z["preset"], z["placement"]) == (m, p, pl)), None)
+                if x is None or (not x["seeds_with_result"]):
+                    continue
+                if "headline" not in x:
+                    L.append(f"| {pl} | seed {', '.join(map(str, x['seeds_with_result']))} only | | | | {len(x['seeds_with_result'])} of {ns} |")
+                    continue
+                h, r, sp = x["headline"], x["rule"], x["sessions_per_chip"]
+                L.append(f"| {pl} | ${h['mean']:.4f} (${h['min']:.4f} to ${h['max']:.4f}) | ${r['mean']:.4f} (${r['min']:.4f} to ${r['max']:.4f}) | {sp['mean']:.2f} | {x['bracket_width_max'] * 100:.0f}% | {ns} |")
+            L.append("")
     return L
 
 
@@ -536,6 +760,8 @@ def render(R):
         L.append(f"- **Noise.** Whether a count meets the target is noisy near the threshold, so a single-seed bracket is a bracket of the noise: INV-19's largest seed-to-seed coefficient of variation of a bracketed cost ratio is {NOISE:.0%}; differences under that are not findings.\n")
     if R.get("seeds"):
         L.extend(render_seeds(R))
+        if R["seeds"].get("tables"):
+            L.extend(render_tables(R))
     L.append("## Findings, each against INV-08\n")
     L.append("| Id | Decisions | Claim | INV-08 | Now | Status |")
     L.append("|---|---|---|---|---|---|")
@@ -583,7 +809,7 @@ def render(R):
 
 
 def main():
-    R = build(sys.argv[1] if len(sys.argv) > 1 else None)
+    R = build(sys.argv[1] if len(sys.argv) > 1 else None, sys.argv[2:])
     inv20 = json.load(open(os.path.join(RES, "inv20_crossover_map.json")))["sizes"]["70b"]["presets"][MAP_PRESET]["usd_capacity"]
     inv36 = R["map_points"]["hbm-4"]["usd_per_task_rule"]
     R["gaps"] = [g.replace("{inv20:.4f}", f"{inv20:.4f}").replace("{inv36:.4f}", f"{inv36:.4f}") for g in GAPS]
@@ -596,8 +822,8 @@ def main():
 
 
 GAPS = [
-    "- Seed 1 only for the placement tables, the sensitivities and the robustness table; seeds 2 and 3 cover the four-stack chip, H100, B200 and the best SRAM placement of each cell. Whether a session count meets the target flips near the threshold and a bracket is up to 12% wide, so a gap below that width is not resolved by more seeds. INV-20's two-seed capacity-first point for the same design (70B, measured trace) is ${inv20:.4f} a task against seed 1's ${inv36:.4f}.",
-    "- Only INV-08's shortlist is bracketed. The second configuration of a placement was run for every placement of Llama-3-8B and for every placement except the three with SRAM weights (hundreds of sessions a run) of Llama-3-70B and Mixtral-8x7B; for those three the cheaper of the two may be the one not run.",
+    "- The per-placement tables, the sensitivities, the robustness table and the KV effect are given at three seeds above where every seed has the configurations; the per-placement tables of the cells section and the placement chart are seed 1. Whether a session count meets the target flips near the threshold and a bracket is up to 12% wide, so a gap below that width is not resolved by more seeds. INV-20's two-seed capacity-first point for the same design (70B, measured trace) is ${inv20:.4f} a task against seed 1's ${inv36:.4f}.",
+    "- Seeds 2 and 3 repeat the configurations that met the target at seed 1, except the placements that met it at no count of 4 sessions or more, and the SRAM-weight placements of Llama-3-8B and Mixtral-8x7B other than the cell's best (sram-cache+hbm), which are seed 1 only (the three-seed placement tables list them as such). Both configurations of every placement that met the target have now been run at seed 1.",
     "- The ideal-pipeline bound (INV-08 finding 2) is not re-run: a measured capacity has no utilisation-law factor to divide, and INV-10 and INV-18 model the pipeline directly.",
     "- Speculative decoding, the tool-wait sensitivities and the Pareto load ladder of INV-08 are not repeated.",
     "- H100 and B200 keep $3.00 and $5.00 an hour at every memory price; the generic chips are priced with INV-29's die-cost model and INV-33's memory table.",

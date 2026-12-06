@@ -341,7 +341,8 @@ def four36(c, k):
 
 
 def sens36(case):
-    return [s["four_stack_to_baseline"] - 1 for s in J(M36)["sensitivity"] if s["case"] == case]
+    """INV-41: per cell, the four-stack chip over the best GPU (minus 1) under a sensitivity case, mean of the three seeds."""
+    return [s["four_stack_to_baseline"]["mean"] - 1 for s in J(M36)["seeds"]["tables"]["sensitivity"] if s["case"] == case]
 
 
 def seeds36(basis):
@@ -408,7 +409,7 @@ def memory_headlines():
     assert n["seeds"] == 3 and len(n["s_cheap"]) == 4 and len(n["s_dear"]) == 1 and len(n["s_tie"]) == 1 and n["tie"]["min"] < 0 < n["tie"]["max"], "INV-38: the settled cells at the rule changed; the headline needs rewording"
     assert len(n["h_cheap"]) == 1 and len(n["h_dear"]) == 4 and len(n["h_tie"]) == 1, "INV-38: the settled cells at INV-33 prices changed; the headline needs rewording"
     assert n["s_cv"] < n["noise"] and n["s_width"] < n["noise"], "INV-38: the seed spread reached INV-19's; the headline needs rewording"
-    assert n["dram_lo"] > 0, "INV-36: the four-stack chip is cheaper than the best GPU in a cell when DRAM cost doubles"
+    assert n["dram_lo"] > 0 and all(s["sign_settled"] for s in J(M36)["seeds"]["tables"]["sensitivity"] if s["case"] in ("DRAM cost x2", "generic chips priced as an H100 ($3.00/h)")), "INV-41: the four-stack chip is cheaper than the best GPU in a cell when DRAM cost doubles, or the sign is unsettled"
     assert all(c["ideal_pipeline_sram_to_best_gpu"] < c["sram_to_best_gpu"] + 1e-9 for c in m["cells"])
     pl = {(r["model"], r["preset"], r["placement"]): r for r in m36["per_placement"]}
     held = {k: pl[("llama3-70b", "agent-measured", k)]["sessions_in_progress"] for k in ("sram+hbm-kv", "sram+lpddr-kv", "sram-only", "hbm-4", "b200", "h100")}
@@ -422,12 +423,12 @@ def memory_headlines():
           f'Llama-3-70B on the assumed trace is a tie: {sp(t["mean"], 0, M36)} on the mean, {sp(t["min"], 1, M36)} to {sp(t["max"], 1, M36)} across the seeds, so its sign is not settled. '
           f'The ratio varies by at most {pc(n["s_cv"], 1, M36)} (coefficient of variation) from seed to seed, but one measurement is a bracket up to {pc(n["s_width"], 0, M36)} wide, so a gap under that is not resolved by more seeds. '
           f'At INV-33\'s 2026 middle memory prices the chip is cheaper at every seed in {calc(str(len(n["h_cheap"])), M36)} of {calc(str(n["cells"]), M36)} cells (by {pc(max(n["h_cheap"]), 0, M36)} at most), dearer at every seed in {calc(str(len(n["h_dear"])), M36)} ({srange(min(n["h_dear"]), max(n["h_dear"]))}) and not settled in one (Mixtral-8x7B on the assumed trace, within about a point of a tie). '
-          f'The price of each chip at the rule is worked out from die area and memory (an assumption with no source, not a quote). When DRAM cost doubles, the same chip is {srange2(n["dram_lo"], n["dram_hi"], M36)} against the best GPU in every cell (seed 1); priced as an H100 ($3.00 per hour) it is {srange2(n["h100_lo"], n["h100_hi"], M36)}; '
+          f'The price of each chip at the rule is worked out from die area and memory (an assumption with no source, not a quote). When DRAM cost doubles, the same chip is {srange2(n["dram_lo"], n["dram_hi"], M36)} against the best GPU in every cell (mean of three seeds, sign settled in every cell); priced as an H100 ($3.00 per hour) it is {srange2(n["h100_lo"], n["h100_hi"], M36)}; '
           f'with the logic allowance doubled, {srange2(n["logic_lo"], n["logic_hi"], M36)}. This is not a basis for a build decision.</p>'
           f'<p class="src"><b>Method.</b> {tag("R4")} INV-36 measured the design points of INV-08 with INV-19\'s bracketing capacity probe (the largest session count that meets the latency target, a measured run on each side; {calc(str(m36["meta"]["n_brackets"]), M36)} brackets and {calc(f"{m36["meta"]["new_runs_in_cache"]:,}", M36)} simulator runs at seed 1); '
-          f'INV-38 repeated the four-stack chip, H100, B200 and the best SRAM placement of each cell at two more seeds ({calc(str(sum(r["brackets"] for r in m36["seeds"]["runs"].values())), M36)} brackets, {calc(f"{sum(r["new_runs"] for r in m36["seeds"]["runs"].values()):,}", M36)} runs). '
+          f'INV-38 repeated the four-stack chip, H100, B200 and the best SRAM placement of each cell at two more seeds ({calc(str(sum(r["brackets"] for r in m36["seeds"]["runs"].values())), M36)} brackets, {calc(f"{sum(r["new_runs"] for r in m36["seeds"]["runs"].values()):,}", M36)} runs); INV-41 repeated the sensitivities, the robustness table, the KV-parking effect and the placement costs at the same two seeds and ran the second configuration of the SRAM-weight placements at seed 1. '
           f'Against H100 and B200 on the same software stack; cost is capital over sustained tasks per second plus electricity, with capital from the simulator\'s price rule (INV-08) or from INV-33\'s 2026 middle memory prices through INV-29\'s die-cost model. Nothing was measured on a chip.</p>'
-          f'<p class="caveat"><b>Caveat.</b> Three seeds for these cells, one for every other number on the page; the price rule, die areas and static power are assumptions; the chip is a generic illustrative family, not a product. The second shortlisted configuration of the three placements with SRAM weights was not run at 70B and Mixtral-8x7B, so their cost may be lower than shown.</p></div>')
+          f'<p class="caveat"><b>Caveat.</b> Three seeds for the four-stack chip against the GPUs, its sensitivities, the robustness table and the KV effect; the placement chart, the unloaded task latencies and the session counts are seed 1; the price rule, die areas and static power are assumptions; the chip is a generic illustrative family, not a product. The second shortlisted configuration of the SRAM-weight placements, run at seed 1 in INV-41, left the order of the placements by cost unchanged and made the all-SRAM placement 7% to 41% cheaper in three cells; the placement chart is seed 1.</p></div>')
     h2 = (f'<div class="finding"><h3>No placement with SRAM beats the best GPU as simulated; the ideal-pipeline figures are a bound, not a model.</h3>'
           f'<p>The best placement that has on-chip SRAM costs {x(min(sram_r), 1, M36)} to {x(max(sram_r), 1, M36)} the best GPU at the simulator\'s rule and {x(min(sram_h), 1, M36)} to {x(max(sram_h), 1, M36)} at INV-33\'s 2026 middle prices (seed 1); the mean of three seeds is {x(min(n["s_sram"]), 1, M36)} to {x(max(n["s_sram"]), 1, M36)} at the rule, never near 1. '
           f'On the 65,000-token trace at 70B the SRAM placements hold the latency target at more sessions in progress than the GPUs: {calc(f"{held["sram+hbm-kv"]:.0f}", M36)} (SRAM weights, KV in HBM), {calc(f"{held["sram+lpddr-kv"]:.0f}", M36)} (SRAM weights, KV in LPDDR5X) and {calc(f"{held["sram-only"]:.0f}", M36)} (all SRAM), against {calc(f"{held["hbm-4"]:.0f}", M36)}, {calc(f"{held["b200"]:.0f}", M36)} and {calc(f"{held["h100"]:.0f}", M36)} for the four-stack chip, B200 and H100, but they cost more per task. '
@@ -435,12 +436,12 @@ def memory_headlines():
           f'That bound uses the capacity INV-08 estimated by the utilisation law and was not measured with the bracketing probe; it says how much pipeline overlap could give, not what a real pipelined SRAM system would cost.</p>'
           f'<p class="src"><b>Method.</b> {tag("R4")} the SRAM cost ratios and session counts are INV-36\'s bracketed runs ({blob(M36)}); the ideal-pipeline column is INV-08\'s extrapolated-capacity run ({blob(M8)}), whose second score divides busy device-seconds by the pipeline depth. That removes every cost of an unoverlapped pipeline at once, so it is an upper limit on the gain.</p>'
           f'<p class="caveat"><b>Caveat.</b> The simulator runs one step at a time per instance, so a deep pipeline keeps one stage busy. The embedding in the first stage and the LM head in the last can double the chips an SRAM placement needs; the bound removes both costs at once.</p></div>')
-    kv = m36["kv_placement_effect"]
-    ph, pl_ = kv["park-host"], kv["park-lpddr"]
-    h3 = (f'<div class="finding"><h3>The KV parking tier barely matters.</h3>'
-          f'<p>Parking a session\'s KV to host DRAM during a tool wait changes cost per task by a median {sp(ph["median"] - 1, 1, M36)} ({calc(str(ph["pairs"]), M36)} matched pairs, range {sp(ph["min"] - 1, 0, M36)} to {sp(ph["max"] - 1, 0, M36)}); '
-          f'parking to a local LPDDR5X pool changes it by {sp(pl_["median"] - 1, 1, M36)} ({calc(str(pl_["pairs"]), M36)} pairs, range {sp(pl_["min"] - 1, 0, M36)} to {sp(pl_["max"] - 1, 0, M36)}). KV in SRAM is what limits the all-SRAM placements, not where it parks.</p>'
-          f'<p class="src"><b>Method.</b> {tag("R4")} matched pairs of the same weight placement, size, model and workload, with and without the parking tier, from INV-36\'s bracketed runs; pairs exist where both configurations of a placement were run.</p>'
+    k3 = m36["seeds"]["tables"]["kv_placement_effect"]
+    ph, pl_ = k3["park-host"], k3["park-lpddr"]
+    h3 = (f'<div class="finding"><h3>The KV parking tier barely moves the median, but single placements can move by tens of percent.</h3>'
+          f'<p>Parking a session\'s KV to host DRAM during a tool wait changes cost per task by a median {sp(ph["median_mean"] - 1, 1, M36)} (mean of the three seeds\' medians, {sp(ph["median_min"] - 1, 1, M36)} to {sp(ph["median_max"] - 1, 1, M36)} across seeds; {calc(str(ph["pairs"]), M36)} matched pairs, single pairs {sp(ph["min"] - 1, 0, M36)} to {sp(ph["max"] - 1, 0, M36)}); '
+          f'parking to a local LPDDR5X pool changes it by {sp(pl_["median_mean"] - 1, 1, M36)} ({sp(pl_["median_min"] - 1, 1, M36)} to {sp(pl_["median_max"] - 1, 1, M36)} across seeds; {calc(str(pl_["pairs"]), M36)} pairs, single pairs {sp(pl_["min"] - 1, 0, M36)} to {sp(pl_["max"] - 1, 0, M36)}). KV in SRAM is what limits the all-SRAM placements, not where it parks.</p>'
+          f'<p class="src"><b>Method.</b> {tag("R4")} matched pairs of the same weight placement, size, model and workload, with and without the parking tier, from INV-36\'s bracketed runs at three seeds; pairs exist where both configurations of a placement were run at every seed.</p>'
           f'<p class="caveat"><b>Caveat.</b> Prefix caching and the adaptive policy are on, host memory is unlimited and every chip has its own link.</p></div>')
     return h1, h2, h3
 
