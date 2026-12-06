@@ -119,7 +119,7 @@ def rack_html():
            f'{wrap(figure_svg(F), "Rack swing by how many sessions start together, scrolls sideways on a narrow screen")}'
            '<p class="legend xleg"><span><span class="sw rs1"></span> sessions at their own times</span><span><span class="sw rs2"></span> sessions started together on separate instances</span>'
            '<span><span class="sw rs3"></span> every instance of the rack at once</span></p>'
-           f'<p class="src">{tag("R4")} sums of simulated instance traces (sub-agent sessions, capacity-first chip, 71 chips a rack); first estimate, nothing measured on a rack. Source: {blob(MD)}.</p></figure>')
+           f'<p class="src">{tag("R4")} sums of simulated instance traces (sub-agent sessions, capacity-first chip, 71 chips a rack); first estimate, nothing measured on a rack. Source: {blob(M43)}, {blob(MD)}.</p></figure>')
     # drawers
     rows = []
     for r in R["verdict"]["rows"]:
