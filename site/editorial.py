@@ -18,11 +18,32 @@ def tg(*keys):
     return " ".join(f'<span class="mtag {TAGS[k][0]}">{TAGS[k][1]}</span>' for k in keys)
 
 
-# Reading order of the findings pages: each ends with the next question.
+# Reading order of the findings pages: each ends with the next question. questions > what pays > GPU check > architect decisions >
+# the levers one by one > speed or capacity > hardware > proposals > approaches > techniques > method > pitfalls.
+LEVER_ORDER = ["prefix-reuse", "park-resume", "token-mask", "prefill-mode", "precision", "kv-precision", "concurrency", "speculative",
+               "idle-power", "parallelism", "weights-placement", "disaggregation", "tool-calls", "memory-hierarchy"]
+LEVER_Q = {
+    "prefix-reuse": "Does restoring a saved prefix instead of recomputing it pay for agent workloads?",
+    "park-resume": "What should happen to a session's KV cache while its tool runs: keep it, swap it or recompute it?",
+    "token-mask": "Does skipping the tokens a grammar forbids make tool-call decoding cheaper?",
+    "prefill-mode": "Does leaving out the LM head for prompt tokens save work?",
+    "precision": "What do INT8 weights and activations save compared with Q8.8?",
+    "kv-precision": "Does a lower-precision KV cache pay when sessions keep it across tool waits?",
+    "concurrency": "Can one engine serve other sessions while one waits for a tool?",
+    "speculative": "Does speculative decoding pay for agent workloads?",
+    "idle-power": "What does an idle engine cost, and can gating it save energy?",
+    "parallelism": "Would more multiply-accumulate lanes speed up the test engine and save energy?",
+    "weights-placement": "Should the weights live on chip or off chip?",
+    "disaggregation": "Does separating prefill from decode, or chunking prefill, pay?",
+    "tool-calls": "Is the tool or the model the slow part of an agent task?",
+    "memory-hierarchy": "Where should the weights and the KV cache live, and how firm is the HBM chip's cost lead?",
+}
 NEXT = {
     "questions.html": ("/what-pays", "Which improvement pays most, and does the gain hold when the inputs move?"),
     "what-pays.html": ("/gpu-check", "Do real GPU runs match the predictions?"),
-    "gpu-check.html": ("/levers/speed-vs-capacity", "Speed-first or capacity-first: which is cheaper?"),
+    "gpu-check.html": ("/architect", "Which design decisions does the evidence settle, and which rest on an assumption?"),
+    "architect.html": ("/levers/prefix-reuse", LEVER_Q["prefix-reuse"]),
+    "levers/memory-hierarchy.html": ("/levers/speed-vs-capacity", "Speed-first or capacity-first: which is cheaper?"),
     "levers/speed-vs-capacity.html": ("/hardware", "Where does the hardware design decide the answer?"),
     "hardware.html": ("/proposals", "What would a system built from these findings look like?"),
     "proposals.html": ("/approaches", "How do the classes of design bet in the field compare?"),
@@ -30,6 +51,8 @@ NEXT = {
     "techniques.html": ("/method", "How is each figure read, and what are its limits?"),
     "method.html": ("/pitfalls", "Which numbers mislead when a chip is judged for agent work?"),
 }
+for _i, _s in enumerate(LEVER_ORDER[:-1]):
+    NEXT[f"levers/{_s}.html"] = (f"/levers/{LEVER_ORDER[_i + 1]}", LEVER_Q[LEVER_ORDER[_i + 1]])
 
 # question, answer, findings (statement, key number, tags), the title of the closing drawer
 SPEC = {
@@ -88,6 +111,29 @@ SPEC = {
         detail="The detail: the map, the six classes, questions to put to a vendor and method"),
 }
 
+SPEC["techniques.html"] = dict(
+    q="How is each answer on this site obtained, and what can each technique not show?",
+    a="Eleven techniques produce every answer, and a twelfth card says how published work was searched. Each card says what the technique is, what it can and cannot show, "
+      "and where it is used; the tag on a card tells how far to trust it.",
+    finds=[("Four rungs of evidence tag every figure, from a real GPU run to a system simulation.", "4 rungs", ("R1", "R2", "R4", "trace")),
+           ("A system simulation compares designs and levers under stated assumptions; it cannot show what a real chip does.", "R4", ("R4",)),
+           ("Counted traces show the shape of the workload; they cannot show what a chip would do with it.", "traces", ("trace",))],
+    detail="The detail: one card for each technique, and how they fit together", graphic=None)
+SPEC["method.html"] = dict(
+    q="How is each figure obtained, how far can it be trusted, and what does each term mean?",
+    a="Every figure carries the tag of its rung of evidence and a line for its method. The ladder runs from a real GPU, through RTL simulation and a calibrated engine model, "
+      "to a system simulation driven by agent traces; the glossary defines every term.",
+    finds=[("The calibrated engine model reproduces every RTL cycle formula: 0 cycles of error on 117 held-out tokens at the built size; other sizes are unvalidated.", "0 cycles", ("R2",)),
+           ("Four rungs of evidence, each with a stated limit, tag every figure.", "4 rungs", ("R1", "R2", "R4", "trace")),
+           ("An input without a source is marked assumed, and every ratio across cells is a geometric mean with its spread.", "assumed", ("judg",))],
+    detail="The detail: metrics, workload, the ladder, calibration, limits, phases and the glossary", graphic=None)
+
+# Levers whose page has no summary box: the answer and the findings are the page's own section headlines (indices into its h2 list).
+LEVER_H2 = {"tool-calls": dict(a=[1, 3], f=[1, 2, 3], tags=("R4",)), "memory-hierarchy": dict(a=[0, 2], f=[2, 3, 4], tags=("R4", "judg"))}
+SUMMARY = re.compile(r'<section class="lsum".*?</section>', re.S)
+DD = re.compile(r"<dt>(.*?)</dt><dd>(.*?)</dd>", re.S)
+KEYNUM = re.compile(r"\d[\d.,]*%?(?:\s+of\s+\d+)?")
+
 HERO = re.compile(r'<section class="hero[^"]*"[^>]*>.*?</section>', re.S)
 LEAD = re.compile(r'<p class="lead">.*?</p>', re.S)
 
@@ -125,6 +171,79 @@ def next_question(path):
     return f'<nav class="nextq" aria-label="Next question"><span>Next question</span><a href="{nxt[0]}">{html.escape(nxt[1])} →</a></nav>'
 
 
+def first_sentence(t):
+    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t))).strip()
+    m = re.search(r"(?<=[.)\]%a-z0-9])\.(?=\s?[A-Z])", t)
+    return (t[:m.start()] if m else t.rstrip(".")).strip() + "."
+
+
+def verdict(dt, txt):
+    """One plain sentence for the answer, read from the summary box's own wording (the figures stay in the findings)."""
+    t = txt.lower()
+    if dt.startswith("Does it pay"):
+        if "not in the simulation study" in t:
+            return "The simulation study has no model of this lever."
+        if "not robust" in t:
+            return "In simulation the effect is not robust: it does not hold in every cell and under every moved input."
+        if t.rstrip(".").endswith("robust"):
+            return "In simulation the effect holds across cells and moved inputs."
+        return "In simulation: " + txt
+    if "not measured on a gpu" in t:
+        return "It has not been measured on a GPU yet."
+    if "sign agrees" in t:
+        return "A GPU run agrees with the predicted sign."
+    if "sign differs" in t:
+        return "A GPU run differs in sign from the prediction."
+    if "sign not compared" in t:
+        return "A GPU run measured it, but its sign was not compared with a prediction."
+    if t.startswith("idle power measured"):
+        return "A GPU run measured idle power, not the saving from gating it."
+    return "On a GPU: " + txt
+
+
+def lever_spec(path, rest):
+    """Question, answer and findings of a lever page: from its summary box (What is it, simulation, GPU, engine) or, for the
+    two design-study pages, from its own section headlines. Returns None for a page that is not a lever page."""
+    slug = path[len("levers/"):-len(".html")]
+    if slug not in LEVER_Q:
+        return None
+    h2 = [re.sub(r"^\d+\.\s*", "", html.unescape(re.sub(r"<[^>]+>", "", h))).strip() for h in re.findall(r"<h2[^>]*>(.*?)</h2>", rest, re.S)]
+    if slug in LEVER_H2:
+        c = LEVER_H2[slug]
+        finds = []
+        for i in c["f"]:
+            m = KEYNUM.search(h2[i])
+            finds.append((h2[i].rstrip(".") + ".", m.group(0).strip() if m else "Result", c["tags"]))
+        return dict(q=LEVER_Q[slug], a=". ".join(h2[i].rstrip(".") for i in c["a"]) + ".", finds=finds, detail="The detail: the evidence, the cells, the assumptions and the decisions it feeds")
+    m = SUMMARY.search(rest)
+    if not m:
+        raise SystemExit(f"editorial.py: no summary box on {path}")
+    rows = [(dt, dd) for dt, dd in DD.findall(m.group(0))]
+    label = {"What is it?": "What it is", "Does it pay in simulation?": "Simulation", "Does it hold on a real GPU?": "Real GPU", "What does it cost on the test engine?": "Test engine"}
+    finds, ans = [], []
+    for dt, dd in rows:
+        tag = re.search(r'<span class="mtag[^>]*>.*?</span>', dd, re.S)
+        txt = first_sentence(re.sub(r'<span class="mtag[^>]*>.*?</span>', "", dd, flags=re.S))
+        if dt.startswith("Does it pay") or dt.startswith("Does it hold"):
+            ans.append(verdict(dt, txt))
+        finds.append((txt, label.get(dt, dt), tag.group(0) if tag else ""))
+    return dict(q=LEVER_Q[slug], a=" ".join(ans[:2]), finds=finds, detail="The detail: the mechanism, the evidence rung by rung, the animation and the reading list")
+
+
+def raw_findings(items):
+    lis = "".join(f'<li><span class="kn">{html.escape(k)}</span><span class="kt">{html.escape(t)} {tg(*tag) if isinstance(tag, tuple) else tag}</span></li>' for t, k, tag in items)
+    return f'<ul class="keyfinds">{lis}</ul>'
+
+
+def architect_spec():
+    return dict(q="Which decisions does the architect of a token-in, token-out inference system take before tape-out, and what does the evidence say about each?",
+                a=f"Most decisions rest on a simulation or on an input nobody has measured, and each badge says which.",
+                finds=[("Capacity-first is cheaper per successful task, except where a person waits for the first token of a large model.", "36 of 36", ("R4",)),
+                       ("Input dominates: 97% to 98.5% of the input of later steps is a cached prefix.", "97%", ("trace",)),
+                       ("Total tool wait is 1.1 times the model's time in interactive use and 7.1 times in unattended use.", "7.1 times", ("trace",))],
+                detail="The detail: each decision, its evidence, what is not done", graphic=None)
+
+
 def pitfalls_spec():
     import hp
     return dict(q="Which numbers mislead when a chip, or a system, is judged for agent workloads?",
@@ -135,10 +254,17 @@ def pitfalls_spec():
 
 
 def frame(body, path):
-    sp = pitfalls_spec() if path == "pitfalls.html" else SPEC.get(path)
+    m = HERO.search(body)
+    if path == "pitfalls.html":
+        sp = pitfalls_spec()
+    elif path == "architect.html":
+        sp = architect_spec()
+    elif path.startswith("levers/") and path not in SPEC:
+        sp = lever_spec(path, body[m.end():]) if m else None
+    else:
+        sp = SPEC.get(path)
     if not sp:
         return body + next_question(path)
-    m = HERO.search(body)
     if not m:
         raise SystemExit(f"editorial.py: no hero section on {path}")
     hero, rest = m.group(0), body[m.end():]
@@ -153,4 +279,4 @@ def frame(body, path):
     else:
         fig, rest = first_visible_figure(rest)
     detail = f'<details class="drawer detail" id="detail"><summary>{html.escape(sp["detail"])}</summary>{rest}</details>'
-    return body[:m.start()] + hero + f'<section class="keyfind" id="key-findings"><div class="wrap">{fig}{findings(sp["finds"])}</div></section>' + detail + next_question(path)
+    return body[:m.start()] + hero + f'<section class="keyfind" id="key-findings"><div class="wrap">{fig}{raw_findings(sp["finds"]) if path.startswith("levers/") else findings(sp["finds"])}</div></section>' + detail + next_question(path)

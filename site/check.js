@@ -179,6 +179,7 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
       await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }]);
       await hook(page, tag);
       await page.goto(base + u, { waitUntil: "load" });
+      await page.evaluate(() => document.querySelectorAll("details.detail").forEach((d) => { d.open = true; }));   // the animation and calculator sit in the closed detail drawer
       const A = "#" + aid;
       await page.$eval(A, (e) => e.scrollIntoView({ block: "center" })); await wait(900);
       await page.waitForFunction(() => new Promise((r) => { const y = scrollY; setTimeout(() => r(scrollY === y), 250); }), { timeout: 10000 }); await wait(300);  // smooth scroll settled, so a late in-view event cannot restart play after Reset
@@ -245,6 +246,7 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
     await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
     await hook(page, "reduced-" + lever);
     await page.goto(base + u, { waitUntil: "load" });
+    await page.evaluate(() => document.querySelectorAll("details.detail").forEach((d) => { d.open = true; }));
     await page.$eval("#" + aid, (e) => e.scrollIntoView({ block: "center" })); await wait(1500);
     if ((await attr(page, "#" + aid, "data-playing")) === "1" || (await attr(page, "#" + aid, "data-frame")) !== "0") bad(`reduced motion: ${lever} animation played by itself`);
     if ((await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)) !== "auto") bad("reduced motion: smooth scrolling still on");

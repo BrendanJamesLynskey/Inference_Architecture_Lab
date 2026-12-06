@@ -128,40 +128,30 @@ def title_of(h):
     return re.sub(r"<[^>]+>", "", m.group(1)).strip().rstrip(".")
 
 
-def card(slug, title, big, label, tag, spark, href, link):
-    k = f'<span class="kn">{big}</span><span class="kl">{label}</span>' if big else ""
-    return (f'<li class="tcard" id="card-{slug}"><h3>{title}</h3><p class="tk">{k}</p><p class="tt">{tag}</p>{spark}'
-            f'<a class="tl" href="{href}">{link}</a></li>')
-
-
-def topic_cards(approaches):
+def answer_rows():
+    """The nine questions of the home page, each once: (question, answer text, tag class, tag text, link[, key number, RQ id, graphic]).
+    Architecture group first, then the group on how far the study can be trusted."""
+    import entrant
     r = flow.trace_rows()
     s = screen.vs()["summary"]
-    readings = screen.readings()
-    screen_title = re.findall(r'<li class="find"><b>(.*?)</b>', readings, re.S)[1].rstrip(".")
-    h_tools = title_of(arch.tools_headlines()[0])
-    h_mem = title_of(arch.memory_headlines()[0])
-    en_prefix = [x for x in screen._tbl("Single levers", "Rank")[1] if x[1].strip("`") == "prefix"][0][3]
-    en_big = re.match(r"\+?(\d+%)", en_prefix).group(1)
+    reads = re.findall(r'<li class="find"><b>(.*?)</b>', screen.readings(), re.S)
     tn, _ = arch.tool_numbers()
-    cs = [
-        card("workload", "How much of an agent task is spent waiting?", f"{r[1]["ratio"]} times",
-             f"the model's time is spent waiting for tools in unattended coding ({r[0]["ratio"]} times in interactive coding)", tg("r1","R1 measured traces"), spark_workload(), "/what-pays#workload", "The measured workload"),
-        card("pays", "Which improvement pays most?", en_big, "less energy per task from prefix caching alone, geometric mean of twelve cells", lab.mtag("R4"), spark_screen(), "/what-pays#screen", "The simulation study"),
-        card("tools", "Is the tool or the model the slow part?", f'{round(tn["tool_share"] * 100, 1)}%', "of a task's time is the tool running, on the best software stack", lab.mtag("R4"), spark_tools(), "/levers/tool-calls", "Tool calls"),
-        card("memory", "How firm is the HBM chip's cost lead?", "5 of 6", "cells where the four-stack HBM chip is the cheapest, on an assumed price rule", lab.mtag("R4"), spark_memory(), "/levers/memory-hierarchy", "Memory hierarchy"),
-        card("speed", "Speed-first or capacity-first: which is cheaper?", "36 of 36", 'map cells where <a href="/proposals#p-capacity">capacity-first</a> is cheaper; not short interactive turns of a 70B model', lab.mtag("R4"), spark_speed(), "/levers/speed-vs-capacity", "Speed-first or capacity-first"),
-        card("gpu", "Do real GPU runs match the predictions?", f'{s["sign_agrees"]} of {s["sign_compared"]}',
-             "rows where the sign of the change in energy per task matched the prediction (a 1B model, one L4)", tg("r1","R1 GPU measured") + " " + lab.mtag("R4"), spark_gpu(), "/gpu-check", "The GPU check"),
-        card("hardware", "What can a small test engine show?", "27%", "fewer cycles per generated token, bit-exact in RTL simulation", lab.mtag("R2"), spark_hw(), "/hardware", "Where the hardware design matters"),
-        card("method", "How is each answer obtained?", "4 rungs", "of evidence, from a real GPU to a system simulation", "", spark_method(), "/techniques", "How each answer is obtained"),
+    pays = [x for x in screen._tbl("Single levers", "Rank")[1] if x[1].strip("`") == "prefix"][0][3]
+    pays_big = re.match(r"\+?(\d+%)", pays).group(1)
+    arch_rows = [
+        ("How much of an agent task is spent waiting?", f"of the model's time is spent waiting for tools in unattended coding ({r[0]['ratio']} times in interactive coding).", "r1", "R1 measured traces", "/what-pays#workload", f"{r[1]['ratio']} times", None, spark_workload()),
+        ("Which improvement pays most?", reads[1], "r4", "R4 system sim", "/what-pays#screen", None, None, spark_screen()),
+        ("Is the tool or the model the slow part?", title_of(arch.tools_headlines()[0]) + " (simulated on the author's traces; 42% to 48% in public timed traces).", "r4", "R4 system sim", "/levers/tool-calls", None, None, spark_tools()),
+        ("How firm is the HBM chip's cost lead?", title_of(arch.memory_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/memory-hierarchy", None, None, spark_memory()),
+        ("Speed-first or capacity-first: which is cheaper?", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", "36 of 36", "RQ-15", spark_speed()),
+        ("How do the design bets in the field compare?", "Six classes of design, not companies; where the lab has no model of a class, the page says so.", "", "", "/approaches", "6 classes", None, ""),
     ]
-    if approaches:
-        cs.append(card("approaches", "How do the design bets in the field compare?", "6 classes", "of design, not companies; where the lab has no model, the page says so", "", "", "/approaches", "Approaches in the field"))
-    else:
-        cs.append('<li class="tcard slot" id="card-approaches"><h3>Approaches in the field</h3><p class="tt">In preparation: how published designs treat these levers.</p></li>')
-    return ('<section id="topics"><div class="wrap"><h2>Topic by topic: each question and its answer</h2>'
-            f'<ol class="tcards">{"".join(cs)}</ol></div></section>')
+    valid_rows = [
+        ("Do real GPU runs match the predictions?", screen.gpu_answer(), "rn", "R1-GPU measured, R4 prediction", "/gpu-check", None, None, spark_gpu()),
+        ("Can the test engine show a system gain?", "The test engine measures one mechanism's cycle and power cost in RTL simulation. It is too small to show a system gain, and no board result exists yet.", "r2", "R2 RTL simulation", "/hardware", None, None, spark_hw()),
+        ("How is each answer obtained?", "rungs of evidence, from a real GPU to a system simulation; each figure carries the tag of its rung.", "", "", "/techniques", "4", None, spark_method()),
+    ]
+    return arch_rows, valid_rows
 
 
 NUMW = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve"}

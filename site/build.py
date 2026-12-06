@@ -130,9 +130,10 @@ def check_page(page):
     return errors
 
 
-# Reading order for a newcomer: the questions, the findings (what pays, the GPU check, speed against capacity, hardware), the proposals,
+# Reading order for a newcomer: the questions, the findings (what pays, the GPU check), the architect decisions, the levers, speed against capacity, hardware, the proposals,
 # the techniques and method, the references, and last the engine and the decision log.
-NAV = [("/questions", "Questions", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPU check", False), ("/levers/speed-vs-capacity", "Speed or capacity", False), ("/hardware", "Hardware", False),
+NAV = [("/questions", "Questions", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPU check", False), ("/architect", "Decisions to take", False), ("/levers/prefix-reuse", "Levers", False),
+       ("/levers/speed-vs-capacity", "Speed or capacity", False), ("/hardware", "Hardware", False),
        ("/proposals", "Proposals", False), ("/approaches", "Approaches", False), ("/techniques", "Techniques", False), ("/method", "Method", False), ("/pitfalls", "Pitfalls", False), ("/references", "References", False),
        ("/instrument", "Test engine", False), ("/decisions", "Decisions", True)]
 SUMMARY_PAGES = ["what-pays.html", "gpu-check.html", "hardware.html", "architect.html"]
@@ -142,7 +143,8 @@ def nav(page):
     out = []
     here = url_of(page)
     for href, lab_, key in NAV:
-        a = ' aria-current="page"' if href == here else ""
+        lever = href == "/levers/prefix-reuse" and here.startswith("/levers/") and here != "/levers/speed-vs-capacity"
+        a = ' aria-current="page"' if href == here or lever else ""
         out.append(f'<a href="{href}"{" class=\"key\"" if key else ""}{a}>{lab_}</a>')
     return "".join(out)
 
@@ -247,8 +249,7 @@ def build():
     LEVER_SLUGS = {lv["slug"] for lv in doc["levers"]}
     for path, (title, desc, body, script) in bodies.items():
         if path == "index.html":
-            body = (body.replace("{{answers}}", drawers.answers()).replace("{{herograph}}", flow.hero_graphic(doc))
-                    .replace("{{topiccards}}", cards.topic_cards("approaches.html" in bodies)))
+            body = (body.replace("{{answers}}", drawers.answers()).replace("{{herograph}}", flow.hero_graphic(doc)))
         body = drawers.drawerise(body)
         if path.startswith("levers/") and path[7:-5] in LEVER_SLUGS:
             body = drawers.fold_lever(body)

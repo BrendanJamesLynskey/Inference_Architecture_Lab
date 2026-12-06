@@ -13,8 +13,8 @@ VOID = {"br", "img", "hr", "input", "meta", "link", "source", "col", "wbr"}
 BUDGET = {"index.html": 700, "instrument.html": 500, "decisions.html": 500}   # the fold pass folds sections into "More:" drawers down to this; every other page: 300
 # What --check enforces (site-14): words outside closed drawers, counted two ways. A is the fold pass's count (paragraphs and lists, not
 # tables, figures or cards); B is all visible text outside closed drawers, tables, figure captions and cards included.
-CHECK_A = {"index.html": 400, "instrument.html": 500, "decisions.html": 500}   # every other page: 300
-CHECK_B = {"index.html": 700, "questions.html": 830, "hardware.html": 340, "proposals.html": 240, "approaches.html": 380, "what-pays.html": 210,
+CHECK_A = {"index.html": 480, "instrument.html": 500, "decisions.html": 500}   # every other page: 300
+CHECK_B = {"index.html": 520, "questions.html": 830, "hardware.html": 340, "proposals.html": 240, "approaches.html": 380, "what-pays.html": 210,
            "gpu-check.html": 280, "levers/speed-vs-capacity.html": 400, "decisions.html": 340, "architect.html": 210}   # before site-14: 1159, 1393, 1035, 2010, 607, 426, 455, 899, 327, 203
 PARA_MAX = 70
 DRAWER_SHORT = 150
@@ -565,11 +565,14 @@ def cards(rows):
     out = []
     for row in rows:
         n, t, c, g, h = row[:5]
-        rq = f'<a href="/questions#q-rq{row[6][3:]}">The question \u2192</a>' if len(row) > 6 else ""
+        rq = f'<a href="/questions#q-rq{row[6][3:]}">The question \u2192</a>' if len(row) > 6 and row[6] else ""
+        sp = f'<span class="asp">{row[7]}</span>' if len(row) > 7 and row[7] else ""
+        tag = f'<span class="mtag {c}">{g}</span>' if g else ""
         plain_t = re.sub(r"<[^>]+>", "", t)
         m = NUM_RE.search(plain_t)
-        big = f'<span class="kn">{html.escape(row[5] if len(row) > 5 else m.group(1).strip())}</span>' if (m or len(row) > 5) else ""
-        out.append(f'<li class="card"><span class="an">{n}</span>{big}<span class="at">{t}</span><span class="mtag {c}">{g}</span><span class="alinks"><a href="{h}">Detail</a>{rq}</span></li>')
+        key = row[5] if len(row) > 5 and row[5] else (m.group(1).strip() if m else "")
+        big = f'<span class="kn">{html.escape(key)}</span>' if key else ""
+        out.append(f'<li class="card"><span class="an">{n}</span>{big}<span class="at">{t}</span>{sp}{tag}<span class="alinks"><a href="{h}">Detail</a>{rq}</span></li>')
     return "".join(out)
 
 
