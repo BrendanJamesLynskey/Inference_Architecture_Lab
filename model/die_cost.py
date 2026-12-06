@@ -127,9 +127,10 @@ def die_area_mm2(chip, node, i=MID):
     return (chip.logic_mm2_7nm + chip.extra_phy_mm2_7nm) * NODES[node].area_vs_7nm[i]
 
 
-def chip_cost(chip, i=MID, node=None, j=None):
+def chip_cost(chip, i=MID, node=None, j=None, mem=None):
     """Manufacturing cost of one chip, USD. `i` picks low (0), middle (1) or high (2) for every input (a corner of the
-    ranges); `j` (optional) picks a different corner for the memory and board terms only."""
+    ranges); `j` (optional) picks a different corner for the memory and board terms only. `mem` (optional) replaces the memory price
+    table, as {"hbm3e": (low, middle, high), ...} in USD per GB, for a build year (INV-33)."""
     node = node or chip.node
     nd = NODES[node]
     j = i if j is None else j
@@ -142,7 +143,7 @@ def chip_cost(chip, i=MID, node=None, j=None):
     wy = WAFER_YIELD[2 - i]
     die = cost_per_good_die(wafer, a, d0, n, wy)
     test = die * TEST_FRACTION[i]
-    mem = MEM_USD_PER_GB[chip.memory][0][j] * chip.memory_gb
+    mem = (mem[chip.memory][j] if mem else MEM_USD_PER_GB[chip.memory][0][j]) * chip.memory_gb
     pkg = PACKAGE_USD[chip.package][0][j]
     board = BOARD_USD[0][j]
     return {"feasible": True, "area_mm2": a, "dies_per_wafer": dies_per_wafer(a), "die_yield": die_yield_nb(a, d0, n, wy), "die": die,

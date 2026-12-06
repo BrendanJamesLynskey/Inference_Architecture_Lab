@@ -1,0 +1,1287 @@
+{
+ "anchors": {
+  "ddr5_pc_contract": {
+   "source": "S13",
+   "usd_per_gb": 15.1041875,
+   "what": "16 GB DDR5 UDIMM average contract $241.667 (DRAMeXchange via a search summary, Nov 2026)"
+  },
+  "ddr5_rdimm_contract": {
+   "source": "S9",
+   "usd_per_gb": 28.125,
+   "what": "DDR5 RDIMM 64 GB, CFM November 2026 quote $1,800 (module price, includes buffer and PCB)"
+  },
+  "ddr5_spot_die": {
+   "source": "S8",
+   "usd_per_gb": 30.705,
+   "what": "DDR5 16 Gb die spot $61.41 on 2 Nov 2026 (DRAMeXchange / TrendForce board), 2 GB per die"
+  },
+  "hbm3e_contract_blended": {
+   "source": "S10",
+   "usd_per_gb": 12.2,
+   "what": "HBM3E blended 2026 contract estimate $11.10 to $13.90 per GB, middle $12.20 (Silicon Analysts estimate, Jul 2026)"
+  },
+  "hbm3e_factory_gate": {
+   "source": "S10",
+   "usd_per_gb": 8.333333333333334,
+   "what": "HBM3E 36 GB 12-high stack about $300, factory-gate component price (Silicon Analysts, page updated Nov 2026)"
+  },
+  "hbm3e_resale": {
+   "source": "S10",
+   "usd_per_gb": 58.333333333333336,
+   "what": "HBM3E 36 GB stack at $2,100 on the resale market (Seoul Economic Daily, as used in INV-27)"
+  },
+  "hbm4_contract_2027": {
+   "source": "S10",
+   "usd_per_gb": 36.111111111111114,
+   "what": "HBM4 36 GB 12-high contract expected about $1,300 in 2027, from about $600 in 2026 (Seoul Economic Daily, 1 Oct 2026, via Silicon Analysts)"
+  },
+  "lpddr5x_contract_q2_26": {
+   "source": "S13",
+   "usd_per_gb": 12.158333333333333,
+   "what": "LPDDR5X 12 GB contract $145.9 in Q2 2026, +89% on the quarter (TrendForce data via a secondary aggregator, search summary)"
+  },
+  "lpddr5x_socamm_exit_26": {
+   "source": "S14",
+   "usd_per_gb": 13.0,
+   "what": "SemiAnalysis estimate: SOCAMM (LPDDR5X-based) contract above $13/GB at the end of 2026; $8/GB in Q1 2026 (search summary)"
+  }
+ },
+ "die_cost": {
+  "held_by_year": {
+   "2026": {
+    "holds_all_crossed": true,
+    "holds_same_corner": true,
+    "memory_distance_max": 8.99303117232217,
+    "memory_distance_min": 1.689178027124535,
+    "node_max": 1.0137548871926774
+   },
+   "2027": {
+    "holds_all_crossed": true,
+    "holds_same_corner": true,
+    "memory_distance_max": 12.023461768441013,
+    "memory_distance_min": 1.8281222604539973,
+    "node_max": 1.0123212363464307
+   },
+   "2028": {
+    "holds_all_crossed": true,
+    "holds_same_corner": true,
+    "memory_distance_max": 15.063009608649557,
+    "memory_distance_min": 1.581991663159395,
+    "node_max": 1.0140826065917705
+   }
+  },
+  "inv29_assumed_lpddr5x_ddr5_usd_per_gb": [
+   3.0,
+   5.0,
+   10.0
+  ],
+  "inv29_hbm3e_usd_per_gb": [
+   8.3,
+   11.1,
+   58.0
+  ],
+  "memory_terms": [
+   {
+    "corner": "low",
+    "design": "hbm-4",
+    "gb": 96.0,
+    "memory": "hbm3e",
+    "memory_usd": 800.0,
+    "usd_per_gb": 8.333333333333334,
+    "year": 2026
+   },
+   {
+    "corner": "low",
+    "design": "lp8",
+    "gb": 256.0,
+    "memory": "lpddr5x",
+    "memory_usd": 3112.5333333333333,
+    "usd_per_gb": 12.158333333333333,
+    "year": 2026
+   },
+   {
+    "corner": "middle",
+    "design": "hbm-4",
+    "gb": 96.0,
+    "memory": "hbm3e",
+    "memory_usd": 1171.1999999999998,
+    "usd_per_gb": 12.2,
+    "year": 2026
+   },
+   {
+    "corner": "middle",
+    "design": "lp8",
+    "gb": 256.0,
+    "memory": "lpddr5x",
+    "memory_usd": 3328.0,
+    "usd_per_gb": 13.0,
+    "year": 2026
+   },
+   {
+    "corner": "high",
+    "design": "hbm-4",
+    "gb": 96.0,
+    "memory": "hbm3e",
+    "memory_usd": 5600.0,
+    "usd_per_gb": 58.333333333333336,
+    "year": 2026
+   },
+   {
+    "corner": "high",
+    "design": "lp8",
+    "gb": 256.0,
+    "memory": "lpddr5x",
+    "memory_usd": 4116.325333333332,
+    "usd_per_gb": 16.07939583333333,
+    "year": 2026
+   },
+   {
+    "corner": "low",
+    "design": "hbm-4",
+    "gb": 96.0,
+    "memory": "hbm3e",
+    "memory_usd": 800.0,
+    "usd_per_gb": 8.333333333333334,
+    "year": 2027
+   },
+   {
+    "corner": "low",
+    "design": "lp8",
+    "gb": 256.0,
+    "memory": "lpddr5x",
+    "memory_usd": 3416.316586666667,
+    "usd_per_gb": 13.344986666666667,
+    "year": 2027
+   },
+   {
+    "corner": "middle",
+    "design": "hbm-4",
+    "gb": 96.0,
+    "memory": "hbm3e",
+    "memory_usd": 1405.4399999999998,
+    "usd_per_gb": 14.639999999999999,
+    "year": 2027
+   },
+   {
+    "corner": "middle",
+    "design": "lp8",
+    "gb": 256.0,
+    "memory": "lpddr5x",
+    "memory_usd": 3896.2976,
+    "usd_per_gb": 15.2199125,
+    "year": 2027
+   },
+   {
+    "corner": "high",
+    "design": "hbm-4",
+    "gb": 96.0,
+    "memory": "hbm3e",
+    "memory_usd": 5600.0,
+    "usd_per_gb": 58.333333333333336,
+    "year": 2027
+   },
+   {
+    "corner": "high",
+    "design": "lp8",
+    "gb": 256.0,
+    "memory": "lpddr5x",
+    "memory_usd": 5699.0845313375985,
+    "usd_per_gb": 22.262048950537494,
+    "year": 2027
+   },
+   {
+    "corner": "low",
+    "design": "hbm-4",
+    "gb": 96.0,
+    "memory": "hbm3e",
+    "memory_usd": 496.0,
+    "usd_per_gb": 5.166666666666667,
+    "year": 2028
+   },
+   {
+    "corner": "low",
+    "design": "lp8",
+    "gb": 256.0,
+    "memory": "lpddr5x",
+    "memory_usd": 1708.1582933333334,
+    "usd_per_gb": 6.672493333333334,
+    "year": 2028
+   },
+   {
+    "corner": "middle",
+    "design": "hbm-4",
+    "gb": 96.0,
+    "memory": "hbm3e",
+    "memory_usd": 1124.3519999999999,
+    "usd_per_gb": 11.712,
+    "year": 2028
+   },
+   {
+    "corner": "middle",
+    "design": "lp8",
+    "gb": 256.0,
+    "memory": "lpddr5x",
+    "memory_usd": 2922.2232,
+    "usd_per_gb": 11.414934375,
+    "year": 2028
+   },
+   {
+    "corner": "high",
+    "design": "hbm-4",
+    "gb": 96.0,
+    "memory": "hbm3e",
+    "memory_usd": 3466.666666666667,
+    "usd_per_gb": 36.111111111111114,
+    "year": 2028
+   },
+   {
+    "corner": "high",
+    "design": "lp8",
+    "gb": 256.0,
+    "memory": "lpddr5x",
+    "memory_usd": 5699.0845313375985,
+    "usd_per_gb": 22.262048950537494,
+    "year": 2028
+   }
+  ],
+  "years": {
+   "2026": {
+    "anchor_fixed": {
+     "cost_per_task_hbm4_8b": {
+      "high": 0.01862619073320097,
+      "low": 0.003376890154460991,
+      "middle": 0.004853232128548088
+     },
+     "memory_choice_distance_max": 8.99303117232217,
+     "memory_choice_distance_min": 1.689178027124535,
+     "memory_choice_ratio": {
+      "hbm_high_lpddr_high": 2.148291910480151,
+      "hbm_high_lpddr_low": 1.689178027124535,
+      "hbm_high_lpddr_middle": 1.7877280640445454,
+      "hbm_low_lpddr_high": 8.99303117232217,
+      "hbm_low_lpddr_low": 7.071120353535848,
+      "hbm_low_lpddr_middle": 7.483663709367355,
+      "hbm_middle_lpddr_high": 7.2152364301458505,
+      "hbm_middle_lpddr_low": 5.673260127664317,
+      "hbm_middle_lpddr_middle": 6.004249511885641
+     },
+     "memory_choice_same_corner": {
+      "hbm_high_lpddr_high": 2.148291910480151,
+      "hbm_low_lpddr_low": 7.071120353535848,
+      "hbm_middle_lpddr_middle": 6.004249511885641
+     },
+     "node_effect": {
+      "gmean": 1.0096305131944774,
+      "max": 1.0137548871926774,
+      "min": 1.0055903589643718,
+      "n": 10
+     },
+     "node_effect_memory_corners": {
+      "max": 1.0192036872342236,
+      "n": 20
+     }
+    },
+    "anchor_repriced": {
+     "cost_per_task_hbm4_8b": {
+      "high": 0.005786073057265792,
+      "low": 0.004215480216518937,
+      "middle": 0.004659330705755913
+     },
+     "memory_choice_distance_max": 9.008377821060447,
+     "memory_choice_distance_min": 1.6836876274681025,
+     "memory_choice_ratio": {
+      "hbm_high_lpddr_high": 2.1392496841436905,
+      "hbm_high_lpddr_low": 1.6836876274681025,
+      "hbm_high_lpddr_middle": 1.781475259183324,
+      "hbm_low_lpddr_high": 9.008377821060447,
+      "hbm_low_lpddr_low": 7.082786291786764,
+      "hbm_low_lpddr_middle": 7.496119721583159,
+      "hbm_middle_lpddr_high": 7.211436464978972,
+      "hbm_middle_lpddr_low": 5.670399838017472,
+      "hbm_middle_lpddr_middle": 6.001187518517169
+     },
+     "memory_choice_same_corner": {
+      "hbm_high_lpddr_high": 2.1392496841436905,
+      "hbm_low_lpddr_low": 7.082786291786764,
+      "hbm_middle_lpddr_middle": 6.001187518517169
+     },
+     "node_effect": {
+      "gmean": 1.0095426267162464,
+      "max": 1.0136894452048775,
+      "min": 1.0054830839628925,
+      "n": 10
+     },
+     "node_effect_memory_corners": {
+      "max": 1.019657084130194,
+      "n": 20
+     }
+    },
+    "chip_usd": {
+     "hbm-4": {
+      "high": 7179.428051087913,
+      "low": 1279.428051087914,
+      "middle": 1850.6280510879137
+     },
+     "lp8": {
+      "high": 5267.753385267841,
+      "low": 3493.9613852678417,
+      "middle": 3899.4280519345084
+     }
+    },
+    "memory_share_of_chip_middle": {
+     "hbm-4": 0.632866231175679,
+     "lp8": 0.8534584958809478
+    }
+   },
+   "2027": {
+    "anchor_fixed": {
+     "cost_per_task_hbm4_8b": {
+      "high": 0.01862619073320097,
+      "low": 0.003376890154460991,
+      "middle": 0.005458655785249336
+     },
+     "memory_choice_distance_max": 12.023461768441013,
+     "memory_choice_distance_min": 1.8281222604539973,
+     "memory_choice_ratio": {
+      "hbm_high_lpddr_high": 2.872213512681445,
+      "hbm_high_lpddr_low": 1.8281222604539973,
+      "hbm_high_lpddr_middle": 2.0476557362817256,
+      "hbm_low_lpddr_high": 12.023461768441013,
+      "hbm_low_lpddr_low": 7.652759103582154,
+      "hbm_low_lpddr_middle": 8.571754972744893,
+      "hbm_middle_lpddr_high": 8.576682820197897,
+      "hbm_middle_lpddr_low": 5.458934273246041,
+      "hbm_middle_lpddr_middle": 6.114480590494648
+     },
+     "memory_choice_same_corner": {
+      "hbm_high_lpddr_high": 2.872213512681445,
+      "hbm_low_lpddr_low": 7.652759103582154,
+      "hbm_middle_lpddr_middle": 6.114480590494648
+     },
+     "node_effect": {
+      "gmean": 1.0086087179757492,
+      "max": 1.0123212363464307,
+      "min": 1.0049713894761942,
+      "n": 10
+     },
+     "node_effect_memory_corners": {
+      "max": 1.0192036872342236,
+      "n": 20
+     }
+    },
+    "anchor_repriced": {
+     "cost_per_task_hbm4_8b": {
+      "high": 0.005786073057265792,
+      "low": 0.004215480216518937,
+      "middle": 0.004813661425599257
+     },
+     "memory_choice_distance_max": 12.044612095428688,
+     "memory_choice_distance_min": 1.8215569562812144,
+     "memory_choice_ratio": {
+      "hbm_high_lpddr_high": 2.8575707768622993,
+      "hbm_high_lpddr_low": 1.8215569562812144,
+      "hbm_high_lpddr_middle": 2.039392061607563,
+      "hbm_low_lpddr_high": 12.044612095428688,
+      "hbm_low_lpddr_low": 7.665538955473787,
+      "hbm_low_lpddr_middle": 8.586294822042854,
+      "hbm_middle_lpddr_high": 8.563451032511853,
+      "hbm_middle_lpddr_low": 5.451132652379992,
+      "hbm_middle_lpddr_middle": 6.105537209501606
+     },
+     "memory_choice_same_corner": {
+      "hbm_high_lpddr_high": 2.8575707768622993,
+      "hbm_low_lpddr_low": 7.665538955473787,
+      "hbm_middle_lpddr_middle": 6.105537209501606
+     },
+     "node_effect": {
+      "gmean": 1.0083581456474442,
+      "max": 1.0121343753154717,
+      "min": 1.004665996603314,
+      "n": 10
+     },
+     "node_effect_memory_corners": {
+      "max": 1.019657084130194,
+      "n": 20
+     }
+    },
+    "chip_usd": {
+     "hbm-4": {
+      "high": 7179.428051087913,
+      "low": 1279.428051087914,
+      "middle": 2084.868051087914
+     },
+     "lp8": {
+      "high": 6850.512583272107,
+      "low": 3797.744638601175,
+      "middle": 4467.725651934508
+     }
+    },
+    "memory_share_of_chip_middle": {
+     "hbm-4": 0.6741146036875673,
+     "lp8": 0.8720986702289828
+    }
+   },
+   "2028": {
+    "anchor_fixed": {
+     "cost_per_task_hbm4_8b": {
+      "high": 0.013112322178865113,
+      "low": 0.002591160105821932,
+      "middle": 0.004732147366574754
+     },
+     "memory_choice_distance_max": 15.063009608649557,
+     "memory_choice_distance_min": 1.581991663159395,
+     "memory_choice_ratio": {
+      "hbm_high_lpddr_high": 4.340484978618826,
+      "hbm_high_lpddr_low": 1.581991663159395,
+      "hbm_high_lpddr_middle": 2.4211427336336873,
+      "hbm_low_lpddr_high": 15.063009608649557,
+      "hbm_low_lpddr_low": 5.490067524794475,
+      "hbm_low_lpddr_middle": 8.402216904397905,
+      "hbm_middle_lpddr_high": 9.893428008056574,
+      "hbm_middle_lpddr_low": 3.6058921309280794,
+      "hbm_middle_lpddr_middle": 5.518600214130061
+     },
+     "memory_choice_same_corner": {
+      "hbm_high_lpddr_high": 4.340484978618826,
+      "hbm_low_lpddr_low": 5.490067524794475,
+      "hbm_middle_lpddr_middle": 5.518600214130061
+     },
+     "node_effect": {
+      "gmean": 1.0098647285387181,
+      "max": 1.0140826065917705,
+      "min": 1.00573312094073,
+      "n": 10
+     },
+     "node_effect_memory_corners": {
+      "max": 1.0243339832917722,
+      "n": 20
+     }
+    },
+    "anchor_repriced": {
+     "cost_per_task_hbm4_8b": {
+      "high": 0.005520715820871305,
+      "low": 0.003799088232134195,
+      "middle": 0.004625072950813927
+     },
+     "memory_choice_distance_max": 15.135705491211564,
+     "memory_choice_distance_min": 1.5782561260934753,
+     "memory_choice_ratio": {
+      "hbm_high_lpddr_high": 4.319646356512643,
+      "hbm_high_lpddr_low": 1.5782561260934753,
+      "hbm_high_lpddr_middle": 2.41220439693316,
+      "hbm_low_lpddr_high": 15.135705491211564,
+      "hbm_low_lpddr_low": 5.5133493312330115,
+      "hbm_low_lpddr_middle": 8.44053075103283,
+      "hbm_middle_lpddr_high": 9.890327685268671,
+      "hbm_middle_lpddr_low": 3.604978682128711,
+      "hbm_middle_lpddr_middle": 5.517021507041276
+     },
+     "memory_choice_same_corner": {
+      "hbm_high_lpddr_high": 4.319646356512643,
+      "hbm_low_lpddr_low": 5.5133493312330115,
+      "hbm_middle_lpddr_middle": 5.517021507041276
+     },
+     "node_effect": {
+      "gmean": 1.0098145399355811,
+      "max": 1.014045248540587,
+      "min": 1.005671838566489,
+      "n": 10
+     },
+     "node_effect_memory_corners": {
+      "max": 1.0252844610910306,
+      "n": 20
+     }
+    },
+    "chip_usd": {
+     "hbm-4": {
+      "high": 5046.09471775458,
+      "low": 975.4280510879138,
+      "middle": 1803.7800510879138
+     },
+     "lp8": {
+      "high": 6850.512583272107,
+      "low": 2089.5863452678414,
+      "middle": 3493.6512519345083
+     }
+    },
+    "memory_share_of_chip_middle": {
+     "hbm-4": 0.623330987235317,
+     "lp8": 0.836438152887156
+    }
+   }
+  }
+ },
+ "forecasts": [
+  {
+   "claim": "Contract prices reverse and begin declining in 4Q27 if server orders are cut faster.",
+   "date": "2026-11-27",
+   "easing_year": 2027.75,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S1",
+   "type": "analyst forecast",
+   "what": "price",
+   "who": "TrendForce, bear case (note of 27 Nov 2026)"
+  },
+  {
+   "claim": "Increases narrow through 2027, level off in 2H27, decline across all product categories from 1Q28.",
+   "date": "2026-11-27",
+   "easing_year": 2028.0,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S1",
+   "type": "analyst forecast",
+   "what": "price",
+   "who": "TrendForce, base case (note of 27 Nov 2026)"
+  },
+  {
+   "claim": "Memory prices stabilise by 1Q27, small decline in 2H27.",
+   "date": "2026-03",
+   "easing_year": 2027.5,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S3",
+   "type": "analyst forecast",
+   "what": "price",
+   "who": "Gartner (Mar 2026)"
+  },
+  {
+   "claim": "DRAM and NAND prices peak in 2Q27, then edge down.",
+   "date": "2026-07",
+   "easing_year": 2027.5,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S3",
+   "type": "analyst forecast",
+   "what": "price",
+   "who": "Citi (Jul 2026)"
+  },
+  {
+   "claim": "DRAM and NAND prices could fall 20-30% 'once 2028 arrives'; new SK hynix and Micron supply from 2027, Samsung and CXMT in 2028.",
+   "date": "2026-10-22",
+   "easing_year": 2028.0,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S12",
+   "type": "analyst forecast",
+   "what": "price",
+   "who": "Counterpoint Research, K. Kang at iForum (22 Oct 2026)"
+  },
+  {
+   "claim": "Supply growth exceeds demand in 2028; conventional DRAM prices could fall about 20%.",
+   "date": "2026-11-23",
+   "easing_year": 2028.0,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S7",
+   "type": "analyst forecast",
+   "what": "balance",
+   "who": "Goldman Sachs (23 Nov 2026)"
+  },
+  {
+   "claim": "Supply and demand do not balance until Q2 2028.",
+   "date": "2026",
+   "easing_year": 2028.25,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S13",
+   "type": "analyst forecast",
+   "what": "balance",
+   "who": "UBS (reported in search summaries)"
+  },
+  {
+   "claim": "DDR5 back to normal in 'about another two years'.",
+   "date": "2026-06",
+   "easing_year": 2028.5,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S3",
+   "type": "company statement",
+   "what": "balance",
+   "who": "AMD executive on DDR5 (Jun 2026)"
+  },
+  {
+   "claim": "Shortage unlikely to ease before 2H28 at the earliest.",
+   "date": "2026-12-02",
+   "easing_year": 2028.5,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S7",
+   "type": "analyst forecast",
+   "what": "balance",
+   "who": "IDC (2 Dec 2026)"
+  },
+  {
+   "claim": "Conventional DRAM $16/GB in 2027; $8/GB in 2028 base case (-50%), $12 better-demand, $4 bear (-75%).",
+   "date": "2026-11-27",
+   "easing_year": 2028.0,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S2",
+   "type": "analyst forecast",
+   "what": "price",
+   "who": "GF Securities, J. Pu (week before 30 Nov 2026)"
+  },
+  {
+   "claim": "Supply bottleneck lasts at least through fiscal 2028 (ends Jan 2028).",
+   "date": "2026-08",
+   "easing_year": 2028.0,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S3",
+   "type": "company guidance",
+   "what": "tight",
+   "who": "Nvidia CFO (Aug 2026)"
+  },
+  {
+   "claim": "Worse in 2027 than 2026 and lasting through 2028.",
+   "date": "2026-07",
+   "easing_year": 2029.0,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S3",
+   "type": "company guidance",
+   "what": "tight",
+   "who": "Samsung (Jul 2026)"
+  },
+  {
+   "claim": "'In calendar 2027 as well as 2028, we see demand exceeding supply'; more than 75% of 2027 output committed; no date for balance.",
+   "date": "2026-12-01",
+   "easing_year": 2029.0,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S2",
+   "type": "company guidance",
+   "what": "tight",
+   "who": "Micron CEO (30 Sep 2026 call; 1 Dec 2026 UBS conference)"
+  },
+  {
+   "claim": "2027 the worst year; demand outstrips its capacity beyond 2030.",
+   "date": "2026-07",
+   "easing_year": 2031.0,
+   "segment": "DDR5 and commodity DRAM",
+   "source": "S2",
+   "type": "company guidance",
+   "what": "tight",
+   "who": "SK hynix CEO (Jul 2026, via Reuters)"
+  },
+  {
+   "claim": "LPDDR5X contract prices +12% to +17% in 1Q27, the largest rise of the segments modelled; mobile DRAM 2027 bit demand +6% to +11% against supply +4% to +9%.",
+   "date": "2026-11-29",
+   "easing_year": null,
+   "segment": "LPDDR5X",
+   "source": "S4",
+   "type": "analyst forecast",
+   "what": "near-term price",
+   "who": "VLSI Korea, base case (29 Nov 2026)"
+  },
+  {
+   "claim": "The searches found no LPDDR5X-specific forecast of when the shortage ends; LPDDR5X draws on the same wafers as DDR5, so the commodity forecasts are the nearest evidence (inferred, not sourced).",
+   "date": "2026-12-06",
+   "easing_year": null,
+   "segment": "LPDDR5X",
+   "source": "S13",
+   "type": "none",
+   "what": "none",
+   "who": "No LPDDR5X-specific end date found"
+  },
+  {
+   "claim": "2027 HBM supply sold out, price talks concluded; tight supply through 2028.",
+   "date": "2026-10-29",
+   "easing_year": 2028.0,
+   "segment": "HBM",
+   "source": "S11",
+   "type": "company guidance",
+   "what": "allocation",
+   "who": "Samsung (29 Oct 2026)"
+  },
+  {
+   "claim": "DRAM and HBM output effectively sold out through 2029 (more than half of 2027-2028 capacity under signed long-term agreements with 14 customers).",
+   "date": "2026-10-28",
+   "easing_year": 2030.0,
+   "segment": "HBM",
+   "source": "S11",
+   "type": "company guidance",
+   "what": "allocation",
+   "who": "SK hynix (28 Oct 2026)"
+  },
+  {
+   "claim": "More than 75% of 2027 output committed; HBM3E and HBM4 reported sold through 2027 (search summary).",
+   "date": "2026-09-30",
+   "easing_year": 2028.0,
+   "segment": "HBM",
+   "source": "S2",
+   "type": "company guidance",
+   "what": "allocation",
+   "who": "Micron (30 Sep 2026 call)"
+  },
+  {
+   "claim": "Blended HBM average selling price +121% in 2027 (more HBM4 in the mix); AI demand keeps HBM and conventional DRAM competing for wafers. No fall forecast.",
+   "date": "2026-09-29",
+   "easing_year": null,
+   "segment": "HBM",
+   "source": "S5",
+   "type": "analyst forecast",
+   "what": "price",
+   "who": "TrendForce (29 Sep 2026)"
+  },
+  {
+   "claim": "HBM blended ASP +121% in 2027; no HBM decline forecast.",
+   "date": "2026-10-22",
+   "easing_year": null,
+   "segment": "HBM",
+   "source": "S12",
+   "type": "analyst forecast",
+   "what": "price",
+   "who": "Counterpoint Research (22 Oct 2026)"
+  },
+  {
+   "claim": "Like-for-like HBM prices could fall more than 20% in 2028; the blended decline is about 6% once HBM4E and HBM5 enter the mix.",
+   "date": "2026-11",
+   "easing_year": 2028.0,
+   "segment": "HBM",
+   "source": "S13",
+   "type": "analyst forecast",
+   "what": "price",
+   "who": "Goldman Sachs (reported in search summaries)"
+  },
+  {
+   "claim": "Assumes HBM price per bit -40% in 2027, -38% in 2028, -27% in 2029 (a model, not a market forecast).",
+   "date": "2026",
+   "easing_year": 2027.0,
+   "segment": "HBM",
+   "source": "S13",
+   "type": "model",
+   "what": "price",
+   "who": "I/O Fund model (search summary)"
+  }
+ ],
+ "hbm_wafer_trade_ratio": {
+  "ratio": 3.0,
+  "source": "S5",
+  "what": "HBM uses about three times the wafer area per bit of conventional DRAM (industry estimate quoted in S5)"
+ },
+ "meta": {
+  "read_date": "2026-12-06",
+  "rung": "R4 inputs and judgement (web sources read on 2026-12-06; nothing measured on hardware)",
+  "years": [
+   2026,
+   2027,
+   2028
+  ]
+ },
+ "paths_2027_qoq": {
+  "ddr5": {
+   "high": {
+    "basis": "TrendForce Q1 +8% (top of +3% to +8%); then the top of VLSI Korea's +5% to +15% for 1H and +8% for 2H (S4)",
+    "qoq": [
+     0.08,
+     0.15,
+     0.08,
+     0.08
+    ]
+   },
+   "low": {
+    "basis": "TrendForce Q1 2027 +3% (low end of +3% to +8%, S13); bear case: prices begin falling in 4Q27 (S1), -8% assumed",
+    "qoq": [
+     0.03,
+     0.0,
+     0.0,
+     -0.08
+    ]
+   },
+   "mid": {
+    "basis": "GF Securities: QoQ +6%, +3%, 0%, 0% for 2027 (S2); gives the $16/GB average it states",
+    "qoq": [
+     0.06,
+     0.03,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "lpddr5x": {
+   "high": {
+    "basis": "VLSI Korea 1Q27 +17% (S4), then the top of its 1H and 2H ASP path (S4)",
+    "qoq": [
+     0.17,
+     0.15,
+     0.08,
+     0.08
+    ]
+   },
+   "low": {
+    "basis": "VLSI Korea 1Q27 LPDDR5X +12% (S4); flat to 3Q; bear-case fall -8% in 4Q27 assumed (S1)",
+    "qoq": [
+     0.12,
+     0.0,
+     0.0,
+     -0.08
+    ]
+   },
+   "mid": {
+    "basis": "VLSI Korea 1Q27 LPDDR5X +12% to +17%, middle +14.5% (S4); then GF Securities' +3%, 0%, 0% (S2)",
+    "qoq": [
+     0.145,
+     0.03,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "prices": {
+  "ddr5": {
+   "2026": {
+    "basis": [
+     "PC DDR5 UDIMM contract (S13)",
+     "server DDR5 RDIMM contract, CFM Nov 2026 (S9)",
+     "DDR5 16 Gb die spot (S8)"
+    ],
+    "status": [
+     "cited",
+     "cited",
+     "cited"
+    ],
+    "values": [
+     15.1041875,
+     28.125,
+     30.705
+    ]
+   },
+   "2027": {
+    "basis": [
+     "2026 level on the 2027 quarterly path: TrendForce Q1 2027 +3% (low end of +3% to +8%, S13); bear case: prices begin falling in 4Q27 (S1), -8% assumed",
+     "2026 level on the 2027 quarterly path: GF Securities: QoQ +6%, +3%, 0%, 0% for 2027 (S2); gives the $16/GB average it states",
+     "2026 level on the 2027 quarterly path: TrendForce Q1 +8% (top of +3% to +8%); then the top of VLSI Korea's +5% to +15% for 1H and +8% for 2H (S4)"
+    ],
+    "status": [
+     "derived",
+     "derived",
+     "derived"
+    ],
+    "values": [
+     15.2461668625,
+     30.48328125,
+     39.241211076
+    ]
+   },
+   "2028": {
+    "basis": [
+     "2027 average times 0.5: GF Securities base case, -50% (S2)",
+     "2027 average times 0.75: GF Securities better-demand case, -25% (S2); also halfway between the analyst base case and flat",
+     "2027 average times 1.0: flat on 2027: Micron, Samsung and SK hynix guide that 2028 stays tight (S2, S3)"
+    ],
+    "status": [
+     "derived",
+     "assumed",
+     "assumed"
+    ],
+    "values": [
+     7.62308343125,
+     22.8624609375,
+     39.241211076
+    ]
+   }
+  },
+  "hbm3e": {
+   "2026": {
+    "basis": [
+     "factory-gate component price, 36 GB stack about $300 (S10)",
+     "blended 2026 contract estimate (S10)",
+     "resale price of a stack, $2,100 (S10)"
+    ],
+    "status": [
+     "cited",
+     "cited",
+     "cited"
+    ],
+    "values": [
+     8.333333333333334,
+     12.2,
+     58.333333333333336
+    ]
+   },
+   "2027": {
+    "basis": [
+     "factory-gate price unchanged: no sourced HBM price fall before 2028 (TrendForce and Counterpoint forecast a rise, S5, S12)",
+     "2026 contract estimate +20%, the rise reported for HBM3E contract in 2026 (search summary) carried one year, assumed",
+     "resale price persists while 2027 supply is sold out (S11); the HBM4 contract expectation, $1,300 a stack (S10), is lower"
+    ],
+    "status": [
+     "assumed",
+     "assumed",
+     "assumed"
+    ],
+    "values": [
+     8.333333333333334,
+     14.639999999999999,
+     58.333333333333336
+    ]
+   },
+   "2028": {
+    "basis": [
+     "factory-gate price less 38%, the I/O Fund model's 2028 price-per-bit fall (S13, a model)",
+     "2027 middle less 20%, Goldman Sachs' like-for-like HBM fall of more than 20% in 2028 (S13)",
+     "HBM4 contract-level price $1,300 a 36 GB stack (S10): the resale premium unwinds, HBM4 stays dear; assumed"
+    ],
+    "status": [
+     "assumed",
+     "derived",
+     "assumed"
+    ],
+    "values": [
+     5.166666666666667,
+     11.712,
+     36.111111111111114
+    ]
+   }
+  },
+  "lpddr5x": {
+   "2026": {
+    "basis": [
+     "12 GB LPDDR5X contract, Q2 2026 (S13); Q3 and Q4 rises not found",
+     "SOCAMM (LPDDR5X) exit-2026 estimate (S14)",
+     "Q2 2026 contract with two further quarters at +15%, the top of TrendForce's +10% to +15% for conventional DRAM in Q4 (S1, S9); assumed"
+    ],
+    "status": [
+     "cited",
+     "cited",
+     "assumed"
+    ],
+    "values": [
+     12.158333333333333,
+     13.0,
+     16.07939583333333
+    ]
+   },
+   "2027": {
+    "basis": [
+     "2026 level on the 2027 quarterly path: VLSI Korea 1Q27 LPDDR5X +12% (S4); flat to 3Q; bear-case fall -8% in 4Q27 assumed (S1)",
+     "2026 level on the 2027 quarterly path: VLSI Korea 1Q27 LPDDR5X +12% to +17%, middle +14.5% (S4); then GF Securities' +3%, 0%, 0% (S2)",
+     "2026 level on the 2027 quarterly path: VLSI Korea 1Q27 +17% (S4), then the top of its 1H and 2H ASP path (S4)"
+    ],
+    "status": [
+     "derived",
+     "derived",
+     "derived"
+    ],
+    "values": [
+     13.344986666666667,
+     15.2199125,
+     22.262048950537494
+    ]
+   },
+   "2028": {
+    "basis": [
+     "2027 average times 0.5: GF Securities base case, -50% (S2); no LPDDR5X-specific forecast exists, DDR5's is applied",
+     "2027 average times 0.75: GF Securities better-demand case, -25% (S2); also halfway between the analyst base case and flat; no LPDDR5X-specific forecast exists, DDR5's is applied",
+     "2027 average times 1.0: flat on 2027: Micron, Samsung and SK hynix guide that 2028 stays tight (S2, S3); no LPDDR5X-specific forecast exists, DDR5's is applied"
+    ],
+    "status": [
+     "derived",
+     "assumed",
+     "assumed"
+    ],
+    "values": [
+     6.672493333333334,
+     11.414934375,
+     22.262048950537494
+    ]
+   }
+  }
+ },
+ "ramps": [
+  {
+   "line": "SK hynix M15X, Cheongju",
+   "milestone": "DRAM production targeted 2026; HBM mass production H1 2026",
+   "product": "DRAM and HBM",
+   "source": "S6",
+   "start": "2026"
+  },
+  {
+   "line": "SK hynix Yongin Y1",
+   "milestone": "first cleanroom opening",
+   "product": "DRAM",
+   "source": "S6",
+   "start": "Feb 2027"
+  },
+  {
+   "line": "Micron Idaho Fab 1",
+   "milestone": "initial wafer output",
+   "product": "DRAM",
+   "source": "S6",
+   "start": "mid-2027"
+  },
+  {
+   "line": "Micron Tongluo, Taiwan",
+   "milestone": "meaningful shipments",
+   "product": "DRAM",
+   "source": "S6",
+   "start": "mid-2027"
+  },
+  {
+   "line": "Micron Singapore HBM packaging",
+   "milestone": "meaningful capacity contribution",
+   "product": "HBM",
+   "source": "S6",
+   "start": "H1 2027"
+  },
+  {
+   "line": "Samsung Pyeongtaek P5",
+   "milestone": "full-scale operations targeted",
+   "product": "DRAM and HBM",
+   "source": "S6",
+   "start": "2028"
+  },
+  {
+   "line": "Micron Idaho Fab 2",
+   "milestone": "initial wafer output",
+   "product": "DRAM",
+   "source": "S6",
+   "start": "late 2028"
+  },
+  {
+   "line": "CXMT Shanghai",
+   "milestone": "production could begin",
+   "product": "DRAM",
+   "source": "S6",
+   "start": "2027 (uncertain)"
+  },
+  {
+   "line": "SK hynix Yongin Y2",
+   "milestone": "first cleanroom opening",
+   "product": "DRAM",
+   "source": "S6",
+   "start": "Jun 2029"
+  },
+  {
+   "line": "Samsung Pyeongtaek P6",
+   "milestone": "operation",
+   "product": "DRAM",
+   "source": "S6",
+   "start": "about 2029"
+  },
+  {
+   "line": "SK hynix Indiana",
+   "milestone": "HBM mass production",
+   "product": "HBM",
+   "source": "S6",
+   "start": "H2 2029"
+  }
+ ],
+ "schema": "inv33_dram_supply_outlook_v1",
+ "sources": [
+  {
+   "date": "2026-11-28",
+   "id": "S1",
+   "kind": "press on tracker",
+   "name": "Hardware Busters, reporting TrendForce's note of 27 Nov 2026",
+   "read": "page",
+   "url": "https://hwbusters.com/news/trendforce-sees-dram-contract-prices-peaking-in-2027-and-falling-from-early-2028-or-sooner-if-servers-stall/"
+  },
+  {
+   "date": "2026-11-30",
+   "id": "S2",
+   "kind": "press",
+   "name": "Windows Latest, 30 Nov 2026 (GF Securities, TrendForce, Micron, SK hynix, Acer statements)",
+   "read": "page",
+   "url": "https://www.windowslatest.com/2026/11/30/ram-prices-could-be-cut-in-half-in-2028-and-even-hit-pre-ai-pricing-analysts-say-but-micron-and-sk-hynix-warn-the-shortage-isnt-ending/"
+  },
+  {
+   "date": "2026",
+   "id": "S3",
+   "kind": "press (compilation)",
+   "name": "BuySellRam, 'When will the memory shortage end? 20 forecasts compared'",
+   "read": "page",
+   "url": "https://www.buysellram.com/blog/when-will-the-memory-shortage-end/"
+  },
+  {
+   "date": "2026-11-29",
+   "id": "S4",
+   "kind": "analyst note",
+   "name": "VLSI Korea Market Bulletin, 'Memory contract prices for 1Q27' (base case, pre-registered 18 Nov 2026)",
+   "read": "page",
+   "url": "https://www.vlsi.kr/en/memory-price-ledger-1q27-mb-en/"
+  },
+  {
+   "date": "2026-09-29",
+   "id": "S5",
+   "kind": "tracker",
+   "name": "TrendForce news, 29 Sep 2026 (Samsung on HBM share of DRAM wafers; TrendForce HBM price outlook)",
+   "read": "page",
+   "url": "https://www.trendforce.com/news/2026/09/29/news-samsung-sees-hbm-taking-nearly-30-of-industry-dram-capacity-in-2027-up-from-20-currently/"
+  },
+  {
+   "date": "2026-10-18",
+   "id": "S6",
+   "kind": "newsletter",
+   "name": "Japan Semiconductor Signals, 'The memory fab roadmap'",
+   "read": "page",
+   "url": "https://japansemiconductorsignals.substack.com/p/the-memory-fab-roadmap-when-will"
+  },
+  {
+   "date": "2026-12-03",
+   "id": "S7",
+   "kind": "press",
+   "name": "BigGo Finance, 3 Dec 2026 (Micron at the UBS conference 1 Dec; Goldman Sachs 23 Nov; IDC 2 Dec)",
+   "read": "page",
+   "url": "https://finance.biggo.com/news/224ec4b4-62ac-433f-b842-6e6e1405e787"
+  },
+  {
+   "date": "2026-12-06",
+   "id": "S8",
+   "kind": "price aggregator",
+   "name": "memoryindex.io DRAM price page (DRAMeXchange / TrendForce spot board, read 6 Dec 2026)",
+   "read": "page",
+   "url": "https://memoryindex.io/dram-prices"
+  },
+  {
+   "date": "2026-11-11",
+   "id": "S9",
+   "kind": "price tracker",
+   "name": "MemoryMarket (China Flash Market), '26Q4 DDR5 RDIMM contract prices rise 10%-15%'",
+   "read": "page",
+   "url": "https://www.memorymarket.com/a/14985"
+  },
+  {
+   "date": "2026-11",
+   "id": "S10",
+   "kind": "analyst data",
+   "name": "Silicon Analysts, HBM pricing dataset (page updated Nov 2026)",
+   "read": "page",
+   "url": "https://siliconanalysts.com/data/hbm-pricing"
+  },
+  {
+   "date": "2026-11-01",
+   "id": "S11",
+   "kind": "press",
+   "name": "VLSI Korea Daily Silicon, 1 Nov 2026 (SK hynix 28 Oct and Samsung 29 Oct statements)",
+   "read": "page",
+   "url": "https://www.vlsi.kr/en/daily-silicon-2026-11-01-en/"
+  },
+  {
+   "date": "2026-10-22",
+   "id": "S12",
+   "kind": "press",
+   "name": "BigGo Finance, 22 Oct 2026 (Counterpoint Research at iForum 2026)",
+   "read": "page",
+   "url": "https://finance.biggo.com/news/c3a3fef8-8dfc-4a8b-9acf-c3ae851ea8c8"
+  },
+  {
+   "date": "2026-12-06",
+   "id": "S13",
+   "kind": "search result summaries",
+   "name": "Search summaries (no page read): Goldman Sachs HBM like-for-like price fall, I/O Fund HBM model, UBS Q2 2028 balance, Micron HBM sold through 2027, SemiAnalysis LPDDR5X and SOCAMM prices, TrendForce LPDDR5X Q2 2026 12 GB price, CFM/DRAMeXchange 16 GB DDR5 UDIMM contract average",
+   "read": "summary",
+   "url": "https://io-fund.com/ai-stocks/micron-stock-2028-memory-outlook"
+  },
+  {
+   "date": "2026-06-05",
+   "id": "S14",
+   "kind": "search result summary",
+   "name": "Search summary (no page read): SemiAnalysis LPDDR5X and SOCAMM contract-price estimates (via eDaily, 5 Jun 2026)",
+   "read": "summary",
+   "url": "https://en.edaily.co.kr/news/eda202606055349/"
+  },
+  {
+   "date": "2026-12-06",
+   "id": "S15",
+   "kind": "search result summary",
+   "name": "Search summary (no page read): Startup Fortune and Micron FY2026 annual report on long-term supply agreements and sold-out HBM",
+   "read": "summary",
+   "url": "https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000037/a202610karscopy.pdf"
+  }
+ ],
+ "spread": {
+  "DDR5 and commodity DRAM": {
+   "analyst_first_relief_max": 2028.5,
+   "analyst_first_relief_median": 2028.0,
+   "analyst_first_relief_min": 2027.5,
+   "analyst_n": 10,
+   "company_n": 4,
+   "company_tight_until_max": 2031.0,
+   "company_tight_until_min": 2028.0
+  },
+  "HBM": {
+   "analyst_first_relief_max": 2028.0,
+   "analyst_first_relief_median": 2028.0,
+   "analyst_first_relief_min": 2028.0,
+   "analyst_n": 1,
+   "company_n": 3,
+   "company_tight_until_max": 2030.0,
+   "company_tight_until_min": 2028.0
+  },
+  "LPDDR5X": {
+   "analyst_first_relief_max": null,
+   "analyst_first_relief_median": null,
+   "analyst_first_relief_min": null,
+   "analyst_n": 0,
+   "company_n": 0,
+   "company_tight_until_max": null,
+   "company_tight_until_min": null
+  }
+ },
+ "tail_28": {
+  "basis": "GF Securities bear case, -75% ('pre-AI pricing', S2): a tail outside the range",
+  "factor": 0.25
+ },
+ "timeline": {
+  "segments": [
+   "DDR5 and commodity DRAM",
+   "LPDDR5X",
+   "HBM"
+  ],
+  "x0": 2026.0,
+  "x1": 2031.0
+ },
+ "verdict": {
+  "analyst_easing_before_2028_exists": true,
+  "analyst_first_relief_commodity": [
+   2027.5,
+   2028.0,
+   2028.5
+  ],
+  "commodity_before_hbm_sourced": false,
+  "company_tight_until_commodity": [
+   2028.0,
+   2031.0
+  ],
+  "hbm_allocation_sold_out_until": [
+   2028.0,
+   2030.0
+  ],
+  "hbm_easing_first_by_a_sourced_forecast": false,
+  "held_in_part": true,
+  "note": "No source puts HBM easing before commodity DRAM; but no source orders the two segments either: the only like-for-like HBM price fall (Goldman Sachs) is dated 2028, the same year as the commodity forecasts, and HBM allocation is sold out for 2027 by all three makers.",
+  "result": "held in part"
+ },
+ "wafer_share": [
+  {
+   "share": 0.22,
+   "source": "TrendForce, S2",
+   "what": "HBM share of DRAM wafer input, three largest makers, end of 2026"
+  },
+  {
+   "share": 0.3,
+   "source": "TrendForce, S2",
+   "what": "HBM share of DRAM wafer input, end of 2027 (TrendForce)"
+  },
+  {
+   "share": 0.2,
+   "source": "S5",
+   "what": "HBM share of industry DRAM wafer capacity, now (Samsung EVP, 29 Sep 2026)"
+  },
+  {
+   "share": 0.3,
+   "source": "S5",
+   "what": "HBM share of industry DRAM wafer capacity, 2027 (Samsung EVP, 29 Sep 2026)"
+  },
+  {
+   "share": 0.32,
+   "source": "S13",
+   "what": "HBM share of DRAM wafers, 2027 (KB Securities, 30 Nov 2026, search summary)"
+  }
+ ],
+ "y28": {
+  "high": {
+   "basis": "flat on 2027: Micron, Samsung and SK hynix guide that 2028 stays tight (S2, S3)",
+   "factor": 1.0
+  },
+  "low": {
+   "basis": "GF Securities base case, -50% (S2)",
+   "factor": 0.5
+  },
+  "mid": {
+   "basis": "GF Securities better-demand case, -25% (S2); also halfway between the analyst base case and flat",
+   "factor": 0.75
+  }
+ }
+}
