@@ -593,7 +593,7 @@ def flow(body, path):
 # the decision log (/decisions, inside closed drawers). Text outside closed drawers may not narrate the study's history,
 # and neither may a drawer on any other page.
 HISTORY = re.compile(r"\bcorrected\b|\bcorrections?\b|\bearlier (?:version|probe|figures?|runs?|results?|sweeps?|reading|estimate|capacity)\b|\bsupersed\w*|\bpreviously\b|\bno longer\b"
-                     r"|\bwas wrong\b|\bre-?runs?\b|\bre-?ran\b|\bINV-\d+[a-z]? had\b|\bnow (?:says|shows)\b|\b(?:old|older) (?:probe|version|capacity)\b|\bwas replaced\b|\bhad been\b"
+                     r"|\bassumed (?:earlier|before)\b|\b(?:shown|reported) earlier\b|\bwas wrong\b|\bre-?runs?\b|\bre-?ran\b|\bINV-\d+[a-z]? had\b|\bnow (?:says|shows)\b|\b(?:old|older) (?:probe|version|capacity)\b|\bwas replaced\b|\bhad been\b"
                      r"|\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* 20\d\d\W{0,3}\w{0,12}\W{0,3}correct", re.I)
 HISTORY_OK = re.compile(r"[\w/.\-]+\.(?:json|md|py|csv|txt|yaml|yml|ipynb)\b|error-corrected|corrected for idle power|bit-corrected|ECC-corrected|single-error-correct\w*", re.I)
 

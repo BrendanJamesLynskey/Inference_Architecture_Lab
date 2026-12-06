@@ -400,7 +400,7 @@ def _inv33():
     K = {}
     K["r3"] = (" " + base + f"analysts put the first fall in DDR5 contract prices between {q(V['analyst_first_relief_commodity'][0])} and {q(V['analyst_first_relief_commodity'][2])}, and the makers guide tight supply through 2028 or longer. "
                f"HBM is sold out for 2027 at all three makers, so a first chip should not plan on an HBM allocation in 2027; LPDDR5X has no end date of its own in any source found.")
-    K["r4"] = (" " + base + f"LPDDR5X is about ${P['lpddr5x']['2026']['values'][1]:.0f} a GB in late 2026 (${P['lpddr5x']['2026']['values'][0]:.0f} to ${P['lpddr5x']['2026']['values'][2]:.0f}), against the $5 assumed before; "
+    K["r4"] = (" " + base + f"LPDDR5X is about ${P['lpddr5x']['2026']['values'][1]:.0f} a GB in late 2026 (${P['lpddr5x']['2026']['values'][0]:.0f} to ${P['lpddr5x']['2026']['values'][2]:.0f}); "
                f"a pool of it for parked KV costs more than twice what was assumed, and its 2027 middle case is ${P['lpddr5x']['2027']['values'][1]:.0f} a GB.")
     K["r12"] = (" " + base + f"the die-cost model with memory prices for 2026 to 2028 keeps RQ-21: the node moves the cost per task by at most {max(h['node_max'] for h in H.values()):.2f}x while the memory choice moves it "
                 f"{min(h['memory_distance_min'] for h in H.values()):.1f}x to {max(h['memory_distance_max'] for h in H.values()):.0f}x over the price range, so the cost case turns on the memory price paths; "

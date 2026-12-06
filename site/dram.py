@@ -127,7 +127,7 @@ def dram_html():
     text = (f'<p>Analysts put the first fall in DDR5 contract prices between {c(ql(dd["analyst_first_relief_min"]))} and {c(ql(dd["analyst_first_relief_max"]))}, median {c(ql(dd["analyst_first_relief_median"]))}, '
             f'while Samsung and Micron say supply stays tight through 2028 and SK hynix says beyond 2030 {refl}. HBM is sold out for 2027 at all three makers, and the one like-for-like HBM price fall forecast is dated 2028. '
             f'No source gives LPDDR5X an end date of its own.</p>'
-            f'<p>For a first chip shipping around 2027 the memory price is the larger change. LPDDR5X is about {c(usd(lp[1]))} a GB in late 2026 ({c(usd(lp[0]))} to {c(usd(lp[2]))}), not the $5 assumed earlier, and its 2027 middle case is {c(usd(lp27[1]))}. '
+            f'<p>For a first chip shipping around 2027 the memory price is the larger change. LPDDR5X is about {c(usd(lp[1]))} a GB in late 2026 ({c(usd(lp[0]))} to {c(usd(lp[2]))}), and its 2027 middle case is {c(usd(lp27[1]))}. '
             f'In the die-cost model the node moves cost per task by at most {c(f"{nmax:.2f}x")} in every year; the memory choice moves it {c(f"{mmin:.1f}x")} to {c(f"{mmax:.0f}x")} across the price range, so RQ-21 still holds. '
             f'HBM taking {c(f"{ws[3]["share"] * 100:.0f}%")} of DRAM wafers in 2027 may prolong the commodity shortage.</p>')
     drawers = (f'<details class="drawer" id="dram-forecasts"><summary>Every forecast and statement, by segment, with its date and source</summary>{t1}'
