@@ -579,7 +579,7 @@ def bottlenecks_html():
             '<p class="lead">INV-25 asks which limit of eight H100 or B200 with vLLM a new chip could sell into, and which it could not. Decode waits on HBM bandwidth first; scheduling, links and power do not bind.</p>'
             f'{budget_figure()}</div></section>')
     sec2 = ('<section id="limits-first" data-name="first and second limit"><div class="wrap">'
-            '<h2>HBM bandwidth is the first limit in 9 of 12 cells, with KV capacity close behind</h2>'
+            '<h2>HBM bandwidth is the first limit in 9 of 12 cells; what comes second depends on the context length</h2>'
             f'{limits_figure()}</div></section>')
     sec3 = ('<section id="build-list" data-name="what to build for"><div class="wrap">'
             '<h2>Three lists: worth silicon, handled by software, no chip fixes it</h2>'

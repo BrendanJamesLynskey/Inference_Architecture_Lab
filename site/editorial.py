@@ -89,9 +89,9 @@ SPEC = {
         detail="The detail: the map, the coding corner, latency, value of time, limits and assumptions"),
     "hardware.html": dict(
         q="Where does the hardware design decide the answer, and what can a small test engine measure?",
-        a="On a commodity GPU server, decode waits on HBM bandwidth first and KV capacity is close behind. Without HBM no design beat the best GPU on cost. "
+        a="On a commodity GPU server, decode waits on HBM bandwidth first; the second limit depends on context length. Without HBM no design beat the best GPU on cost. "
           "The test engine is far too small to show a system gain; it measures what one mechanism costs in cycles and power.",
-        finds=[("HBM bandwidth is the first limit in 9 of 12 cells, with KV capacity close behind.", "9 of 12", ("R4",)),
+        finds=[("HBM bandwidth is the first limit in 9 of 12 cells; the second depends on context length.", "9 of 12", ("R4",)),
                ("Without HBM, no capacity-first design beat the best GPU: the best costs 1.5x to 2.3x as much per successful task at 8B.", "1.5x to 2.3x", ("R4",)),
                ("On a rented DGX Spark the committed prediction held for memory capacity in 16 of 16 cells.", "16 of 16", ("R1",)),
                ("The end of prefill is the largest drop in core current the workload makes: 148 to 153 A a chip.", "148 to 153 A", ("R4", "judg")),
