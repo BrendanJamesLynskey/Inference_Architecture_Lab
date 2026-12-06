@@ -16,6 +16,8 @@ INV = "results/investigation"
 JD, MD = f"{INV}/inv33_dram_supply_outlook.json", f"{INV}/inv33_dram_supply_outlook.md"
 JT = '<span class="jt">judgement</span>'
 SEG = {"DDR5 and commodity DRAM": "DDR5 (commodity DRAM)", "LPDDR5X": "LPDDR5X", "HBM": "HBM"}
+CHECK = {"primary": "Primary document read", "secondary only": "Secondary only (primary not public)", "none found": "No source found"}
+READ = {"page": "page read", "pdf": "document read", "summary": "search summary only"}
 
 
 def c(s, path=JD):
@@ -103,13 +105,14 @@ def dram_html():
     fig = (f'<figure class="fig" id="dram-fig"><figcaption><b>Shortage and first relief, by segment and year (analyst forecasts and the makers\' statements)</b></figcaption>'
            f'{wrap(timeline_svg(D), "Shortage and first relief by segment and year")}'
            '<p class="legend"><span><span class="sw drs"></span> shortage, to the median analyst first relief</span><span><span class="sw drp"></span> spread of analysts\' first relief</span>'
-           '<span><span class="sw drc"></span> a maker says supply stays tight or sold out to the year (square; line = their range)</span></p>'
-           f'<p class="src">{tag("R4")} {JT} Analyst forecasts (circles) and company guidance (squares) read from the press and trackers named in the table, 6 Dec 2026; the lab measured nothing here. '
+           '<span><span class="sw drc"></span> a maker says supply stays tight or committed to the year (square; line = their range)</span></p>'
+           f'<p class="src">{tag("R4")} {JT} Analyst forecasts (circles) and company guidance (squares) read from the primary documents where public and otherwise from the press and trackers named in the table, 6 Dec 2026; the lab measured nothing here. '
            f'Source: {blob(JD)}.</p></figure>')
     fc_rows = []
     for f in D["forecasts"]:
-        fc_rows.append([escape(SEG[f["segment"]]), escape(f["who"]), escape(f["type"]), c(escape(f["date"])), escape(f["claim"]) if not any(ch.isdigit() for ch in f["claim"]) else c(escape(f["claim"])), f'S{f["source"][1:]}'])
-    t1 = table(["Segment", "Who", "Type", "Date", "Statement", "Source"], fc_rows, "Forecasts and statements by segment")
+        fc_rows.append([escape(SEG[f["segment"]]), escape(f["who"]), escape(f["type"]), c(escape(f["date"])), escape(f["claim"]) if not any(ch.isdigit() for ch in f["claim"]) else c(escape(f["claim"])), f["source"],
+                        CHECK[f["verification"]["status"]]])
+    t1 = table(["Segment", "Who", "Type", "Date", "Statement", "Source", "Check"], fc_rows, "Forecasts and statements by segment")
     pr_rows = []
     names = {"hbm3e": "HBM (3E class)", "lpddr5x": "LPDDR5X", "ddr5": "DDR5"}
     for m in ("hbm3e", "lpddr5x", "ddr5"):
@@ -118,15 +121,17 @@ def dram_html():
             v = e["values"]
             pr_rows.append([names[m], c(str(y)), c(usd(v[0])), c(usd(v[1])), c(usd(v[2])), escape(", ".join(e["status"]))])
     t2 = table(["Memory", "Year", "Low $/GB", "Middle $/GB", "High $/GB", "Status (low, middle, high)"], pr_rows, "Memory prices per GB by year")
-    rp_rows = [[escape(r["line"]), escape(r["product"]), c(escape(r["start"])), c(escape(r["milestone"])), f'S{r["source"][1:]}'] for r in D["ramps"]]
+    rp_rows = [[escape(r["line"]), escape(r["product"]), c(escape(r["start"])), c(escape(r["milestone"])), r["source"]] for r in D["ramps"]]
     t3 = table(["Line", "Product", "Start", "Milestone", "Source"], rp_rows, "Announced capacity ramps")
-    src_rows = [[f'S{s["id"][1:]}', f'<a href="{escape(s["url"])}">{escape(s["name"])}</a>', escape(s["date"] if not any(ch.isdigit() for ch in s["date"]) else ""), escape("page read" if s["read"] == "page" else "search summary only")] for s in D["sources"]]
+    src_rows = [[s["id"], f'<a href="{escape(s["url"])}">{escape(s["name"])}</a>', escape(s["date"] if not any(ch.isdigit() for ch in s["date"]) else ""),
+                 escape(READ[s["read"]] if not s["id"].startswith("P") else "primary document read")] for s in D["sources"]]
     src_rows = [[r[0], r[1], c(escape(s["date"])), r[3]] for r, s in zip(src_rows, D["sources"])]
     t4 = table(["Id", "Source", "Date", "Read"], src_rows, "Sources read")
     ws = D["wafer_share"]
+    pc = D["primary_check"]["counts"]
     text = (f'<p>Analysts put the first fall in DDR5 contract prices between {c(ql(dd["analyst_first_relief_min"]))} and {c(ql(dd["analyst_first_relief_max"]))}, median {c(ql(dd["analyst_first_relief_median"]))}, '
-            f'while Samsung and Micron say supply stays tight through 2028 and SK hynix says beyond 2030 {refl}. HBM is sold out for 2027 at all three makers, and the one like-for-like HBM price fall forecast is dated 2028. '
-            f'No source gives LPDDR5X an end date of its own.</p>'
+            f'while Samsung and Micron say supply stays tight through 2028 and SK hynix says beyond 2030 {refl}. HBM supply for 2027 is almost all contracted: Micron says agreements cover the vast majority of it, SK hynix says long-term agreements cover more than half of its 2027 and 2028 capacity, and Samsung is reported to say it is sold out. The one like-for-like HBM price fall forecast is dated 2028. '
+            f'No source gives LPDDR5X an end date of its own. TrendForce\'s own releases, and the makers\' own documents, confirm {c(str(pc["forecast_rows"]["primary"]))} of {c(str(sum(pc["forecast_rows"].values())))} rows; Goldman Sachs, UBS, IDC and Counterpoint\'s talk have no public primary document and stay secondary.</p>'
             f'<p>For a first chip shipping around 2027 the memory price is the larger change. LPDDR5X is about {c(usd(lp[1]))} a GB in late 2026 ({c(usd(lp[0]))} to {c(usd(lp[2]))}), and its 2027 middle case is {c(usd(lp27[1]))}. '
             f'In the die-cost model the node moves cost per task by at most {c(f"{nmax:.2f}x")} in every year; the memory choice moves it {c(f"{mmin:.1f}x")} to {c(f"{mmax:.0f}x")} across the price range, so RQ-21 still holds. '
             f'HBM taking {c(f"{ws[3]["share"] * 100:.0f}%")} of DRAM wafers in 2027 may prolong the commodity shortage.</p>')
@@ -137,8 +142,8 @@ def dram_html():
                f'<details class="drawer" id="dram-ramps"><summary>Announced capacity ramps and the share of wafers taken by HBM</summary>{t3}'
                f'<p class="src">Wafer starts are not stated by the source for most lines. HBM wafer share: {c(f"{ws[0]["share"] * 100:.0f}%")} at the end of 2026 to {c(f"{ws[1]["share"] * 100:.0f}%")} at the end of 2027 (TrendForce), and about three times the wafer area per bit of conventional DRAM.</p></details>'
                f'<details class="drawer" id="dram-sources"><summary>The sources read, and how each was read</summary>{t4}'
-               '<p class="src">Pages marked "search summary only" were seen as a search result summary and not opened; their figures are marked in the tables.</p></details>'
+               '<p class="src">Ids starting P are primary documents (a tracker\'s release, a maker\'s release, call remarks or slides, a filing); S are press, trackers and aggregators. Pages marked "search summary only" were seen as a search result summary and not opened; their figures are marked in the tables.</p></details>'
                + refs.panel_drawer("dram", "What published work says about the DRAM outlook", lead="market", note=refs.market_note()))
-    return (f'<section id="dram-outlook" data-name="DRAM supply outlook"><div class="wrap"><h2>The DRAM shortage is forecast to ease from 2028, and HBM is sold out for 2027</h2>'
+    return (f'<section id="dram-outlook" data-name="DRAM supply outlook"><div class="wrap"><h2>The DRAM shortage is forecast to ease from 2028, and HBM for 2027 is almost all contracted</h2>'
             f'<p class="lead qline"><b>Question.</b> When do sourced forecasts say the DRAM shortage ends, by segment, and what does it change for a first chip shipping around 2027?</p>'
             f'{text}{fig}{drawers}</div></section>')

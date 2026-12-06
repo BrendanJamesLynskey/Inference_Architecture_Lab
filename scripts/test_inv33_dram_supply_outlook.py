@@ -53,3 +53,30 @@ def test_inv29_default_memory_prices_unchanged_by_the_new_argument():
 def test_node_smaller_than_memory_choice_in_every_year():
     H = g.build()["die_cost"]["held_by_year"]
     assert all(h["holds_all_crossed"] for h in H.values())
+
+
+def test_every_row_and_anchor_has_a_primary_check_that_names_known_documents():
+    """INV-39: each forecast row and price anchor says whether a primary document confirms it; a primary row names at least one document or is the tracker's own page."""
+    D = g.build()
+    ids = {s["id"] for s in D["sources"]}
+    assert len(D["forecasts"]) == len(g.F)
+    for f in D["forecasts"]:
+        v = f["verification"]
+        assert v["status"] in ("primary", "secondary only", "none found") and v["note"]
+        assert set(v["primary"]) <= ids and all(p.startswith("P") for p in v["primary"])
+    for k, a in D["anchors"].items():
+        assert a["verification"]["status"] in ("primary", "secondary only") and a["verification"]["note"]
+    c = D["primary_check"]["counts"]
+    assert sum(c["forecast_rows"].values()) == len(D["forecasts"]) and sum(c["anchors"].values()) == len(D["anchors"])
+
+
+def test_primary_rows_cite_a_primary_source_id():
+    D = g.build()
+    for f in D["forecasts"]:
+        if f["verification"]["status"] == "primary" and f["verification"]["primary"]:
+            assert f["source"].startswith("P") or f["source"] in {"S4"}, f["who"]
+
+
+def test_counterpoint_does_not_carry_the_trendforce_hbm_figure():
+    D = g.build()
+    assert not [f for f in D["forecasts"] if f["segment"] == "HBM" and f["who"].startswith("Counterpoint")]

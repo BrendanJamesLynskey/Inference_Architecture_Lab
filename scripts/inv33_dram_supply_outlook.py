@@ -58,13 +58,46 @@ SOURCES = [
      "url": "https://www.vlsi.kr/en/daily-silicon-2026-11-01-en/"},
     {"id": "S12", "name": "BigGo Finance, 22 Oct 2026 (Counterpoint Research at iForum 2026)", "kind": "press", "date": "2026-10-22", "read": "page",
      "url": "https://finance.biggo.com/news/c3a3fef8-8dfc-4a8b-9acf-c3ae851ea8c8"},
-    {"id": "S13", "name": "Search summaries (no page read): Goldman Sachs HBM like-for-like price fall, I/O Fund HBM model, UBS Q2 2028 balance, Micron HBM sold through 2027, SemiAnalysis LPDDR5X and SOCAMM prices, TrendForce LPDDR5X Q2 2026 12 GB price, CFM/DRAMeXchange 16 GB DDR5 UDIMM contract average",
-     "kind": "search result summaries", "date": "2026-12-06", "read": "summary",
+    {"id": "S13", "name": "Search summaries (no page read; INV-39 could not upgrade these): I/O Fund HBM model; TrendForce 1Q27 conventional DRAM +3% to +8% (KitGuru, citing TechPowerUp); TrendForce LPDDR5X Q2 2026 12 GB contract price $145.9 (aggregator); CFM/DRAMeXchange 16 GB DDR5 UDIMM contract average", "kind": "search result summaries", "date": "2026-12-06", "read": "summary",
      "url": "https://io-fund.com/ai-stocks/micron-stock-2028-memory-outlook"},
-    {"id": "S14", "name": "Search summary (no page read): SemiAnalysis LPDDR5X and SOCAMM contract-price estimates (via eDaily, 5 Jun 2026)", "kind": "search result summary", "date": "2026-06-05", "read": "summary",
+    {"id": "S14", "name": "Edaily, 5 Jun 2026 (Mirae Asset Securities estimate: SOCAMM LPDDR5X $3.6 per Gb, 2026 mobile LPDDR5X $1.5 per Gb; page read by INV-39; it does not mention SemiAnalysis or the $8 and $13 per GB figures)", "kind": "press", "date": "2026-06-05", "read": "page",
      "url": "https://en.edaily.co.kr/news/eda202606055349/"},
     {"id": "S15", "name": "Search summary (no page read): Startup Fortune and Micron FY2026 annual report on long-term supply agreements and sold-out HBM", "kind": "search result summary", "date": "2026-12-06", "read": "summary",
      "url": "https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000037/a202610karscopy.pdf"},
+    {"id": "S16", "name": "36Kr (Europe), 24 Nov 2026, report of Goldman Sachs' research note of 22 Nov 2026 (DRAM, NAND and HBM prices, supply gap)", "kind": "press", "date": "2026-11-24", "read": "page",
+     "url": "https://eu.36kr.com/en/p/4083044608365448"},
+    {"id": "S17", "name": "Wccftech, 3 Jul 2026, report of a UBS note (DRAM constrained until the second quarter of 2028; via a post by a third party on X)", "kind": "press", "date": "2026-07-03", "read": "page",
+     "url": "https://wccftech.com/ubs-doubles-its-dram-price-forecast-as-memory-demand-outpaces-supply-by-17-points-through-2027/"},
+    {"id": "S18", "name": "Wccftech, 4 May 2026 (TrendForce 2Q26 mobile DRAM forecast via a post on X, SemiAnalysis LPDDR5 about $10 per GB, LTA band $500 to $1,350 per 64 GB)", "kind": "press", "date": "2026-05-04", "read": "page",
+     "url": "https://wccftech.com/mobile-dram-prices-expected-to-increase-by-100-quarter-over-quarter-as-long-term-agreements-now-getting-signed-at-prices-as-high-as-21-gb/"},
+    {"id": "S19", "name": "engineered.at AI summary of a NextBigFuture piece of 1 May 2026 (SOCAMM about $8 per GB in 1Q26, above $13 per GB exit 2026); SemiAnalysis is not named on the page", "kind": "AI-generated summary", "date": "2026-05-01", "read": "page",
+     "url": "https://engineered.at/articles/ai-demand-strong-memory-prices-will-go-up-and-ai-model-profits-are-proven"},
+    {"id": "S20", "name": "TrendForce news, 1 Sep 2026 (HBM3E 36 GB spot about $2,100, four to five times the long-term agreement price, as reported from Seoul Economic Daily; Samsung about 70% of capacity to LTAs through 2031, reportedly)", "kind": "tracker", "date": "2026-09-01", "read": "page",
+     "url": "https://www.trendforce.com/news/2026/09/01/news-hbm3e-spot-prices-said-to-be-4-5x-lta-levels-with-samsung-reportedly-locking-70-of-memory-capacity-through-2031/"},
+    {"id": "P1", "name": "TrendForce press release, 27 Nov 2026: DRAM demand concerns raise the risk of contract price declines in 2028 (base and bear case)", "kind": "primary: tracker press release", "date": "2026-11-27", "read": "page",
+     "url": "https://trendforce.com/presscenter/news/20261127-13327.html"},
+    {"id": "P2", "name": "TrendForce press release, 30 Sep 2026: conventional DRAM contract prices +10% to +15% QoQ in 4Q26", "kind": "primary: tracker press release", "date": "2026-09-30", "read": "page",
+     "url": "https://www.trendforce.com/presscenter/news/20260930-13258.html"},
+    {"id": "P3", "name": "TrendForce press release, 29 Sep 2026: HBM blended ASP forecast +121% YoY in 2027", "kind": "primary: tracker press release", "date": "2026-09-29", "read": "page",
+     "url": "https://www.trendforce.com/presscenter/news/20260929-13255.html"},
+    {"id": "P4", "name": "TrendForce press release, 14 May 2026: mobile DRAM contract prices in 2Q26 (LPDDR4X +70% to +75%, LPDDR5X +78% to +83% QoQ)", "kind": "primary: tracker press release", "date": "2026-05-14", "read": "page",
+     "url": "https://www.trendforce.com/presscenter/news/20260514-13044.html"},
+    {"id": "P5", "name": "TrendForce press releases, 6 Nov and 25 Nov 2026 (reballed memory; Chinese CSP demand cuts): DRAM supply tight through 2027, 1Q27 price increases", "kind": "primary: tracker press release", "date": "2026-11-25", "read": "page",
+     "url": "https://trendforce.com/presscenter/news/20261125-13321.html"},
+    {"id": "P6", "name": "TrendForce public price page, DRAM contract and spot prices (read 6 Dec 2026): module spot DDR5 UDIMM 16 GB 244.333 (23 Nov), DDR5 16 Gb die spot 57.833 (4 Dec); the DDR5 UDIMM and LPDDR5X contract values are not public", "kind": "primary: tracker price page", "date": "2026-12-06", "read": "page",
+     "url": "https://www.trendforce.com/price/dram/dram_contract"},
+    {"id": "P7", "name": "Micron fiscal Q4 2026 earnings call prepared remarks, 30 Sep 2026", "kind": "primary: company document", "date": "2026-09-30", "read": "pdf",
+     "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2026/q4/Q4-FY26-Prepared-Remarks.pdf"},
+    {"id": "P8", "name": "Micron fiscal Q4 2026 earnings call transcript (Q&A), 30 Sep 2026, copy hosted by Webull", "kind": "primary: call transcript (third-party host)", "date": "2026-09-30", "read": "page",
+     "url": "https://www.webull.com/news/15672802111996928"},
+    {"id": "P9", "name": "SK hynix 3Q26 results release (PR Newswire copy, 27 Oct 2026)", "kind": "primary: company release", "date": "2026-10-27", "read": "page",
+     "url": "https://www.webull.com/news/15822865136734208"},
+    {"id": "P10", "name": "Samsung Electronics 3Q 2026 earnings call presentation, 29 Oct 2026", "kind": "primary: company document", "date": "2026-10-29", "read": "pdf",
+     "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2026_3Q_conference_eng.pdf"},
+    {"id": "P12", "name": "Counterpoint Research, Memory Price Tracker, November 2026 (public summary; updated 3 Dec 2026; the report is paid)", "kind": "primary: tracker page", "date": "2026-11-06", "read": "page",
+     "url": "https://counterpointresearch.com/en/reports/memory-price-tracker-november"},
+    {"id": "P11", "name": "SK hynix Form F-1 (SEC, accession 0001193125-26-280172), risk factor on allocation among customers", "kind": "primary: regulatory filing", "date": "2026", "read": "page",
+     "url": "https://www.sec.gov/Archives/edgar/data/0002120882/000119312526280172/d32785df1.htm"},
 ]
 
 # ----------------------------------------------------------------------------------------------------------------------------------
@@ -74,30 +107,32 @@ SOURCES = [
 # ----------------------------------------------------------------------------------------------------------------------------------
 F = [
     # commodity DRAM (DDR5, server and PC) - contract-price and balance forecasts
-    ("DDR5 and commodity DRAM", "TrendForce, bear case (note of 27 Nov 2026)", "analyst forecast", "2026-11-27", "price", 2027.75, "Contract prices reverse and begin declining in 4Q27 if server orders are cut faster.", "S1"),
-    ("DDR5 and commodity DRAM", "TrendForce, base case (note of 27 Nov 2026)", "analyst forecast", "2026-11-27", "price", 2028.0, "Increases narrow through 2027, level off in 2H27, decline across all product categories from 1Q28.", "S1"),
+    ("DDR5 and commodity DRAM", "TrendForce, bear case (note of 27 Nov 2026)", "analyst forecast", "2026-11-27", "price", 2027.75, "Contract prices reverse and begin declining in 4Q27 if server orders are cut faster.", "P1"),
+    ("DDR5 and commodity DRAM", "TrendForce, base case (note of 27 Nov 2026)", "analyst forecast", "2026-11-27", "price", 2028.0, "Increases narrow through 2027, level off in 2H27, decline across all product categories from 1Q28.", "P1"),
     ("DDR5 and commodity DRAM", "Gartner (Mar 2026)", "analyst forecast", "2026-03", "price", 2027.5, "Memory prices stabilise by 1Q27, small decline in 2H27.", "S3"),
     ("DDR5 and commodity DRAM", "Citi (Jul 2026)", "analyst forecast", "2026-07", "price", 2027.5, "DRAM and NAND prices peak in 2Q27, then edge down.", "S3"),
     ("DDR5 and commodity DRAM", "Counterpoint Research, K. Kang at iForum (22 Oct 2026)", "analyst forecast", "2026-10-22", "price", 2028.0, "DRAM and NAND prices could fall 20-30% 'once 2028 arrives'; new SK hynix and Micron supply from 2027, Samsung and CXMT in 2028.", "S12"),
-    ("DDR5 and commodity DRAM", "Goldman Sachs (23 Nov 2026)", "analyst forecast", "2026-11-23", "balance", 2028.0, "Supply growth exceeds demand in 2028; conventional DRAM prices could fall about 20%.", "S7"),
-    ("DDR5 and commodity DRAM", "UBS (reported in search summaries)", "analyst forecast", "2026", "balance", 2028.25, "Supply and demand do not balance until Q2 2028.", "S13"),
+    ("DDR5 and commodity DRAM", "Goldman Sachs (note of 22 Nov 2026, as reported)", "analyst forecast", "2026-11-22", "balance", 2028.0, "Supply growth (22%) exceeds demand growth (17%) in 2028; conventional DRAM prices could fall about 20% (Samsung DRAM ASP -20%, SK hynix -19%).", "S16"),
+    ("DDR5 and commodity DRAM", "UBS (note of early Jul 2026, as reported)", "analyst forecast", "2026-07-03", "balance", 2028.25, "DRAM market constrained until the second quarter of 2028.", "S17"),
     ("DDR5 and commodity DRAM", "AMD executive on DDR5 (Jun 2026)", "company statement", "2026-06", "balance", 2028.5, "DDR5 back to normal in 'about another two years'.", "S3"),
     ("DDR5 and commodity DRAM", "IDC (2 Dec 2026)", "analyst forecast", "2026-12-02", "balance", 2028.5, "Shortage unlikely to ease before 2H28 at the earliest.", "S7"),
     ("DDR5 and commodity DRAM", "GF Securities, J. Pu (week before 30 Nov 2026)", "analyst forecast", "2026-11-27", "price", 2028.0, "Conventional DRAM $16/GB in 2027; $8/GB in 2028 base case (-50%), $12 better-demand, $4 bear (-75%).", "S2"),
     ("DDR5 and commodity DRAM", "Nvidia CFO (Aug 2026)", "company guidance", "2026-08", "tight", 2028.0, "Supply bottleneck lasts at least through fiscal 2028 (ends Jan 2028).", "S3"),
     ("DDR5 and commodity DRAM", "Samsung (Jul 2026)", "company guidance", "2026-07", "tight", 2029.0, "Worse in 2027 than 2026 and lasting through 2028.", "S3"),
-    ("DDR5 and commodity DRAM", "Micron CEO (30 Sep 2026 call; 1 Dec 2026 UBS conference)", "company guidance", "2026-12-01", "tight", 2029.0, "demand exceeds supply in both 2027 and 2028; more than 75% of 2027 output committed; no date for balance.", "S2"),
-    ("DDR5 and commodity DRAM", "SK hynix CEO (Jul 2026, via Reuters)", "company guidance", "2026-07", "tight", 2031.0, "2027 the worst year; demand outstrips its capacity beyond 2030.", "S2"),
+    ("DDR5 and commodity DRAM", "Micron (fiscal Q4 2026 call, 30 Sep 2026)", "company guidance", "2026-09-30", "tight", 2029.0, "Industry DRAM supply constrained in both 2027 and 2028 (bit shipments up in the low 20s percent a year); no line of sight to when supply and demand return to balance.", "P7"),
+    ("DDR5 and commodity DRAM", "SK hynix (3Q26 results release, 27 Oct 2026)", "company guidance", "2026-10-27", "tight", 2031.0, "Expects the structure in which demand exceeds supply to persist through 2030.", "P9"),
     # LPDDR5X: no segment forecast of easing was found; the base-case near-term step is the only dated figure
     ("LPDDR5X", "VLSI Korea, base case (29 Nov 2026)", "analyst forecast", "2026-11-29", "near-term price", None, "LPDDR5X contract prices +12% to +17% in 1Q27, the largest rise of the segments modelled; mobile DRAM 2027 bit demand +6% to +11% against supply +4% to +9%.", "S4"),
-    ("LPDDR5X", "No LPDDR5X-specific end date found", "none", "2026-12-06", "none", None, "The searches found no LPDDR5X-specific forecast of when the shortage ends; LPDDR5X draws on the same wafers as DDR5, so the commodity forecasts are the nearest evidence (inferred, not sourced).", "S13"),
+    ("LPDDR5X", "TrendForce (14 May 2026)", "analyst forecast", "2026-05-14", "near-term price", None, "ASP of LPDDR5X solutions +78% to +83% QoQ in 2Q26 (LPDDR4X +70% to +75%); no 3Q26 or later mobile DRAM price forecast in the release.", "P4"),
+    ("LPDDR5X", "Counterpoint Research (price tracker, Nov 2026, updated 3 Dec)", "analyst forecast", "2026-11-06", "near-term price", None, "Mobile prices level off in 4Q26 ahead of a sharp increase in 1Q27; server DRAM stays the centre of the rally and suppliers impose tougher terms on buyers.", "P12"),
+    ("LPDDR5X", "No LPDDR5X-specific end date found", "none", "2026-12-06", "none", None, "Two rounds of searches (INV-33, INV-39) found no LPDDR5X-specific forecast of when the shortage ends; LPDDR5X draws on the same wafers as DDR5, so the commodity forecasts are the nearest evidence (inferred, not sourced).", "S13"),
     # HBM
-    ("HBM", "Samsung (29 Oct 2026)", "company guidance", "2026-10-29", "allocation", 2028.0, "2027 HBM supply sold out, price talks concluded; tight supply through 2028.", "S11"),
-    ("HBM", "SK hynix (28 Oct 2026)", "company guidance", "2026-10-28", "allocation", 2030.0, "DRAM and HBM output effectively sold out through 2029 (more than half of 2027-2028 capacity under signed long-term agreements with 14 customers).", "S11"),
-    ("HBM", "Micron (30 Sep 2026 call)", "company guidance", "2026-09-30", "allocation", 2028.0, "More than 75% of 2027 output committed; HBM3E and HBM4 reported sold through 2027 (search summary).", "S2"),
-    ("HBM", "TrendForce (29 Sep 2026)", "analyst forecast", "2026-09-29", "price", None, "Blended HBM average selling price +121% in 2027 (more HBM4 in the mix); AI demand keeps HBM and conventional DRAM competing for wafers. No fall forecast.", "S5"),
-    ("HBM", "Counterpoint Research (22 Oct 2026)", "analyst forecast", "2026-10-22", "price", None, "HBM blended ASP +121% in 2027; no HBM decline forecast.", "S12"),
-    ("HBM", "Goldman Sachs (reported in search summaries)", "analyst forecast", "2026-11", "price", 2028.0, "Like-for-like HBM prices could fall more than 20% in 2028; the blended decline is about 6% once HBM4E and HBM5 enter the mix.", "S13"),
+    ("HBM", "Samsung (3Q26 call, 29 Oct 2026, as reported)", "company guidance", "2026-10-29", "allocation", 2028.0, "2027 HBM supply sold out and price negotiations concluded (remarks reported by the press; there is no public transcript). The call slides say AI demand will further tighten supply shortages in 2027 compared with 2026.", "S11"),
+    ("HBM", "SK hynix (3Q26 results release, 27 Oct 2026)", "company guidance", "2026-10-27", "allocation", 2029.0, "Long-term agreements signed with 14 major customers cover more than 50% of production capacity for 2027 and 2028.", "P9"),
+    ("HBM", "SK hynix (3Q26 call, 28 Oct 2026, as reported)", "company guidance", "2026-10-28", "allocation", 2030.0, "DRAM and HBM output effectively booked through 2029 (reported from the call; the release does not say it).", "S11"),
+    ("HBM", "Micron (fiscal Q4 2026 call, 30 Sep 2026)", "company guidance", "2026-09-30", "allocation", 2028.0, "Agreements completed for the vast majority of calendar 2027 HBM bit supply, at significant price increases; more than 75% of shipments committed for the year (Q&A, all products).", "P7"),
+    ("HBM", "TrendForce (29 Sep 2026)", "analyst forecast", "2026-09-29", "price", None, "Blended HBM average selling price +121% in 2027 (more HBM4 in the mix); capacity adjustments are unlikely to reverse the rise. No fall forecast.", "P3"),
+    ("HBM", "Goldman Sachs (note of 22 Nov 2026, as reported)", "analyst forecast", "2026-11-22", "price", 2028.0, "Like-for-like HBM prices could fall more than 20% in 2028; the blended price falls about 6% ($24.7 to $23.4 a GB) as HBM4E and HBM5 enter the mix.", "S16"),
     ("HBM", "I/O Fund model (search summary)", "model", "2026", "price", 2027.0, "Assumes HBM price per bit -40% in 2027, -38% in 2028, -27% in 2029 (a model, not a market forecast).", "S13"),
 ]
 SEGMENTS = ["DDR5 and commodity DRAM", "LPDDR5X", "HBM"]
@@ -131,10 +166,10 @@ ANCHORS = {
     "ddr5_rdimm_contract": (1800.0 / 64, "DDR5 RDIMM 64 GB, CFM November 2026 quote $1,800 (module price, includes buffer and PCB)", "S9"),
     "ddr5_spot_die": (61.41 / 2, "DDR5 16 Gb die spot $61.41 on 2 Nov 2026 (DRAMeXchange / TrendForce board), 2 GB per die", "S8"),
     "lpddr5x_contract_q2_26": (145.9 / 12, "LPDDR5X 12 GB contract $145.9 in Q2 2026, +89% on the quarter (TrendForce data via a secondary aggregator, search summary)", "S13"),
-    "lpddr5x_socamm_exit_26": (13.0, "SemiAnalysis estimate: SOCAMM (LPDDR5X-based) contract above $13/GB at the end of 2026; $8/GB in Q1 2026 (search summary)", "S14"),
+    "lpddr5x_socamm_exit_26": (13.0, "SOCAMM (LPDDR5X-based) contract above $13/GB at the end of 2026; $8/GB in Q1 2026 (NextBigFuture of 1 May 2026, as an AI-generated summary; the original and the claimed SemiAnalysis origin are unverified)", "S19"),
     "hbm3e_factory_gate": (300 / 36, "HBM3E 36 GB 12-high stack about $300, factory-gate component price (Silicon Analysts, page updated Nov 2026)", "S10"),
     "hbm3e_contract_blended": (12.20, "HBM3E blended 2026 contract estimate $11.10 to $13.90 per GB, middle $12.20 (Silicon Analysts estimate, Jul 2026)", "S10"),
-    "hbm3e_resale": (2100 / 36, "HBM3E 36 GB stack at $2,100 on the resale market (Seoul Economic Daily, as used in INV-27)", "S10"),
+    "hbm3e_resale": (2100 / 36, "HBM3E 36 GB stack at $2,100 on the spot market ('reportedly', Seoul Economic Daily, via TrendForce news of 1 Sep 2026; not on the Silicon Analysts page)", "S20"),
     "hbm4_contract_2027": (1300 / 36, "HBM4 36 GB 12-high contract expected about $1,300 in 2027, from about $600 in 2026 (Seoul Economic Daily, 1 Oct 2026, via Silicon Analysts)", "S10"),
 }
 A = {k: v[0] for k, v in ANCHORS.items()}
@@ -180,7 +215,7 @@ def price_table():
     # LPDDR5X
     lb = {"low": A["lpddr5x_contract_q2_26"], "mid": A["lpddr5x_socamm_exit_26"], "high": A["lpddr5x_contract_q2_26"] * 1.15 ** 2}
     T["lpddr5x"][2026] = {"values": [lb[c] for c in ("low", "mid", "high")], "status": ["cited", "cited", "assumed"],
-                          "basis": ["12 GB LPDDR5X contract, Q2 2026 (S13); Q3 and Q4 rises not found", "SOCAMM (LPDDR5X) exit-2026 estimate (S14)",
+                          "basis": ["12 GB LPDDR5X contract, Q2 2026 (S13); Q3 and Q4 rises not found", "SOCAMM (LPDDR5X) exit-2026 estimate (S19, original unverified)",
                                     "Q2 2026 contract with two further quarters at +15%, the top of TrendForce's +10% to +15% for conventional DRAM in Q4 (S1, S9); assumed"]}
     a27, e27 = {}, {}
     for c in ("low", "mid", "high"):
@@ -191,20 +226,112 @@ def price_table():
                           "basis": [f"2027 average times {Y28[c][0]}: {Y28[c][1]}; no LPDDR5X-specific forecast exists, DDR5's is applied" for c in ("low", "mid", "high")]}
     # HBM (3E class; HBM4 at its expected 2027 contract price is the high case)
     T["hbm3e"][2026] = {"values": [A["hbm3e_factory_gate"], A["hbm3e_contract_blended"], A["hbm3e_resale"]], "status": ["cited"] * 3,
-                        "basis": ["factory-gate component price, 36 GB stack about $300 (S10)", "blended 2026 contract estimate (S10)", "resale price of a stack, $2,100 (S10)"]}
+                        "basis": ["factory-gate component price, 36 GB stack about $300 (S10)", "blended 2026 contract estimate (S10)", "spot price of a stack, $2,100 (S20)"]}
     T["hbm3e"][2027] = {"values": [A["hbm3e_factory_gate"], A["hbm3e_contract_blended"] * 1.2, A["hbm3e_resale"]], "status": ["assumed", "assumed", "assumed"],
                         "basis": ["factory-gate price unchanged: no sourced HBM price fall before 2028 (TrendForce and Counterpoint forecast a rise, S5, S12)",
                                   "2026 contract estimate +20%, the rise reported for HBM3E contract in 2026 (search summary) carried one year, assumed",
                                   "resale price persists while 2027 supply is sold out (S11); the HBM4 contract expectation, $1,300 a stack (S10), is lower"]}
     T["hbm3e"][2028] = {"values": [A["hbm3e_factory_gate"] * (1 - 0.38), A["hbm3e_contract_blended"] * 1.2 * 0.8, A["hbm4_contract_2027"]], "status": ["assumed", "derived", "assumed"],
                         "basis": ["factory-gate price less 38%, the I/O Fund model's 2028 price-per-bit fall (S13, a model)",
-                                  "2027 middle less 20%, Goldman Sachs' like-for-like HBM fall of more than 20% in 2028 (S13)",
+                                  "2027 middle less 20%, Goldman Sachs' like-for-like HBM fall of more than 20% in 2028 (S16)",
                                   "HBM4 contract-level price $1,300 a 36 GB stack (S10): the resale premium unwinds, HBM4 stays dear; assumed"]}
     return T
 
 
 def mem_for_year(T, year):
     return {m: tuple(T[m][year]["values"]) for m in T}
+
+
+# ----------------------------------------------------------------------------------------------------------------------------------
+# INV-39: primary-source check of the rows INV-33 took from search summaries, press or trackers. Typed in from the documents read on
+# 6 Dec 2026 (a web read is not repeatable by a script). Status: "primary" = the maker's, tracker's or regulator's own document says it;
+# "secondary only" = the primary is paywalled, not public or not found, so the row rests on a report of it; "none found".
+# ----------------------------------------------------------------------------------------------------------------------------------
+PC_F = {
+    "TrendForce, bear case (note of 27 Nov 2026)": ("primary", ["P1"], "TrendForce press release, 27 Nov 2026: 'causing conventional DRAM contract prices to reverse course and begin declining in 4Q27, with price declines widening in 2028' (bear case: server OEMs scale back procurement)."),
+    "TrendForce, base case (note of 27 Nov 2026)": ("primary", ["P1"], "Same release: 'prices potentially leveling off in the second half of the year before declining in 2028' (base case); contract prices decline across all product categories from 1Q28 if server shipment growth slows (paraphrase). The release gives no percentage path."),
+    "Gartner (Mar 2026)": ("secondary only", [], "Seen in a compilation (S3); Gartner's note is paywalled; not re-checked in INV-39 (outside its list)."),
+    "Citi (Jul 2026)": ("secondary only", [], "Seen in a compilation (S3); not re-checked in INV-39 (outside its list)."),
+    "Counterpoint Research, K. Kang at iForum (22 Oct 2026)": ("secondary only", [], "Counterpoint's own page does not carry it: the public summary of its November 2026 tracker (P12) says early negotiations signal another hike in 1Q27 and gives no 2028 figure. The 20% to 30% fall is from a Korean press report of a conference talk (iNews24, via BigGo, S12)."),
+    "Goldman Sachs (note of 22 Nov 2026, as reported)": ("secondary only", [], "The note is not public. The fullest report found (36Kr, S16) dates it 22 Nov; BigGo (S7) says 23 Nov. S16: DRAM supply gap 4.1%, 5.1%, 1.2% for 2026 to 2028; DRAM and NAND prices both about -20% in 2028."),
+    "UBS (note of early Jul 2026, as reported)": ("secondary only", [], "The note is not public; Wccftech (S17, 3 Jul 2026) reports it from a third party's post on X. It is five months older than the TrendForce, Goldman and IDC items, and is the only row with a quarter (2Q28)."),
+    "AMD executive on DDR5 (Jun 2026)": ("secondary only", [], "Seen in a compilation (S3); not re-checked in INV-39 (outside its list)."),
+    "IDC (2 Dec 2026)": ("secondary only", [], "Seen in BigGo (S7); IDC's note is paywalled; not re-checked in INV-39."),
+    "GF Securities, J. Pu (week before 30 Nov 2026)": ("secondary only", [], "Seen in Windows Latest (S2); not re-checked in INV-39 (outside its list)."),
+    "Nvidia CFO (Aug 2026)": ("secondary only", [], "Seen in a compilation (S3); not re-checked in INV-39 (outside its list)."),
+    "Samsung (Jul 2026)": ("secondary only", [], "Seen in a compilation (S3); not re-checked in INV-39 (outside its list)."),
+    "Micron (fiscal Q4 2026 call, 30 Sep 2026)": ("primary", ["P7", "P8"], "Prepared remarks (P7): 'we do not have line of sight to when supply and demand will return to balance'; industry DRAM 'to remain supply constrained in both years' (2027, 2028); bit shipments up 'approximately in the low-20s percentage range'. The 1 Dec UBS-conference remarks INV-33 added to this row are press reports only."),
+    "SK hynix (3Q26 results release, 27 Oct 2026)": ("primary", ["P9"], "Release (P9): 'it expects the structure in which demand exceeds supply to persist through 2030'. INV-33's July CEO remark (2027 the worst year, via Reuters) is secondary and no longer in the row."),
+    "VLSI Korea, base case (29 Nov 2026)": ("primary", [], "The analyst's own published base case (page read in INV-33); a small publisher's forecast, not a market record."),
+    "TrendForce (14 May 2026)": ("primary", ["P4"], "Release (P4): 'the ASP of LPDDR5X solutions will see a QoQ surge of 78-83%' (LPDDR4X 'at least 70-75%') for 2Q26. A Wccftech report of the same forecast gives +93% to +98% (S18); the release does not."),
+    "Counterpoint Research (price tracker, Nov 2026, updated 3 Dec)": ("primary", ["P12"], "Public summary (P12): 'Mobile prices level off in Q4 ahead of a sharp increase in Q1.' No percentages (the report is paid)."),
+    "No LPDDR5X-specific end date found": ("none found", [], "INV-39 looked again in TrendForce's releases of 14 May, 29 and 30 Sep, 6 and 25 Nov, 27 Nov (P1 to P5), Micron, SK hynix and Samsung documents (P7 to P10) and SK hynix's F-1 (P11): none gives LPDDR5X an end date."),
+    "Samsung (3Q26 call, 29 Oct 2026, as reported)": ("secondary only", ["P10"], "No public transcript. Reports of the call (TrendForce news 29 Oct; mt.co.kr, a machine translation) say 2027 HBM supply is sold out and price talks concluded. The call slides (P10) say only that AI demand will 'further tighten supply shortages compared with CY26' in 2027 and that Samsung will 'build a stable sales base through long-term contracts'."),
+    "SK hynix (3Q26 results release, 27 Oct 2026) HBM": ("primary", ["P9"], "Release (P9): 'The LTA volume secured to date corresponds to more than 50% of total production capacity for 2027 and 2028'; 'signed LTAs with 14 major customers'. The release does not say 'sold out'."),
+    "SK hynix (3Q26 call, 28 Oct 2026, as reported)": ("secondary only", [], "'Booked through 2029' is from press coverage of the call (JoongAng Daily, Maeil Business, TrendForce news); neither the release (P9) nor a transcript says it."),
+    "Micron (fiscal Q4 2026 call, 30 Sep 2026) HBM": ("primary", ["P7", "P8"], "Prepared remarks (P7): 'We have completed agreements for the vast majority of our calendar 2027 HBM bit supply with significant price increases year over year'. Q&A (P8, Bhatia): 'more than 75% of our shipments committed for the year'. INV-33's 'HBM3E and HBM4 sold through 2027' was a search summary and says more than Micron does."),
+    "TrendForce (29 Sep 2026)": ("primary", ["P3"], "Release (P3): 'Blended ASP is now projected to jump 121% YoY' in 2027; no 2028 or price-decline outlook in it. A later Herald Corp report has TrendForce at 70% to 140% for 2027 and LTAs with price caps (not read at source)."),
+    "Goldman Sachs (note of 22 Nov 2026, as reported) HBM": ("secondary only", [], "The note is not public. S16: same-spec HBM prices 'may fall more than 20% year-on-year in 2028'; blended ASP $24.7 to $23.4 a GB (-6%); HBM market about $60B (2026), $200B (2027), $237B (2028)."),
+    "I/O Fund model (search summary)": ("secondary only", [], "A model, seen in a search summary only; not re-checked in INV-39."),
+}
+PC_A = {
+    "ddr5_pc_contract": ("secondary only", ["P6"], "TrendForce's public price page (P6) lists the DDR5 UDIMM 16 GB only as module spot: $244.333 average on 23 Nov 2026 ($15.27 a GB, within 1.1% of this contract figure's $15.10). The contract series is not public."),
+    "ddr5_rdimm_contract": ("secondary only", ["P6"], "A Chinese market tracker's quote (S9). TrendForce module spot for DDR5 RDIMM 32 GB (P6): $1,645.00 on 23 Nov 2026, $51.41 a GB, above this contract quote and above the lab's 2026 high of $30.70 a GB (a spot module, not a contract)."),
+    "ddr5_spot_die": ("secondary only", ["P6"], "The 2 Nov value is an aggregator's copy of the board (S8) and is not archived at source. TrendForce's board (P6) now reads $57.833 for a 16 Gb die (weekly average to 4 Dec 2026), $28.92 a GB, 5.8% below the 2 Nov $61.41."),
+    "lpddr5x_contract_q2_26": ("secondary only", ["P4"], "TrendForce's contract page lists LPDDR5X 12 GB without values (P6). Its release (P4) gives +78% to +83% QoQ for LPDDR5X in 2Q26 (an estimate, May), against the aggregator's +89% (final). An independent estimate, Mirae Asset's $1.5 per Gb for 2026 mobile LPDDR5X (S14, via Edaily), is $12 a GB, close to this $12.16."),
+    "lpddr5x_socamm_exit_26": ("secondary only", [], "Origin not verified. The cited Edaily page (S14) does not mention SemiAnalysis or $8 and $13; the figures trace to an AI-generated summary of a NextBigFuture piece (S19) that names no source; SemiAnalysis's pages are paywalled. Other estimates: SemiAnalysis LPDDR5 about $10 a GB (via Wccftech, S18); Mirae Asset SOCAMM $3.6 per Gb, $28.8 a GB (S14)."),
+    "hbm3e_factory_gate": ("primary", [], "Silicon Analysts' own data page (S10): '$300 per stack ($8.33/GB)', 'factory-gate per-stack basis', a composite of supply agreements, teardown reports and disclosed contract pricing; no single source named. The tracker's estimate, not a price list."),
+    "hbm3e_contract_blended": ("primary", [], "Silicon Analysts' own page (S10), labelled 'our model estimate', July 2026: $11.10 to $13.90 a GB. The tracker's model, not a reported price."),
+    "hbm3e_resale": ("secondary only", [], "Not on the Silicon Analysts page (S10), as INV-33 said. TrendForce news of 1 Sep 2026 (S20) says a 36 GB HBM3E 'reportedly costs US$2,100 on the spot market, roughly four to five times its LTA price', from Seoul Economic Daily. A tracker (MemoryIndex) showed the stack at $300.87 on 13 Sep (a different basis)."),
+    "hbm4_contract_2027": ("secondary only", [], "On the Silicon Analysts page (S10), attributed there to Seoul Economic Daily (1 Oct 2026): about $600 a 36 GB HBM4 stack in 2026, about $1,300 in 2027. TrendForce's HBM release (P3) gives no per-stack price."),
+}
+INV39 = {
+    "headline": [
+        "Commodity DRAM first fall: stands. TrendForce's own release (P1) has the base case at 1Q28 and the bear case at 4Q27; the other dates (Goldman Sachs, Counterpoint, UBS, IDC) stay secondary.",
+        "HBM '2027 sold out at all three makers': does not stand as worded. Micron's own remarks (P7) say agreements are complete for the vast majority of 2027 HBM bit supply; SK hynix's release (P9) says long-term agreements cover more than 50% of 2027 and 2028 capacity; 'sold out' is Samsung's, from press reports of a call with no public transcript. The site and the decisions now say 'almost all contracted'.",
+        "LPDDR5X price: unchanged. Its 2026 low ($12.16 a GB) is secondary but matches an independent estimate ($12); its middle ($13.00) has no verifiable origin.",
+    ],
+    "corrections": [
+        "Counterpoint Research was credited with an HBM blended ASP rise of 121% in 2027. The BigGo page (S12) does not say so; the figure is TrendForce's (P3). The Counterpoint HBM row is removed.",
+        "Micron 'HBM3E and HBM4 sold through 2027' (search summary) is replaced by Micron's wording: agreements completed for the vast majority of calendar 2027 HBM bit supply (P7). 'More than 75% of 2027 output committed' is a Q&A remark about shipments for the year (P8), not about HBM or output.",
+        "SK hynix 'sold out through 2029' was shown with the release's figures as one statement. The release (P9) has long-term agreements above 50% of 2027 and 2028 capacity, 14 customers, and demand above supply 'through 2030'; 'through 2029' is press coverage of the call. The row is split.",
+        "The $2,100 HBM3E price was cited to Silicon Analysts and called resale. It is not on that page; it is a 'reported' spot price from Seoul Economic Daily via TrendForce news (S20). Value unchanged.",
+        "The $8 and $13 a GB SOCAMM figures were cited to SemiAnalysis via Edaily. The Edaily page (S14) has neither and does not name SemiAnalysis; the trace leads to an AI-generated summary (S19). Value unchanged and marked unverified.",
+        "Goldman Sachs' note is dated 22 Nov 2026 (36Kr, S16), not 23 Nov; the UBS note is dated early July 2026 (Wccftech, S17), not undated. Micron's '1 Dec UBS conference' remark is dropped from the Micron row (press only).",
+        "The DDR5 16 Gb die spot of 2 Nov ($61.41, $30.70 a GB) is an aggregator's copy; TrendForce's board now reads $57.833 (4 Dec), $28.92 a GB. Value kept (dated reading), difference recorded.",
+    ],
+    "unconfirmed_inputs": [
+        "TrendForce conventional DRAM +3% to +8% in 1Q27: no TrendForce release read (P2, P5, P1) gives it; the 6 Nov release says DRAM price increases 'gain further momentum in 1Q27'. It reaches the lab only through KitGuru citing TechPowerUp (S13). It sets the low and high 2027 DDR5 and LPDDR5X paths.",
+        "The PC DDR5 UDIMM 16 GB contract average ($241.667): contract series not public; public module spot is $244.333 (P6), so the level is plausible.",
+        "Goldman Sachs, Counterpoint (iForum), UBS, IDC: no primary document is public; all four stay 'secondary only'.",
+    ],
+    "lpddr5x_findings": {
+        "forecast": "No LPDDR5X-specific end-of-shortage forecast in any primary document. LPDDR5X-specific figures that exist: TrendForce 2Q26 +78% to +83% QoQ (P4); VLSI Korea 1Q27 +12% to +17% (S4); Counterpoint 'sharp increase in Q1' 2027 for mobile (P12). SK hynix's F-1 and release name SOCAMM and LPDDR5 as growth products (P9, P11).",
+        "lead_time": "No primary lead-time figure. Commentary pieces give 40 to 58 weeks for 'advanced memory components' (Utmel, 17 Jul 2026, citing The Elec and Wccftech of 23 Jun 2026) and 26 to 39 weeks for LPDDR5X (a distributor-marketing page); neither is a maker statement, and the 40 to 58 week range is not LPDDR5X-specific. Indicative only.",
+        "small_buyer": "No primary document states terms for small buyers (minimum quantity, fill rate). What the primaries say: SK hynix's F-1 (P11) warns that when demand exceeds supply it 'may require us to make allocation decisions among customers, product lines and end markets' and that 'in recent quarters, demand for our products has exceeded our available supply'; Micron (P7, P8) signs take-or-pay strategic customer agreements ('from small to large' customers) with cash deposits, and prices new ones 'with higher pricing'; Samsung's slides (P10) aim to 'build a stable sales base through long-term contracts'. Secondary: Samsung reportedly has LTAs with 10 customers and talks with 10 more, about 70% of capacity to LTAs through 2031 (S20); a commentary piece says buyers outside qualified programmes see quantities limited to 10% to 20% of the request (Utmel, unsourced).",
+    },
+}
+
+
+def verification():
+    """Per forecast row and per anchor: status, primary documents, and what the primary says. Counts feed the md and the site."""
+    out_f, n = [], {"primary": 0, "secondary only": 0, "none found": 0}
+    seen = {}
+    for f in F:
+        key = f[1] + (" HBM" if f[0] == "HBM" and f[1] + " HBM" in PC_F else "")
+        assert key in PC_F, f"no verification for {key!r}"
+        seen[key] = True
+        st, ids, note = PC_F[key]
+        out_f.append({"status": st, "primary": ids, "note": note})
+        n[st] += 1
+    assert set(PC_F) == set(seen), set(PC_F) - set(seen)
+    out_a = {}
+    na = {"primary": 0, "secondary only": 0}
+    for k in ANCHORS:
+        st, ids, note = PC_A[k]
+        out_a[k] = {"status": st, "primary": ids, "note": note}
+        na[st] += 1
+    return out_f, out_a, {"forecast_rows": n, "anchors": na}
 
 
 # ----------------------------------------------------------------------------------------------------------------------------------
@@ -340,16 +467,18 @@ def verdict(S):
 
 
 def build():
+    VF, VA, VC = verification()
     T = price_table()
     S = spread()
     DF = die_feed(T)
     return {"schema": "inv33_dram_supply_outlook_v1",
             "meta": {"rung": "R4 inputs and judgement (web sources read on " + READ_DATE + "; nothing measured on hardware)", "read_date": READ_DATE, "years": YEARS},
             "sources": SOURCES,
-            "forecasts": [{"segment": f[0], "who": f[1], "type": f[2], "date": f[3], "what": f[4], "easing_year": f[5], "claim": f[6], "source": f[7]} for f in F],
+            "forecasts": [{"segment": f[0], "who": f[1], "type": f[2], "date": f[3], "what": f[4], "easing_year": f[5], "claim": f[6], "source": f[7], "verification": v} for f, v in zip(F, VF)],
             "spread": S, "ramps": [{"line": r[0], "product": r[1], "start": r[2], "milestone": r[3], "source": r[4]} for r in RAMPS],
             "wafer_share": [{"what": w[0], "share": w[1], "source": w[2]} for w in WAFER_SHARE], "hbm_wafer_trade_ratio": {"what": TRADE_RATIO[0], "ratio": TRADE_RATIO[1], "source": TRADE_RATIO[2]},
-            "anchors": {k: {"usd_per_gb": v[0], "what": v[1], "source": v[2]} for k, v in ANCHORS.items()},
+            "anchors": {k: {"usd_per_gb": v[0], "what": v[1], "source": v[2], "verification": VA[k]} for k, v in ANCHORS.items()},
+            "primary_check": {"read_date": READ_DATE, "counts": VC, **INV39},
             "paths_2027_qoq": {m: {c: {"qoq": PATHS[m][c][0], "basis": PATHS[m][c][1]} for c in PATHS[m]} for m in PATHS},
             "y28": {c: {"factor": Y28[c][0], "basis": Y28[c][1]} for c in Y28}, "tail_28": {"factor": TAIL_28[0], "basis": TAIL_28[1]},
             "prices": {m: {str(y): T[m][y] for y in YEARS} for m in T},
@@ -401,6 +530,33 @@ def fx(x, d=2):
     return f"{x:.{d}f}x"
 
 
+def render_check(D):
+    C = D["primary_check"]
+    src = {s["id"]: s for s in D["sources"]}
+    nf, na = C["counts"]["forecast_rows"], C["counts"]["anchors"]
+    L = [f"INV-33 took several rows from search summaries or press. INV-39 looked for the primary document of each. Of {len(D['forecasts'])} forecast and statement rows, {nf['primary']} are confirmed by a primary document, {nf['secondary only']} stay secondary only and {nf['none found']} is an absence (no LPDDR5X end date). "
+         f"Of {len(D['anchors'])} price anchors, {na['primary']} are the tracker's own estimates on its own page and {na['secondary only']} stay secondary only. Prices (low, middle, high) did not change.", "",
+         "### Headlines", ""]
+    L += [f"- {x}" for x in C["headline"]]
+    L += ["", "### Corrections to INV-33", ""] + [f"- {x}" for x in C["corrections"]]
+    L += ["", "### Inputs still unconfirmed", ""] + [f"- {x}" for x in C["unconfirmed_inputs"]]
+    L += ["", "### Rows and what their primary says", "", "| Segment | Who | Status | Primary documents | What the primary says or why it is not public |", "|---|---|---|---|---|"]
+    for f in D["forecasts"]:
+        v = f["verification"]
+        L.append(f"| {f['segment']} | {f['who']} | {v['status']} | {', '.join(v['primary']) or 'none'} | {v['note']} |")
+    L += ["", "### Price anchors", "", "| Anchor | $ per GB | Status | Primary documents | What the primary says or why it is not public |", "|---|---|---|---|---|"]
+    for k, a in D["anchors"].items():
+        v = a["verification"]
+        L.append(f"| {k} | {usd(a['usd_per_gb'])} | {v['status']} | {', '.join(v['primary']) or 'none'} | {v['note']} |")
+    L += ["", "### LPDDR5X forecast, lead time and small-buyer terms", ""]
+    for k, t in (("forecast", "Forecast"), ("lead_time", "Lead time"), ("small_buyer", "Small-buyer terms")):
+        L.append(f"- **{t}.** {C['lpddr5x_findings'][k]}")
+    L += ["", "### Primary documents read", "", "| Id | Document | Date | Link |", "|---|---|---|---|"]
+    for sid in sorted((i for i in src if i.startswith("P")), key=lambda i: int(i[1:])):
+        L.append(f"| {sid} | {src[sid]['name']} | {src[sid]['date']} | {src[sid]['url']} |")
+    return L + [""]
+
+
 def render(D):
     S = D["spread"]
     V = D["verdict"]
@@ -414,21 +570,22 @@ def render(D):
          "**Question.** When do sourced forecasts say the DRAM shortage ends, by segment (DDR5, LPDDR5X, HBM), and what does it change for a first chip shipping around 2027?", "",
          f"**Answer.** No base-case forecast has contract prices falling before 2028, and none has the shortage over before 2028. For commodity DRAM (DDR5), analysts' first fall in contract prices runs from {qlabel(V['analyst_first_relief_commodity'][0])} (Gartner and Citi; TrendForce's bear case is 2027 Q4) "
          f"to {qlabel(V['analyst_first_relief_commodity'][2])} (IDC and AMD: 2H28 at the earliest), median {qlabel(V['analyst_first_relief_commodity'][1])} (TrendForce's base case is 2028 Q1); the makers guide that supply stays tight through 2028 (Samsung, Micron) and beyond 2030 (SK hynix). "
-         f"For HBM the three makers say 2027 is sold out and SK hynix says its output is sold out through 2029; the only sourced like-for-like HBM price fall (Goldman Sachs) is dated 2028. "
+         f"For HBM, Micron says agreements are complete for the vast majority of its 2027 supply, SK hynix says long-term agreements cover more than half of its 2027 and 2028 capacity, and Samsung is reported to say 2027 is sold out; the only sourced like-for-like HBM price fall (Goldman Sachs) is dated 2028. "
          "No LPDDR5X-specific forecast of an end date was found. **RQ-27 held in part** (see the end of this note).", "",
          "## Forecasts by segment", "",
          "Easing year: the decimal year of the statement (2028.0 is 1 Jan 2028). `price`: first fall in contract prices; `balance`: supply meets demand; `tight`: year to which the maker says supply stays tight (given as the end of that year); `allocation`: sold out until.", "",
-         "| Segment | Who | Type | Date | What | Easing year | Statement | Source |", "|---|---|---|---|---|---|---|---|"]
+         "| Segment | Who | Type | Date | What | Easing year | Statement | Source | Check (INV-39) |", "|---|---|---|---|---|---|---|---|---|"]
     for f in D["forecasts"]:
         ey = "n/a" if f["easing_year"] is None else f"{f['easing_year']:.2f}"
-        L.append(f"| {f['segment']} | {f['who']} | {f['type']} | {f['date']} | {f['what']} | {ey} | {f['claim']} | {f['source']} |")
+        L.append(f"| {f['segment']} | {f['who']} | {f['type']} | {f['date']} | {f['what']} | {ey} | {f['claim']} | {f['source']} | {f['verification']['status']} |")
     L += ["", "### Spread by segment", "", "| Segment | Analyst first relief: earliest | median | latest | Analyst and statement count | Company tight until (end of year): earliest | latest |", "|---|---|---|---|---|---|---|"]
     for seg in D["timeline"]["segments"]:
         s = S[seg]
         f = lambda v: "n/a" if v is None else qlabel(v)    # noqa: E731
         L.append(f"| {seg} | {f(s['analyst_first_relief_min'])} | {f(s['analyst_first_relief_median'])} | {f(s['analyst_first_relief_max'])} | {s['analyst_n']} | {f(s['company_tight_until_min'])} | {f(s['company_tight_until_max'])} |")
     L += ["", "Disagreement: analysts put the first fall in contract prices between 4Q27 and 2H28; the makers' own statements run from 'tight through 2028' (Samsung, Nvidia's CFO to fiscal 2028) to 'beyond 2030' (SK hynix CEO) and a chairman of ADATA's 'another 10 years' (S3). "
-          "Micron's CEO says industry bit supply growth is 'just over 20%' a year in 2027 and 2028 (S7) and that demand exceeds supply in both years.", "",
+          "Micron says industry DRAM bit supply growth is in the low 20s percent a year in 2027 and 2028 and that supply stays constrained in both years (P7).", "",
+          "## Primary-source check (INV-39, read 6 Dec 2026)", ""] + render_check(D) + [
           "## Capacity ramps", "", "| Line | Product | Start | Milestone | Source |", "|---|---|---|---|---|"]
     for r in D["ramps"]:
         L.append(f"| {r['line']} | {r['product']} | {r['start']} | {r['milestone']} | {r['source']} |")
@@ -484,25 +641,25 @@ def render(D):
           "**Expectation (written before the research, `docs/investigation.md`):** Commodity DRAM (DDR5, LPDDR5X) loosens before HBM, as new capacity lands in 2027-2028, while HBM stays allocated to large buyers through 2027; so a first chip shipping around 2027 should plan on LPDDR availability and price ranges wider than today's. "
           "Contradicted if sourced forecasts put HBM easing first, or no easing before 2028.", "",
           f"**Result: held in part.** Not contradicted: no sourced forecast puts HBM easing first, and the TrendForce bear case (4Q27), Citi (peak 2Q27) and Gartner (small fall in 2H27) put some easing before 2028, although the base cases and the makers' guidance do not (first fall 1Q28 or later). "
-          "Held: new capacity lands in 2027 to 2028 and is mostly committed; HBM 2027 is sold out at all three makers; ranges are wider than today's. "
+          "Held: new capacity lands in 2027 to 2028 and is mostly committed; HBM for 2027 is almost all contracted (Micron: the vast majority of its supply; SK hynix: long-term agreements above half of 2027 and 2028 capacity; Samsung: reported sold out); ranges are wider than today's. "
           f"Not shown: that commodity DRAM loosens before HBM. No source orders the two; the one like-for-like HBM price fall (Goldman Sachs) is in 2028, the same year as the commodity forecasts, and HBM taking {D['wafer_share'][3]['share'] * 100:.0f}% to {D['wafer_share'][4]['share'] * 100:.0f}% of wafers in 2027 may prolong the commodity shortage. "
           f"For LPDDR5X the 'plan on availability' half rests on inference: no LPDDR5X-specific forecast exists, and VLSI Korea's base case has LPDDR5X rising 12% to 17% in 1Q27, the steepest of the segments it models.", "",
           "### What it changes for a first chip shipping around 2027 (judgement)", "",
-          f"- **HBM access for a small buyer.** Sold out for 2027 at Samsung, SK hynix and (above 75% committed) Micron, with long-term agreements and, reportedly, prepayment favouring large buyers (S15, search summary: no source states the terms offered to small buyers). A first chip should assume no HBM allocation in 2027 and treat any quote at or near the resale price as the planning case (2027 HBM high {usd(P['hbm3e']['2027']['values'][2])} a GB).",
+          f"- **HBM access for a small buyer.** 2027 supply is almost all under agreement at Micron (the vast majority, P7), SK hynix (long-term agreements above half of 2027 and 2028 capacity, P9) and, as reported, Samsung (sold out), with take-or-pay agreements and cash deposits favouring large buyers (P7); no primary source states the terms offered to small buyers. A first chip should assume no HBM allocation in 2027 and treat any quote at or near the resale price as the planning case (2027 HBM high {usd(P['hbm3e']['2027']['values'][2])} a GB).",
           f"- **LPDDR5X and DDR5 price.** About {usd(P['lpddr5x']['2026']['values'][1])} a GB (LPDDR5X) and {usd(P['ddr5']['2026']['values'][0])} to {usd(P['ddr5']['2026']['values'][2])} (DDR5) in late 2026, against INV-29's assumed {DF['inv29_assumed_lpddr5x_ddr5_usd_per_gb'][1]:.0f}. For 2027 the middle case is {usd(P['lpddr5x']['2027']['values'][1])} (LPDDR5X) and {usd(P['ddr5']['2027']['values'][1])} (DDR5); for 2028, {usd(P['lpddr5x']['2028']['values'][0])} to {usd(P['lpddr5x']['2028']['values'][2])} (LPDDR5X). "
           "The 256 GB LPDDR5X chip's memory alone costs more than the four-stack chip's HBM in the middle case, so the no-HBM route is no longer the cheap one.",
-          "- **Lead times and allocation risk.** Not found as figures: no source in this search gives a lead time for LPDDR5X or DDR5 components for a small buyer. Allocation, not price, is the risk to plan for: makers sell out long-term, and Nvidia's SOCAMM reports show LPDDR5X supply tight too (S14, search summary).",
+          "- **Lead times and allocation risk.** No primary source gives a lead time for LPDDR5X or DDR5 components or terms for a small buyer; commentary pieces give 40 to 58 weeks for advanced memory (indicative only, see the check section). Allocation, not price, is the risk to plan for: SK hynix's filing says it may allocate among customers, product lines and end markets (P11).",
           "- **Planning range.** A chip priced in 2027 should carry memory at the 2027 high end; one priced for 2028 volume can assume a fall, but the makers' guidance (tight through 2028) is as sourced as the analysts' (fall from 1Q28).", "",
           "### Does 'memory choice moves cost per task more than the node' still hold?", ""]
     for y in D["meta"]["years"]:
         h = hb[str(y)]
         L.append(f"- {y}: node at most {fx(h['node_max'])}; memory choice {fx(h['memory_distance_min'])} to {fx(h['memory_distance_max'])} over nine price combinations; holds in all nine: {'yes' if h['holds_all_crossed'] else 'no'}; holds when both memories are at the same corner: {'yes' if h['holds_same_corner'] else 'no'}.")
     L += ["", "## Limits", "",
-          "- The forecasts are analysts' and companies' statements as reported by the press and trackers named in each row; several pages are secondary reports of a tracker's note (S1, S2, S7, S12) and the search-summary rows (S13 to S15) were not read in full. TrendForce's own release, Goldman Sachs' and Counterpoint's reports were not read.",
+          "- The forecasts are analysts' and companies' statements as reported by the press and trackers named in each row; the primary-source check (INV-39) upgraded the rows marked primary and left the rest secondary only because the document is paywalled or not public (Goldman Sachs, UBS, IDC, Counterpoint's iForum talk, SemiAnalysis, TrendForce's contract price series). Search-summary rows that remain (S13, S15) were not read in full.",
           "- Price levels mix bases (module contract, die spot, factory-gate, resale); the table says which. HBM $/GB bases differ by a factor of 7 in 2026 (S10).",
           "- 2027 and 2028 prices are derived from the stated paths; the paths for the low and high corners combine the most favourable or least favourable cited quarterly changes and are a corner of a range, not a forecast. 2028 uses GF Securities' single published scenario set.",
           "- The die-cost model is INV-29's (wafer prices modelled, other inputs assumed); only the memory term changes. The 8-channel LPDDR5X chip is priced at 256 GB and the four-stack chip at 96 GB as in INV-29; the simulated throughput of both designs is unchanged.",
-          "- No LPDDR5X-specific forecast, no lead-time figures and no small-buyer allocation terms were found."]
+          "- No LPDDR5X-specific end-date forecast, no primary lead-time figure and no primary small-buyer allocation terms were found (INV-33 and INV-39)."]
     return "\n".join(L) + "\n"
 
 

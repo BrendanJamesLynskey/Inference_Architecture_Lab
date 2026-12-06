@@ -29,6 +29,7 @@
 <rect x="180.0" y="194" width="224.0" height="18" fill="#c0504d" opacity="0.55"/>
 <rect x="404.0" y="194" width="0.0" height="18" fill="#e8a838" opacity="0.8"/>
 <rect x="400.0" y="222" width="8" height="8" fill="#555"/>
+<rect x="512.0" y="222" width="8" height="8" fill="#555"/>
 <rect x="624.0" y="222" width="8" height="8" fill="#555"/>
 <rect x="400.0" y="222" width="8" height="8" fill="#555"/>
 <circle cx="404.0" cy="226" r="4" fill="#1f4e79"/>

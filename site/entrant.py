@@ -349,13 +349,13 @@ def cards():
              dec=(6, 9), mdfile=MD32, inv="INV-32"),
         dict(rq=27, q="When does the DRAM shortage end?", status="met", status_t="Answered: forecasts, not measured",
              exp="part", exp_t="Held in part",
-             big=calc(f"{DR['first']} to {DR['last']}", MDDRAM), big_l="analysts' first fall in DDR5 contract prices; HBM sold out for 2027",
+             big=calc(f"{DR['first']} to {DR['last']}", MDDRAM), big_l="analysts' first fall in DDR5 contract prices; HBM for 2027 mostly contracted",
              rung=tag("R4") + " " + JT,
              ans="No sourced forecast puts HBM easing first and none has contract prices falling before 2028 in its base case; the order of the two segments is not shown, and LPDDR5X has no forecast of its own.",
              short=(f'A first chip should plan on LPDDR5X at about {calc(f"${DR["lp26"]:.0f}", MDDRAM)} a GB. Across 2026 to 2028 the node moves cost per task by at most '
                     f'{calc(f"{DR["node_max"]:.2f}x", MDDRAM)} and the memory choice by {calc(f"{DR["mem_min"]:.1f}x", MDDRAM)} to {calc(f"{DR["mem_max"]:.0f}x", MDDRAM)}.'),
              ran=["INV-33: dated analyst forecasts and company guidance by segment, capacity ramps and price anchors, read from the web on 6 Dec 2026; the memory term of the INV-29 die-cost model repriced for 2026 to 2028."],
-             limits=["Forecasts are analysts' and companies' claims, several read through press reports of a tracker's note.", "No LPDDR5X end date, no lead-time figure and no small-buyer allocation terms were found."],
+             limits=["Forecasts are analysts' and companies' claims; the primary document was read where public, and Goldman Sachs, UBS, IDC and Counterpoint's talk stay secondary.", "No LPDDR5X end date, no lead-time figure and no small-buyer allocation terms were found."],
              dec=(3, 4, 12), mdfile=MDDRAM, inv="INV-33"),
     ]
 

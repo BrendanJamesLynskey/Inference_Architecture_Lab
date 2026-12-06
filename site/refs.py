@@ -34,7 +34,7 @@ FLAG = {"vendor": "vendor self-report", "authors": "authors' own baseline", "sim
         "single": "single author, not replicated", "secondary": "secondary source", "unchecked": "figure not checked against the paper's tables",
         "community": "community measurement"}
 KIND = {"book": "book", "paper": "paper", "preprint": "preprint", "dataset": "dataset", "benchmark": "benchmark", "project": "open-source project", "blog": "blog or report",
-        "docs": "project documentation", "discussion": "community discussion", "market": "market report or press"}
+        "docs": "project documentation", "discussion": "community discussion", "market": "market report or press", "primary": "primary document (tracker, maker or filing)"}
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 CITE_RE = re.compile(r'<a class="cite"[^>]*>.*?</a>', re.S)
 
@@ -170,8 +170,8 @@ def panel_note():
 
 
 def market_note():
-    return ('<p class="src"><b>Method.</b> Web sources read on 6 Dec 2026: trackers\' public summaries, memory makers\' statements as reported, and press; each entry says what the source states and who made it. '
-            'Analyst forecasts and company guidance are claims, not measurements, and the press reports are secondary to the tracker or maker they quote. <a href="/references">The references</a>.</p>')
+    return ('<p class="src"><b>Method.</b> Web sources read on 6 Dec 2026: trackers\' releases, memory makers\' own documents (releases, call remarks, slides, a filing) where public, and press for the rest; each entry says what the source states and who made it. '
+            'Analyst forecasts and company guidance are claims, not measurements, and a press report is secondary to the tracker or maker it quotes; Goldman Sachs, UBS, IDC and Counterpoint\'s talk have no public primary document. <a href="/references">The references</a>.</p>')
 
 
 def panel_drawer(slot, summary="What published work says", lead="default", note=None):

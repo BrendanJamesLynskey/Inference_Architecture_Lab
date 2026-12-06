@@ -11,7 +11,7 @@ schema: lab-published-work/1
 searched: "5 Dec 2026"
 lead:
   default: "A literature search of 5 Dec 2026 set published work beside this result. A tag marks vendor self-reports, simulation-only results and sources read only at abstract level."
-  market: "Market sources read on 6 Dec 2026 set beside this result: tracker summaries, memory makers' statements as reported, and press. A tag marks secondary reports."
+  market: "Market sources read on 6 Dec 2026 set beside this result: trackers' releases and memory makers' own documents where public, and press for the rest. A tag marks secondary reports; the primary document of Goldman Sachs', UBS', IDC's and Counterpoint's forecasts is not public."
 panels:
   # ------------------------------------------------------------------------------------------------------- /questions
   rq8:
@@ -367,11 +367,16 @@ panels:
       lab: "The bounds are per request and do not count tool waits. The agentic scenario keeps 2 s and 30 ms per call, scores the whole task with its tool waits as wall time, and tests 90% of calls, not 99%."
 
   dram:
-    - refs: [tf_hwb]
+    - refs: [tf_pr_1127, tf_hwb]
       verdict: agrees
-      flags: [secondary]
-      says: "TrendForce, 27 Nov 2026: conventional DRAM contract price increases narrow through 2027, may level off in 2H27 and decline across all product categories from 1Q28 if server shipment growth slows; in a bear case prices reverse in 4Q27. HBM is excluded."
+      flags: []
+      says: "TrendForce press release, 27 Nov 2026: conventional DRAM contract price increases narrow through 2027 and may level off in the second half before declining in 2028; in a bear case, if server OEMs cut procurement further, prices reverse in 4Q27. It gives no percentage path and does not mention HBM or LPDDR5X."
       lab: "The 2027 middle path of the lab's DDR5 price range follows the narrowing increases and the low path the bear case; the lab found no TrendForce figure for LPDDR5X or HBM easing."
+    - refs: [tf_pr_1125, tf_pr_0930]
+      verdict: partly
+      flags: []
+      says: "TrendForce press releases: 30 Sep 2026, conventional DRAM contract prices +10% to +15% QoQ in 4Q26, the pace expected to moderate; 6 Nov 2026, DRAM price increases expected to gain further momentum in 1Q27; 25 Nov 2026, DRAM supply to remain tight throughout 2027, increases narrowing. None gives a 1Q27 percentage."
+      lab: "The lab's 2027 DDR5 paths start from a rise of 3% to 8% in 1Q27 that reaches it only through a press report of TrendForce, not through these releases; the 15% a quarter in the 2026 LPDDR5X high case takes this release's top end and is the lab's assumption."
     - refs: [winlatest]
       verdict: agrees
       flags: [secondary]
@@ -386,22 +391,37 @@ panels:
       verdict: adds
       flags: [single]
       says: "VLSI Korea, base case registered 18 Nov 2026: LPDDR5X contract prices +12% to +17% in 1Q27, the largest rise of the segments it models; mobile DRAM 2027 bit demand +6% to +11% against supply +4% to +9%."
-      lab: "The only dated LPDDR5X figure found: it sets the first quarter of the 2027 LPDDR5X paths. No LPDDR5X-specific end date was found in any source."
-    - refs: [vlsidaily, tf_hbm]
+      lab: "The only dated LPDDR5X figure found for 2027: it sets the first quarter of the 2027 LPDDR5X paths. No LPDDR5X-specific end date was found in any source."
+    - refs: [tf_pr_0514, cp_tracker]
+      verdict: adds
+      flags: []
+      says: "TrendForce press release, 14 May 2026: the ASP of LPDDR5X solutions +78% to +83% QoQ in 2Q26, LPDDR4X at least +70% to +75%. Counterpoint Research, public summary of its November 2026 tracker: mobile prices level off in 4Q26 ahead of a sharp increase in 1Q27."
+      lab: "These are the only primary LPDDR5X statements found, and neither gives an end date, so the lab's LPDDR5X paths follow the DDR5 forecasts after 1Q27. A press report of the TrendForce forecast gave +93% to +98%; the release does not."
+    - refs: [micron_q4, micron_qa, skh_3q26, samsung_3q26, tf_pr_0929, vlsidaily, tf_hbm]
       verdict: agrees
       flags: [vendor]
-      says: "Samsung (29 Oct 2026): 2027 HBM supply is sold out. SK hynix (28 Oct 2026): DRAM and HBM output effectively sold out through 2029, with more than half of 2027-2028 capacity under long-term agreements. TrendForce (29 Sep 2026): blended HBM average selling price +121% in 2027."
-      lab: "A first chip should assume no HBM allocation in 2027; the lab's 2027 high case for HBM is the resale price, and no source forecasts an HBM price fall before 2028."
-    - refs: [biggo_ms]
+      says: "Micron (30 Sep 2026): agreements completed for the vast majority of calendar 2027 HBM bit supply, at significant price increases; supply constrained in 2027 and 2028 and no line of sight to balance. SK hynix (27 Oct 2026): long-term agreements with 14 customers cover more than 50% of 2027 and 2028 capacity; demand above supply through 2030. Samsung (29 Oct 2026): sold out for 2027 as reported from the call; its slides say shortages tighten in 2027. TrendForce (29 Sep 2026): blended HBM average selling price +121% in 2027."
+      lab: "A first chip should assume no HBM allocation in 2027; the lab's 2027 high case for HBM is the spot price, and no source forecasts an HBM price fall before 2028. 'Sold out' is Samsung's wording as reported; Micron and SK hynix state contracted shares."
+    - refs: [skh_f1]
+      verdict: adds
+      flags: [vendor]
+      says: "SK hynix registration statement: periods in which demand materially exceeds capacity may require allocation decisions among customers, product lines and end markets; in recent quarters demand has exceeded available supply."
+      lab: "No primary source states terms for small buyers (minimum quantity, fill rate, lead time); the lab names allocation, not price, as the risk for a first chip and reports no lead-time figure."
+    - refs: [kr36_gs, biggo_ms]
       verdict: partly
       flags: [secondary]
-      says: "Goldman Sachs (23 Nov 2026): supply growth exceeds demand in 2028 and prices could fall about 20%. IDC (2 Dec 2026): no relief before 2H28 at the earliest. Micron (1 Dec 2026): industry bit supply growth just over 20% a year in 2027 and 2028, tighter than 2026."
-      lab: "Goldman Sachs and IDC date the first relief to 2028, inside the lab's analyst range; Micron's guidance is the reason the high case stays flat in 2028."
+      says: "Goldman Sachs (note of 22 Nov 2026, as reported): 2028 supply growth 22% against demand growth 17%, DRAM prices about 20% lower, same-spec HBM prices more than 20% lower while the blended HBM price falls about 6%. IDC (2 Dec 2026): no relief before 2H28 at the earliest. Micron (30 Sep 2026): industry DRAM bit supply growth in the low 20s percent a year in 2027 and 2028."
+      lab: "Goldman Sachs and IDC date the first relief to 2028, inside the lab's analyst range, and the HBM 2028 middle price takes the Goldman Sachs fall of more than 20%; Micron's guidance is the reason the high case stays flat in 2028. The Goldman Sachs note is not public."
+    - refs: [wccf_ubs]
+      verdict: partly
+      flags: [secondary]
+      says: "UBS note of early July 2026, as reported: the DRAM market constrained until the second quarter of 2028; 2027 demand growth 36.2% against supply growth 19.3%."
+      lab: "The latest date in the analyst range (2028 Q2) rests on this note, the oldest of the set and not public; it is five months older than the TrendForce and Goldman Sachs items."
     - refs: [biggo_cp]
       verdict: agrees
       flags: [secondary]
-      says: "Counterpoint Research (22 Oct 2026): DRAM and NAND prices could fall 20-30% once 2028 arrives, with new SK hynix and Micron supply from 2027 and Samsung and CXMT in 2028; HBM blended price +121% in 2027, no HBM decline forecast."
-      lab: "Matches the lab's reading that new capacity lands in 2027 to 2028 and that no source puts HBM easing first."
+      says: "Counterpoint Research (22 Oct 2026, a research fellow at a Korean conference, as reported): DRAM and NAND prices could fall 20-30% once 2028 arrives, with new SK hynix and Micron supply from 2027 and Samsung and CXMT in 2028."
+      lab: "Matches the lab's reading that new capacity lands in 2027 to 2028; Counterpoint's own public tracker summary has a hike in 1Q27 and no 2028 figure, so the 20-30% fall is a press report of a talk."
     - refs: [jssfabs]
       verdict: adds
       flags: [secondary]
@@ -409,11 +429,16 @@ panels:
       lab: "The ramp table keeps these dates; with the makers saying most 2027 output is committed, new capacity does not by itself imply supply for a small buyer."
     - refs: [siliconan]
       verdict: adds
+      flags: []
+      says: "HBM3E 36 GB 12-high: about $300 factory-gate, $11.10 to $13.90 per GB blended contract (a July 2026 model estimate); HBM4 about $600 a stack in 2026 and about $1,300 expected in 2027 (attributed to Seoul Economic Daily). The page calls its figures approximate and its factory-gate row a composite with no single source."
+      lab: "These set two of the three HBM corners for 2026 and the HBM4 high case for 2028; the bases differ by a factor of about 7, so the lab shows each basis."
+    - refs: [tf_spot]
+      verdict: adds
       flags: [secondary]
-      says: "HBM3E 36 GB 12-high: about $300 factory-gate, $11.10 to $13.90 per GB blended contract (a July 2026 estimate); HBM4 about $600 a stack in 2026 and about $1,300 expected in 2027. Resale of a 36 GB HBM3E stack reached $2,100."
-      lab: "These set the three HBM corners for 2026 and the HBM4 high case for 2028; the bases differ by a factor of about 7, so the lab shows each basis."
-    - refs: [memidx, cfm]
-      verdict: agrees
+      says: "TrendForce news, 1 Sep 2026, reporting Seoul Economic Daily: a 36GB HBM3E product reportedly costs $2,100 on the spot market, roughly four to five times its long-term agreement price; Samsung reportedly commits about 70% of capacity through 2031 to long-term agreements."
+      lab: "The 2026 high corner for HBM is this reported spot price; it is one reported figure and is treated as the corner of a range, not a market price."
+    - refs: [tf_price, memidx, cfm]
+      verdict: partly
       flags: [secondary]
-      says: "DDR5 16 Gb die spot $61.41 (2 Nov 2026, DRAMeXchange and TrendForce board, about $30.70 a GB); DDR5 RDIMM 64 GB contract quote $1,800 in November 2026 (CFM), with 4Q26 DDR5 RDIMM contract prices up 10% to 15%."
-      lab: "These set the middle and high corners of the 2026 DDR5 range; the low corner is a PC DDR5 UDIMM contract average seen only in a search summary."
+      says: "TrendForce public price page, read 6 Dec 2026: DDR5 16 Gb die spot $57.833 (week to 4 Dec); module spot DDR5 UDIMM 16 GB $244.333 and RDIMM 32 GB $1,645.00 (23 Nov); the contract series for DDR5 UDIMM and LPDDR5X are not public. An aggregator copied the die spot as $61.41 on 2 Nov; CFM quoted DDR5 RDIMM 64 GB at $1,800 in November."
+      lab: "The 2 Nov die spot sets the 2026 DDR5 high corner; the primary board now reads 5.8% lower. The RDIMM module spot, 51.41 a GB, is above that corner. The low corner is a PC DDR5 UDIMM contract average whose series is not public; the module spot of 15.27 a GB is within 1.1% of it."
