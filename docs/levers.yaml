@@ -286,8 +286,8 @@ levers:
     name: Weights on chip against off chip
     short: Block RAM against DDR for the weights
     page: stub
-    status: not started
-    rungs: {R1: maybe, R2: planned, R3: planned, R4: planned}
+    status: simulated
+    rungs: {R1: maybe, R2: planned, R3: planned, R4: done}
     phase: P6
     metrics: [TPOT, energy per token]
     terms: [tpot, roofline]

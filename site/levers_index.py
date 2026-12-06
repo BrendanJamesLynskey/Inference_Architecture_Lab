@@ -105,7 +105,7 @@ def figure(items):
 
 def card(slug, name, v, sp, key, what, sim, gpu, eng):
     r = rows_of(sp) if slug not in editorial.LEVER_H2 else {}
-    simline = {"robust": "Pays; holds when inputs move.", "not robust": "The gain does not hold in every cell.", "open": "Not simulated yet."}[v]
+    simline = {"robust": "Pays; holds when inputs move.", "not robust": "The gain does not hold in every cell.", "open": "Not screened."}[v]
     if slug in editorial.LEVER_H2:
         text, simline = sp["finds"][0][0], ""
     else:
@@ -164,10 +164,10 @@ def build(doc):
     if not differs:
         raise SystemExit("levers_index.py: no lever with a GPU sign that differs; reword the second finding")
     answer = (f"{acts['The model call']} levers act on the model call, {acts['The tool wait']} on the tool wait and {acts['The whole system']} are studies of the whole system. {n['robust']} pay in simulation and the gain holds when inputs move "
-              f"({' and '.join(n_.lower() for n_ in names('robust'))}); {n['not robust']} change size or sign with an input; {n['open']} are not yet in the simulation study.")
+              f"({' and '.join(n_.lower() for n_ in names('robust'))}); {n['not robust']} change size or sign with an input; {n['open']} were not screened in the simulation study.")
     finds = [(f"Pays and holds in simulation: {' and '.join(n_.lower() for n_ in names('robust'))}.", f"{n['robust']} of {cnt}", ("R4",)),
              (f"The gain does not hold in every cell for {n['not robust']} levers; for {' and '.join(differs)} a GPU run differs in sign from the prediction.", f"{n['not robust']} of {cnt}", ("R4", "R1")),
-             (f"{n['open']} levers are not yet in the simulation study; each has a GPU run or a test-engine result instead, or neither.", f"{n['open']} of {cnt}", ("judg",))]
+             (f"{n['open']} levers were not screened in the simulation study (two are simulated on other pages); each has a GPU run or a test-engine result instead, or neither.", f"{n['open']} of {cnt}", ("judg",))]
     return hero + detail, dict(q=QUESTION, a=answer, finds=finds, cards=cards_html, detail="The detail: every lever with its evidence rung by rung")
 
 

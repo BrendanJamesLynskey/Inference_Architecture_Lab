@@ -315,6 +315,8 @@ def _sign_cell(r):
 
 def _reading_cell(r):
     t = READING_TEXT[r["reading"]]
+    if r["rerun_pending"] and r["config"] == "spec_ngram":   # INV-22b (three repeats) and INV-22c (natural-stop repeat) have run since the first run
+        return escape(t + "; repeated in INV-22b and INV-22c with the same sign: the saving comes from the 1B model repeating itself on synthetic prompts")
     return escape(t + ("; harness artefact suspected; a repeat is pending" if r["rerun_pending"] else ""))
 
 

@@ -17,6 +17,7 @@ import os
 import re
 from html import escape
 
+import arch
 import entrant
 import flow
 import lab
@@ -327,9 +328,11 @@ def card1():
     ev = [f'INV-20 and INV-24 give the cost lead and the interactive exception; INV-25 names the first and second limit; INV-08 puts the cost of parking KV to host memory at {quote(MD25, "+3% median")}; {blob(MD24)} gives the waiting-session KV.',
           f'{wake} A 12 V buck falls 15 times slower than it rises, so tiles are ramped in turn: {FIRST}.',
           f'Published work {LIT}: InferCept chooses preserve, discard or swap per tool interception {cite("infercept")}; Continuum pins KV for a time-to-live learned from tool durations {cite("continuum")}; MORI keeps the least idle programs in HBM and offloads the rest {cite("mori")}; layer-by-layer overlapped loading from host memory cut time to first token by 87% on ShareGPT, a best case {cite("cachedattention", "pensieve")}; copy layout matters, 4 GB/s at 64 KB messages against 46 to 49 GB/s at 10 to 100 MB {cite("lmcache")}.']
+    _mn = arch.memory_numbers()
     nofix = ['Short interactive turns of a large model: there speed-first costs 0.7x at 2026 middle memory prices, 0.8x at the simulator\'s rule (proposal 2).',
              'The tail of tool latency and the person\'s think time.',
-             'Per-user speed: bandwidth binds first, so more KV capacity does not raise tokens per second for one user.']
+             'Per-user speed: bandwidth binds first, so more KV capacity does not raise tokens per second for one user.',
+             f'Beating a GPU: the cost lead above is over the speed-first design. Against the best of an H100 and a B200 the four-stack chip is cheaper at every seed in {calc(str(len(_mn["s_cheap"])), arch.M36)} of {calc(str(_mn["cells"]), arch.M36)} cells at the simulator\'s price rule and in {calc(str(len(_mn["h_cheap"])), arch.M36)} of {calc(str(_mn["cells"]), arch.M36)} at 2026 middle memory prices (<a href="/levers/memory-hierarchy">memory hierarchy</a>).']
     _l8 = [r for r in J(f"{INV}/inv27b_routing_and_power.json")["power"] if r["key"] == "lp8"][0]
     pd27 = dict(a=_l8["dI_wake_a"], mf=_l8["scen"]["A"]["envelope release 0.1 µs (peak to parked)"]["c_needed_mf"], have=_l8["c_have_mf"], us=_l8["scen"]["A"]["staged_release_us"])
     risks = [f'HBM and interposer supply are reported committed to a few large buyers, and no public statement says a small buyer is refused or served ({FIRST}, INV-27, {rq(25)}).',

@@ -519,7 +519,7 @@ def memory_table():
                      f'{sp(sr[k]["mean"], 0, M36)} ({sp(sr[k]["min"], 0, M36)} to {sp(sr[k]["max"], 0, M36)})', f'{sp(sh[k]["mean"], 0, M36)} ({sp(sh[k]["min"], 0, M36)} to {sp(sh[k]["max"], 0, M36)})',
                      f'{sr[k]["verdict"]}; {sh[k]["verdict"]}',
                      f'{x(r["sram_to_gpu"], 2, M36)} ({r["best_sram"]})', x(c8["ideal_pipeline_sram_to_best_gpu"])])
-    hdr = ["Model", "Workload", "Four-stack chip, cost per successful task", "Best of H100, B200", "Four-stack chip against it, simulator's price rule: mean of 3 seeds (range)", "Same, INV-33 2026 middle memory prices", "Sign at every seed: price rule; INV-33 prices",
+    hdr = ["Model", "Workload", "Four-stack chip, cost per successful task (seed 1)", "Best of H100, B200 (seed 1)", "Four-stack chip against it, simulator's price rule: mean of 3 seeds (range)", "Same, INV-33 2026 middle memory prices", "Sign at every seed: price rule; INV-33 prices",
            "Best SRAM placement over best GPU, price rule", "Ideal-pipeline bound (INV-08's run)"]
     return table_html(hdr, rows, "Cost per successful task, the four-stack chip against the best GPU")
 
