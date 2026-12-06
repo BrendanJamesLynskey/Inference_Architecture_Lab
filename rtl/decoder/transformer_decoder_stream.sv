@@ -118,7 +118,7 @@ module transformer_decoder_stream
   // LayerNorm 1 (pre-attention) — unchanged, uses packed ports
   layer_norm #(.VEC_LEN(D_MODEL)) u_ln1 (
     .clk(clk), .rst_n(rst_n), .start(ln1_start),
-    .x_in(token_emb), .gamma(ln1_gamma), .beta(ln1_beta),
+    .x_in(1024'(unsigned'(token_emb))), .gamma(1024'(unsigned'(ln1_gamma))), .beta(1024'(unsigned'(ln1_beta))),
     .y_out(ln1_out), .valid(ln1_valid)
   );
 
@@ -144,7 +144,7 @@ module transformer_decoder_stream
   // LayerNorm 2 (pre-FFN) — unchanged
   layer_norm #(.VEC_LEN(D_MODEL)) u_ln2 (
     .clk(clk), .rst_n(rst_n), .start(ln2_start),
-    .x_in(residual1), .gamma(ln2_gamma), .beta(ln2_beta),
+    .x_in(1024'(unsigned'(residual1))), .gamma(1024'(unsigned'(ln2_gamma))), .beta(1024'(unsigned'(ln2_beta))),
     .y_out(ln2_out), .valid(ln2_valid)
   );
 

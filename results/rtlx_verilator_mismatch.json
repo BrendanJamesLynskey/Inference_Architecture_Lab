@@ -1,0 +1,752 @@
+{
+ "before_built_long": {
+  "commands": "long (one token per position)",
+  "vflags": "-Wno-BLKLOOPINIT",
+  "runs": {
+   "built": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 4,
+     "D_FF": 256,
+     "MAX_SEQ_LEN": 128
+    },
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 21.5,
+      "tokens": 128,
+      "golden_tokens": 128,
+      "golden_mismatched_tokens": 128,
+      "golden_out_equal": "9/92"
+     },
+     "u1": {
+      "sim_s": 21.5,
+      "tokens": 128,
+      "golden_tokens": 128,
+      "golden_mismatched_tokens": 128,
+      "golden_out_equal": "3/92"
+     },
+     "u2": {
+      "sim_s": 22.2,
+      "tokens": 128,
+      "golden_tokens": 128,
+      "golden_mismatched_tokens": 128,
+      "golden_out_equal": "5/92"
+     }
+    }
+   }
+  }
+ },
+ "after_built_long": {
+  "commands": "long (one token per position)",
+  "vflags": "--unroll-count 1024 --unroll-stmts 1000000",
+  "runs": {
+   "built": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 4,
+     "D_FF": 256,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 533.2,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 35.4,
+      "tokens": 128,
+      "identical_to_iverilog": 128,
+      "tokens_iverilog": 128,
+      "out_equal_to_iverilog": 128,
+      "cycles_equal_to_iverilog": 128,
+      "golden_tokens": 128,
+      "golden_mismatched_tokens": 0,
+      "golden_out_equal": "92/92"
+     },
+     "u1": {
+      "sim_s": 35.2,
+      "tokens": 128,
+      "identical_to_iverilog": 128,
+      "tokens_iverilog": 128,
+      "out_equal_to_iverilog": 128,
+      "cycles_equal_to_iverilog": 128,
+      "golden_tokens": 128,
+      "golden_mismatched_tokens": 0,
+      "golden_out_equal": "92/92"
+     },
+     "u2": {
+      "sim_s": 35.5,
+      "tokens": 128,
+      "identical_to_iverilog": 128,
+      "tokens_iverilog": 128,
+      "out_equal_to_iverilog": 128,
+      "cycles_equal_to_iverilog": 128,
+      "golden_tokens": 128,
+      "golden_mismatched_tokens": 0,
+      "golden_out_equal": "92/92"
+     }
+    },
+    "iverilog_golden": {
+     "tokens": 128,
+     "mismatched_tokens": 0,
+     "out_equal": "92/92"
+    }
+   }
+  }
+ },
+ "configs_flags_only": {
+  "commands": "agent, 24 tokens",
+  "vflags": "--unroll-count 1024 --unroll-stmts 1000000",
+  "runs": {
+   "built": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 4,
+     "D_FF": 256,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 76.0,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 5.3,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24,
+      "golden_tokens": 24,
+      "golden_mismatched_tokens": 0,
+      "golden_out_equal": "16/16"
+     },
+     "u1": {
+      "sim_s": 5.4,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24,
+      "golden_tokens": 24,
+      "golden_mismatched_tokens": 2,
+      "golden_out_equal": "14/16"
+     },
+     "u2": {
+      "sim_s": 5.3,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24,
+      "golden_tokens": 24,
+      "golden_mismatched_tokens": 2,
+      "golden_out_equal": "14/16"
+     }
+    },
+    "iverilog_golden": {
+     "tokens": 24,
+     "mismatched_tokens": 2,
+     "out_equal": "14/16"
+    }
+   },
+   "ffn128": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 4,
+     "D_FF": 128,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 51.3,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 3.1,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 3.1,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 3.1,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   },
+   "d32_h2_ff128": {
+    "params": {
+     "D_MODEL": 32,
+     "N_HEADS": 2,
+     "D_FF": 128,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 26.3,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD",
+     "USERERROR"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 1.3,
+      "tokens": 24,
+      "identical_to_iverilog": 0,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 21,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 1.2,
+      "tokens": 24,
+      "identical_to_iverilog": 0,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 21,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 1.2,
+      "tokens": 24,
+      "identical_to_iverilog": 0,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 21,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   },
+   "d32_h4_ff128": {
+    "params": {
+     "D_MODEL": 32,
+     "N_HEADS": 4,
+     "D_FF": 128,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 26.3,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD",
+     "USERERROR"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 1.3,
+      "tokens": 24,
+      "identical_to_iverilog": 0,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 22,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 1.3,
+      "tokens": 24,
+      "identical_to_iverilog": 0,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 22,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 1.3,
+      "tokens": 24,
+      "identical_to_iverilog": 0,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 22,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   },
+   "h2": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 2,
+     "D_FF": 256,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 74.6,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 5.4,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 5.2,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 5.3,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   },
+   "h8": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 8,
+     "D_FF": 256,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 76.9,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 5.2,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 5.8,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 5.5,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   },
+   "ffn512": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 4,
+     "D_FF": 512,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 121.3,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 9.3,
+      "tokens": 24,
+      "identical_to_iverilog": 0,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 5,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 9.8,
+      "tokens": 24,
+      "identical_to_iverilog": 0,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 7,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 9.4,
+      "tokens": 24,
+      "identical_to_iverilog": 0,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 13,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   },
+   "ctx64": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 4,
+     "D_FF": 256,
+     "MAX_SEQ_LEN": 64
+    },
+    "iverilog_s": 74.5,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 5.0,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 5.0,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 5.0,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   }
+  }
+ },
+ "configs_final": {
+  "commands": "agent, 24 tokens",
+  "vflags": "--unroll-count 1024 --unroll-stmts 1000000",
+  "runs": {
+   "built": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 4,
+     "D_FF": 256,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 74.4,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 5.2,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24,
+      "golden_tokens": 24,
+      "golden_mismatched_tokens": 0,
+      "golden_out_equal": "16/16"
+     },
+     "u1": {
+      "sim_s": 5.1,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24,
+      "golden_tokens": 24,
+      "golden_mismatched_tokens": 0,
+      "golden_out_equal": "16/16"
+     },
+     "u2": {
+      "sim_s": 5.6,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24,
+      "golden_tokens": 24,
+      "golden_mismatched_tokens": 0,
+      "golden_out_equal": "16/16"
+     }
+    },
+    "iverilog_golden": {
+     "tokens": 24,
+     "mismatched_tokens": 0,
+     "out_equal": "16/16"
+    }
+   },
+   "ffn128": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 4,
+     "D_FF": 128,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 53.4,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 3.2,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 3.2,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 3.3,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   },
+   "d32_h2_ff128": {
+    "params": {
+     "D_MODEL": 32,
+     "N_HEADS": 2,
+     "D_FF": 128,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 28.5,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD",
+     "USERERROR"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 1.3,
+      "tokens": 24,
+      "identical_to_iverilog": 7,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 21,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 1.3,
+      "tokens": 24,
+      "identical_to_iverilog": 7,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 21,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 1.4,
+      "tokens": 24,
+      "identical_to_iverilog": 7,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 21,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   },
+   "d32_h4_ff128": {
+    "params": {
+     "D_MODEL": 32,
+     "N_HEADS": 4,
+     "D_FF": 128,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 28.6,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD",
+     "USERERROR"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 1.3,
+      "tokens": 24,
+      "identical_to_iverilog": 7,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 22,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 1.4,
+      "tokens": 24,
+      "identical_to_iverilog": 7,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 22,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 1.4,
+      "tokens": 24,
+      "identical_to_iverilog": 7,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 22,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   },
+   "h2": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 2,
+     "D_FF": 256,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 81.9,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 5.4,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 5.5,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 5.7,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   },
+   "h8": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 8,
+     "D_FF": 256,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 83.0,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 5.6,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 5.1,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 5.3,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   },
+   "ffn512": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 4,
+     "D_FF": 512,
+     "MAX_SEQ_LEN": 128
+    },
+    "iverilog_s": 124.0,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 9.9,
+      "tokens": 24,
+      "identical_to_iverilog": 0,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 5,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 10.1,
+      "tokens": 24,
+      "identical_to_iverilog": 0,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 7,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 9.7,
+      "tokens": 24,
+      "identical_to_iverilog": 0,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 13,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   },
+   "ctx64": {
+    "params": {
+     "D_MODEL": 64,
+     "N_HEADS": 4,
+     "D_FF": 256,
+     "MAX_SEQ_LEN": 64
+    },
+    "iverilog_s": 76.4,
+    "verilator_build_warnings": [
+     "TIMESCALEMOD"
+    ],
+    "inits": {
+     "0": {
+      "sim_s": 5.4,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u1": {
+      "sim_s": 5.2,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     },
+     "u2": {
+      "sim_s": 5.3,
+      "tokens": 24,
+      "identical_to_iverilog": 24,
+      "tokens_iverilog": 24,
+      "out_equal_to_iverilog": 24,
+      "cycles_equal_to_iverilog": 24
+     }
+    }
+   }
+  }
+ }
+}

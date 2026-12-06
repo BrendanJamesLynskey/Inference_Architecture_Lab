@@ -129,7 +129,7 @@ module token_engine
     .out_emb(core_out), .valid(core_valid));
   assign l1_out = core_out;     // valid after layer 1, held until the next token
   layer_norm #(.VEC_LEN(D)) u_lnf (
-    .clk(clk), .rst_n(rst_n), .start(lnf_start), .x_in(l1_out), .gamma(lnf_gamma), .beta(lnf_beta),
+    .clk(clk), .rst_n(rst_n), .start(lnf_start), .x_in(1024'(unsigned'(l1_out))), .gamma(1024'(unsigned'(lnf_gamma))), .beta(1024'(unsigned'(lnf_beta))),
     .y_out(lnf_out), .valid(lnf_valid));
 
   // ---------------------------------------------------------------------------------------------------------------
