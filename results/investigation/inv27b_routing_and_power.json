@@ -1107,7 +1107,7 @@
       "droop_mv_at_allowance": 57.3,
       "meets_allowance": false
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 533,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 5325,
@@ -1116,7 +1116,7 @@
       "droop_mv_at_allowance": 255.4,
       "meets_allowance": false
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 533,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 533,
@@ -1159,7 +1159,7 @@
       "droop_mv_at_allowance": 46.1,
       "meets_allowance": false
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 533,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 5325,
@@ -1168,7 +1168,7 @@
       "droop_mv_at_allowance": 54.4,
       "meets_allowance": false
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 533,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 533,
@@ -1211,7 +1211,7 @@
       "droop_mv_at_allowance": 13.3,
       "meets_allowance": true
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 533,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 5325,
@@ -1220,7 +1220,7 @@
       "droop_mv_at_allowance": 15.8,
       "meets_allowance": true
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 533,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 533,
@@ -1308,7 +1308,7 @@
       "droop_mv_at_allowance": 62.9,
       "meets_allowance": false
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 529,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 5288,
@@ -1317,7 +1317,7 @@
       "droop_mv_at_allowance": 253.9,
       "meets_allowance": false
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 529,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 529,
@@ -1360,7 +1360,7 @@
       "droop_mv_at_allowance": 15.8,
       "meets_allowance": true
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 529,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 5288,
@@ -1369,7 +1369,7 @@
       "droop_mv_at_allowance": 54.1,
       "meets_allowance": false
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 529,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 529,
@@ -1412,7 +1412,7 @@
       "droop_mv_at_allowance": 15.3,
       "meets_allowance": true
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 529,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 5288,
@@ -1421,7 +1421,7 @@
       "droop_mv_at_allowance": 15.7,
       "meets_allowance": true
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 529,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 529,
@@ -1509,7 +1509,7 @@
       "droop_mv_at_allowance": 63.5,
       "meets_allowance": false
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 524,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 5238,
@@ -1518,7 +1518,7 @@
       "droop_mv_at_allowance": 268.8,
       "meets_allowance": false
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 524,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 524,
@@ -1561,7 +1561,7 @@
       "droop_mv_at_allowance": 15.9,
       "meets_allowance": true
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 524,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 5238,
@@ -1570,7 +1570,7 @@
       "droop_mv_at_allowance": 57.1,
       "meets_allowance": false
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 524,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 524,
@@ -1613,7 +1613,7 @@
       "droop_mv_at_allowance": 15.0,
       "meets_allowance": true
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 524,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 5238,
@@ -1622,7 +1622,7 @@
       "droop_mv_at_allowance": 15.6,
       "meets_allowance": true
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 524,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 524,
@@ -1710,7 +1710,7 @@
       "droop_mv_at_allowance": 60.2,
       "meets_allowance": false
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 696,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 6962,
@@ -1719,7 +1719,7 @@
       "droop_mv_at_allowance": 268.1,
       "meets_allowance": false
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 696,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 696,
@@ -1762,7 +1762,7 @@
       "droop_mv_at_allowance": 15.1,
       "meets_allowance": true
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 696,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 6962,
@@ -1771,7 +1771,7 @@
       "droop_mv_at_allowance": 56.9,
       "meets_allowance": false
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 696,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 696,
@@ -1814,7 +1814,7 @@
       "droop_mv_at_allowance": 17.7,
       "meets_allowance": true
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 696,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 6962,
@@ -1823,7 +1823,7 @@
       "droop_mv_at_allowance": 19.9,
       "meets_allowance": false
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 696,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 696,
@@ -1911,7 +1911,7 @@
       "droop_mv_at_allowance": 57.0,
       "meets_allowance": false
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 1416,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 14162,
@@ -1920,7 +1920,7 @@
       "droop_mv_at_allowance": 265.1,
       "meets_allowance": false
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 1416,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 1416,
@@ -1963,7 +1963,7 @@
       "droop_mv_at_allowance": 14.4,
       "meets_allowance": true
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 1416,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 14162,
@@ -1972,7 +1972,7 @@
       "droop_mv_at_allowance": 56.3,
       "meets_allowance": false
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 1416,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 1416,
@@ -2015,7 +2015,7 @@
       "droop_mv_at_allowance": 30.8,
       "meets_allowance": false
      },
-     "release 0.1 \u00b5s (peak to parked)": {
+     "envelope release 0.1 \u00b5s (peak to parked)": {
       "dI_a": 1416,
       "t_ramp_us": 0.09999999999999999,
       "di_dt_a_us": 14162,
@@ -2024,7 +2024,7 @@
       "droop_mv_at_allowance": 37.9,
       "meets_allowance": false
      },
-     "release 1 \u00b5s": {
+     "envelope release 1 \u00b5s": {
       "dI_a": 1416,
       "t_ramp_us": 1.0,
       "di_dt_a_us": 1416,

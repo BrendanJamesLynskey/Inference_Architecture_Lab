@@ -258,8 +258,8 @@ def power_rows(designs, chips):
             s_up, s_dn = slews(cls, n) if cls != "C" else (v["slew"], v["slew"])
             c = {}
             for label, dI, t_r, s in (("wake 1 µs (parked to peak)", dI_wake, 1e-6, s_up), ("wake 10 µs", dI_wake, 10e-6, s_up),
-                                      ("clock enable 0.1 µs (clocked idle to peak)", dI_idle, 0.1e-6, s_up), ("release 0.1 µs (peak to parked)", dI_wake, 0.1e-6, s_dn),
-                                      ("release 1 µs", dI_wake, 1e-6, s_dn)):
+                                      ("clock enable 0.1 µs (clocked idle to peak)", dI_idle, 0.1e-6, s_up), ("envelope release 0.1 µs (peak to parked)", dI_wake, 0.1e-6, s_dn),
+                                      ("envelope release 1 µs", dI_wake, 1e-6, s_dn)):
                 q = q_deficit(dI, t_r, t_d, s)
                 c[label] = dict(dI_a=round(dI), t_ramp_us=t_r * 1e6, di_dt_a_us=round(dI / t_r / 1e6), q_mc=round(q * 1e3, 3), c_needed_mf=round(q / DYN_V * 1e3, 1),
                                 droop_mv_at_allowance=round(q / c_have * 1e3, 1), meets_allowance=bool(q <= c_have * DYN_V))
@@ -279,7 +279,7 @@ def power_rows(designs, chips):
         row["f_bulk_ceramic_mhz"] = round(1 / (2 * math.pi * math.sqrt(L_PKG * 0.1 * c_have)) / 1e6, 2)
         a = row["scen"]["A"]
         # binding item
-        if a["release 0.1 µs (peak to parked)"]["c_needed_mf"] > 10 * row["c_have_mf"]:
+        if a["envelope release 0.1 µs (peak to parked)"]["c_needed_mf"] > 10 * row["c_have_mf"]:
             bind = "release slew of the 12 V buck (staged release needed)"
         elif a["wake 1 µs (parked to peak)"]["c_needed_mf"] > row["c_have_mf"]:
             bind = "capacitance for the 1 µs wake"
@@ -381,8 +381,8 @@ def write(res):
     a("### What is the hardest power-delivery problem?\n")
     h = pk["hbm-4"]
     l8 = pk["lp8"]
-    a(f"**The release, not the wake.** A 12 V buck rises at N x (12 - 0.75) / L but falls at N x 0.75 / L, 15 times slower. For the 8-channel LPDDR5X chip ({l8['phases']} phases) the regulator rises at {l8['scen']['A']['slew_up_a_us']} A/µs and falls at {l8['scen']['A']['slew_down_a_us']} A/µs; "
-      f"an unstaged release of {l8['dI_wake_a']} A in 0.1 µs would need {l8['scen']['A']['release 0.1 µs (peak to parked)']['c_needed_mf']:,.0f} mF of decoupling for an {res['constants']['dyn_mv']:.0f} mV overshoot, against about {l8['c_have_mf']} mF that a board of this class holds (B18). "
+    a(f"**The ramp rate, not the wake.** The wake and release steps here are design-limit envelopes (the whole range from parked tiles to the limit current), the figures the regulator and its staging are sized on; they are not steps the workload makes. INV-32 gives the steps the workload makes: the largest release is the end of prefill and the largest step is the wake into prefill, both well below the envelope. A 12 V buck rises at N x (12 - 0.75) / L but falls at N x 0.75 / L, 15 times slower. For the 8-channel LPDDR5X chip ({l8['phases']} phases) the regulator rises at {l8['scen']['A']['slew_up_a_us']} A/µs and falls at {l8['scen']['A']['slew_down_a_us']} A/µs; "
+      f"an unstaged envelope release of {l8['dI_wake_a']} A in 0.1 µs would need {l8['scen']['A']['envelope release 0.1 µs (peak to parked)']['c_needed_mf']:,.0f} mF of decoupling for an {res['constants']['dyn_mv']:.0f} mV overshoot, against about {l8['c_have_mf']} mF that a board of this class holds (B18). "
       f"The wake of the same step in 1 µs needs {l8['scen']['A']['wake 1 µs (parked to peak)']['c_needed_mf']:,.0f} mF. So an unstaged all-tiles-at-once start or stop cannot be met by capacitance on a 12 V buck: the power manager must ramp the load, "
       f"and the ramp is {l8['scen']['A']['staged_wake_us']:.1f} µs for the wake and {l8['scen']['A']['staged_release_us']:.1f} µs for the release at class A (B15), {l8['scen']['B']['staged_wake_us']:.1f} and {l8['scen']['B']['staged_release_us']:.1f} µs with a trans-inductor regulator. "
       "That costs microseconds against a 30 ms token and a 2 s first token (table in the gating section). Next hardest: the core-rail copper. A lateral 12 V design needs "
@@ -446,7 +446,7 @@ def write(res):
     rows = [[r["name"], r["core_current_limit_a"] and round(r["board_limit_w"]), r["loss_w"]["12 V buck"], r["loss_w"]["48 V to 12 V to 0.75 V"], r["loss_w"]["48 V factorized"]] for r in pw]
     a(md_table(["design", "board limit W", "VRM loss W, 12 V buck (90%)", "VRM loss W, 48 V to 12 V to rail (87.3%)", "VRM loss W, 48 V factorized (93%)"], rows) + "\n")
     a("### Load steps and releases\n")
-    a(f"Step sizes: wake from a parked tile state (5% of the limit current, B14) to peak; clock enable from clocked idle to peak; release peak to parked. Each cell: the step, di/dt, the deficit charge, the capacitance needed for {c['dyn_mv']:.0f} mV, and the excursion with the design allowance of 25 µF per ampere (B18). Regulator class A (12 V buck, 150 kHz); classes B and C follow in the second table.\n")
+    a(f"Step sizes: wake from a parked tile state (5% of the limit current, B14) to peak; clock enable from clocked idle to peak; release peak to parked. The wake and release rows are design-limit envelopes, not steps the workload makes; INV-32 gives the workload's steps. Each cell: the step, di/dt, the deficit charge, the capacitance needed for {c['dyn_mv']:.0f} mV, and the excursion with the design allowance of 25 µF per ampere (B18). Regulator class A (12 V buck, 150 kHz); classes B and C follow in the second table.\n")
     rows = []
     for r in pw:
         for lab, sc in r["scen"]["A"].items():
@@ -466,7 +466,7 @@ def write(res):
         for cls in ("A", "B", "C"):
             s = r["scen"][cls]
             rows.append([r["name"], VRM[cls]["name"], s["slew_up_a_us"], s["slew_down_a_us"], s["t_d_us"], s["staged_wake_us"], s["staged_release_us"],
-                         s["release 0.1 µs (peak to parked)"]["c_needed_mf"]])
+                         s["envelope release 0.1 µs (peak to parked)"]["c_needed_mf"]])
     a(md_table(["design", "regulator", "rise A/µs", "fall A/µs", "delay µs", "staged wake µs", "staged release µs", "capacitance for an unstaged 0.1 µs release mF"], rows) + "\n")
     a("Class C is the vendor's claim (T6) with the regulating stage not modelled: its rows say what the multiplier alone allows, not a verified result. Judgement.\n")
     a("The staged times do not depend on the chip: capacitance (B18), slew and phase count all scale with the current. They depend on the capacitance per ampere and the inductance (8-channel LPDDR5X chip):\n")

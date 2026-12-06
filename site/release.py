@@ -76,7 +76,7 @@ def release_html():
     mit = R["mitigations"]
     gC, gS = mit["capacity"]["free_step_a"]["A"]["release"], mit["speed"]["free_step_a"]["A"]["release"]
     lead = ("A 12 V regulator falls far more slowly than it rises, so a large drop in load current has to be staged. The largest drop the workload makes is the end of prefill, not the wait for a tool; "
-            "it is also well below the worst case the staging was sized on.")
+            "it is also well below the design-limit envelope the staging was sized on.")
     stg = [mit[d]["staged"][f"{s} class A"] for d in ("capacity", "speed") for s in ("70b", "8b")]
     tp = [mit[d]["taper"][s] for d in ("capacity", "speed") for s in ("70b", "8b")]
     fl = [mit[d]["floor"][s] for d in ("capacity", "speed") for s in ("70b", "8b")]
@@ -84,7 +84,7 @@ def release_html():
             f'{c(f"{C["pd_over_di"][0]:.1f}")} to {c(f"{C["pd_over_di"][1]:.1f}")} times the {c(f"{C["di_light_p50"][0]:,.0f}")} to {c(f"{C["di_light_p50"][1]:,.0f}")} A of the drop when the chip goes idle at a tool wait, and it happens '
             f'{c(f"{C["rate_ratio"][0]:.1f}")} to {c(f"{C["rate_ratio"][1]:,.0f}")} times as often (once per model call against once per wait that empties the chip). On the speed-first chip the step is smaller, {c(f"{S["pd_capacity_p50"][0]:,.0f}")} to {c(f"{S["pd_capacity_p50"][1]:,.0f}")} A, '
             f'because its static power is so large that decode draws what an idle chip draws. A 12 V regulator takes {c(f"{gC:,.0f}")} A of release unstaged on the capacity-first chip, so the end of prefill needs staging and the tool wait does not.</p>'
-            f'<p><b>No, against the figure the staging was sized on.</b> INV-27b\'s release of {c(f"{C["envelope_a"]:,.0f}")} A is the whole range from parked tiles to 1.3 times the limit current. The simulated end of prefill is {c(f"{C["pd_share_of_envelope"][0] * 100:.0f}%")} of it on the capacity-first chip '
+            f'<p><b>No, against the figure the staging was sized on.</b> INV-27b\'s envelope of {c(f"{C["envelope_a"]:,.0f}")} A is the whole range from parked tiles to 1.3 times the limit current, a design limit and not a step the workload makes. The simulated end of prefill is {c(f"{C["pd_share_of_envelope"][0] * 100:.0f}%")} of it on the capacity-first chip '
             f'and {c(f"{S["pd_share_of_envelope"][0] * 100:.0f}%")} to {c(f"{S["pd_share_of_envelope"][1] * 100:.0f}%")} on the speed-first chip, in all {c(str(R["headline"]["cells"]))} cells, because the simulator\'s compute runs at 55% of peak. '
             f'The largest single step is the wake into prefill after a wait, {c(f"{C["wake_light_p50"][0]:,.0f}")} to {c(f"{C["wake_light_p50"][1]:,.0f}")} A.</p>'
             f'<p><b>What it costs to stage.</b> Ramping the arrays down over {c(f"{min(x["staged_us"] for x in stg):.1f}")} to {c(f"{max(x["staged_us"] for x in stg):.1f}")} µs costs about {c(f"{max(x["energy_mj"] for x in stg):.2f}")} mJ a release; a scheduler taper costs '

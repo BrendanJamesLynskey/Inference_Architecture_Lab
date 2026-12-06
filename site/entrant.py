@@ -37,6 +37,8 @@ J28 = f"{INV}/inv28_agentic_scenario.json"
 MD28 = f"{INV}/inv28_agentic_scenario.md"
 JT = '<span class="jt">judgement</span>'
 J26 = f"{INV}/inv26_memory_without_hbm.json"
+J35 = f"{INV}/inv35_nohbm_repriced.json"
+MD35 = f"{INV}/inv35_nohbm_repriced.md"
 PLAN26 = f"{INV}/inv26_gb10_run_plan.md"
 PRED26 = f"{INV}/inv26_gb10_prediction_2026-12-05.json"
 DOC = "docs/investigation.md"
@@ -271,13 +273,13 @@ def cards():
              dec=(5, 8), mdfile=None, inv=None),
         dict(rq=19, q="Does capacity-first memory without HBM still beat a GPU?", status="met", status_t="Answered",
              exp="part", exp_t="Partly: no GPU win held, speed-first lead lost",
-             big=f"{fx(min(r_gpu8), 1, J26)} to {fx(max(r_gpu8), 1, J26)}", big_l="dearer per successful task: the best design without HBM against the best GPU at 8B; at 70B no BF16 variant meets the latency target",
+             big=f"{fx(repriced8()['g8'][0], 1, J35)} to {fx(repriced8()['g8'][1], 1, J35)}", big_l="dearer per task at 2026 and 2027 memory prices: best no-HBM design against best GPU at 8B; 70B misses the latency target in BF16",
              rung=tag("R4"),
              ans="No memory-without-HBM design beat the best GPU, and bandwidth bound every bracketed cell. A design without HBM should be an 8B-class chip or secure HBM first.",
              short=f"The expectation held against the GPU and failed against the speed-first design: the no-HBM chip loses to it on the interactive workload at both sizes. Capacity was never the limit; memory bandwidth per chip was.",
              ran=[f'INV-26: the capacity-first chip with its HBM replaced by LPDDR5X (2, 4 and 8 channels), DDR5 or a 1 GiB SRAM cache, on Llama-3-70B and 8B, the author\'s interactive and the public workloads, one seed, against the HBM chip, the speed-first design and the best GPU; {calc("848", J26)} simulator runs.',
                   quote(MD26, "At 70B no BF16 variant meets the latency target (0 of 20 cells)") + ". " + quote(MD26, "In the 30 bracketed no-HBM cells (BF16 and FP8) the doubling test names memory bandwidth in 30.")],
-             limits=["HBM access and price at small volume are a judgement, not a measurement.",
+             limits=["HBM access at small volume is a judgement, not a measurement; memory prices are INV-33's tables (cited, derived or assumed per entry).",
                      quote(MD26, "The eight-channel LPDDR5X chip is 64 x16 units (about 64 mm of die edge and 2,300 signal pins on the catalogue's figures): feasibility is not assessed.")],
              dec=(3, 4, 12), mdfile=MD26, inv="INV-26"),
         dict(rq=20, q="How much of the edge do GPUs and software close by 2028?", status="pend", status_t="Open: planned",
@@ -444,8 +446,18 @@ def questions_entry():
 # ======================================================================================================================
 SEGS = [("prefill", "prefill", "pf"), ("decode", "decode", "dec"), ("host", "host-link stall", "hrt"), ("queue", "queueing", "que"), ("tool", "tool wait", "tool")]
 WORKLOADS = [("interactive", "Author's interactive coding preset (measured trace)"), ("public", "Public trajectories preset (waits borrowed)"), ("reasoning", "Reasoning-heavy shape (assumed)")]
+SHORT_TITLE = {"interactive": "Interactive coding (measured trace)", "public": "Public trajectories (waits borrowed)", "reasoning": "Reasoning-heavy shape (assumed)"}   # chart row titles, short enough for a 375 px screen
 MODELS = {"70b": "70B", "8b": "8B", "mixtral": "Mixtral"}
 SYSTEMS = {"h100": "H100", "b200": "B200"}
+
+
+def repriced8():
+    """INV-35: the cheapest no-HBM design over the best GPU at 8B, over INV-33's 2026 and 2027 memory prices at the low, middle and high corner."""
+    S = J(J35)["summary"]
+    assert not S["no_hbm_beats_best_gpu"], "INV-35: a no-HBM design beats the best GPU at a sourced memory price; the text needs rewording"
+    g = [S["2026_8b_over_gpu"], S["2027_8b_over_gpu"]]
+    f = [S["2026_70b_fp8_over_gpu"], S["2027_70b_fp8_over_gpu"]]
+    return dict(g8=(min(a[0] for a in g), max(a[1] for a in g)), f70=(min(a[0] for a in f), max(a[1] for a in f)), cells=S["cells_with_both"], low=S["min_no_hbm_over_gpu"])
 
 
 def cell_order(c):
@@ -454,11 +466,11 @@ def cell_order(c):
 
 def budget_svg():
     cells = J(J25)["cells"]
-    Wd, Ld, Rd, bh, gap, Hd = 600, 84, 60, 16, 4, 22
+    Wd, Ld, Rd, bh, gap, Hd = 600, 104, 56, 16, 4, 22
     iw = Wd - Ld - Rd
     rows = []
     for wk, title in WORKLOADS:
-        rows.append(("h", title))
+        rows.append(("h", SHORT_TITLE[wk]))
         for c in sorted((c for c in cells if c["workload"] == wk), key=cell_order):
             rows.append(("r", c))
     Hh = sum(Hd if k == "h" else bh + gap for k, _ in rows) + 8
@@ -679,12 +691,14 @@ def nohbm_html():
     must(d["lines"]["headline"], "(0 of 20 cells)", "3.2x to 7.2x")
     must(d["lines"]["limit"], "names memory bandwidth in 30", "64 to 512 GB per chip")
     f = lambda x: fx(x, 1, J26)   # noqa: E731
+    r35 = repriced8()
+    f35 = lambda x: fx(x, 1, J35)   # noqa: E731
     sec = ('<section id="no-hbm" data-name="memory without HBM"><div class="wrap">'
            '<h2>Without HBM, no capacity-first design beat the best GPU on cost per successful task</h2>'
-           f'<p class="lead">INV-26 took the HBM out of the capacity-first chip and tried LPDDR5X, DDR5 and an SRAM cache instead. No design beat the best GPU: at 8B the best costs {f(min(gpu8))} to {f(max(gpu8))} as much per successful task, and at 70B none meets the latency target in BF16. Bandwidth per chip binds. A design without HBM should be an 8B-class chip, or secure HBM first.</p>'
+           f'<p class="lead">INV-26 took the HBM out of the capacity-first chip and tried LPDDR5X, DDR5 and an SRAM cache instead. No design beat the best GPU: at 8B the best costs {f35(r35["g8"][0])} to {f35(r35["g8"][1])} as much per successful task at 2026 and 2027 memory prices, and at 70B none meets the latency target in BF16. Bandwidth per chip binds. A design without HBM should be an 8B-class chip, or secure HBM first.</p>'
            f'{nohbm_figure()}'
-           f'<p>At 8B the best design without HBM costs {f(min(gpu8))} to {f(max(gpu8))} the best GPU and {f(min(hbm8))} to {f(max(hbm8))} the HBM chip. '
-           f'At 70B no BF16 variant meets the 30 ms per-token target ({calc("0", J26)} of {calc("20", J26)} cells); in FP8 the one that does costs {f(min(fp))} to {f(max(fp))} the best GPU. '
+           f'<p>At 8B the best design without HBM costs {f35(r35["g8"][0])} to {f35(r35["g8"][1])} the best GPU with INV-33\'s memory prices for 2026 and 2027 at the low, middle and high corner ({calc(str(r35["cells"]), J35)} cells, none below {f35(r35["low"])}); at INV-08\'s price rule it costs {f(min(gpu8))} to {f(max(gpu8))} the best GPU and {f(min(hbm8))} to {f(max(hbm8))} the HBM chip. '
+           f'At 70B no BF16 variant meets the 30 ms per-token target ({calc("0", J26)} of {calc("20", J26)} cells); in FP8 the one that does costs {f35(r35["f70"][0])} to {f35(r35["f70"][1])} the best GPU at those prices ({f(min(fp))} to {f(max(fp))} at the rule). '
            f'The doubling test names memory bandwidth in {calc("30", J26)} of {calc("30", J26)} bracketed cells; KV capacity does not limit a chip without HBM, which holds {calc("64", J26)} to {calc("512", J26)} GB.</p>'
            f'{nohbm_limits_drawer()}</div></section>')
     return sec + gb10_html()

@@ -402,13 +402,38 @@ def _inv33():
                f"HBM is sold out for 2027 at all three makers, so a first chip should not plan on an HBM allocation in 2027; LPDDR5X has no end date of its own in any source found.")
     K["r4"] = (" " + base + f"LPDDR5X is about ${P['lpddr5x']['2026']['values'][1]:.0f} a GB in late 2026 (${P['lpddr5x']['2026']['values'][0]:.0f} to ${P['lpddr5x']['2026']['values'][2]:.0f}); "
                f"a pool of it for parked KV costs more than twice what was assumed, and its 2027 middle case is ${P['lpddr5x']['2027']['values'][1]:.0f} a GB.")
-    K["r12"] = (" " + base + f"the die-cost model with memory prices for 2026 to 2028 keeps RQ-21: the node moves the cost per task by at most {max(h['node_max'] for h in H.values()):.2f}x while the memory choice moves it "
-                f"{min(h['memory_distance_min'] for h in H.values()):.1f}x to {max(h['memory_distance_max'] for h in H.values()):.0f}x over the price range, so the cost case turns on the memory price paths; "
-                "a 256 GB LPDDR5X chip's memory costs more than a four-stack chip's HBM in the middle case.")
+    mt = {(r["year"], r["corner"], r["design"]): r["memory_usd"] for r in o["die_cost"]["memory_terms"]}
+    Y = o["die_cost"]["years"]
+    mid = {y: Y[y]["anchor_fixed"]["memory_choice_same_corner"]["hbm_middle_lpddr_middle"] for y in ("2026", "2027")}
+    K["r12"] = (" " + base + f"memory price ranges decide the cost case. In 2026 the memory of a 256 GB LPDDR5X chip costs ${mt[(2026, 'low', 'lp8')]:,.0f} to ${mt[(2026, 'high', 'lp8')]:,.0f} and a four-stack chip's ${mt[(2026, 'low', 'hbm-4')]:,.0f} to ${mt[(2026, 'high', 'hbm-4')]:,.0f}, "
+                f"so at middle prices the LPDDR5X chip costs {mid['2026']:.1f}x ({mid['2027']:.1f}x in 2027) the four-stack chip per task, and {min(h['memory_distance_min'] for h in H.values()):.1f}x to {max(h['memory_distance_max'] for h in H.values()):.0f}x over all price pairs 2026 to 2028. "
+                f"The node moves it by at most {max(h['node_max'] for h in H.values()):.2f}x (RQ-21 holds).")
     return K
 
 
 K33 = _inv33()
+
+
+def _inv35():
+    """Figures of INV-35 (INV-26's no-HBM comparison repriced with INV-33's memory tables) for rows 3 and 12, read from `inv35_nohbm_repriced.json`. Empty when the file is not there."""
+    path = os.path.join(ROOT, "results", "investigation", "inv35_nohbm_repriced.json")
+    if not os.path.exists(path):
+        return {}
+    S = json.load(open(path))["summary"]
+    ra = lambda a: f"{a[0]:.1f}x to {a[1]:.1f}x"                                                    # noqa: E731
+    g8 = [min(S["2026_8b_over_gpu"][0], S["2027_8b_over_gpu"][0]), max(S["2026_8b_over_gpu"][1], S["2027_8b_over_gpu"][1])]
+    h8 = [min(S["2026_8b_over_hbm"][0], S["2027_8b_over_hbm"][0]), max(S["2026_8b_over_hbm"][1], S["2027_8b_over_hbm"][1])]
+    f7 = [min(S["2026_70b_fp8_over_gpu"][0], S["2027_70b_fp8_over_gpu"][0]), max(S["2026_70b_fp8_over_gpu"][1], S["2027_70b_fp8_over_gpu"][1])]
+    base = "INV-35 (R4, INV-26's simulated capacities priced with INV-33's 2026 and 2027 memory tables at the low, middle and high corner; no new simulator runs): "
+    K = {}
+    K["r3"] = (" " + base + f"at 8B the best no-HBM chip costs {ra(h8)} the four-stack chip and {ra(g8)} the best GPU; at 70B in FP8, {ra(f7)} the best GPU. "
+               f"No no-HBM design beats the best GPU at any price in the tables ({S['cells_with_both']} cells; lowest ratio {S['min_no_hbm_over_gpu']:.1f}x).")
+    K["r12"] = (" " + base + f"with sourced memory prices the case for a chip without HBM is weaker than at INV-08's price rule: the cheapest no-HBM design stays {S['min_no_hbm_over_gpu']:.1f}x or more above the best GPU, and the four-stack chip stays cheaper "
+                f"{'in every cell' if S['memory_choice_holds'] else 'in most cells'}.")
+    return K
+
+
+K35 = _inv35()
 
 
 def _inv26():
@@ -428,11 +453,11 @@ def _inv26():
     bwn = len([r for r in bw if r["binding"].get("named") == "memory bandwidth"])
     base = "INV-26 (R4, 70B and 8B, two workloads, one seed): "
     K = {}
-    K["r3"] = (" " + base + f"weights in LPDDR5X or DDR5 instead of HBM do not pay. At 8B the best no-HBM chip costs {rg([c['no_hbm_over_hbm'] for c in c8])} the four-stack chip and {rg([c['no_hbm_over_gpu'] for c in c8])} the best GPU. "
-               f"At 70B no BF16 design meets the 30 ms target; in FP8 only eight 8-channel LPDDR5X chips per instance do, at {rg([f['no_hbm_over_gpu'] for f in f8])} the best GPU.")
+    K["r3"] = (" " + base + f"weights in LPDDR5X or DDR5 instead of HBM do not pay. At INV-08's price rule, at 8B the best no-HBM chip costs {rg([c['no_hbm_over_hbm'] for c in c8])} the four-stack chip and {rg([c['no_hbm_over_gpu'] for c in c8])} the best GPU. "
+               f"At 70B no BF16 design meets the 30 ms target; in FP8 only eight 8-channel LPDDR5X chips per instance do, at {rg([f['no_hbm_over_gpu'] for f in f8])} the best GPU at that rule.")
     K["r4"] = (" " + base + f"KV capacity does not limit a chip without HBM (64 to 512 GB per chip beside the weights); doubling memory bandwidth is the doubling that regains the latency target in {bwn} of {len(bw)} bracketed cells.")
     K["r12"] = (" " + base + f"without HBM the build case fails: no cell beats the best GPU, and the design loses to the speed-first design on the interactive workload at both sizes. "
-                f"What this implies for a design without HBM: not an interactive 70B-class chip on LPDDR5X or DDR5; an 8B-class chip, at {rg([c['no_hbm_over_gpu'] for c in c8])} the best GPU, or secure HBM first.")
+                f"What this implies for a design without HBM: not an interactive 70B-class chip on LPDDR5X or DDR5; an 8B-class chip, at {rg([c['no_hbm_over_gpu'] for c in c8])} the best GPU at INV-08's price rule, or secure HBM first.")
     return K
 
 
@@ -508,7 +533,7 @@ def _inv27b():
     K = {}
     K["r3"] = (" " + base + f"routing does not cap the package counts outside a CEM card: 16 LPDDR5X packages need {lp16['escape']['3/3']['memory_layers']} memory layers, "
                f"a board of {lat['total']} layers and {lat['thickness_mm']} mm with 12 V delivery or {vert['total']} layers and {vert['thickness_mm']} mm with vertical 48 V.")
-    K["r6"] = (" " + base + f"waking all tiles from a parked state is a {g['dI_a']} A step on the 8-channel chip. A 12 V regulator falls 15 times slower than it rises, "
+    K["r6"] = (" " + base + f"waking all tiles from a parked state is a {g['dI_a']} A design-limit envelope step on the 8-channel chip (INV-32 gives the steps the workload makes). A 12 V regulator falls 15 times slower than it rises, "
                f"so wake and release must be staged: {g['staged_wake_us']:.0f} µs and {g['staged_release_us']:.0f} µs, {g['cost_pct_of_token']}% of a 30 ms token.")
     return K
 
@@ -596,7 +621,7 @@ ROWS = [
                         "The generic chip's lead rests on an assumed price rule and reverses when DRAM cost doubles. "
                         "INV-13 (R4) repeats the screen on a third workload, the public-trace preset: the four-stack chip is cheapest in all three models (8B $0.0047 against $0.0081 for B200, 70B $0.0317 against $0.0405), the best SRAM placement costs 1.1 to 37 times the best GPU, and the lead reverses at DRAM cost x2 as before; "
                         "on the measured workload the 8B winner is B200, so the 8B answer depends on the workload while 70B and Mixtral do not."
-                        + " " + K["r3"] + K24.get("r3", "") + K26.get("r3", "") + K26B.get("r3", "") + K27.get("r3", "") + K27B.get("r3", "") + K33.get("r3", ""),
+                        + " " + K["r3"] + K24.get("r3", "") + K26.get("r3", "") + K26B.get("r3", "") + K27.get("r3", "") + K27B.get("r3", "") + K33.get("r3", "") + K35.get("r3", ""),
          sources=["results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27b_routing_and_power.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md", "results/investigation/inv10_pipeline_overlap.json",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv16_model_churn.md"],
          confidence="assumed", next_step="Measure a pipelined multi-chip system, or saturation runs with many more sessions, to settle whether the pipeline bubbles can be filled; replace the price rule with quotes; run FP8 weights (not run here).",
@@ -698,7 +723,7 @@ ROWS = [
          current_answer="As modelled, a four-HBM3e-stack chip with a 350 mm2 logic allowance is 19% to 36% cheaper per successful task than the best of H100 and B200 in 5 of 6 cells and 63% dearer in the sixth (8B, 65,000-token trace); no SRAM-based placement beats the GPUs as simulated, and INV-10's pipeline-overlap model did not change that (the best SRAM placement per cell is still 3.7 to 31 times the best GPU; R4; only under an assumed bubble-filling upper estimate does SRAM plus attached HBM undercut the GPUs in two long-context cells, and the four-stack chip still wins at M = pp). "
                         "The margin is smaller than the assumptions' range: with DRAM cost x2 the chip is 9% to 39% dearer, priced as an H100 it wins 11% for 8B and loses 6% and 13% for 70B and Mixtral, and with the logic allowance doubled its lead falls to 2% to 8% for 70B and Mixtral. Not a basis for a build decision. R4, INV-08. "
                         + K["r12a"]
-                        + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", "") + K28.get("r12", "") + K29.get("r12", "") + K33.get("r12", ""),
+                        + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", "") + K28.get("r12", "") + K29.get("r12", "") + K33.get("r12", "") + K35.get("r12", ""),
          sources=["results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv17_value_of_latency.md", "results/investigation/inv20_crossover_map.md",
                   "results/investigation/inv28_agentic_scenario.md", "results/investigation/inv29_die_cost.md"],

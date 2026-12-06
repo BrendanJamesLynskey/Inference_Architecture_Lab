@@ -656,6 +656,11 @@ def write(R):
     a("- First-order: steps are flat blocks, the regulators and decoupling are INV-27b's first-order deficit model; no circuit or die-level simulation was run; nothing was measured on a board.")
     a("- The simulator's step power is an average over a step including its 0.5 ms overhead; within-step current structure (the layer-rate alternation of INV-27b B20, kernel launches) is not in it.")
     a("- One seed per cell; one instance of each run is logged. The memory rails (HBM and LPDDR supplies) see their own releases; they are not modelled.")
+    a("- Speed-first pulses per chip are not modelled: the pipelined instance is one step-averaged block (C3). Per-chip pulses at the stage rate would add two things. "
+      f"Frequency: a chip is busy for about the per-token time over the stage count, 30 ms / 40 stages = 0.75 ms at 70B, a pulse rate near {1 / 0.75e-3 / 1e3:.1f} kHz, "
+      f"{math.log10(0.7e6 / (1 / 0.75e-3)):.1f} decades under the 0.7 to 1.1 MHz anti-resonance and {math.log10(150e3 / (1 / 0.75e-3)):.1f} decades under the class A crossover, so the regulator would follow each pulse as a load step rather than see a resonant excitation. "
+      "Amplitude: a chip's pulse is its busy-chip current, the averaged figure divided by its busy fraction (the busiest stage is 34% to 38% busy at 70B, INV-18), which is 2.6 to 2.9 times the averaged figure; the mitigation tables already use the busy-chip value (conservative side). "
+      "A per-chip model needs the simulator's per-stage busy intervals, which the step log does not record; that is not run here.")
     a("- Compute at the simulator's 55% of peak: a design that sustains more in prefill has a larger step (utilisation 1.0 is in the sensitivity).")
     open(OUT_MD, "w").write("\n".join(L) + "\n")
 

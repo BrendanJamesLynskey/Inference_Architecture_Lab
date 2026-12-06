@@ -326,9 +326,11 @@ def card1():
     nofix = ['Short interactive turns of a large model: there speed-first costs 0.8x (proposal 2).',
              'The tail of tool latency and the person\'s think time.',
              'Per-user speed: bandwidth binds first, so more KV capacity does not raise tokens per second for one user.']
+    _l8 = [r for r in J(f"{INV}/inv27b_routing_and_power.json")["power"] if r["key"] == "lp8"][0]
+    pd27 = dict(a=_l8["dI_wake_a"], mf=_l8["scen"]["A"]["envelope release 0.1 µs (peak to parked)"]["c_needed_mf"], have=_l8["c_have_mf"], us=_l8["scen"]["A"]["staged_release_us"])
     risks = [f'HBM and interposer supply are reported committed to a few large buyers, and no public statement says a small buyer is refused or served ({FIRST}, INV-27, {rq(25)}).',
              f'Heat: the four-stack chip reaches 137 W/cm2 at its 481 W limit on 350 mm2, above the 50 to 90 W/cm2 of shipped accelerators, so a cold plate, or a vapour chamber if the limit is not held ({FIRST}, {rq(24)}).',
-             f'Power delivery: an unstaged release of 524 A needs 199 mF of decoupling against about 10.5 mF on the board; staged release takes 11.6 µs at class A ({FIRST}).',
+             f'Power delivery: an unstaged release at the design-limit envelope of {pd27["a"]} A needs {pd27["mf"]:,.0f} mF of decoupling against about {pd27["have"]} mF on the board; a staged release takes {pd27["us"]} µs at class A ({FIRST}; INV-32 gives the steps the workload makes).',
              'No independent study compares keep, park and recompute on identical hardware, so the policy is the lab\'s to prove.']
     nxt = ['Next: simulate a keep, park or drop policy with a measured copy rate and layout, against INV-20\'s design (R4).',
            f'Measure a layer-ordered, overlapped copy of parked KV on a GPU host, for the resume time it gives ({R1G}, not yet run).']
