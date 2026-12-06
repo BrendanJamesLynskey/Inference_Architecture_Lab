@@ -456,7 +456,7 @@ panels:
       verdict: adds
       flags: [vendor, abstract]
       says: "NVIDIA's GB300 NVL72 power shelves hold 65 joules per GPU of storage and cut peak grid demand by up to 30% on a Megatron LLM training run (vendor-reported); a power cap and a burner mode shape the ramps. EasyRider describes a 10 kW, 400 V DC rack-scale storage prototype for swings 'from peak to idle within milliseconds' in training."
-      lab: "Holding the aligned 70B rack to a 10 s low-pass takes 1527 J a chip in the lab's model, about 23 times 65 J: the vendor figure is for training and for a smaller smoothing time."
+      lab: "Holding the aligned 70B rack to a 10 s low-pass takes 1527 J a chip in the lab's model, 23.5 times 65 J: the vendor figure is for training and for a smaller smoothing time."
     - refs: [voltreg, llmtrans]
       verdict: agrees
       flags: [single]
