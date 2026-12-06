@@ -332,10 +332,10 @@ panels:
       says: "Host CPU starvation inflates time to first token 1.47x to 7.11x in multi-GPU serving."
       lab: "The scheduling result (at most 2.2% of device time) does not include it."
     - refs: [copilot, tracelab, agentsysbench, agentperfbench]
-      verdict: gap
+      verdict: agrees
       flags: []
       says: "Published per-step prefixes are 61K to 126K tokens, AgentSysBench reports up to 11 GB of KV for one Claude Code session on a large model, and AgentPerfBench measures 17.7 GB for one 128K-token sequence on an 8B model."
-      lab: "INV-24's 16 to 69 GB of KV held by waiting sessions per 100 in flight is about 0.7 GB a session at the top: the average parked context or the KV bytes per token may be understated. If so, the case for capacity first is stronger than INV-24 shows. Not yet checked."
+      lab: "In INV-24 a waiting session holds 9.4 to 11.4 GB of KV (70B, FP8 KV, over each session's whole life), in line with the published 11 GB for one session; per 100 sessions in flight that is 234 to 417 GB."
   # ------------------------------------------------------------------------------------------------------- /pitfalls
   pitfalls:
     - refs: [hp]
