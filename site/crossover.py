@@ -291,7 +291,7 @@ def head_html(i, extra="", pre=""):
 
 def key_text():
     d, s = headline_facts()
-    h = {"cost": head_html(0, pre="At the simulator's price rule, on the map of workloads (INV-20), "), "repriced": repriced.finding_html(), "exc": '<a id="exception"></a>' + entrant.exception_html(), "cross": head_html(1), "value": head_html(2)}
+    h = {"cost": head_html(0, pre="At the simulator's price rule, on the map of workloads (INV-20), "), "repriced": repriced.finding_html(), "exc": '<a id="exception"></a>' + entrant.exception_html(), "cross": head_html(1, pre="At the simulator's price rule, "), "value": head_html(2)}
     cm = cell_map("70b")
     h["lat"] = (f'<div class="finding"><h3>The speed-first design finishes a task sooner everywhere, by {pct(1 - s["latency_ratio_max"])} to {pct(1 - s["latency_ratio_min"])}, and the lead shrinks as tool time takes over.</h3>'
                 f'<p>At light load the speed-first design gives {n(cm[(0.0, 0.5)]["tok_s_user_speed"])} tokens per second per user against {n(cm[(0.0, 0.5)]["tok_s_user_capacity"])}. On the coding shape at a 2% tool share that makes a task {pct(1 - cm[(0.0, 0.02)]["latency_ratio"])} shorter; at a 90% tool share only {pct(1 - cm[(0.0, 0.9)]["latency_ratio"])}, because the tool wait is the same on both. '
