@@ -422,4 +422,4 @@ families:
     name: Speed-first or capacity-first
     short: Where a speed-first SRAM design beats a capacity-first HBM design on cost and on latency per task, as the agent's output-to-input ratio and tool share change, from a system simulation with a measured capacity
     decisions: [1, 3, 4, 12]
-    source: results/investigation/inv20_corrected_crossover.md
+    source: results/investigation/inv20_crossover_map.md

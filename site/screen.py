@@ -157,7 +157,7 @@ def method_text():
     return (f'Disaggregated_Inference_Sim at commit <code>{m["simulator_commit"]}</code>, sweep of 4 December 2026: {m["jobs"]:,} simulated runs, nothing measured on hardware. '
             f'Twelve cells: Llama-3-8B and Llama-3-70B on an H100, a B200 and the illustrative SRAM chip design (simulated, not a product), each under the assumed agent trace (<code>agent</code>, INV-01) and the measured one '
             f'(<code>agent-measured</code>, INV-03). Two instances at {m["reference_rate_sessions_per_s"]} sessions per second, seed {m["seed"]}. A gain is the change from the baseline of the same scenario '
-            f'(paged KV, KV freed at every tool wait, no cache), positive better, shown as the median [lowest, highest] over the twelve cells. <b>Robust</b> means better by more than 0.5% in every cell and in every '
+            f'(paged KV, KV freed at every tool wait, no cache), positive better, shown as the geometric mean [lowest, highest] over the twelve cells. <b>Robust</b> means better by more than 0.5% in every cell and in every '
             f'one-at-a-time move of an uncertain input. A screen, not a full factorial: two inputs moved together are not measured. Source: {src}.')
 
 
@@ -640,7 +640,7 @@ def lever_screen(slug):
         out.append(drawer_("This lever in the INV-06 screen: energy, latency, cost, robustness, where it is verified", "".join(h)))
         mg = [m for c in codes for m in _marginals(c)]
         if mg:
-            h = ['<p><b>What it adds once other levers are in place</b> (median [lowest, highest] over the twelve cells):</p>'
+            h = ['<p><b>What it adds once other levers are in place</b> (geometric mean [lowest, highest] over the twelve cells):</p>'
                  '<div class="tw" tabindex="0" role="region" aria-label="Marginal value, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Lever added</th><th scope="col">To a stack of</th><th scope="col">Energy per task</th>'
                  '<th scope="col">Task latency (median)</th><th scope="col">Cost per successful task</th></tr></thead><tbody>']
             for lever, to, lat, en, cost in mg:
@@ -678,7 +678,7 @@ def evidence_rows(slug):
             continue
         rank, lever, lat, en, cost, rob, dep, lim, rung = r
         extra = "; the saving is an assumption with no source (50% of static power, 25% to 75% tried)" if c == "idle-gate" else ""
-        out.append((f'{escape(stack_name(c))}: energy per task {escape(minus(en))}, task latency {escape(minus(lat))}, cost per successful task {escape(minus(cost))}, against the bare baseline (median [lowest, highest] over twelve cells)',
+        out.append((f'{escape(stack_name(c))}: energy per task {escape(minus(en))}, task latency {escape(minus(lat))}, cost per successful task {escape(minus(cost))}, against the bare baseline (geometric mean [lowest, highest] over twelve cells)',
                     "INV-06 screen: " + method_text().split(" Source:")[0],
                     f'{robust_cell(rob)}; most sensitive to {escape(lim)}{extra}', f'<a href="{blob_url(SCREEN_MD)}">source</a>'))
     return out
@@ -693,7 +693,7 @@ def hw_cells():
     byc = {r[0].strip("`"): r for r in _tbl("Energy-per-task gain by system")[1]}
     m = minus
     pf = meta()
-    idle = (f'Energy per task {m(s["idle-gate"][3])} over the twelve cells (median [lowest, highest]); by system {m(byc["idle-gate"][1])} on the H100, {m(byc["idle-gate"][2])} on the B200 and '
+    idle = (f'Energy per task {m(s["idle-gate"][3])} over the twelve cells (geometric mean [lowest, highest]); by system {m(byc["idle-gate"][1])} on the H100, {m(byc["idle-gate"][2])} on the B200 and '
             f'{m(byc["idle-gate"][3])} on the illustrative SRAM chip, growing with the tool-wait fraction. Never worse than the baseline. '
             f'<b>The saving it rests on, 50% of static power while idle (25% to 75% tried), is an assumption with no source.</b>')
     park = (f'Against the bare baseline: adaptive policy {m(s["adaptive"][3])} energy per task, swap {m(s["swap"][3])}, keep {m(s["keep"][3])}. Once a prefix cache exists, the adaptive policy adds {m(mg[("adaptive", "prefix")][3])} '
@@ -714,4 +714,4 @@ def home_parts():
             "predwhendate": PRED_WHEN,
             "gputable": gpu_table(), "gpumethod": gpu_method_html(), "gpuassume": gpu_assumptions_html(),
             "gpuvslead": gpu_vs_lead(), "gpuvsngram": ngram_lead(), "gpuvstable": gpu_vs_table(), "gpuvsread": gpu_vs_read(), "gpuvsmethod": gpu_vs_method_html(), "gpuvsidle": gpu_vs_idle_html(), "gpuvscaveats": gpu_vs_caveats_html(),
-            "screenmethodshort": f'INV-06, {lab.mtag("R4")} median [lowest, highest] over twelve cells, simulator commit <code>{m["simulator_commit"]}</code>, sweep of 4 December 2026. Source: {src}.', **hw_cells()}
+            "screenmethodshort": f'INV-06, {lab.mtag("R4")} geometric mean [lowest, highest] over twelve cells, simulator commit <code>{m["simulator_commit"]}</code>, sweep of 4 December 2026. Source: {src}.', **hw_cells()}

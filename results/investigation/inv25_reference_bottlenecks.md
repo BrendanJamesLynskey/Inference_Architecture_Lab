@@ -101,24 +101,24 @@ Not simulated. INV-03 (trace statistics of one author's sessions): the median ga
 
 Two readings, kept apart. (a) Measured (R4): at the first burst that misses the target, one resource of the device is doubled in a re-run (HBM capacity, HBM bandwidth or compute); the doubling that brings the 90% target back names the limit. (b) Derived: utilisation-law ceilings at the capacity run (the burst saturates the device, busy time is 100% at capacity, so the device-time ceiling is the capacity itself and the KV ceiling is the pool at 90%).
 
-| model | workload | system | meets at (sessions, 2 instances) | misses at | calls meeting target at the miss | with HBM capacity x2 | with HBM bandwidth x2 | with compute x2 | binding limit (measured) | derived: tightest and next (sessions per node) |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Llama-3-70B | interactive (author, measured) | B200 | 35 | 37 | 87.5% | 88.0% | 94.1% | 97.7% | compute (also HBM bandwidth) | KV capacity 61, next compute 67 |
-| Llama-3-70B | interactive (author, measured) | H100 | 13 | 15 | 85.0% | 92.1% | 95.6% | 94.3% | HBM bandwidth (also KV capacity, compute) | HBM bandwidth 13, next KV capacity 17 |
-| Llama-3-70B | public trajectories | B200 | 130 | 140 | 86.6% | 98.3% | 99.3% | 98.6% | HBM bandwidth (also KV capacity, compute) | KV capacity 212, next HBM bandwidth 233 |
-| Llama-3-70B | public trajectories | H100 | 95 | 100 | 89.3% | 86.0% | 99.3% | 95.0% | HBM bandwidth (also compute) | KV capacity 78, next HBM bandwidth 86 |
-| Llama-3-70B | reasoning-heavy shape | B200 | 440 | 480 | 86.5% | 86.8% | 91.9% | 86.5% | HBM bandwidth | KV capacity 735, next HBM bandwidth 816 |
-| Llama-3-70B | reasoning-heavy shape | H100 | 260 | 280 | 78.3% | 78.2% | 100.0% | 86.9% | HBM bandwidth | KV capacity 218, next HBM bandwidth 242 |
-| Llama-3-8B | interactive (author, measured) | B200 | 85 | 90 | 85.8% | 85.8% | 99.1% | 94.3% | HBM bandwidth (also compute) | KV capacity 291, next HBM bandwidth 320 |
-| Llama-3-8B | interactive (author, measured) | H100 | 22 | 25 | 90.0% | 96.9% | 98.6% | 98.6% | HBM bandwidth (also KV capacity, compute) | KV capacity 79, next HBM bandwidth 86 |
-| Llama-3-8B | public trajectories | B200 | 440 | 480 | 82.1% | 99.9% | 99.7% | 89.6% | KV capacity (also HBM bandwidth) | KV capacity 1,400, next HBM bandwidth 1,540 |
-| Llama-3-8B | public trajectories | H100 | 180 | 190 | 86.7% | 90.1% | 99.8% | 94.4% | HBM bandwidth (also KV capacity, compute) | KV capacity 581, next HBM bandwidth 639 |
-| Llama-3-8B | reasoning-heavy shape | B200 | 600 | 640 | 89.2% | 89.2% | 98.6% | 88.2% | HBM bandwidth | KV capacity 1,902, next HBM bandwidth 2,113 |
-| Llama-3-8B | reasoning-heavy shape | H100 | 300 | 320 | 88.3% | 100.0% | 92.4% | 90.1% | KV capacity (also HBM bandwidth, compute) | KV capacity 986, next HBM bandwidth 1,096 |
-| Mixtral-8x7B | interactive (author, measured) | B200 | 40 | 42 | n/a | n/a | n/a | n/a | n/a | KV capacity 137, next HBM bandwidth 151 |
-| Mixtral-8x7B | interactive (author, measured) | H100 | 25 | 27 | n/a | n/a | n/a | n/a | n/a | KV capacity 43, next HBM bandwidth 47 |
-| Mixtral-8x7B | public trajectories | B200 | 190 | 200 | n/a | n/a | n/a | n/a | n/a | KV capacity 623, next HBM bandwidth 685 |
-| Mixtral-8x7B | public trajectories | H100 | 150 | 160 | n/a | n/a | n/a | n/a | n/a | KV capacity 247, next HBM bandwidth 271 |
+| model | workload | system | meets at (sessions, 2 instances) | misses at | calls meeting target at the miss | with HBM capacity x2 | with HBM bandwidth x2 | with compute x2 | binding limit (measured) | prefix-cache hit rate (token share of prompts, capacity run) | derived: tightest and next (sessions per node) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Llama-3-70B | interactive (author, measured) | B200 | 35 | 37 | 87.5% | 88.0% | 94.1% | 97.7% | compute (also HBM bandwidth) | 94.3% | KV capacity 61, next compute 67 |
+| Llama-3-70B | interactive (author, measured) | H100 | 13 | 15 | 85.0% | 92.1% | 95.6% | 94.3% | HBM bandwidth (also KV capacity, compute) | 94.2% | HBM bandwidth 13, next KV capacity 17 |
+| Llama-3-70B | public trajectories | B200 | 130 | 140 | 86.6% | 98.3% | 99.3% | 98.6% | HBM bandwidth (also KV capacity, compute) | 97.4% | KV capacity 212, next HBM bandwidth 233 |
+| Llama-3-70B | public trajectories | H100 | 95 | 100 | 89.3% | 86.0% | 99.3% | 95.0% | HBM bandwidth (also compute) | 97.4% | KV capacity 78, next HBM bandwidth 86 |
+| Llama-3-70B | reasoning-heavy shape | B200 | 440 | 480 | 86.5% | 86.8% | 91.9% | 86.5% | HBM bandwidth | 98.0% | KV capacity 735, next HBM bandwidth 816 |
+| Llama-3-70B | reasoning-heavy shape | H100 | 260 | 280 | 78.3% | 78.2% | 100.0% | 86.9% | HBM bandwidth | 98.0% | KV capacity 218, next HBM bandwidth 242 |
+| Llama-3-8B | interactive (author, measured) | B200 | 85 | 90 | 85.8% | 85.8% | 99.1% | 94.3% | HBM bandwidth (also compute) | 94.3% | KV capacity 291, next HBM bandwidth 320 |
+| Llama-3-8B | interactive (author, measured) | H100 | 22 | 25 | 90.0% | 96.9% | 98.6% | 98.6% | HBM bandwidth (also KV capacity, compute) | 94.3% | KV capacity 79, next HBM bandwidth 86 |
+| Llama-3-8B | public trajectories | B200 | 440 | 480 | 82.1% | 99.9% | 99.7% | 89.6% | KV capacity (also HBM bandwidth) | 97.4% | KV capacity 1,400, next HBM bandwidth 1,540 |
+| Llama-3-8B | public trajectories | H100 | 180 | 190 | 86.7% | 90.1% | 99.8% | 94.4% | HBM bandwidth (also KV capacity, compute) | 97.4% | KV capacity 581, next HBM bandwidth 639 |
+| Llama-3-8B | reasoning-heavy shape | B200 | 600 | 640 | 89.2% | 89.2% | 98.6% | 88.2% | HBM bandwidth | 98.0% | KV capacity 1,902, next HBM bandwidth 2,113 |
+| Llama-3-8B | reasoning-heavy shape | H100 | 300 | 320 | 88.3% | 100.0% | 92.4% | 90.1% | KV capacity (also HBM bandwidth, compute) | 98.0% | KV capacity 986, next HBM bandwidth 1,096 |
+| Mixtral-8x7B | interactive (author, measured) | B200 | 40 | 42 | n/a | n/a | n/a | n/a | n/a | 93.8% | KV capacity 137, next HBM bandwidth 151 |
+| Mixtral-8x7B | interactive (author, measured) | H100 | 25 | 27 | n/a | n/a | n/a | n/a | n/a | 94.2% | KV capacity 43, next HBM bandwidth 47 |
+| Mixtral-8x7B | public trajectories | B200 | 190 | 200 | n/a | n/a | n/a | n/a | n/a | 97.4% | KV capacity 623, next HBM bandwidth 685 |
+| Mixtral-8x7B | public trajectories | H100 | 150 | 160 | n/a | n/a | n/a | n/a | n/a | 97.4% | KV capacity 247, next HBM bandwidth 271 |
 
 Largest gain from one doubling (the named limit): HBM bandwidth in 9 of 12 cells, KV capacity in 2, compute in 1. By workload (cells with a test): interactive 3 bandwidth, 1 compute, 0 KV of 4; public trajectories 3 bandwidth, 0 compute, 1 KV of 4; reasoning-heavy 3 bandwidth, 0 compute, 1 KV of 4. Doubling bandwidth alone regains the 90% target in 12 of 12 cells, doubling HBM capacity alone in 6, so KV capacity is a second limit close behind bandwidth in those 6 cells (co-binding) and not the first elsewhere. The target is a threshold on one seed's burst; 0 cells have a largest gain under 2 points (inside the probe's noise, INV-19), and a doubling that scores lower than the base is noise too.
 The KV pool is 90% or more occupied at the capacity run in 15 of 16 cells (68% to 100% across cells), but that includes the prefix cache filling free memory: 2 capacity runs preempted a request and 3 of the 16 first-miss runs did. A utilisation-law ceiling on KV occupancy alone would call every cell KV-bound; the doubling test names KV first in 2.
@@ -216,7 +216,7 @@ Result (R4, one seed, 16 cells, 12 with a doubling test): (1) Decode is bandwidt
 
 - One seed, one arrival pattern (a burst), one software stack; nothing measured on hardware (INV-04b's L4 run is the only measurement and is a different device).
 - The capacity probe is a burst, so the device is 100% busy at capacity and the utilisation-law ceilings are bounds; the doubling test tests one count just above the capacity.
-- The two timed public presets (`agent-timed-public-interactive`, `-unattended`) and the author's sub-agent preset were not on the simulator's main branch when this ran (INV-24 had not pushed them) and are not in the tables.
+- The two timed public presets (`agent-timed-public-interactive`, `-unattended`) and the author's sub-agent preset are analysed in `inv25_timed_presets.md` (INV-30), not here.
 - The reasoning-heavy shape is INV-15's assumed shape at t = 1.0 with its tool wait set to 10% of task time on the light-load calibration; Mixtral-8x7B has capacity and extras but no doubling test.
 - 223 simulator runs in all (the brief allowed about 200): the 32 extra runs at concurrency 2 and 8 were added for the idle-power cross-check.
 

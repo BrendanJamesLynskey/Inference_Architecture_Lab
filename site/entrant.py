@@ -114,7 +114,7 @@ def exception_html():
 def exception_short():
     """One sentence for a card or a callout: the map result with its exception."""
     f = facts24()
-    w = "cells of the 70B map, " + INV + "/inv20_corrected_crossover.json"
+    w = "cells of the 70B map, " + INV + "/inv20_crossover_map.json"
     return (f'Capacity-first is cheaper in {calc("36", w)} of {calc("36", w)} map cells, except short interactive turns of a large model, '
             f'where a person waits and speed-first costs {fx(f["f10"]["cost_ratio"])} (assumes {calc("10", J24)} s for a first call).')
 
@@ -122,7 +122,7 @@ def exception_short():
 def exception_lead():
     """The visible answer at the head of the crossover-map section of /levers/speed-vs-capacity."""
     f = facts24()
-    w = "cells of the 70B map, " + INV + "/inv20_corrected_crossover.json"
+    w = "cells of the 70B map, " + INV + "/inv20_crossover_map.json"
     return (f'Capacity-first is cheaper in {calc("36", w)} of {calc("36", w)} map cells, except short interactive turns of a large model, where a person waits for the first token and speed-first costs '
             f'{fx(f["f10"]["cost_ratio"])} ({fx(f["steady"][0])} to {fx(f["steady"][1])} at steady arrivals, assuming {calc("10", J24)} s for a session\'s first call).')
 

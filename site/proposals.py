@@ -25,7 +25,7 @@ from arch import J, blob, calc, tag
 from mdlite import ROOT, blob_url, read
 
 INV = "results/investigation"
-MD20 = f"{INV}/inv20_corrected_crossover.md"
+MD20 = f"{INV}/inv20_crossover_map.md"
 MD24 = f"{INV}/inv24_usage_mix.md"
 MD23 = f"{INV}/inv23_timed_public_traces.md"
 MD25 = f"{INV}/inv25_reference_bottlenecks.md"

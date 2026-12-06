@@ -18,11 +18,12 @@
   "limits": [
    "One seed, one arrival pattern (a burst), one software stack; nothing measured on hardware (INV-04b's L4 run is the only measurement and is a different device).",
    "The capacity probe is a burst, so the device is 100% busy at capacity and the utilisation-law ceilings are bounds; the doubling test tests one count just above the capacity.",
-   "The two timed public presets (`agent-timed-public-interactive`, `-unattended`) and the author's sub-agent preset were not on the simulator's main branch when this ran (INV-24 had not pushed them) and are not in the tables.",
+   "The two timed public presets (`agent-timed-public-interactive`, `-unattended`) and the author's sub-agent preset are analysed in `inv25_timed_presets.md` (INV-30), not here.",
    "The reasoning-heavy shape is INV-15's assumed shape at t = 1.0 with its tool wait set to 10% of task time on the light-load calibration; Mixtral-8x7B has capacity and extras but no doubling test.",
    "223 simulator runs in all (the brief allowed about 200): the 32 extra runs at concurrency 2 and 8 were added for the idle-power cross-check."
   ]
  },
+ "no_capacity_cells": [],
  "person_wait": {
   "gap_median_s": 114.2,
   "gap_mean_s": 2212.691,
@@ -124,6 +125,7 @@
     "misses_at_sessions": 37,
     "runs": 5
    },
+   "prefix_cache_hit_rate": 0.9431620757659165,
    "parallelism": {
     "chips_per_instance": 2,
     "tp": 2,
@@ -339,6 +341,7 @@
     "misses_at_sessions": 140,
     "runs": 6
    },
+   "prefix_cache_hit_rate": 0.974275665859322,
    "parallelism": {
     "chips_per_instance": 2,
     "tp": 2,
@@ -555,6 +558,7 @@
     "misses_at_sessions": 480,
     "runs": 8
    },
+   "prefix_cache_hit_rate": 0.9803352037065426,
    "parallelism": {
     "chips_per_instance": 2,
     "tp": 2,
@@ -768,6 +772,7 @@
     "misses_at_sessions": 15,
     "runs": 6
    },
+   "prefix_cache_hit_rate": 0.9415318719645476,
    "parallelism": {
     "chips_per_instance": 4,
     "tp": 4,
@@ -984,6 +989,7 @@
     "misses_at_sessions": 100,
     "runs": 7
    },
+   "prefix_cache_hit_rate": 0.9735755086114393,
    "parallelism": {
     "chips_per_instance": 4,
     "tp": 4,
@@ -1199,6 +1205,7 @@
     "misses_at_sessions": 280,
     "runs": 7
    },
+   "prefix_cache_hit_rate": 0.9798202877717388,
    "parallelism": {
     "chips_per_instance": 4,
     "tp": 4,
@@ -1412,6 +1419,7 @@
     "misses_at_sessions": 90,
     "runs": 7
    },
+   "prefix_cache_hit_rate": 0.9432297966696266,
    "parallelism": {
     "chips_per_instance": 1,
     "tp": 1,
@@ -1627,6 +1635,7 @@
     "misses_at_sessions": 480,
     "runs": 8
    },
+   "prefix_cache_hit_rate": 0.9735871063426553,
    "parallelism": {
     "chips_per_instance": 1,
     "tp": 1,
@@ -1842,6 +1851,7 @@
     "misses_at_sessions": 640,
     "runs": 8
    },
+   "prefix_cache_hit_rate": 0.9804702204589427,
    "parallelism": {
     "chips_per_instance": 1,
     "tp": 1,
@@ -2055,6 +2065,7 @@
     "misses_at_sessions": 25,
     "runs": 5
    },
+   "prefix_cache_hit_rate": 0.9430836304592636,
    "parallelism": {
     "chips_per_instance": 1,
     "tp": 1,
@@ -2271,6 +2282,7 @@
     "misses_at_sessions": 190,
     "runs": 8
    },
+   "prefix_cache_hit_rate": 0.9740223968666541,
    "parallelism": {
     "chips_per_instance": 1,
     "tp": 1,
@@ -2487,6 +2499,7 @@
     "misses_at_sessions": 320,
     "runs": 7
    },
+   "prefix_cache_hit_rate": 0.9801339830921934,
    "parallelism": {
     "chips_per_instance": 1,
     "tp": 1,
@@ -2703,6 +2716,7 @@
     "misses_at_sessions": 42,
     "runs": 6
    },
+   "prefix_cache_hit_rate": 0.9378404307591812,
    "parallelism": {
     "chips_per_instance": 1,
     "tp": 1,
@@ -2876,6 +2890,7 @@
     "misses_at_sessions": 200,
     "runs": 8
    },
+   "prefix_cache_hit_rate": 0.9736260718385977,
    "parallelism": {
     "chips_per_instance": 1,
     "tp": 1,
@@ -3049,6 +3064,7 @@
     "misses_at_sessions": 27,
     "runs": 5
    },
+   "prefix_cache_hit_rate": 0.9423520783244014,
    "parallelism": {
     "chips_per_instance": 2,
     "tp": 2,
@@ -3222,6 +3238,7 @@
     "misses_at_sessions": 160,
     "runs": 6
    },
+   "prefix_cache_hit_rate": 0.9736612934918503,
    "parallelism": {
     "chips_per_instance": 2,
     "tp": 2,

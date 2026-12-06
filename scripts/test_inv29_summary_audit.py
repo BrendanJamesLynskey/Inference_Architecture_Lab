@@ -23,7 +23,7 @@ def test_gmean_of_ratios_is_reference_free():
 
 
 def test_inv20_tool_share_rows_use_the_geometric_mean():
-    d = json.load(open(os.path.join(g.RES, "inv20_corrected_crossover.json")))
+    d = json.load(open(os.path.join(g.RES, "inv20_crossover_map.json")))
     row = d["sizes"]["70b"]["tool_share"][0]
     assert "lat_saved_frac_gmean" in row and "lat_saved_frac_mean" not in row
     assert row["lat_saved_frac_min"] <= row["lat_saved_frac_gmean"] <= row["lat_saved_frac_max"]

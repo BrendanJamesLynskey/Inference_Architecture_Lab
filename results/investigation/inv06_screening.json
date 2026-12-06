@@ -195,18 +195,20 @@
     "depends_on": "scheduling software",
     "rung": "GPU (R1-GPU, INV-04 harness on vLLM)",
     "rung_reason": "vLLM implements automatic prefix caching; the harness's `prefix_cache` configuration measures its hit rate, latency and energy on a real GPU.",
-    "score": 0.4913569272590119,
+    "score": 0.49724956428426403,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.0710506615960504,
        "median": 0.46615006610543563,
+       "geomean": 0.44048945123750405,
        "max": 0.6257155530645867,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.015546334229397621,
        "median": 0.4490509622326799,
+       "geomean": 0.4388959894761746,
        "max": 0.8183953551944133,
        "n": 156
       },
@@ -228,12 +230,14 @@
       "ref_cells": {
        "min": 0.17036076380848336,
        "median": 0.4870115209363171,
+       "geomean": 0.49435692000047915,
        "max": 0.7318604315566682,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.04119413817553551,
        "median": 0.47283370816978265,
+       "geomean": 0.4916296226849952,
        "max": 0.8219392979743387,
        "n": 156
       },
@@ -255,12 +259,14 @@
       "ref_cells": {
        "min": 0.24757244218407115,
        "median": 0.5484711757166096,
+       "geomean": 0.547863356697623,
        "max": 0.7544688883418338,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.10701387930305219,
        "median": 0.5374857305657411,
+       "geomean": 0.5421515821587195,
        "max": 0.8745557386365157,
        "n": 156
       },
@@ -282,12 +288,14 @@
       "ref_cells": {
        "min": 0.1592087932151419,
        "median": 0.45944953995499044,
+       "geomean": 0.4976812581470955,
        "max": 0.7257503472311956,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.07845774525559804,
        "median": 0.45344287297908525,
+       "geomean": 0.49596642006981484,
        "max": 0.8175167149127477,
        "n": 156
       },
@@ -309,12 +317,14 @@
       "ref_cells": {
        "min": 0.1930641091836261,
        "median": 0.949359962745701,
+       "geomean": 0.9214035456766201,
        "max": 2.2449484831275752,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.01164618428818496,
        "median": 0.7617194492616438,
+       "geomean": 0.9121964966712426,
        "max": 4.854788196514063,
        "n": 132
       },
@@ -336,12 +346,14 @@
       "ref_cells": {
        "min": 0.03173803601246547,
        "median": 0.34467930599721414,
+       "geomean": 0.39529783919186623,
        "max": 0.969099049519994,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.16266335748146382,
        "median": 0.3580666602947438,
+       "geomean": 0.4386439736441068,
        "max": 3.8076997548726945,
        "n": 132
       },
@@ -374,6 +386,11 @@
      "energy_per_task": "shared_prefix",
      "cost_per_success": "shared_prefix"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.6409328276256607,
+     "b200": 0.6330229068620641,
+     "sram-asic": 0.2985536506200336
+    },
     "energy_gain_median_by_system": {
      "h100": 0.6207570423661994,
      "b200": 0.625445588240966,
@@ -385,18 +402,20 @@
     "depends_on": "hardware design and scheduling",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "pinning a waiting session's KV needs spare capacity; no serving stack here has a pin-over-tool-wait mode to measure, so the mechanism (park and resume) is tested on the small engine, scale stays simulated.",
-    "score": 0.33552083097508345,
+    "score": 0.4326216289859234,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.058210556238118626,
        "median": 0.24469003509119208,
+       "geomean": 0.3621275310242803,
        "max": 0.6487323442392328,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.03683302562044426,
        "median": 0.2609254410748192,
+       "geomean": 0.3676478757044276,
        "max": 0.7713401839926366,
        "n": 156
       },
@@ -420,12 +439,14 @@
       "ref_cells": {
        "min": 0.14015112980909575,
        "median": 0.35073094862922605,
+       "geomean": 0.4196493638549891,
        "max": 0.6830666963316128,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.018086926967373913,
        "median": 0.34657813402351917,
+       "geomean": 0.41576063152566545,
        "max": 0.7427474627181446,
        "n": 156
       },
@@ -447,12 +468,14 @@
       "ref_cells": {
        "min": 0.21269161582609727,
        "median": 0.38481552081816883,
+       "geomean": 0.48005863083675593,
        "max": 0.7370859169376468,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.044006810148086335,
        "median": 0.39935545969509556,
+       "geomean": 0.48161942838029426,
        "max": 0.8204903595818801,
        "n": 156
       },
@@ -474,12 +497,14 @@
       "ref_cells": {
        "min": 0.18961205043155308,
        "median": 0.37705693701588944,
+       "geomean": 0.4492809536077522,
        "max": 0.7024773131134732,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.1462871527794002,
        "median": 0.3875511856289775,
+       "geomean": 0.44643745468128215,
        "max": 0.7342276954201686,
        "n": 156
       },
@@ -501,12 +526,14 @@
       "ref_cells": {
        "min": 0.16328494457524168,
        "median": 0.7001669943017226,
+       "geomean": 0.8253067916743966,
        "max": 2.2332954517563444,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.004884124283885071,
        "median": 0.6586141389433482,
+       "geomean": 0.8091601771080763,
        "max": 4.817232519595247,
        "n": 132
       },
@@ -528,12 +555,14 @@
       "ref_cells": {
        "min": -0.1128968683673731,
        "median": 0.14257089307152293,
+       "geomean": 0.24283286533885673,
        "max": 0.8949048694067885,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.31267428668194214,
        "median": 0.17724480414473248,
+       "geomean": 0.28748414070389816,
        "max": 2.83141308678008,
        "n": 132
       },
@@ -569,6 +598,11 @@
      "energy_per_task": "shared_prefix",
      "cost_per_success": "shared_prefix"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.518340282909314,
+     "b200": 0.5798790609059813,
+     "sram-asic": 0.30537810803175547
+    },
     "energy_gain_median_by_system": {
      "h100": 0.4422731056312067,
      "b200": 0.5757978869885279,
@@ -580,18 +614,20 @@
     "depends_on": "hardware design (host or off-chip link)",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "the cost is the copy over the host link and the resume; a park-and-resume datapath can be timed in RTL or on a board, a datacentre GPU's PCIe path cannot be changed.",
-    "score": 0.5280253388253404,
+    "score": 0.45952782674526005,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": -0.1764676084848743,
        "median": 0.4724019289039254,
+       "geomean": 0.3700777586010604,
        "max": 0.632687813525663,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.6569668252920572,
        "median": 0.43558731946601925,
+       "geomean": 0.365144904912154,
        "max": 0.6962313920972418,
        "n": 180
       },
@@ -621,12 +657,14 @@
       "ref_cells": {
        "min": -0.14439269102459293,
        "median": 0.46311520547647833,
+       "geomean": 0.4000750950822126,
        "max": 0.6345619665497073,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.6895290163970971,
        "median": 0.4537677140271805,
+       "geomean": 0.39126214249499625,
        "max": 0.7064965109871271,
        "n": 180
       },
@@ -656,12 +694,14 @@
       "ref_cells": {
        "min": 0.1910490313717244,
        "median": 0.63538724206859,
+       "geomean": 0.5772379085346893,
        "max": 0.7527921576417079,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.07384249588174353,
        "median": 0.618579408387109,
+       "geomean": 0.5671515547311489,
        "max": 0.819727336899866,
        "n": 180
       },
@@ -683,12 +723,14 @@
       "ref_cells": {
        "min": -0.21380998507362722,
        "median": 0.47628684550350575,
+       "geomean": 0.4071606317074923,
        "max": 0.6382800097166782,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.7730203090720629,
        "median": 0.4687459543232066,
+       "geomean": 0.39931404253227365,
        "max": 0.7073761487518949,
        "n": 180
       },
@@ -718,12 +760,14 @@
       "ref_cells": {
        "min": -0.3102959644337845,
        "median": 0.930937402048363,
+       "geomean": 0.5834587198663173,
        "max": 1.4582133691846895,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.6345991846656813,
        "median": 0.7641013706515493,
+       "geomean": 0.5528744577618319,
        "max": 2.9457879626564933,
        "n": 156
       },
@@ -752,12 +796,14 @@
       "ref_cells": {
        "min": -0.08761415756876188,
        "median": 0.5158849082569188,
+       "geomean": 0.38148102653306015,
        "max": 0.9227613280106906,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.38819904547814066,
        "median": 0.4323143068549521,
+       "geomean": 0.38295860153862815,
        "max": 2.1184714528502213,
        "n": 156
       },
@@ -795,6 +841,11 @@
      "energy_per_task": "tool_wait",
      "cost_per_success": "host_link"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.7049003923192367,
+     "b200": 0.6588289575527834,
+     "sram-asic": 0.249505837339987
+    },
     "energy_gain_median_by_system": {
      "h100": 0.7017263457941603,
      "b200": 0.6609733775840236,
@@ -806,18 +857,20 @@
     "depends_on": "hardware design and scheduling",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "a per-wait choice between keep, swap and discard rests on the same park-and-resume costs; those costs are what the small engine can measure.",
-    "score": 0.5426488634142405,
+    "score": 0.5154984377435613,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.049164364735046644,
        "median": 0.469016035263196,
+       "geomean": 0.4442187720608647,
        "max": 0.6618451796328113,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.005062143063528823,
        "median": 0.4585408668697325,
+       "geomean": 0.4432225777558443,
        "max": 0.7807071424831963,
        "n": 180
       },
@@ -839,12 +892,14 @@
       "ref_cells": {
        "min": 0.1656567575715115,
        "median": 0.4989357195638193,
+       "geomean": 0.4737239705550963,
        "max": 0.6929144395575612,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.021943418161806297,
        "median": 0.4872962742580337,
+       "geomean": 0.47121912231169416,
        "max": 0.761193438354694,
        "n": 180
       },
@@ -866,12 +921,14 @@
       "ref_cells": {
        "min": 0.23396246219645048,
        "median": 0.6417991128098688,
+       "geomean": 0.5921283596303878,
        "max": 0.7535713969693986,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.05571774280577631,
        "median": 0.6229627543158659,
+       "geomean": 0.5833444233118288,
        "max": 0.8287419159973518,
        "n": 180
       },
@@ -893,12 +950,14 @@
       "ref_cells": {
        "min": 0.17726313751401923,
        "median": 0.5171314421696567,
+       "geomean": 0.4982837566758037,
        "max": 0.7015579473689871,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.11496594897111619,
        "median": 0.4878106135356594,
+       "geomean": 0.4954127524231694,
        "max": 0.767147459245494,
        "n": 180
       },
@@ -920,12 +979,14 @@
       "ref_cells": {
        "min": 0.15529803664972505,
        "median": 1.1059050197009153,
+       "geomean": 0.930835348756033,
        "max": 2.1863666643052997,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.022831502928677406,
        "median": 0.9697423277463306,
+       "geomean": 0.9085900157385638,
        "max": 4.688815353681341,
        "n": 156
       },
@@ -949,12 +1010,14 @@
       "ref_cells": {
        "min": 0.034529716767711265,
        "median": 0.552650654456387,
+       "geomean": 0.47727514190376685,
        "max": 1.1316364678698743,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.31267428668194214,
        "median": 0.516111209908601,
+       "geomean": 0.4805729062852735,
        "max": 2.876599159376158,
        "n": 156
       },
@@ -987,6 +1050,11 @@
      "energy_per_task": "tool_wait",
      "cost_per_success": "tool_wait"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.7095001431395882,
+     "b200": 0.6624177895331764,
+     "sram-asic": 0.3080972554877911
+    },
     "energy_gain_median_by_system": {
      "h100": 0.7072447962448731,
      "b200": 0.6661897754554255,
@@ -998,18 +1066,20 @@
     "depends_on": "scheduling software",
     "rung": "GPU (R1-GPU, INV-04 harness on vLLM)",
     "rung_reason": "vLLM implements chunked prefill with a token budget; the harness's `chunked_prefill` configuration measures it.",
-    "score": 0.04010253807238569,
+    "score": 0.03929547407704337,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.004331246804736609,
        "median": 0.06879405334414083,
+       "geomean": 0.06698800224389057,
        "max": 0.13603554067686283,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.031724756277084175,
        "median": 0.05108999171308223,
+       "geomean": 0.055070338151930964,
        "max": 0.17951069342727602,
        "n": 156
       },
@@ -1036,12 +1106,14 @@
       "ref_cells": {
        "min": 0.00893813419918291,
        "median": 0.03722965331477377,
+       "geomean": 0.03814979705591037,
        "max": 0.08063097920095372,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.010566449302599633,
        "median": 0.039925355036205895,
+       "geomean": 0.0436552753751549,
        "max": 0.11332799927238242,
        "n": 156
       },
@@ -1065,12 +1137,14 @@
       "ref_cells": {
        "min": -0.011629299196724488,
        "median": 0.005796729424930471,
+       "geomean": 0.006004638902042614,
        "max": 0.029835735357821594,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.032023351262881826,
        "median": 0.0024119162077799764,
+       "geomean": 0.005197172482077739,
        "max": 0.06963592924692903,
        "n": 156
       },
@@ -1099,12 +1173,14 @@
       "ref_cells": {
        "min": 0.02237496882970909,
        "median": 0.04571683144808575,
+       "geomean": 0.04391187517779971,
        "max": 0.055643355399886116,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.01012183381956495,
        "median": 0.04497332111690651,
+       "geomean": 0.04254099229342123,
        "max": 0.1154214921267086,
        "n": 156
       },
@@ -1129,12 +1205,14 @@
       "ref_cells": {
        "min": 0.012803852700987698,
        "median": 0.059888651245877986,
+       "geomean": 0.06490525166302397,
        "max": 0.1457594204472895,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.017075677209701757,
        "median": 0.06430598697512968,
+       "geomean": 0.06693402891249578,
        "max": 0.29688006453111243,
        "n": 132
       },
@@ -1161,12 +1239,14 @@
       "ref_cells": {
        "min": -0.011453131735251337,
        "median": 0.03428490878842959,
+       "geomean": 0.051506333000246096,
        "max": 0.13671328016446083,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.5338097685533006,
        "median": 0.049034032593710836,
+       "geomean": 0.051328775818102024,
        "max": 0.25117196993692076,
        "n": 132
       },
@@ -1203,6 +1283,11 @@
      "energy_per_task": "idle_w",
      "cost_per_success": "tool_wait"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.009643773036972392,
+     "b200": 0.0062529229146425225,
+     "sram-asic": 0.002102873900276858
+    },
     "energy_gain_median_by_system": {
      "h100": 0.009518338627386687,
      "b200": 0.01045225479147909,
@@ -1214,18 +1299,20 @@
     "depends_on": "scheduling software and the draft",
     "rung": "GPU (R1-GPU, INV-04 harness on vLLM)",
     "rung_reason": "vLLM implements n-gram and draft-model speculation; the acceptance rate, the sweep's main assumption, is only measurable on real text and a real model.",
-    "score": 0.1533734220154564,
+    "score": 0.19141587874259935,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.13212549321015615,
        "median": 0.18342270487063372,
+       "geomean": 0.24497116865846214,
        "max": 0.49636263343956594,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.036587215760372806,
        "median": 0.1904212291738519,
+       "geomean": 0.23671188113213992,
        "max": 0.6567760554274771,
        "n": 180
       },
@@ -1247,12 +1334,14 @@
       "ref_cells": {
        "min": 0.0769453496115479,
        "median": 0.16104488854260518,
+       "geomean": 0.17250631032893338,
        "max": 0.3918351682315787,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.03834541635477965,
        "median": 0.16102833320126664,
+       "geomean": 0.1737830658213727,
        "max": 0.5255397109782524,
        "n": 180
       },
@@ -1274,12 +1363,14 @@
       "ref_cells": {
        "min": 0.032985026732689444,
        "median": 0.08277069670435247,
+       "geomean": 0.09957760408662852,
        "max": 0.24041527302617446,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.009776965331112155,
        "median": 0.08411229301957637,
+       "geomean": 0.09817099793945949,
        "max": 0.2883293653373927,
        "n": 180
       },
@@ -1304,12 +1395,14 @@
       "ref_cells": {
        "min": 0.09262008600434787,
        "median": 0.19392686447138296,
+       "geomean": 0.22238290181063836,
        "max": 0.4028448777727569,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.049028915072137545,
        "median": 0.19586158324733144,
+       "geomean": 0.22389431751768507,
        "max": 0.4870807839831943,
        "n": 180
       },
@@ -1331,12 +1424,14 @@
       "ref_cells": {
        "min": 0.25313204588643695,
        "median": 0.4295494894954919,
+       "geomean": 0.8027353434223432,
        "max": 2.595422654062454,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.1462954835815394,
        "median": 0.48718685113205595,
+       "geomean": 0.8081210996376262,
        "max": 4.305149836268363,
        "n": 156
       },
@@ -1358,12 +1453,14 @@
       "ref_cells": {
        "min": -0.08429193447455625,
        "median": 0.14068860317849907,
+       "geomean": 0.1447788305166573,
        "max": 0.41380051091024855,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.44128595383150987,
        "median": 0.14196541753528993,
+       "geomean": 0.1407297439342623,
        "max": 0.5603280418729255,
        "n": 156
       },
@@ -1400,6 +1497,11 @@
      "energy_per_task": "alpha",
      "cost_per_success": "alpha"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.0658430523092901,
+     "b200": 0.07818866027519467,
+     "sram-asic": 0.15223209466169085
+    },
     "energy_gain_median_by_system": {
      "h100": 0.07292619086708152,
      "b200": 0.07388690663808928,
@@ -1411,18 +1513,20 @@
     "depends_on": "hardware support for the format",
     "rung": "GPU (R1-GPU, INV-04 harness on vLLM)",
     "rung_reason": "vLLM's fp8 KV cache runs on compute capability 8.0 or later (L4, A100, H100); T4 is skipped by the harness.",
-    "score": 0.06838192245904899,
+    "score": 0.09413069343179692,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.018795538283409654,
        "median": 0.086030512727648,
+       "geomean": 0.12610458093142296,
        "max": 0.31635631211762394,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.04986385085232307,
        "median": 0.08169014324764398,
+       "geomean": 0.11620599047471836,
        "max": 0.4174122119091743,
        "n": 156
       },
@@ -1448,12 +1552,14 @@
       "ref_cells": {
        "min": -0.0007807629965185802,
        "median": 0.07688562786363656,
+       "geomean": 0.09299405770319558,
        "max": 0.2671878044201547,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.0007807629965185802,
        "median": 0.07608394341318685,
+       "geomean": 0.09108535414027064,
        "max": 0.3344924282743238,
        "n": 156
       },
@@ -1475,12 +1581,14 @@
       "ref_cells": {
        "min": 0.013979399514266045,
        "median": 0.03696276523068222,
+       "geomean": 0.055931256270508656,
        "max": 0.1631088055199337,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.009506948934684786,
        "median": 0.03720925394302177,
+       "geomean": 0.05312816536339782,
        "max": 0.21454537265208984,
        "n": 156
       },
@@ -1504,12 +1612,14 @@
       "ref_cells": {
        "min": 0.02216009242903835,
        "median": 0.08215248941881675,
+       "geomean": 0.09898182333547689,
        "max": 0.22974702478227307,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.01883997118339759,
        "median": 0.07793501705642446,
+       "geomean": 0.09786629057976426,
        "max": 0.2814980369290547,
        "n": 156
       },
@@ -1531,12 +1641,14 @@
       "ref_cells": {
        "min": -0.17852194378675987,
        "median": 0.1313727839465345,
+       "geomean": 0.16847175793139235,
        "max": 0.8710112655503552,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.2515377983967157,
        "median": 0.15188338073924568,
+       "geomean": 0.18209344403536853,
        "max": 1.0493144101544554,
        "n": 132
       },
@@ -1564,12 +1676,14 @@
       "ref_cells": {
        "min": 0.004691076301273902,
        "median": 0.07970848460854313,
+       "geomean": 0.08996527095220075,
        "max": 0.25653691268914497,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.5265183596503876,
        "median": 0.06503335453059002,
+       "geomean": 0.07633412686605134,
        "max": 0.3495475599429234,
        "n": 132
       },
@@ -1605,6 +1719,11 @@
      "energy_per_task": "tool_wait",
      "cost_per_success": "load"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.05591211721479128,
+     "b200": 0.045933491868152654,
+     "sram-asic": 0.06584319114802994
+    },
     "energy_gain_median_by_system": {
      "h100": 0.05575249760148499,
      "b200": 0.03398110154107518,
@@ -1616,18 +1735,20 @@
     "depends_on": "hardware support for the format",
     "rung": "simulation only",
     "rung_reason": "no vLLM release the harness pins serves an int4 KV cache, and the tiny engine cannot show a bandwidth effect at scale.",
-    "score": 0.09061939844168214,
+    "score": 0.13036292317681297,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": -0.028769711635916434,
        "median": 0.10571358797827751,
+       "geomean": 0.16719862100968608,
        "max": 0.4617386180418545,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.028769711635916434,
        "median": 0.1087193533995153,
+       "geomean": 0.16325364556003719,
        "max": 0.5930537810438791,
        "n": 156
       },
@@ -1654,12 +1775,14 @@
       "ref_cells": {
        "min": 0.03055010700380982,
        "median": 0.108191066965727,
+       "geomean": 0.1372216916137654,
        "max": 0.3341251761518131,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.010715771644861668,
        "median": 0.10355422627199912,
+       "geomean": 0.1332253220187859,
        "max": 0.4878713487421722,
        "n": 156
       },
@@ -1681,12 +1804,14 @@
       "ref_cells": {
        "min": 0.007774863545480761,
        "median": 0.046590811341638644,
+       "geomean": 0.07383482869267177,
        "max": 0.22428133998850927,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.005072517263526689,
        "median": 0.05545973161163727,
+       "geomean": 0.07569362058624263,
        "max": 0.30377112326627603,
        "n": 156
       },
@@ -1708,12 +1833,14 @@
       "ref_cells": {
        "min": 0.03656694676258673,
        "median": 0.11955379600513025,
+       "geomean": 0.14732356298152094,
        "max": 0.34238752232876746,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.0314455522734522,
        "median": 0.11279431719002211,
+       "geomean": 0.14486112895011072,
        "max": 0.40122274280863657,
        "n": 156
       },
@@ -1735,12 +1862,14 @@
       "ref_cells": {
        "min": -0.10580851306016674,
        "median": 0.23539340654946223,
+       "geomean": 0.3335630547970474,
        "max": 1.8808848880077884,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.19150033034127611,
        "median": 0.24433241336572792,
+       "geomean": 0.3427383746981474,
        "max": 2.0634133190814636,
        "n": 132
       },
@@ -1768,12 +1897,14 @@
       "ref_cells": {
        "min": 0.001967583426787371,
        "median": 0.08606966894650583,
+       "geomean": 0.11364647769933467,
        "max": 0.4056010183492333,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.05501023972487489,
        "median": 0.08955497046496164,
+       "geomean": 0.12101991424195879,
        "max": 0.6336993576463829,
        "n": 132
       },
@@ -1807,6 +1938,11 @@
      "energy_per_task": "load",
      "cost_per_success": "load"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.06620141924758594,
+     "b200": 0.067289885442963,
+     "sram-asic": 0.08785172808362851
+    },
     "energy_gain_median_by_system": {
      "h100": 0.06349485355536036,
      "b200": 0.05217609533429124,
@@ -1818,18 +1954,20 @@
     "depends_on": "engine datapath (the baseline is naive)",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "serving stacks already compute logits only where a token is sampled, so on a GPU the lever is already in the baseline; the saving is a property of an engine datapath, which the RTL engine of INV-01 measures.",
-    "score": 0.00799087232303542,
+    "score": 0.008981146665850814,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": -0.032978217803101256,
        "median": 0.00043950097859206676,
+       "geomean": 0.0034148806753259153,
        "max": 0.03757614503295846,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.0484073709966472,
        "median": 0.0018393697607061205,
+       "geomean": 0.004850620963562258,
        "max": 0.03757614503295846,
        "n": 36
       },
@@ -1853,12 +1991,14 @@
       "ref_cells": {
        "min": -0.010475521285395563,
        "median": 0.008819071864149028,
+       "geomean": 0.00912865239981353,
        "max": 0.031785702665947754,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.018657772317116236,
        "median": 0.012022504827287806,
+       "geomean": 0.010073878167429218,
        "max": 0.04112285741386764,
        "n": 36
       },
@@ -1882,12 +2022,14 @@
       "ref_cells": {
        "min": -0.00843467196594225,
        "median": 0.013872803412229804,
+       "geomean": 0.013217299967920426,
        "max": 0.03160521679870814,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.008471109381555235,
        "median": 0.013492194123771763,
+       "geomean": 0.012996078263748378,
        "max": 0.03363701411177337,
        "n": 36
       },
@@ -1911,12 +2053,14 @@
       "ref_cells": {
        "min": -0.001047773269176763,
        "median": 0.009660312578284386,
+       "geomean": 0.01028574643896818,
        "max": 0.02601848345786366,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.00291554685678446,
        "median": 0.009038761930794878,
+       "geomean": 0.010093030662622682,
        "max": 0.02615140509416559,
        "n": 36
       },
@@ -1938,12 +2082,14 @@
       "ref_cells": {
        "min": -0.029136079414480473,
        "median": 0.01716609430068838,
+       "geomean": 0.012511366996311502,
        "max": 0.0636711498887172,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.029136079414480473,
        "median": 0.01716609430068838,
+       "geomean": 0.012511366996311502,
        "max": 0.0636711498887172,
        "n": 12
       },
@@ -1965,12 +2111,14 @@
       "ref_cells": {
        "min": -0.022299527344796368,
        "median": -0.002791255610035336,
+       "geomean": 0.006295061372520783,
        "max": 0.051724230692712904,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.022299527344796368,
        "median": -0.002791255610035336,
+       "geomean": 0.006295061372520783,
        "max": 0.051724230692712904,
        "n": 12
       },
@@ -2001,6 +2149,11 @@
      "energy_per_task": "parse_failure_p",
      "cost_per_success": "parse_failure_p"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.01297648964739162,
+     "b200": 0.015909087831348923,
+     "sram-asic": 0.010759559343496705
+    },
     "energy_gain_median_by_system": {
      "h100": 0.014163282311045133,
      "b200": 0.01533968681324583,
@@ -2012,18 +2165,20 @@
     "depends_on": "scheduling software and the interconnect",
     "rung": "simulation only",
     "rung_reason": "the harness drives one GPU and vLLM's disaggregated prefill needs two devices and a KV connector: no rung here can test it honestly yet.",
-    "score": -0.1048822207830645,
+    "score": -0.11913734667469389,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": -0.6200077986638203,
        "median": -0.14334359414194997,
+       "geomean": -0.20237820038695165,
        "max": -0.025770532762067106,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.6397872562553021,
        "median": -0.14680265458561653,
+       "geomean": -0.18842193893754233,
        "max": 0.11917627620874853,
        "n": 156
       },
@@ -2049,12 +2204,14 @@
       "ref_cells": {
        "min": -0.4039477243359802,
        "median": -0.2404095780838395,
+       "geomean": -0.20378718758982406,
        "max": -0.02416801833825845,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.544743117307619,
        "median": -0.20090535339229668,
+       "geomean": -0.196536018538225,
        "max": 0.009891192314131691,
        "n": 156
       },
@@ -2078,12 +2235,14 @@
       "ref_cells": {
        "min": -0.20295307262041873,
        "median": -0.07973580964197026,
+       "geomean": -0.08634106701353139,
        "max": 0.009215293079625174,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.2499011372382779,
        "median": -0.07417634995004113,
+       "geomean": -0.08264473476276346,
        "max": 0.0461708471078542,
        "n": 156
       },
@@ -2112,12 +2271,14 @@
       "ref_cells": {
        "min": -0.27528092634165896,
        "median": -0.09156725856527327,
+       "geomean": -0.07310662282104174,
        "max": 0.14567535164435322,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.2999673078159464,
        "median": -0.09172349788474396,
+       "geomean": -0.07009133970638226,
        "max": 0.20861986390542198,
        "n": 156
       },
@@ -2146,12 +2307,14 @@
       "ref_cells": {
        "min": -0.4863716790424655,
        "median": 1.775700753871961,
+       "geomean": 0.881661114092867,
        "max": 3.2560409302676456,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.4863716790424655,
        "median": 1.6374390951342526,
+       "geomean": 0.8681905076514813,
        "max": 5.970329383822733,
        "n": 132
       },
@@ -2179,12 +2342,14 @@
       "ref_cells": {
        "min": -0.3174323914139469,
        "median": -0.052524071651342714,
+       "geomean": -0.1289184230818572,
        "max": 0.08407788672125724,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.40422715529336756,
        "median": -0.07208397072397288,
+       "geomean": -0.12788446339563575,
        "max": 0.10940428894937852,
        "n": 132
       },
@@ -2220,6 +2385,11 @@
      "energy_per_task": "shared_prefix",
      "cost_per_success": "shared_prefix"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": -0.11421953712149668,
+     "b200": -0.10798110623524448,
+     "sram-asic": -0.03847361952182582
+    },
     "energy_gain_median_by_system": {
      "h100": -0.11294705660723775,
      "b200": -0.12208826753044495,
@@ -2231,18 +2401,20 @@
     "depends_on": "hardware design",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "clock enables and power gating through tool waits are properties of the silicon; the small engine on a board with measurable rails can give the mechanism's saving and wake cost, which is the parameter this sweep assumes.",
-    "score": 0.005786735543703281,
+    "score": 0.013560399472698936,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.0,
        "median": 0.0,
+       "geomean": 0.0,
        "max": 0.0,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.0,
        "median": 0.0,
+       "geomean": 0.0,
        "max": 0.0,
        "n": 156
       },
@@ -2264,12 +2436,14 @@
       "ref_cells": {
        "min": 0.0,
        "median": 0.0,
+       "geomean": 0.0,
        "max": 0.0,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.0,
        "median": 0.0,
+       "geomean": 0.0,
        "max": 0.0,
        "n": 156
       },
@@ -2291,12 +2465,14 @@
       "ref_cells": {
        "min": 0.004834412582823789,
        "median": 0.01736020663110984,
+       "geomean": 0.04013203866289938,
        "max": 0.12145670465499447,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.0027371256546553607,
        "median": 0.018740241336896966,
+       "geomean": 0.045833913529892856,
        "max": 0.3095220410844133,
        "n": 156
       },
@@ -2318,12 +2494,14 @@
       "ref_cells": {
        "min": 0.0,
        "median": 0.0,
+       "geomean": 0.0,
        "max": 0.0,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.0,
        "median": 0.0,
+       "geomean": 0.0,
        "max": 0.0,
        "n": 156
       },
@@ -2345,12 +2523,14 @@
       "ref_cells": {
        "min": 0.0,
        "median": 0.0,
+       "geomean": 0.0,
        "max": 0.0,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.0,
        "median": 0.0,
+       "geomean": 0.0,
        "max": 0.0,
        "n": 132
       },
@@ -2372,12 +2552,14 @@
       "ref_cells": {
        "min": 0.0,
        "median": 0.0,
+       "geomean": 0.0,
        "max": 0.0,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.0,
        "median": 0.0,
+       "geomean": 0.0,
        "max": 0.0,
        "n": 132
       },
@@ -2408,6 +2590,11 @@
      "energy_per_task": "tool_wait",
      "cost_per_success": "idle_w"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.013134269328131998,
+     "b200": 0.016364470946400145,
+     "sram-asic": 0.08894999982241869
+    },
     "energy_gain_median_by_system": {
      "h100": 0.012477379038546264,
      "b200": 0.014106877158861018,
@@ -2419,18 +2606,20 @@
     "depends_on": "scheduling software and hardware design",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "contains the tool-wait KV policy (`adaptive` or `keep`/`swap`), which no serving stack here implements: the software levers in it are verified on the GPU one at a time, the KV policy's mechanism on the engine",
-    "score": 0.5722505708742058,
+    "score": 0.5478300250502426,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.061502713601927,
        "median": 0.5284598718480115,
+       "geomean": 0.48157670156374366,
        "max": 0.7200231597869915,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.06028136364570527,
        "median": 0.5284598718480115,
+       "geomean": 0.4805718971958617,
        "max": 0.7200231597869915,
        "n": 36
       },
@@ -2452,12 +2641,14 @@
       "ref_cells": {
        "min": 0.14703129132125048,
        "median": 0.515461244797401,
+       "geomean": 0.5085915439913213,
        "max": 0.7338936622312972,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.14665324927196163,
        "median": 0.5150239120575824,
+       "geomean": 0.5083879947944376,
        "max": 0.7354161812447227,
        "n": 36
       },
@@ -2479,12 +2670,14 @@
       "ref_cells": {
        "min": 0.259991960056365,
        "median": 0.6490509453929365,
+       "geomean": 0.6108757558511841,
        "max": 0.774468656998472,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.2594995887079754,
        "median": 0.6500878400920667,
+       "geomean": 0.6114024852027218,
        "max": 0.7755620244593365,
        "n": 36
       },
@@ -2506,12 +2699,14 @@
       "ref_cells": {
        "min": 0.1954442766418584,
        "median": 0.5392408953816696,
+       "geomean": 0.5417184622831828,
        "max": 0.7484212124750175,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.19469651413411557,
        "median": 0.5388057432408102,
+       "geomean": 0.5405268815962578,
        "max": 0.7505286966350032,
        "n": 36
       },
@@ -2533,12 +2728,14 @@
       "ref_cells": {
        "min": 0.17113642898899475,
        "median": 1.1912764684647112,
+       "geomean": 1.012739374514787,
        "max": 2.30145201341293,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.17113642898899475,
        "median": 1.1912764684647112,
+       "geomean": 1.012739374514787,
        "max": 2.30145201341293,
        "n": 12
       },
@@ -2560,12 +2757,14 @@
       "ref_cells": {
        "min": 0.04894536449735778,
        "median": 0.6589220655975128,
+       "geomean": 0.5277116947426841,
        "max": 1.7349323157544234,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.04894536449735778,
        "median": 0.6589220655975128,
+       "geomean": 0.5277116947426841,
        "max": 1.7349323157544234,
        "n": 12
       },
@@ -2596,6 +2795,11 @@
      "energy_per_task": "parse_failure_p",
      "cost_per_success": "parse_failure_p"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.7208499406626785,
+     "b200": 0.6878142319437975,
+     "sram-asic": 0.323895159452264
+    },
     "energy_gain_median_by_system": {
      "h100": 0.7170180510387443,
      "b200": 0.6900783645212103,
@@ -2607,18 +2811,20 @@
     "depends_on": "scheduling software and hardware design",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "contains the tool-wait KV policy (`adaptive` or `keep`/`swap`), which no serving stack here implements: the software levers in it are verified on the GPU one at a time, the KV policy's mechanism on the engine",
-    "score": 0.5468006672761895,
+    "score": 0.4878883768462857,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": -0.18872178881013,
        "median": 0.47809423632810666,
+       "geomean": 0.39726029967748755,
        "max": 0.6882414641734729,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.19485844577991454,
        "median": 0.47809423632810666,
+       "geomean": 0.40067099211086166,
        "max": 0.6882414641734729,
        "n": 36
       },
@@ -2642,12 +2848,14 @@
       "ref_cells": {
        "min": -0.14692153013322415,
        "median": 0.4906464507230779,
+       "geomean": 0.42657900269456905,
        "max": 0.6663740910457118,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.18675046014075145,
        "median": 0.4889065799076362,
+       "geomean": 0.42681805451680543,
        "max": 0.6691186279126531,
        "n": 36
       },
@@ -2671,12 +2879,14 @@
       "ref_cells": {
        "min": 0.22110744290295128,
        "median": 0.6571687997892193,
+       "geomean": 0.6033987333318831,
        "max": 0.7850312165670664,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.21995675395221645,
        "median": 0.6614438895836215,
+       "geomean": 0.6042241967737134,
        "max": 0.7902919601948533,
        "n": 36
       },
@@ -2698,12 +2908,14 @@
       "ref_cells": {
        "min": -0.20420092088248934,
        "median": 0.5051389657112424,
+       "geomean": 0.4381634300813454,
        "max": 0.6799456333552935,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.20420092088248934,
        "median": 0.5011572897046342,
+       "geomean": 0.43703053441821604,
        "max": 0.6822128858160653,
        "n": 36
       },
@@ -2727,12 +2939,14 @@
       "ref_cells": {
        "min": -0.30838162156972593,
        "median": 0.8130147711410936,
+       "geomean": 0.5568354642691045,
        "max": 1.5341798460183094,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.30838162156972593,
        "median": 0.8130147711410936,
+       "geomean": 0.5568354642691045,
        "max": 1.5341798460183094,
        "n": 12
       },
@@ -2754,12 +2968,14 @@
       "ref_cells": {
        "min": -0.08157409730857737,
        "median": 0.5319709554041283,
+       "geomean": 0.41556475343737587,
        "max": 1.255473578074127,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.08157409730857737,
        "median": 0.5319709554041283,
+       "geomean": 0.41556475343737587,
        "max": 1.255473578074127,
        "n": 12
       },
@@ -2790,6 +3006,11 @@
      "energy_per_task": "parse_failure_p",
      "cost_per_success": "parse_failure_p"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.7374582667614668,
+     "b200": 0.6819963255657333,
+     "sram-asic": 0.2528087032741767
+    },
     "energy_gain_median_by_system": {
      "h100": 0.732462072184332,
      "b200": 0.6799891837607819,
@@ -2801,18 +3022,20 @@
     "depends_on": "scheduling software and hardware design",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "contains the tool-wait KV policy (`adaptive` or `keep`/`swap`), which no serving stack here implements: the software levers in it are verified on the GPU one at a time, the KV policy's mechanism on the engine",
-    "score": 0.5717433617271238,
+    "score": 0.5350914587358364,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.03605511359114667,
        "median": 0.5276283153465344,
+       "geomean": 0.4769427574827273,
        "max": 0.7351968586759812,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.0002769771953892545,
        "median": 0.485547622798677,
+       "geomean": 0.4719323769151046,
        "max": 0.8201684539664285,
        "n": 180
       },
@@ -2834,12 +3057,14 @@
       "ref_cells": {
        "min": 0.10594726517513431,
        "median": 0.5056841958635524,
+       "geomean": 0.4877305452969417,
        "max": 0.7113971206124505,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.016058596468531177,
        "median": 0.5010446224986075,
+       "geomean": 0.4856456465667759,
        "max": 0.8097962909849545,
        "n": 180
       },
@@ -2861,12 +3086,14 @@
       "ref_cells": {
        "min": 0.21543068604469864,
        "median": 0.6628001217626253,
+       "geomean": 0.6134578566210351,
        "max": 0.7887892240407012,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.09277272476064619,
        "median": 0.6358910597864378,
+       "geomean": 0.6063426324785515,
        "max": 0.8827030645262047,
        "n": 180
       },
@@ -2888,12 +3115,14 @@
       "ref_cells": {
        "min": 0.14058084946481386,
        "median": 0.5248016480722117,
+       "geomean": 0.5029998671546405,
        "max": 0.7331893958954966,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.08150554848834393,
        "median": 0.49799296876636573,
+       "geomean": 0.5022868878883153,
        "max": 0.8184754685604186,
        "n": 180
       },
@@ -2915,12 +3144,14 @@
       "ref_cells": {
        "min": 0.17241718082996121,
        "median": 1.0782126171477628,
+       "geomean": 0.8996345284859593,
        "max": 2.184675089437428,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.037949062421842907,
        "median": 0.926206332156146,
+       "geomean": 0.8843100238138639,
        "max": 4.908376575521545,
        "n": 156
       },
@@ -2944,12 +3175,14 @@
       "ref_cells": {
        "min": -0.012973011073247102,
        "median": 0.5888963195212205,
+       "geomean": 0.5435246364339399,
        "max": 1.5479378937531927,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.014708267423443739,
        "median": 0.5606605990636588,
+       "geomean": 0.5786678107384391,
        "max": 4.1001536898435225,
        "n": 156
       },
@@ -2983,6 +3216,11 @@
      "energy_per_task": "shared_prefix",
      "cost_per_success": "shared_prefix"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.7414989479669121,
+     "b200": 0.6863662490659397,
+     "sram-asic": 0.28763029075625857
+    },
     "energy_gain_median_by_system": {
      "h100": 0.7367418648370088,
      "b200": 0.6896309442417875,
@@ -2994,18 +3232,20 @@
     "depends_on": "scheduling software and hardware design",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "contains the tool-wait KV policy (`adaptive` or `keep`/`swap`), which no serving stack here implements: the software levers in it are verified on the GPU one at a time, the KV policy's mechanism on the engine",
-    "score": 0.5687666834472251,
+    "score": 0.537898209299527,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.030733663933690564,
        "median": 0.5177238646966509,
+       "geomean": 0.4782077680908974,
        "max": 0.7234265022956314,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.028693000348226437,
        "median": 0.5177238646966509,
+       "geomean": 0.47730790457449424,
        "max": 0.7234265022956314,
        "n": 36
       },
@@ -3027,12 +3267,14 @@
       "ref_cells": {
        "min": 0.12097721354080762,
        "median": 0.5075031153298998,
+       "geomean": 0.48431747817114656,
        "max": 0.7106817195960619,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.10916983458800517,
        "median": 0.5063221510361868,
+       "geomean": 0.4840920884262846,
        "max": 0.7121448895735449,
        "n": 36
       },
@@ -3054,12 +3296,14 @@
       "ref_cells": {
        "min": 0.22224737071763476,
        "median": 0.6591614812249064,
+       "geomean": 0.6130652357610742,
        "max": 0.7872144722994795,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.2217121433577977,
        "median": 0.6638769869102089,
+       "geomean": 0.6143548256015287,
        "max": 0.7926420340919363,
        "n": 36
       },
@@ -3081,12 +3325,14 @@
       "ref_cells": {
        "min": 0.1501850447599711,
        "median": 0.5294147044201182,
+       "geomean": 0.5112603265600977,
        "max": 0.7410475931060095,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.1498539664565822,
        "median": 0.5244783528906984,
+       "geomean": 0.5103868578354757,
        "max": 0.7438028814490258,
        "n": 36
       },
@@ -3108,12 +3354,14 @@
       "ref_cells": {
        "min": 0.16258898057089402,
        "median": 1.0853728404550054,
+       "geomean": 0.881280148432273,
        "max": 2.1470891733075703,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.16258898057089402,
        "median": 1.0853728404550054,
+       "geomean": 0.881280148432273,
        "max": 2.1470891733075703,
        "n": 12
       },
@@ -3135,12 +3383,14 @@
       "ref_cells": {
        "min": -0.0072066191092764785,
        "median": 0.5774952716756176,
+       "geomean": 0.5424465152962514,
        "max": 1.6355136281248832,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.0072066191092764785,
        "median": 0.5774952716756176,
+       "geomean": 0.5424465152962514,
        "max": 1.6355136281248832,
        "n": 12
       },
@@ -3171,6 +3421,11 @@
      "energy_per_task": "parse_failure_p",
      "cost_per_success": "parse_failure_p"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.7390708569397346,
+     "b200": 0.6834573721514572,
+     "sram-asic": 0.29861179072655464
+    },
     "energy_gain_median_by_system": {
      "h100": 0.7352005080907489,
      "b200": 0.6851281183379838,
@@ -3182,18 +3437,20 @@
     "depends_on": "scheduling software and hardware design",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "contains the tool-wait KV policy (`adaptive` or `keep`/`swap`), which no serving stack here implements: the software levers in it are verified on the GPU one at a time, the KV policy's mechanism on the engine",
-    "score": 0.6422992139372213,
+    "score": 0.6095686032898191,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.06511380293780135,
        "median": 0.581085010073585,
+       "geomean": 0.5692767621019621,
        "max": 0.7970513496026919,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.06511380293780135,
        "median": 0.574196633880112,
+       "geomean": 0.5674036042952454,
        "max": 0.7970513496026919,
        "n": 36
       },
@@ -3215,12 +3472,14 @@
       "ref_cells": {
        "min": 0.14150339000621318,
        "median": 0.6267637756559192,
+       "geomean": 0.5750528299727805,
        "max": 0.7433772167187592,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.14077348881281343,
        "median": 0.637047623699404,
+       "geomean": 0.5758418145632944,
        "max": 0.7449879629370206,
        "n": 36
       },
@@ -3242,12 +3501,14 @@
       "ref_cells": {
        "min": 0.25214945339921957,
        "median": 0.7059752603889027,
+       "geomean": 0.6591264998474999,
        "max": 0.8220379024420316,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.25193093001434125,
        "median": 0.7097002284373728,
+       "geomean": 0.6601074847629887,
        "max": 0.8249429809488913,
        "n": 36
       },
@@ -3269,12 +3530,14 @@
       "ref_cells": {
        "min": 0.24202193919755588,
        "median": 0.6398373713491763,
+       "geomean": 0.5946383490092259,
        "max": 0.7571520102633162,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.24202193919755588,
        "median": 0.6407490533412956,
+       "geomean": 0.5939474034446928,
        "max": 0.7591762168776615,
        "n": 36
       },
@@ -3296,12 +3559,14 @@
       "ref_cells": {
        "min": 0.2592431063652024,
        "median": 1.8925046565014747,
+       "geomean": 1.6581712219211329,
        "max": 2.984109079124143,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.2592431063652024,
        "median": 1.8925046565014747,
+       "geomean": 1.6581712219211329,
        "max": 2.984109079124143,
        "n": 12
       },
@@ -3323,12 +3588,14 @@
       "ref_cells": {
        "min": 0.05093913661129686,
        "median": 0.79205879195418,
+       "geomean": 0.7682348122495515,
        "max": 2.250923597012806,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.05093913661129686,
        "median": 0.79205879195418,
+       "geomean": 0.7682348122495515,
        "max": 2.250923597012806,
        "n": 12
       },
@@ -3359,6 +3626,11 @@
      "energy_per_task": "parse_failure_p",
      "cost_per_success": "parse_failure_p"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.7780177862034916,
+     "b200": 0.7135449372059067,
+     "sram-asic": 0.3771190631674214
+    },
     "energy_gain_median_by_system": {
      "h100": 0.7825237491329873,
      "b200": 0.721739124520165,
@@ -3370,18 +3642,20 @@
     "depends_on": "scheduling software and hardware design",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "contains the tool-wait KV policy (`adaptive` or `keep`/`swap`), which no serving stack here implements: the software levers in it are verified on the GPU one at a time, the KV policy's mechanism on the engine",
-    "score": 0.7550975101039857,
+    "score": 0.7323419881905422,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.16778701425162426,
        "median": 0.7268781114388476,
+       "geomean": 0.7126231472342404,
        "max": 0.8964801597721573,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.042399117211717324,
        "median": 0.7254600759983345,
+       "geomean": 0.7099200031449717,
        "max": 0.9154184614237091,
        "n": 204
       },
@@ -3403,12 +3677,14 @@
       "ref_cells": {
        "min": 0.23439567099130995,
        "median": 0.7170350676428714,
+       "geomean": 0.6897526874116529,
        "max": 0.8301778745889796,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.05382062824738572,
        "median": 0.7030808373360727,
+       "geomean": 0.6900971414710466,
        "max": 0.8952605930478804,
        "n": 204
       },
@@ -3430,12 +3706,14 @@
       "ref_cells": {
        "min": 0.36537370095245036,
        "median": 0.7642002813893554,
+       "geomean": 0.7350832651908181,
        "max": 0.8616685890982092,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.16059073586985165,
        "median": 0.7568894848339068,
+       "geomean": 0.7304555080369638,
        "max": 0.9209579129568229,
        "n": 204
       },
@@ -3457,12 +3735,14 @@
       "ref_cells": {
        "min": 0.531916121848925,
        "median": 0.7742141374837543,
+       "geomean": 0.748128188825062,
        "max": 0.8460225898845015,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.4745936940856745,
        "median": 0.764861130869497,
+       "geomean": 0.7488213485342408,
        "max": 0.8979974069666604,
        "n": 204
       },
@@ -3484,12 +3764,14 @@
       "ref_cells": {
        "min": 2.2223099136077193,
        "median": 6.1028671506052685,
+       "geomean": 5.516170720490071,
        "max": 8.661596063669887,
        "n": 12
       },
       "all_scenarios": {
        "min": 1.3774464016141543,
        "median": 6.063120157956638,
+       "geomean": 5.4950571444129315,
        "max": 16.76460089599459,
        "n": 180
       },
@@ -3511,12 +3793,14 @@
       "ref_cells": {
        "min": 0.03211453827954749,
        "median": 1.1253762319097231,
+       "geomean": 1.0679589632399398,
        "max": 3.5684581585012616,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.03099004519868888,
        "median": 1.017893271134586,
+       "geomean": 1.104647208967616,
        "max": 6.3762086258535495,
        "n": 180
       },
@@ -3551,6 +3835,11 @@
      "energy_per_task": "tool_wait",
      "cost_per_success": "shared_prefix"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.8294900137928621,
+     "b200": 0.7822188135518342,
+     "sram-asic": 0.4993225841961516
+    },
     "energy_gain_median_by_system": {
      "h100": 0.837725725854639,
      "b200": 0.7863531821479748,
@@ -3562,18 +3851,20 @@
     "depends_on": "scheduling software and hardware design",
     "rung": "simulation only",
     "rung_reason": "contains a lever no rung here can test honestly yet (int4 KV, disaggregation): simulation only",
-    "score": 0.7723841148501509,
+    "score": 0.7523107533881198,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.17527828809408294,
        "median": 0.7495692334379899,
+       "geomean": 0.7324817449923711,
        "max": 0.9099140438209741,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.17527828809408294,
        "median": 0.7451791025877783,
+       "geomean": 0.7319302758967405,
        "max": 0.9107516117112497,
        "n": 36
       },
@@ -3595,12 +3886,14 @@
       "ref_cells": {
        "min": 0.2676410480807552,
        "median": 0.7398900077254345,
+       "geomean": 0.7103481991267231,
        "max": 0.8475161906707918,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.26622476895179353,
        "median": 0.7487940575412267,
+       "geomean": 0.7126615429814,
        "max": 0.8499334158771722,
        "n": 36
       },
@@ -3622,12 +3915,14 @@
       "ref_cells": {
        "min": 0.3748071149728698,
        "median": 0.7713641229967665,
+       "geomean": 0.7429677819729303,
        "max": 0.867714778999905,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.3748071149728698,
        "median": 0.7714142159667614,
+       "geomean": 0.7438652564955319,
        "max": 0.8694230186775175,
        "n": 36
       },
@@ -3649,12 +3944,14 @@
       "ref_cells": {
        "min": 0.6294385315241702,
        "median": 0.7962189881156962,
+       "geomean": 0.7790060066434972,
        "max": 0.8547696033512282,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.6294385315241702,
        "median": 0.7968173612090726,
+       "geomean": 0.7786918445591353,
        "max": 0.8563522167720724,
        "n": 36
       },
@@ -3676,12 +3973,14 @@
       "ref_cells": {
        "min": 2.3982241702025218,
        "median": 8.15455316907573,
+       "geomean": 6.739804105922411,
        "max": 11.04501329607577,
        "n": 12
       },
       "all_scenarios": {
        "min": 2.3982241702025218,
        "median": 8.15455316907573,
+       "geomean": 6.739804105922411,
        "max": 11.04501329607577,
        "n": 12
       },
@@ -3703,12 +4002,14 @@
       "ref_cells": {
        "min": 0.036099143039503616,
        "median": 1.1299691739813384,
+       "geomean": 1.1089837572591175,
        "max": 3.805409667428647,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.036099143039503616,
        "median": 1.1299691739813384,
+       "geomean": 1.1089837572591175,
        "max": 3.805409667428647,
        "n": 12
       },
@@ -3739,6 +4040,11 @@
      "energy_per_task": "parse_failure_p",
      "cost_per_success": "parse_failure_p"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.8357191828371588,
+     "b200": 0.7850713191267445,
+     "sram-asic": 0.5190704481539108
+    },
     "energy_gain_median_by_system": {
      "h100": 0.8443071421062155,
      "b200": 0.7920835924560649,
@@ -3750,18 +4056,20 @@
     "depends_on": "scheduling software and hardware design",
     "rung": "simulation only",
     "rung_reason": "contains a lever no rung here can test honestly yet (int4 KV, disaggregation): simulation only",
-    "score": 0.28379293689947804,
+    "score": 0.4262994956225562,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": -0.5918236777675417,
        "median": 0.11734067739945145,
+       "geomean": 0.2114703348705964,
        "max": 0.5927602177843095,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.6235303426028231,
        "median": 0.14109763451100393,
+       "geomean": 0.22724231732312783,
        "max": 0.7803459188502424,
        "n": 156
       },
@@ -3790,12 +4098,14 @@
       "ref_cells": {
        "min": -0.27664172561106487,
        "median": 0.19545850607496068,
+       "geomean": 0.3150619190101973,
        "max": 0.6908111089886242,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.3841903030308935,
        "median": 0.18964645484405798,
+       "geomean": 0.3189214124474109,
        "max": 0.7801732139254163,
        "n": 156
       },
@@ -3824,12 +4134,14 @@
       "ref_cells": {
        "min": 0.09129953222243854,
        "median": 0.2788918606662014,
+       "geomean": 0.47031301668816416,
        "max": 0.788351359362539,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.059015388506434834,
        "median": 0.3225429231290216,
+       "geomean": 0.4753920001739933,
        "max": 0.8816249619880989,
        "n": 156
       },
@@ -3854,12 +4166,14 @@
       "ref_cells": {
        "min": 0.19783480673354606,
        "median": 0.45514627263278135,
+       "geomean": 0.5479168107806175,
        "max": 0.8077312572150825,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.12424009750321557,
        "median": 0.44933641058489254,
+       "geomean": 0.5481793161579946,
        "max": 0.8595089641393381,
        "n": 156
       },
@@ -3881,12 +4195,14 @@
       "ref_cells": {
        "min": -0.47928460427719344,
        "median": 0.37371508179297974,
+       "geomean": 0.3890241438175137,
        "max": 2.566541121597303,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.5804049733349133,
        "median": 0.34539901460237965,
+       "geomean": 0.3638647875242629,
        "max": 2.9614343076367984,
        "n": 132
       },
@@ -3914,12 +4230,14 @@
       "ref_cells": {
        "min": -0.24130995464726604,
        "median": 0.10317394292701261,
+       "geomean": 0.17351242491324959,
        "max": 0.9402186629539668,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.25661452129184154,
        "median": 0.11058109769652191,
+       "geomean": 0.2144267531899373,
        "max": 3.059174987686388,
        "n": 132
       },
@@ -3956,6 +4274,11 @@
      "energy_per_task": "shared_prefix",
      "cost_per_success": "tool_wait"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.5413798356466221,
+     "b200": 0.5812865325712677,
+     "sram-asic": 0.22609469011979677
+    },
     "energy_gain_median_by_system": {
      "h100": 0.4343461631952182,
      "b200": 0.5859456751217598,
@@ -3967,18 +4290,20 @@
     "depends_on": "scheduling software and hardware design",
     "rung": "simulation only",
     "rung_reason": "contains a lever no rung here can test honestly yet (int4 KV, disaggregation): simulation only",
-    "score": 0.6577614597247534,
+    "score": 0.6267613061019985,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.04744417487068677,
        "median": 0.5678535786762448,
+       "geomean": 0.5078341844070724,
        "max": 0.73768863919335,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.04713390492934897,
        "median": 0.5632717396616245,
+       "geomean": 0.5052096626777733,
        "max": 0.73768863919335,
        "n": 36
       },
@@ -4000,12 +4325,14 @@
       "ref_cells": {
        "min": 0.13847590773080753,
        "median": 0.5668003360749947,
+       "geomean": 0.5330428138256137,
        "max": 0.7378126167509172,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.13794245240439504,
        "median": 0.5668949031419597,
+       "geomean": 0.5335616665642938,
        "max": 0.7392126036202025,
        "n": 36
       },
@@ -4027,12 +4354,14 @@
       "ref_cells": {
        "min": 0.27447129175550905,
        "median": 0.7012576343911181,
+       "geomean": 0.6495304251918772,
        "max": 0.8018381748400358,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.2740392147232623,
        "median": 0.705347473333453,
+       "geomean": 0.6501367390868202,
        "max": 0.8023932322171876,
        "n": 36
       },
@@ -4054,12 +4383,14 @@
       "ref_cells": {
        "min": 0.49211538309403796,
        "median": 0.7041731661068975,
+       "geomean": 0.6985618500117605,
        "max": 0.8313177812354595,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.4918235772034997,
        "median": 0.7046419386819871,
+       "geomean": 0.6980359184476386,
        "max": 0.8324928045868352,
        "n": 36
       },
@@ -4081,12 +4412,14 @@
       "ref_cells": {
        "min": -0.1440626554537034,
        "median": 1.3320156526677212,
+       "geomean": 1.0480617861760453,
        "max": 2.2635159136284044,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.1440626554537034,
        "median": 1.3320156526677212,
+       "geomean": 1.0480617861760453,
        "max": 2.2635159136284044,
        "n": 12
       },
@@ -4108,12 +4441,14 @@
       "ref_cells": {
        "min": 0.04321439777841156,
        "median": 0.7554157315237205,
+       "geomean": 0.6149549490987964,
        "max": 1.6846335305223141,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.04321439777841156,
        "median": 0.7554157315237205,
+       "geomean": 0.6149549490987964,
        "max": 1.6846335305223141,
        "n": 12
       },
@@ -4144,6 +4479,11 @@
      "energy_per_task": "parse_failure_p",
      "cost_per_success": "parse_failure_p"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.7634683418887489,
+     "b200": 0.7175159275066905,
+     "sram-asic": 0.3557302760489157
+    },
     "energy_gain_median_by_system": {
      "h100": 0.7584408099685873,
      "b200": 0.7201552664089206,
@@ -4155,18 +4495,20 @@
     "depends_on": "scheduling software and hardware design",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "contains idle gating, a hardware-design lever: its mechanism is measured on the engine; the rest on the GPU one lever at a time",
-    "score": 0.5762882898963271,
+    "score": 0.5472254920168623,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.03605511359114667,
        "median": 0.5276283153465344,
+       "geomean": 0.4769427574827273,
        "max": 0.7351968586759812,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.03345894782984805,
        "median": 0.5276283153465344,
+       "geomean": 0.47522328216154897,
        "max": 0.7351968586759812,
        "n": 36
       },
@@ -4188,12 +4530,14 @@
       "ref_cells": {
        "min": 0.10594726517513431,
        "median": 0.5056841958635524,
+       "geomean": 0.4877305452969417,
        "max": 0.7113971206124505,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.10594726517513431,
        "median": 0.5052671790192633,
+       "geomean": 0.48854615036079163,
        "max": 0.7130696370336067,
        "n": 36
       },
@@ -4215,12 +4559,14 @@
       "ref_cells": {
        "min": 0.36307463582107175,
        "median": 0.6764349062702352,
+       "geomean": 0.6429408414574593,
        "max": 0.7916958186712721,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.362575061737455,
        "median": 0.6810817777272637,
+       "geomean": 0.643288174360569,
        "max": 0.7948114058949325,
        "n": 36
       },
@@ -4242,12 +4588,14 @@
       "ref_cells": {
        "min": 0.14058084946481386,
        "median": 0.5248016480722117,
+       "geomean": 0.5029998671546405,
        "max": 0.7331893958954966,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.1402732419069865,
        "median": 0.520111096482295,
+       "geomean": 0.5020483431474326,
        "max": 0.7355260964241628,
        "n": 36
       },
@@ -4269,12 +4617,14 @@
       "ref_cells": {
        "min": 0.17241718082996121,
        "median": 1.0782126171477628,
+       "geomean": 0.8996345284859593,
        "max": 2.184675089437428,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.17241718082996121,
        "median": 1.0782126171477628,
+       "geomean": 0.8996345284859593,
        "max": 2.184675089437428,
        "n": 12
       },
@@ -4296,12 +4646,14 @@
       "ref_cells": {
        "min": -0.012973011073247102,
        "median": 0.5888963195212205,
+       "geomean": 0.5435246364339399,
        "max": 1.5479378937531927,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.012973011073247102,
        "median": 0.5888963195212205,
+       "geomean": 0.5435246364339399,
        "max": 1.5479378937531927,
        "n": 12
       },
@@ -4332,6 +4684,11 @@
      "energy_per_task": "parse_failure_p",
      "cost_per_success": "parse_failure_p"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.7503867804886408,
+     "b200": 0.7009209805650104,
+     "sram-asic": 0.39022866918983745
+    },
     "energy_gain_median_by_system": {
      "h100": 0.7466908148307823,
      "b200": 0.7023796341234556,
@@ -4343,18 +4700,20 @@
     "depends_on": "scheduling software and hardware design",
     "rung": "RTL or board (R2/R1)",
     "rung_reason": "contains idle gating, a hardware-design lever: its mechanism is measured on the engine; the rest on the GPU one lever at a time",
-    "score": 0.7615311712550724,
+    "score": 0.7453223773988755,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.16778701425162426,
        "median": 0.7268781114388476,
+       "geomean": 0.7126231472342404,
        "max": 0.8964801597721573,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.16778701425162426,
        "median": 0.7218039670963081,
+       "geomean": 0.7118935610814292,
        "max": 0.8974426282617962,
        "n": 36
       },
@@ -4376,12 +4735,14 @@
       "ref_cells": {
        "min": 0.23439567099130995,
        "median": 0.7170350676428714,
+       "geomean": 0.6897526874116529,
        "max": 0.8301778745889796,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.23278923417358036,
        "median": 0.7263917720296729,
+       "geomean": 0.6922547842830686,
        "max": 0.8383403305425976,
        "n": 36
       },
@@ -4403,12 +4764,14 @@
       "ref_cells": {
        "min": 0.5493823589966216,
        "median": 0.7835012648426153,
+       "geomean": 0.7717866679829152,
        "max": 0.8646732502579219,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.5493823589966216,
        "median": 0.7853954654802862,
+       "geomean": 0.7721394301293181,
        "max": 0.8648044262886231,
        "n": 36
       },
@@ -4430,12 +4793,14 @@
       "ref_cells": {
        "min": 0.531916121848925,
        "median": 0.7742141374837543,
+       "geomean": 0.748128188825062,
        "max": 0.8460225898845015,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.529909376907625,
        "median": 0.774791887127084,
+       "geomean": 0.7478190550676341,
        "max": 0.8474761797719247,
        "n": 36
       },
@@ -4457,12 +4822,14 @@
       "ref_cells": {
        "min": 2.2223099136077193,
        "median": 6.1028671506052685,
+       "geomean": 5.516170720490071,
        "max": 8.661596063669887,
        "n": 12
       },
       "all_scenarios": {
        "min": 2.2223099136077193,
        "median": 6.1028671506052685,
+       "geomean": 5.516170720490071,
        "max": 8.661596063669887,
        "n": 12
       },
@@ -4484,12 +4851,14 @@
       "ref_cells": {
        "min": 0.03211453827954749,
        "median": 1.1253762319097231,
+       "geomean": 1.0679589632399398,
        "max": 3.5684581585012616,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.03211453827954749,
        "median": 1.1253762319097231,
+       "geomean": 1.0679589632399398,
        "max": 3.5684581585012616,
        "n": 12
       },
@@ -4520,6 +4889,11 @@
      "energy_per_task": "parse_failure_p",
      "cost_per_success": "parse_failure_p"
     },
+    "energy_gain_geomean_by_system": {
+     "h100": 0.8388984257126223,
+     "b200": 0.8005205387221475,
+     "sram-asic": 0.6301504754882723
+    },
     "energy_gain_median_by_system": {
      "h100": 0.8463942630241849,
      "b200": 0.8009291174082265,
@@ -4531,22 +4905,24 @@
     "depends_on": "scheduling software and the token-mask datapath",
     "rung": "GPU (R1-GPU, INV-04 harness on vLLM) for the software lever; RTL (R2) for the mask datapath",
     "rung_reason": "vLLM implements guided JSON, so its overhead is measurable on a GPU; the parse-failure rate the gain rests on is an assumption only real traffic can set, and the mask datapath's cycle cost is an RTL measurement.",
-    "score": 0.004068651415762046,
+    "score": 0.008497559055040682,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": 0.0,
        "median": 0.003621428927469025,
+       "geomean": 0.014548538196128225,
        "max": 0.074320231333275,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.0,
        "median": 0.0,
+       "geomean": 0.021513668372668437,
        "max": 0.17472091891769903,
        "n": 156
       },
-      "verdict": "not robust (sign changes)",
+      "verdict": "robust gain",
       "sign_flips_in": [],
       "most_limiting_input": "parse_failure_p",
       "movement_of_gain_by_input": {
@@ -4564,12 +4940,14 @@
       "ref_cells": {
        "min": 0.004160131844456647,
        "median": 0.009055422982457883,
+       "geomean": 0.009262786293260161,
        "max": 0.015216845039641607,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.0,
        "median": 0.008871796540674094,
+       "geomean": 0.012003702891843493,
        "max": 0.0793078852635037,
        "n": 156
       },
@@ -4591,12 +4969,14 @@
       "ref_cells": {
        "min": -0.001072062447947393,
        "median": -0.0004481632558977425,
+       "geomean": 0.0007708134005913747,
        "max": 0.007062491934771184,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.0056949168716732765,
        "median": -0.00031424563918804987,
+       "geomean": 0.0032636485160014717,
        "max": 0.04398862645678464,
        "n": 156
       },
@@ -4620,12 +5000,14 @@
       "ref_cells": {
        "min": 0.00447601471156509,
        "median": 0.009032688575714855,
+       "geomean": 0.0101234997683044,
        "max": 0.018736372007623413,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.0006952915367984758,
        "median": 0.0089159432229206,
+       "geomean": 0.012688918943490335,
        "max": 0.08069259223653187,
        "n": 156
       },
@@ -4679,7 +5061,7 @@
      }
     },
     "robust_by_metric": {
-     "latency_p50": "not robust (sign changes)",
+     "latency_p50": "robust gain",
      "energy_per_task": "not robust (sign changes)",
      "cost_per_success": "robust gain"
     },
@@ -4689,6 +5071,11 @@
      "latency_p50": "parse_failure_p",
      "energy_per_task": "parse_failure_p",
      "cost_per_success": "parse_failure_p"
+    },
+    "energy_gain_geomean_by_system": {
+     "h100": -0.0004779994531542986,
+     "b200": 0.001247204350509068,
+     "sram-asic": 0.0015420442067729523
     },
     "energy_gain_median_by_system": {
      "h100": -0.00038194555972393383,
@@ -4701,18 +5088,20 @@
     "depends_on": "scheduling software",
     "rung": "GPU (R1-GPU, INV-04 harness on vLLM)",
     "rung_reason": "concurrency is an axis of the harness sweep; tokens/s per GPU against latency is the first thing a real GPU shows.",
-    "score": -0.023401402768330685,
+    "score": -0.027173531708167165,
     "metrics": {
      "latency_p50": {
       "ref_cells": {
        "min": -0.47865312088260153,
        "median": -0.0957821483907446,
+       "geomean": -0.13883829943316894,
        "max": 0.014028991909002746,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.47865312088260153,
        "median": -0.0957821483907446,
+       "geomean": -0.13883829943316894,
        "max": 0.014028991909002746,
        "n": 12
       },
@@ -4733,12 +5122,14 @@
       "ref_cells": {
        "min": -0.13598024059131575,
        "median": -0.024351443527729243,
+       "geomean": -0.043152740557684366,
        "max": -0.00027963876881115544,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.13598024059131575,
        "median": -0.024351443527729243,
+       "geomean": -0.043152740557684366,
        "max": -0.00027963876881115544,
        "n": 12
       },
@@ -4759,12 +5150,14 @@
       "ref_cells": {
        "min": -0.015719972115381158,
        "median": 0.007410186965403973,
+       "geomean": 0.01702676532827696,
        "max": 0.09887481441076046,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.015719972115381158,
        "median": 0.007410186965403973,
+       "geomean": 0.01702676532827696,
        "max": 0.09887481441076046,
        "n": 12
       },
@@ -4785,12 +5178,14 @@
       "ref_cells": {
        "min": 0.0019366401206252354,
        "median": 0.018167753120348577,
+       "geomean": 0.03188331946578005,
        "max": 0.14214953539534655,
        "n": 12
       },
       "all_scenarios": {
        "min": 0.0019366401206252354,
        "median": 0.018167753120348577,
+       "geomean": 0.03188331946578005,
        "max": 0.14214953539534655,
        "n": 12
       },
@@ -4811,12 +5206,14 @@
       "ref_cells": {
        "min": -0.3648308220432991,
        "median": -0.06820342573346999,
+       "geomean": -0.12826741715868573,
        "max": -0.00993400932780284,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.3648308220432991,
        "median": -0.06820342573346999,
+       "geomean": -0.12826741715868573,
        "max": -0.00993400932780284,
        "n": 12
       },
@@ -4837,12 +5234,14 @@
       "ref_cells": {
        "min": -0.06333252702119356,
        "median": 0.1638251778297958,
+       "geomean": 0.1723374040336827,
        "max": 0.49226388019438155,
        "n": 12
       },
       "all_scenarios": {
        "min": -0.06333252702119356,
        "median": 0.1638251778297958,
+       "geomean": 0.1723374040336827,
        "max": 0.49226388019438155,
        "n": 12
       },
@@ -4868,6 +5267,11 @@
     "robust": false,
     "most_limiting_input": null,
     "limiting_by_metric": {},
+    "energy_gain_geomean_by_system": {
+     "h100": -0.006467735402958308,
+     "b200": 0.0076133114257534995,
+     "sram-asic": 0.04907932391363368
+    },
     "energy_gain_median_by_system": {
      "h100": -0.012132096389341623,
      "b200": 0.007410186965403973,
@@ -4881,22 +5285,22 @@
    "all",
    "disagg+prefix+kv-fp8",
    "prefix+adaptive+chunked+kv-fp8",
-   "prefix+adaptive+idle-gate",
    "prefix+keep",
-   "prefix+adaptive",
+   "prefix+adaptive+idle-gate",
    "prefix+adaptive+chunked",
-   "prefix+swap",
+   "prefix+adaptive",
    "adaptive",
-   "swap",
    "prefix",
+   "prefix+swap",
+   "swap",
    "keep",
    "disagg+prefix",
    "spec",
    "kv-int4",
    "kv-fp8",
    "chunked",
-   "lm-head-last",
    "idle-gate",
+   "lm-head-last",
    "structured",
    "disagg"
   ],
@@ -4905,18 +5309,21 @@
     "latency_p50": {
      "min": -0.07849642850312111,
      "median": -0.013293427856103879,
+     "geomean": 0.06515213399613151,
      "max": 0.35419382680546285,
      "n": 12
     },
     "energy_per_task": {
      "min": -0.044801094588350576,
      "median": 0.062073065788445125,
+     "geomean": 0.145076717171858,
      "max": 0.5084940693584714,
      "n": 12
     },
     "cost_per_success": {
      "min": -0.1406407013959996,
      "median": 0.007184492543091059,
+     "geomean": 0.010588115800589382,
      "max": 0.2072719233943643,
      "n": 12
     }
@@ -4925,18 +5332,21 @@
     "latency_p50": {
      "min": -0.04209423057683348,
      "median": 0.022765685897573218,
+     "geomean": 0.07343427289639992,
      "max": 0.25196774136510824,
      "n": 12
     },
     "energy_per_task": {
      "min": 0.014540593947651614,
      "median": 0.07238598863879797,
+     "geomean": 0.13936583129675695,
      "max": 0.40297982631517915,
      "n": 12
     },
     "cost_per_success": {
      "min": 0.024205303054996463,
      "median": 0.07844714383533125,
+     "geomean": 0.08766785004606237,
      "max": 0.16344457863911332,
      "n": 12
     }
@@ -4945,18 +5355,21 @@
     "latency_p50": {
      "min": -0.6124016523661449,
      "median": -0.1334427168004585,
+     "geomean": -0.07726244242513225,
      "max": 0.29304896753085896,
      "n": 12
     },
     "energy_per_task": {
      "min": -0.17272543827376263,
      "median": 0.04155784994232131,
+     "geomean": 0.122828745373596,
      "max": 0.4997488576035436,
      "n": 12
     },
     "cost_per_success": {
      "min": -0.7642492198290967,
      "median": -0.12902008744327886,
+     "geomean": -0.1184861784097615,
      "max": 0.15101997695221914,
      "n": 12
     }
@@ -4965,18 +5378,21 @@
     "latency_p50": {
      "min": -0.04444945902642172,
      "median": 0.0044998455624361555,
+     "geomean": 0.0024184936281200775,
      "max": 0.06507006473563592,
      "n": 12
     },
     "energy_per_task": {
      "min": -0.026114276791428637,
      "median": -0.004511352179419226,
+     "geomean": -0.0010157258831569038,
      "max": 0.03975192142836881,
      "n": 12
     },
     "cost_per_success": {
      "min": -0.001569780055942882,
      "median": 0.011287197134744686,
+     "geomean": 0.016620638224311035,
      "max": 0.04581209614783888,
      "n": 12
     }
@@ -4985,18 +5401,21 @@
     "latency_p50": {
      "min": -0.00207776204394694,
      "median": 0.10875311557074996,
+     "geomean": 0.1745311417877322,
      "max": 0.40325355770496996,
      "n": 12
     },
     "energy_per_task": {
      "min": 0.024864331108577775,
      "median": 0.08812970711097196,
+     "geomean": 0.11904142078581403,
      "max": 0.2738348183930477,
      "n": 12
     },
     "cost_per_success": {
      "min": 0.00789378604120028,
      "median": 0.18220767633384233,
+     "geomean": 0.1705980238155982,
      "max": 0.29668994770553325,
      "n": 12
     }
@@ -5005,18 +5424,21 @@
     "latency_p50": {
      "min": 0.10982428838554348,
      "median": 0.31978701910699936,
+     "geomean": 0.33280392725458563,
      "max": 0.519287284843666,
      "n": 12
     },
     "energy_per_task": {
      "min": 0.14519905258326882,
      "median": 0.216880435550157,
+     "geomean": 0.22282977500256418,
      "max": 0.2793561909213427,
      "n": 12
     },
     "cost_per_success": {
      "min": 0.3231098067854493,
      "median": 0.3731582248965056,
+     "geomean": 0.3786491382218333,
      "max": 0.4630449776473933,
      "n": 12
     }
@@ -5025,18 +5447,21 @@
     "latency_p50": {
      "min": 0.0,
      "median": 0.0,
+     "geomean": 0.0,
      "max": 0.0,
      "n": 12
     },
     "energy_per_task": {
      "min": 0.013761583031781877,
      "median": 0.04928215337829994,
+     "geomean": 0.07627366211274711,
      "max": 0.20119236007901342,
      "n": 12
     },
     "cost_per_success": {
      "min": 0.0,
      "median": 0.0,
+     "geomean": 0.0,
      "max": 0.0,
      "n": 12
     }
@@ -5045,18 +5470,21 @@
     "latency_p50": {
      "min": 0.0,
      "median": 0.0,
+     "geomean": 0.0,
      "max": 0.0,
      "n": 12
     },
     "energy_per_task": {
      "min": 0.021720743973657752,
      "median": 0.08198721071553422,
+     "geomean": 0.13854693935637663,
      "max": 0.30411070338664026,
      "n": 12
     },
     "cost_per_success": {
      "min": 0.0,
      "median": 0.0,
+     "geomean": 0.0,
      "max": 0.0,
      "n": 12
     }
@@ -5065,18 +5493,21 @@
     "latency_p50": {
      "min": 0.01739752174003395,
      "median": 0.28450605756611447,
+     "geomean": 0.3441916487876798,
      "max": 0.6927120465278824,
      "n": 12
     },
     "energy_per_task": {
      "min": 0.2168261858582815,
      "median": 0.3265820129425464,
+     "geomean": 0.5124118940214584,
      "max": 0.8174053569253794,
      "n": 12
     },
     "cost_per_success": {
      "min": 0.23477861698330116,
      "median": 0.4298127738528701,
+     "geomean": 0.5787154979708155,
      "max": 0.8400160719888091,
      "n": 12
     }
@@ -5085,18 +5516,21 @@
     "latency_p50": {
      "min": 0.054029973642996776,
      "median": 0.22586675828811398,
+     "geomean": 0.37584362725001663,
      "max": 0.7041041316975563,
      "n": 12
     },
     "energy_per_task": {
      "min": 0.04601087826179884,
      "median": 0.13472009968728715,
+     "geomean": 0.3383458800198693,
      "max": 0.7395783256500295,
      "n": 12
     },
     "cost_per_success": {
      "min": 0.11311449971118415,
      "median": 0.22788023059417284,
+     "geomean": 0.33322415613653666,
      "max": 0.6550863506908329,
      "n": 12
     }

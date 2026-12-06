@@ -24,13 +24,18 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "results", "investigation")
-RAW = os.path.join(RES, "inv25_raw.json")
+import sys
+TIMED_MODE = "--timed" in sys.argv[1:]           # INV-30: the same analysis on the timed presets and the sub-agent preset, written beside the first pass
+STEM = "inv25_timed_presets" if TIMED_MODE else "inv25_reference_bottlenecks"
+BUDGET_PNG = "inv25_timed_budget" if TIMED_MODE else "inv25_budget"
+RAW = os.path.join(RES, "inv25_timed_raw.json" if TIMED_MODE else "inv25_raw.json")
 KV_MAX = 0.90                    # the simulator's KV pool occupancy ceiling (memory_hierarchy.KV_MAX)
 INV04B_IDLE_SHARE = (0.45, 0.73)  # INV-04b: idle power as a share of task energy on an L4 (45% to 51% baseline, 65% to 73% all levers)
 SCHED_BUDGET = 0.05              # RQ-17's contradiction threshold: host link or scheduling above 5% of task time
 LABEL = {"interactive": "interactive (author, measured)", "subagent": "sub-agent (author, measured)",
          "timed-interactive": "timed public, interactive", "timed-unattended": "timed public, unattended",
          "public": "public trajectories", "reasoning": "reasoning-heavy shape"}
+TIMED = ("timed-interactive", "timed-unattended", "subagent")
 MODEL = {"70b": "Llama-3-70B", "8b": "Llama-3-8B", "mixtral": "Mixtral-8x7B"}
 SYSTEM = {"h100": "8 x H100 SXM", "b200": "8 x B200"}
 PARTS = ["queue", "prefill", "decode", "host", "tool"]
@@ -62,6 +67,7 @@ def derive(c):
         out["error"] = "no count met the latency target"
         return out
     x = lo["inv25"]
+    out["prefix_cache_hit_rate"] = ((lo.get("scheduler") or {}).get("prefix_cache") or {}).get("hit_rate")
     gpus, n_in = x["gpus"], lo["concurrent_sessions"]
     chips = lo["chips_per_instance"]
     out["parallelism"] = {"chips_per_instance": chips, "tp": lo["tp"], "instances_simulated": x["instances"], "gpus_simulated": gpus,
@@ -290,7 +296,7 @@ def render(out):
         L += table(["workload", "system", "sessions per node (derived)", "task wall time (s)", "queueing", "prefill", "decode", "host link", "tool wait", "tasks"],
                    [[LABEL[c["workload"]], SYSTEM[c["system"]], numf(c["sessions"]["per_node_derived"], 0), numf(c["task_budget_s"]["latency"], 0)] +
                     [pctf(c["task_budget_share"][k], 1) for k in PARTS] + [c["task_budget_s"]["tasks"]] for c in cs])
-        L += ["", f"![task budget, {MODEL[model]}](inv25_budget_{model}.png)", ""]
+        L += ["", f"![task budget, {MODEL[model]}]({BUDGET_PNG}_{model}.png)", ""]
         L += ["Share of device time (steady window) and energy at capacity (R4; prefill and decode shares of mixed steps are an attribution, see Method):", ""]
         L += table(["workload", "system", "prefill", "decode", "host link", "idle", "energy: active prefill", "active decode", "host link", "static while busy", "idle in waits", "kJ per task (dynamic + static)"],
                    [[LABEL[c["workload"]], c["system"].upper()] + [pctf(c["device_time_share"][k]) for k in ("prefill", "decode", "host_link", "idle")] +
@@ -310,8 +316,8 @@ def render(out):
         g = c.get("cf_verdict", {}).get("gain", {}) if cfv else {}
         rows.append([MODEL[c["model"]], LABEL[c["workload"]], c["system"].upper(), c["bracket"]["meets_at_sessions"], c["bracket"]["misses_at_sessions"],
                      pctf(cfv["base"], 1) if cfv else "n/a"] + [pctf(c["cf"].get(k), 1) if c.get("cf") else "n/a" for k in ("kvcap", "bw", "flops")] +
-                    [(cfv["limit"] + (" (also " + ", ".join(cfv["also_restores"]) + ")" if cfv["also_restores"] else "")) if cfv else "n/a", f"{c['binding']['limit']} {numf(c['binding']['binds_at_sessions'] * 8 / c['parallelism']['gpus_simulated'], 0)}, next {c['binding']['next']} {numf(c['binding']['next_binds_at_sessions'] * 8 / c['parallelism']['gpus_simulated'], 0)}"])
-    L += table(["model", "workload", "system", "meets at (sessions, 2 instances)", "misses at", "calls meeting target at the miss", "with HBM capacity x2", "with HBM bandwidth x2", "with compute x2", "binding limit (measured)", "derived: tightest and next (sessions per node)"], rows)
+                    [(cfv["limit"] + (" (also " + ", ".join(cfv["also_restores"]) + ")" if cfv["also_restores"] else "")) if cfv else "n/a", pctf(c.get("prefix_cache_hit_rate"), 1), f"{c['binding']['limit']} {numf(c['binding']['binds_at_sessions'] * 8 / c['parallelism']['gpus_simulated'], 0)}, next {c['binding']['next']} {numf(c['binding']['next_binds_at_sessions'] * 8 / c['parallelism']['gpus_simulated'], 0)}"])
+    L += table(["model", "workload", "system", "meets at (sessions, 2 instances)", "misses at", "calls meeting target at the miss", "with HBM capacity x2", "with HBM bandwidth x2", "with compute x2", "binding limit (measured)", "prefix-cache hit rate (token share of prompts, capacity run)", "derived: tightest and next (sessions per node)"], rows)
     L += [""]
     L += out["text"]["limits_note"]
     L += ["", "## Limits that do not bind, with thresholds", ""]
@@ -340,6 +346,52 @@ def render(out):
     return "\n".join(L)
 
 
+def render_timed(out):
+    """INV-30: the INV-25 tables for the timed presets and the sub-agent preset (budgets, binding limits, limits that do not bind), without the first pass's
+    cross-checks (idle power, the explorer), which are not repeated."""
+    cells = ok_cells(out["cells"])
+    L = ["# INV-25 on the timed presets: where a commodity GPU system runs out on independently timed and sub-agent workloads", "",
+         "Generated by `scripts/inv25_reference_bottlenecks.py --timed` from `inv25_timed_raw.json` into `inv25_timed_presets.json`. " + out["meta"]["rung"] + ".", "",
+         "The same analysis as `inv25_reference_bottlenecks.md` (read its Method and Parameters first), on the workloads `agent-timed-public-interactive` and `agent-timed-public-unattended` (TraceLab sessions with their own tool waits) and `agent-measured-subagent` (the author's sub-agent class), "
+         "for Llama-3-70B and Llama-3-8B on 8 x H100 SXM and 8 x B200.", "", "## Method", ""] + [f"- {m}".replace("; Mixtral-8x7B TP 2 (H100) and TP 1 (B200)", "") for m in out["meta"]["method"]] + [""]
+    for model in MODEL:
+        cs = order(ok_cells(out["cells"], model))
+        if not cs:
+            continue
+        L += [f"## {MODEL[model]}: budget of one task", "",
+              "Seconds and shares of one task's wall time on the critical path, at the largest burst of sessions that meets the 90% latency target. Sessions per node are derived (the two simulated instances scaled to 8 GPUs).", ""]
+        L += table(["workload", "system", "sessions per node (derived)", "task wall time (s)", "queueing", "prefill", "decode", "host link", "tool wait", "tasks"],
+                   [[LABEL[c["workload"]], SYSTEM[c["system"]], numf(c["sessions"]["per_node_derived"], 0), numf(c["task_budget_s"]["latency"], 0)] +
+                    [pctf(c["task_budget_share"][k], 1) for k in PARTS] + [c["task_budget_s"]["tasks"]] for c in cs])
+        L += ["", f"![task budget, {MODEL[model]}]({BUDGET_PNG}_{model}.png)", ""]
+    nocap = [c for c in out["no_capacity_cells"]]
+    if nocap:
+        L += ["## Cells with no capacity", "",
+              "The bracketing probe found no count of four sessions or more that meets the 90% target in: " + "; ".join(f"{MODEL[c['model']]} {LABEL[c['workload']]} on {c['system'].upper()}" for c in nocap)
+              + ". These cells have no budget and no doubling test. A cold first call of 37,000 or more tokens cannot reach its first token in 2 s on a Llama-3-70B instance of this size, so the limit there is prefill compute at the first call, which the probe does not isolate (INV-24 has the same result for the capacity-first design).", ""]
+    L += ["## Which limit binds", "",
+          "Measured (R4): at the first burst that misses the target, one resource of the device is doubled in a re-run; the doubling that brings the 90% target back names the limit. Derived: utilisation-law ceilings at the capacity run (a burst keeps the device saturated, so they are bounds).", ""]
+    rows = []
+    for c in order(cells):
+        cfv = c.get("cf_verdict")
+        rows.append([MODEL[c["model"]], LABEL[c["workload"]], c["system"].upper(), c["bracket"]["meets_at_sessions"], c["bracket"]["misses_at_sessions"], pctf(cfv["base"], 1) if cfv else "n/a"]
+                    + [pctf(c["cf"].get(k), 1) if c.get("cf") else "n/a" for k in ("kvcap", "bw", "flops")]
+                    + [(cfv["limit"] + (" (also " + ", ".join(cfv["also_restores"]) + ")" if cfv["also_restores"] else "")) if cfv else "n/a", pctf(c.get("prefix_cache_hit_rate"), 1)])
+    L += table(["model", "workload", "system", "meets at (sessions, 2 instances)", "misses at", "calls meeting target at the miss", "with HBM capacity x2", "with HBM bandwidth x2", "with compute x2", "binding limit (measured)", "prefix-cache hit rate (token share of prompts, capacity run)"], rows)
+    L += [""] + out["text"]["limits_note"]
+    L += ["", "## Limits that do not bind, with thresholds", ""]
+    rows = []
+    for c in order(cells):
+        t, h = c["thresholds"]["scheduling"], c["thresholds"]["host_link"]
+        rows.append([MODEL[c["model"]], LABEL[c["workload"]], c["system"].upper(), pctf(c["task_budget_share"]["host"], 1), f"{h['bytes_per_s_per_gpu'] / 1e9:.2f} GB/s of 64",
+                     pctf(c["utilisation"]["scale_up_share_of_busy"] * (1 - c["device_time_share"]["idle"]), 1), pctf(t["host_scheduler_200us_exposed_share_of_instance_time"], 2), f"{t['mean_step_s'] * 1e3:.1f} ms",
+                     f"{c['utilisation']['board_w']:.0f} of {c['utilisation']['tdp_w']:.0f} W"])
+    L += table(["model", "workload", "system", "host link: share of task wall time", "host link: bytes per GPU at capacity", "scale-up link: share of device time", "host scheduler, 200 µs: exposed share of device time", "mean step", "board power at capacity"], rows)
+    L += [""] + out["text"]["negatives_note"]
+    L += ["", "## Limits of this study", ""] + [f"- {m}" for m in out["meta"]["limits"]] + [""]
+    return "\n".join(L)
+
+
 def idle_rows(cells):
     rows = []
     for c in order(cells):
@@ -352,6 +404,8 @@ def idle_rows(cells):
 
 def rng(xs, f=pctf, d=0):
     xs = list(xs)
+    if not xs:
+        return "n/a"
     return f"{f(min(xs), d)} to {f(max(xs), d)}"
 
 
@@ -384,6 +438,12 @@ def build_text(cells):
     pre_hi = [c for c in cs if c.get("first_miss") and (c["first_miss"].get("preemptions") or 0) > 0]
     over5_workloads = "in the workloads " + ", ".join(sorted({LABEL[c["workload"]] for c in over5}))
     light = [c["whole_run"]["c2"]["tool_share_of_task"] for c in cs if "c2" in c.get("whole_run", {})]
+    timed = [c for c in ver if c["workload"] in TIMED]
+    t_bw, t_kv, t_fl = ([c for c in timed if c["cf_verdict"]["limit"] == k] for k in ("HBM bandwidth", "KV capacity", "compute"))
+    t_bw_r = [c for c in timed if c["cf_verdict"]["recovers"]["bw"]]
+    t_kv_r = [c for c in timed if c["cf_verdict"]["recovers"]["kvcap"]]
+    t_fl_r = [c for c in timed if c["cf_verdict"]["recovers"]["flops"]]
+    t_hit = [c["prefix_cache_hit_rate"] for c in timed if c.get("prefix_cache_hit_rate") is not None]
     t = {}
     t["limits_note"] = [
         f"Largest gain from one doubling (the named limit): HBM bandwidth in {len(bw)} of {len(ver)} cells, KV capacity in {len(kv)}, compute in {len(fl)}. By workload (cells with a test): interactive {by_w('interactive', 'HBM bandwidth')} bandwidth, {by_w('interactive', 'compute')} compute, {by_w('interactive', 'KV capacity')} KV of {nw('interactive')}; public trajectories {by_w('public', 'HBM bandwidth')} bandwidth, {by_w('public', 'compute')} compute, {by_w('public', 'KV capacity')} KV of {nw('public')}; reasoning-heavy {by_w('reasoning', 'HBM bandwidth')} bandwidth, {by_w('reasoning', 'compute')} compute, {by_w('reasoning', 'KV capacity')} KV of {nw('reasoning')}. "
@@ -391,6 +451,18 @@ def build_text(cells):
         f"The target is a threshold on one seed's burst; {len(noise)} cells have a largest gain under 2 points (inside the probe's noise, INV-19), and a doubling that scores lower than the base is noise too.",
         f"The KV pool is 90% or more occupied at the capacity run in {len([k for k in kvp if k >= 0.9])} of {n} cells ({rng(kvp)} across cells), but that includes the prefix cache filling free memory: {len(pre_lo)} capacity runs preempted a request and {len(pre_hi)} of the {len([c for c in cs if c.get('first_miss')])} first-miss runs did. A utilisation-law ceiling on KV occupancy alone would call every cell KV-bound; the doubling test names KV first in {len(kv)}.",
         f"At capacity the device is 100% busy by construction of the probe (a burst keeps it saturated), so the derived device-time ceiling is the capacity itself; the derived columns give the order of the ceilings and the doubling test gives the measured answer. Interactive cells show the compute doubling helping because prefill of 80,000-token contexts is {rng([c['device_time_share']['prefill'] for c in cs if c['workload']=='interactive'])} of device time (attribution, see Method)."]
+    if timed:
+        kv_tight = len([c for c in timed if c["binding"]["limit"] == "KV capacity"])
+        bw_ok = len(t_bw) > max(len(t_kv), len(t_fl))
+        kv_ok = len(t_kv_r) >= len(t_fl_r)
+        verdict_t = (f"Bandwidth first {'holds' if bw_ok else 'does not hold'}; KV capacity as a close second "
+                     + ("holds" if kv_ok else f"does not hold: compute is the closer second (cold first calls of 37,000 or more tokens against a 2 s first-token target put prefill on the critical path), and KV capacity is the tightest derived ceiling in {kv_tight} of {len(timed)} cells without being the limit that a doubling relieves")
+                     + ". ")
+        nocap = (f"{len(NO_CAPACITY)} further cells ({', '.join(MODEL[c['model']] + ' ' + LABEL[c['workload']] + ' on ' + c['system'].upper() for c in NO_CAPACITY)}) meet the 90% target at no count of four sessions or more, so they have no budget or doubling test: "
+                 "a cold first call of 37,000 or more tokens cannot reach its first token in 2 s on a Llama-3-70B instance of this size." if NO_CAPACITY else "")
+        t["limits_note"].append(
+            f"On the three workloads with independently timed or measured tool waits alone (timed public interactive, timed public unattended, sub-agent; {len(timed)} cells with a test; prefix-cache hit rate {rng(t_hit)}): HBM bandwidth is first in {len(t_bw)} of {len(timed)}, KV capacity in {len(t_kv)}, compute in {len(t_fl)}; "
+            f"doubling bandwidth alone regains the 90% target in {len(t_bw_r)}, doubling compute alone in {len(t_fl_r)} and doubling HBM capacity alone in {len(t_kv_r)}. " + verdict_t + nocap)
     t["negatives_note"] = [
         f"Host link: the largest share of task wall time is {pctf(host_max['task_budget_share']['host'], 1)} ({name(host_max)}); {len(over5)} of {n} cells exceed the 5% line of RQ-17: " + (", ".join(f"{name(c)} ({pctf(c['task_budget_share']['host'], 1)})" for c in over5) if over5 else "none") +
         ". This is the time KV swaps stalled steps the request was in. In the simulator a swap is added to the next step's time, serial with compute, which is pessimistic against a copy engine that overlaps it. "
@@ -402,6 +474,13 @@ def build_text(cells):
     t["negatives_note"][1] = (f"Scheduling: a host scheduler at INV-12's 200 µs base exposes at most {pctf(sched(sched_max), 2)} of device time ({name(sched_max)}). Mean steps are "
                               f"{min(c['thresholds']['scheduling']['mean_step_s'] for c in cs) * 1e3:.0f} to {max(c['thresholds']['scheduling']['mean_step_s'] for c in cs) * 1e3:.0f} ms, so the decision time that costs 5% of a step is "
                               f"{min(c['thresholds']['scheduling']['host_decision_time_for_5pct_of_step_s'] for c in cs) * 1e3:.1f} to {max(c['thresholds']['scheduling']['host_decision_time_for_5pct_of_step_s'] for c in cs) * 1e3:.1f} ms (table): above INV-12's 200 µs case, below its 2 ms case.")
+    if TIMED_MODE:                       # INV-30: the first pass's idle-power, explorer and verdict texts are not repeated
+        import re
+        wls = [w for w in TIMED if nw(w)]
+        by = "; ".join(f"{LABEL[w]} {by_w(w, 'HBM bandwidth')} bandwidth, {by_w(w, 'compute')} compute, {by_w(w, 'KV capacity')} KV of {nw(w)}" for w in wls)
+        t["limits_note"][0] = re.sub(r"By workload \(cells with a test\): .*? Doubling bandwidth alone", f"By workload (cells with a test): {by}. Doubling bandwidth alone", t["limits_note"][0], count=1)
+        t["limits_note"][2] = re.sub(r" Interactive cells show the compute doubling.*$", "", t["limits_note"][2])
+        return t
     ids = idle_rows(cells)
     cw = [c["whole_run"] for c in cs if "c2" in c.get("whole_run", {}) and "c8" in c.get("whole_run", {})]
     sh = [w[k]["static_share_of_energy"] for w in cw for k in ("c2", "c8")]
@@ -439,12 +518,14 @@ def build_text(cells):
 
 
 EXPLICIT_PERSON = 114
+NO_CAPACITY = []          # cells whose bracket found no count that meets the target (set by main)
 
 
 def main():
     raw = json.load(open(RAW))
     person = person_wait()
     cells = [derive(c) for c in raw["cells"]]
+    NO_CAPACITY[:] = [c for c in cells if "task_budget_s" not in c]
     cells = [c for c in cells if "task_budget_s" in c]
     for c in cells:
         c["cf_verdict"] = cf_verdict(c)
@@ -467,16 +548,17 @@ def main():
                     "limits": [
                         "One seed, one arrival pattern (a burst), one software stack; nothing measured on hardware (INV-04b's L4 run is the only measurement and is a different device).",
                         "The capacity probe is a burst, so the device is 100% busy at capacity and the utilisation-law ceilings are bounds; the doubling test tests one count just above the capacity.",
-                        "The two timed public presets (`agent-timed-public-interactive`, `-unattended`) and the author's sub-agent preset were not on the simulator's main branch when this ran (INV-24 had not pushed them) and are not in the tables.",
+                        ("The two timed public presets (`agent-timed-public-interactive`, `-unattended`) and the author's sub-agent preset are analysed in `inv25_timed_presets.md` (INV-30), not here." if not TIMED_MODE else "The two timed public presets and the author's sub-agent preset, Llama-3-70B and 8B only (Mixtral-8x7B not run); same stack, seed and probe as the first pass; the extras are the light-load, host-scheduler and three doubling runs, not the concurrency-2 and 8 runs of the idle-power cross-check, and not the pinned-KV re-run."),
                         "The reasoning-heavy shape is INV-15's assumed shape at t = 1.0 with its tool wait set to 10% of task time on the light-load calibration; Mixtral-8x7B has capacity and extras but no doubling test.",
-                        "223 simulator runs in all (the brief allowed about 200): the 32 extra runs at concurrency 2 and 8 were added for the idle-power cross-check."]},
-           "person_wait": person, "explorer": EXPLORER, "explorer_check": explorer_check(cells), "cells": cells}
+                        ("223 simulator runs in all (the brief allowed about 200): the 32 extra runs at concurrency 2 and 8 were added for the idle-power cross-check." if not TIMED_MODE else f"{rm['runs_simulated'] - 223} simulator runs for the cells of this file, on top of the 223 of INV-25's first pass (the cache is shared).")]},
+           "no_capacity_cells": [{k: c[k] for k in ("key", "model", "system", "workload", "bracket")} for c in NO_CAPACITY], "person_wait": person, "explorer": EXPLORER, "explorer_check": explorer_check(cells), "cells": cells}
     out["text"] = build_text(cells)
-    json.dump(out, open(os.path.join(RES, "inv25_reference_bottlenecks.json"), "w"), indent=1)
-    md = render(out)
-    open(os.path.join(RES, "inv25_reference_bottlenecks.md"), "w").write(md + "\n")
+    json.dump(out, open(os.path.join(RES, STEM + ".json"), "w"), indent=1)
+    md = render_timed(out) if TIMED_MODE else render(out)
+    open(os.path.join(RES, STEM + ".md"), "w").write(md + "\n")
     for m in MODEL:
-        figure(cells, m, os.path.join(RES, f"inv25_budget_{m}.png"))
+        if any(c["model"] == m for c in cells):
+            figure(cells, m, os.path.join(RES, f"{BUDGET_PNG}_{m}.png"))
     print(len(cells), "cells")
 
 

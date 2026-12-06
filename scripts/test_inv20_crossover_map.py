@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Test for scripts/inv20_corrected_crossover.py: the maths on synthetic numbers, then the generated JSON against its input.
+"""Test for scripts/inv20_crossover_map.py: the maths on synthetic numbers, then the generated JSON against its input.
 
-    python3 scripts/test_inv20_corrected_crossover.py
+    python3 scripts/test_inv20_crossover_map.py
 """
 import json
 import math
@@ -10,7 +10,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import inv20_corrected_crossover as m
+import inv20_crossover_map as m
 
 RES = os.path.join(HERE, "..", "results", "investigation")
 
@@ -20,7 +20,7 @@ def main():
     assert abs(m.crossing([(0.1, 1.0), (0.5, -1.0)]) - 0.3) < 1e-12
     assert m.crossing([(0.1, 1.0), (0.5, 0.5)]) is None
     assert abs(m.gmean([1.0, 4.0]) - 2.0) < 1e-12 and m.cv([1.0]) is None
-    out = json.load(open(os.path.join(RES, "inv20_corrected_crossover.json")))
+    out = json.load(open(os.path.join(RES, "inv20_crossover_map.json")))
     raw = json.load(open(os.path.join(RES, "inv20_map_raw.json")))
     # the generated file is what the generator makes from the raw file today
     again = m.build()
@@ -41,7 +41,7 @@ def main():
     n_open = sum(1 for blk in raw["sizes"].values() for c in blk["cells"] for s in c["seeds"].values() for d in ("capacity", "speed") if s[d]["status"] != "bracketed")
     assert n_open == out["meta"]["n_brackets_not_closed"] or n_open <= out["meta"]["n_brackets_not_closed"], "unclosed brackets miscounted"
     # no first-person plural in the text
-    text = open(os.path.join(RES, "inv20_corrected_crossover.md")).read().lower()
+    text = open(os.path.join(RES, "inv20_crossover_map.md")).read().lower()
     import re
     assert not re.search(r"\b(we|our|us)\b", text), "first-person plural in the write-up"
     print("inv20 tests ok")

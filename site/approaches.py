@@ -2,7 +2,7 @@
 
 The page names classes, never companies. Every figure is read from the lab's result files by this module (nothing is typed in):
 
-  results/investigation/inv20_corrected_crossover.json   speed-first and capacity-first designs, Llama-3-70B, measured capacity
+  results/investigation/inv20_crossover_map.json   speed-first and capacity-first designs, Llama-3-70B, measured capacity
   results/investigation/inv08_memory_hierarchy.json      the four-stack chip, SRAM placements, H100 and B200 (single seed, coarser capacity probe)
   results/investigation/inv02_agentic.json               one task's time and energy on H100, B200 and the illustrative SRAM chip
   results/investigation/inv06_screening.md               idle gating and disaggregation by system (parsed from its table)
@@ -25,7 +25,7 @@ import refs
 from mdlite import read
 
 INV = "results/investigation"
-M20 = f"{INV}/inv20_corrected_crossover.json"
+M20 = f"{INV}/inv20_crossover_map.json"
 M8 = f"{INV}/inv08_memory_hierarchy.json"
 I2 = f"{INV}/inv02_agentic.json"
 S6 = f"{INV}/inv06_screening.md"

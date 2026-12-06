@@ -27,7 +27,7 @@ MD6 = f"{INV}/inv06_screening.md"
 MD13 = f"{INV}/inv13_three_workloads.md"
 MD17 = f"{INV}/inv17_value_of_latency.md"
 MD19 = f"{INV}/inv19_probe_audit.md"
-MD20 = f"{INV}/inv20_corrected_crossover.md"
+MD20 = f"{INV}/inv20_crossover_map.md"
 MD22 = f"{INV}/inv22_ngram_drafter.md"
 MD22B = f"{INV}/inv22b_respec_score.md"
 MD22C = f"{INV}/inv22c_lookup_real_text.md"
@@ -286,7 +286,7 @@ def cards():
              inputs="A design, a workload, a latency target (90% of calls inside it) and a seed.",
              limits=[quote(MD19, "the speed-first cost holds only if the cluster is kept at about 500 to 1,700 sessions in progress; six cells, not the map") + "."],
              used_inv=("INV-19", "INV-20"),
-             src=["scripts/inv19_probe_audit.py", "scripts/inv20_corrected_crossover.py"],
+             src=["scripts/inv19_probe_audit.py", "scripts/inv20_crossover_map.py"],
              mini="bracket"),
         dict(slug="vstar", title="Pricing waiting time: the break-even value", rung=tag("R4"),
              what="The hourly value of a person's waiting time at which a faster design costs the same in total as a cheaper one.",

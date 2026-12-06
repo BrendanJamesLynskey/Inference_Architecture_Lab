@@ -38,7 +38,7 @@ SPEC = {
         a="Prefix caching is the one improvement that is large and holds in every simulated cell, and a GPU run agrees with its sign. "
           "Two of the twelve single levers hold their sign in every cell and under every moved input. Tool waits outlast the model, "
           "so most of a task's time is spent outside the chip.",
-        finds=[("Prefix caching alone cuts energy per task by 55%, median of twelve cells.", "55%", ("R4",)),
+        finds=[("Prefix caching alone cuts energy per task by 55%, geometric mean of twelve cells.", "55%", ("R4",)),
                ("Tool waits are 7.1 times the model's time in unattended coding and 1.1 times in interactive coding.", "7.1 times", ("R1",)),
                ("Two of the twelve single levers hold their sign in every cell and under every moved input.", "2 of 12", ("R4",))],
         detail="The detail: the workload, the twelve levers, stacks and sensitivity", graphic=None),

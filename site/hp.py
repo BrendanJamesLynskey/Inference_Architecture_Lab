@@ -330,7 +330,7 @@ def pitfalls_items():
     cur, pu = _gb10_curve()
     tot16 = [p for p in cur if p["concurrency"] == 16][0]["measured_vs_c1"]
     per16 = pu[16] / pu[1]
-    X20 = J(f"{INV}/inv20_corrected_crossover.json")["sizes"]["70b"]["summary"]
+    X20 = J(f"{INV}/inv20_crossover_map.json")["sizes"]["70b"]["summary"]
     cap = [r for r in F["rows"] if r["design"] == "capacity-first" and r["workload"] == "agent"][0]
     spd = [r for r in F["rows"] if r["design"] == "speed-first" and r["workload"] == "agent"][0]
     des = {d["id"]: d for d in R["designs"]}

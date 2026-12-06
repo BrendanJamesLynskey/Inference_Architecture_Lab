@@ -19,21 +19,21 @@ OUT_MD = os.path.join(RES, "inv29_summary_audit.md")
 
 # (where, what is summarised, statistic before, finding, action)
 PLACES = [
-    ("scripts/inv20_corrected_crossover.py, tool-share table", "latency saved by the speed-first design over six cells of one tool-share row",
+    ("scripts/inv20_crossover_map.py, tool-share table", "latency saved by the speed-first design over six cells of one tool-share row",
      "arithmetic mean of per-cell percentages (`lat_saved_frac_mean`)", "an average of percentages of unlike cells", "fixed: one minus the geometric mean of the latency ratios, with the minimum and maximum (`lat_saved_frac_gmean`, `_min`, `_max`)"),
-    ("scripts/inv20_corrected_crossover.py, per cell", "speed-first price fraction at cost parity over two seeds",
+    ("scripts/inv20_crossover_map.py, per cell", "speed-first price fraction at cost parity over two seeds",
      "arithmetic mean of a ratio", "ratios should use the geometric mean", "fixed: geometric mean; the upper end of the range shown on `/approaches` and `/levers/speed-vs-capacity` moves from 77% to 75%"),
-    ("scripts/inv20_corrected_crossover.py, scripts/inv21_coding_corner.py, scripts/inv24_usage_mix.py", "cost ratio of the two designs over seeds and cells",
+    ("scripts/inv20_crossover_map.py, scripts/inv21_coding_corner.py, scripts/inv24_usage_mix.py", "cost ratio of the two designs over seeds and cells",
      "geometric mean with minimum to maximum", "already as H&P 1.8", "none"),
-    ("scripts/inv20_corrected_crossover.py, scripts/inv24_usage_mix.py", "tool share, sessions in progress, latency in seconds over seeds of one cell",
+    ("scripts/inv20_crossover_map.py, scripts/inv24_usage_mix.py", "tool share, sessions in progress, latency in seconds over seeds of one cell",
      "arithmetic mean", "replicates of one quantity in its own unit, not a ratio across unlike cells", "none"),
     ("scripts/inv17_value_of_latency.py", "latency saved over cells, value of time",
      "arithmetic mean of percentages", "the INV-17 tables are not shown on the site (INV-20's map replaced them); the generator is kept as the record of an earlier method", "not changed; listed here"),
     ("Disaggregated_Inference_Sim examples/screening.py (copied as `inv06_screening.md`, `.json`)", "gain of each lever over twelve cells, in per cent",
-     "median [lowest, highest] of percentages; the rank is the mean of three medians of unlike metrics (latency, energy, cost)", "the median of percentages is not a ratio summary, and the rank averages percentages of unlike things",
-     "not changed here: the generator is in the simulator repository. The geometric mean of the per-cell ratios is computed below and in `inv29_amdahl.md`; follow-up for the planner"),
-    ("site/cards.py, site/editorial.py, site/screen.py, site/r4.py", "the text 'median of twelve cells' on the home page, what-pays and the lever pages",
-     "reads the INV-06 medians", "inherits the INV-06 statistic", "the Amdahl table and the pitfalls page give the geometric means; the home text is unchanged until INV-06's generator changes"),
+     "geometric mean [lowest, highest] of the per-cell ratios, restated as a gain; the rank is the geometric mean of the three metrics' ratios (latency, energy, cost); the median of the percentages stays in `inv06_screening.json`", "a median of percentages is not a ratio summary, and a mean of percentages of unlike metrics is not either",
+     "fixed (INV-30) in the simulator's `screening.py`: ratios are summarised by the geometric mean; the movement of a gain when one input moves (percentage points, not a ratio) stays a median"),
+    ("site/cards.py, site/editorial.py, site/screen.py, site/r4.py", "the summary text for the INV-06 gains over twelve cells on the home page, what-pays and the lever pages",
+     "reads the INV-06 geometric means", "inherits the INV-06 statistic", "fixed (INV-30): the text says geometric mean of twelve cells"),
     ("scripts/inv22*.py, scripts/gpu_power/*.py", "repeats of one configuration on one GPU", "arithmetic mean of repeats, with the repeats' spread", "replicates, not unlike cells", "none"),
     ("site/sections.py `mean_agree`", "greedy agreement over three fine-tune seeds of one engine", "arithmetic mean of a percentage over replicates", "replicates of one configuration", "none"),
     ("scripts/inv29_*.py", "every ratio across workloads or cells", "geometric mean with minimum to maximum", "new, as H&P 1.8", "none"),
@@ -74,16 +74,16 @@ def render(D):
     for p in D["places"]:
         L.append(f"| {p['where']} | {p['summarises']} | {p['statistic']} | {p['finding']} | {p['action']} |")
     L += ["", "## INV-06's single levers: median per cent against the geometric mean of the ratios", "",
-          "Energy and median task latency of each single lever against the baseline, twelve cells (INV-02 reference point). The INV-06 column is the median reduction as printed in `inv06_screening.md`; the geometric mean is of the per-cell gains (baseline over lever), with the minimum to maximum, and the last column restates it as a reduction.", "",
+          "Energy and median task latency of each single lever against the baseline, twelve cells (INV-02 reference point). The INV-06 column is the median reduction (kept in `inv06_screening.json`; `inv06_screening.md` prints the geometric mean since INV-30); the geometric mean is of the per-cell gains (baseline over lever), with the minimum to maximum, and the last column restates it as a reduction.", "",
           "| Lever | INV-06 median energy reduction | Geometric-mean energy gain (min to max) | as a reduction | INV-06 median latency reduction | Geometric-mean latency gain (min to max) | as a reduction |", "|---|---|---|---|---|---|---|"]
     for r in D["levers"]:
         L.append(f"| {r['lever']} | {pc(r['inv06_median_energy_reduction'])} | {r['gmean_energy_gain']:.2f}x ({r['min_energy_gain']:.2f}x to {r['max_energy_gain']:.2f}x) | {pc(r['gmean_energy_as_reduction'])} | "
                  f"{pc(r['inv06_median_latency_reduction'])} | {r['gmean_latency_gain']:.2f}x ({r['min_latency_gain']:.2f}x to {r['max_latency_gain']:.2f}x) | {pc(r['gmean_latency_as_reduction'])} |")
     big = max(abs(r["gmean_energy_as_reduction"] - r["inv06_median_energy_reduction"]) for r in D["levers"] if r["inv06_median_energy_reduction"] is not None)
     bigl = max(abs(r["gmean_latency_as_reduction"] - r["inv06_median_latency_reduction"]) for r in D["levers"])
-    L += ["", f"The order of the levers and the sign of every gain agree. The geometric mean differs from the median by at most {big * 100:.0f} percentage points on energy and {bigl * 100:.0f} on latency, so the prefix-caching energy headline (55%) is unchanged and the figures for the tool-wait KV policies and the small levers move by several points. The tables this lab generates use the geometric mean; INV-06's own tables are left to the simulator's generator.", "",
+    L += ["", f"The order of the levers and the sign of every gain agree. The geometric mean differs from the median by at most {big * 100:.0f} percentage points on energy and {bigl * 100:.0f} on latency, so the prefix-caching energy headline (55%) is unchanged and the figures for the tool-wait KV policies and the small levers move by several points. The tables this lab generates, INV-06's among them since INV-30, use the geometric mean.", "",
           "## Not changed, for the planner", "",
-          "- `Disaggregated_Inference_Sim` `examples/screening.py` prints medians of percentages and ranks by the mean of three medians. Reporting the geometric mean of the per-cell ratios (and ranking on it) is a change in that repository; the home page and `/what-pays` text quoting 'median of twelve cells' follows it.",
+          "- `Disaggregated_Inference_Sim` `examples/usage_mix.py` and `three_workloads.py` still print medians of per-cell percentages for their own tables (INV-24 idle gating, INV-13); they are not changed here.",
           "- `scripts/inv17_value_of_latency.py` keeps arithmetic means of percentages; its tables are superseded by INV-20 and are not on the site."]
     return "\n".join(L) + "\n"
 

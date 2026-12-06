@@ -147,7 +147,7 @@ def topic_cards(approaches):
     cs = [
         card("workload", "How much of an agent task is spent waiting?", f"{r[1]["ratio"]} times",
              f"the model's time is spent waiting for tools in unattended coding ({r[0]["ratio"]} times in interactive coding)", tg("r1","R1 measured traces"), spark_workload(), "/what-pays#workload", "The measured workload"),
-        card("pays", "Which improvement pays most?", en_big, "less energy per task from prefix caching alone, median of twelve cells", lab.mtag("R4"), spark_screen(), "/what-pays#screen", "The simulation study"),
+        card("pays", "Which improvement pays most?", en_big, "less energy per task from prefix caching alone, geometric mean of twelve cells", lab.mtag("R4"), spark_screen(), "/what-pays#screen", "The simulation study"),
         card("tools", "Is the tool or the model the slow part?", f'{round(tn["tool_share"] * 100, 1)}%', "of a task's time is the tool running, on the best software stack", lab.mtag("R4"), spark_tools(), "/levers/tool-calls", "Tool calls"),
         card("memory", "How firm is the HBM chip's cost lead?", "5 of 6", "cells where the four-stack HBM chip is the cheapest, on an assumed price rule", lab.mtag("R4"), spark_memory(), "/levers/memory-hierarchy", "Memory hierarchy"),
         card("speed", "Speed-first or capacity-first: which is cheaper?", "36 of 36", 'map cells where <a href="/proposals#p-capacity">capacity-first</a> is cheaper; not short interactive turns of a 70B model', lab.mtag("R4"), spark_speed(), "/levers/speed-vs-capacity", "Speed-first or capacity-first"),

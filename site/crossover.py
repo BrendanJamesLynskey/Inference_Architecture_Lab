@@ -1,7 +1,7 @@
 """Speed-first or capacity-first (INV-20): the home page's section and the page /levers/speed-vs-capacity.
 
-Reads results/investigation/inv20_corrected_crossover.json only for the map, the text and every figure (written by
-scripts/inv20_corrected_crossover.py from the simulator's examples/corrected_map.json: both designs scored with INV-19's bracketing
+Reads results/investigation/inv20_crossover_map.json only for the map, the text and every figure (written by
+scripts/inv20_crossover_map.py from the simulator's examples/corrected_map.json: both designs scored with INV-19's bracketing
 capacity probe). Every figure is drawn here from those files, every number in the prose is computed from them (registered through
 arch.calc) or is in them, and `check_map()` re-reads the SVG it drew and asserts that the winner and the ratio of every cell, and
 the position of every measured workload, equal the JSON. The build fails if the headline no longer holds (the sentences are written
@@ -23,8 +23,8 @@ from arch import J, M15, blob, calc, tag
 from mdlite import table_html
 
 INV = "results/investigation"
-M20 = f"{INV}/inv20_corrected_crossover.json"
-MD20 = f"{INV}/inv20_corrected_crossover.md"
+M20 = f"{INV}/inv20_crossover_map.json"
+MD20 = f"{INV}/inv20_crossover_map.md"
 MD15 = f"{INV}/inv15_speed_vs_capacity.md"
 PRETTY = {"agent": "assumed trace", "agent-measured": "measured trace", "agent-public": "public trace"}
 

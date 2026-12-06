@@ -3,7 +3,7 @@
 
 Reads `results/investigation/inv24_usage_mix_raw.json` (a copy of the simulator's `examples/usage_mix.json`, written by
 `examples/usage_mix.py --report`), `inv23_timed_public_traces.json` (measured tool shares and TraceLab session counts), `inv13_raw_tables.json` (the
-decisive cells on the three earlier workloads), `inv20_corrected_crossover.json` (the corrected map) and `inv03_trace_stats.json`. Writes
+decisive cells on the three earlier workloads), `inv20_crossover_map.json` (the corrected map) and `inv03_trace_stats.json`. Writes
 `inv24_usage_mix.json` and `inv24_usage_mix.md`.
 
     python3 scripts/inv24_usage_mix.py
@@ -167,6 +167,24 @@ def design_metrics(b):
             out["kv_gb_per_active_request"] = kd["active_gb"] / kd["active_requests"] if kd["active_requests"] else None
             out["kv_gb_per_waiting_session"] = kd["waiting_gb"] / kd["sessions_waiting"] if kd["sessions_waiting"] else None
             out["sessions_waiting_share"] = kd["sessions_waiting"] / n
+        kr = ex.get("kv_demand_run")
+        if kr:
+            # INV-30: the steady window of a burst run covers the first minutes of sessions that live for tens of minutes, so its contexts are the early
+            # ones (about a third of a session's average) and its waiting share is not the lifetime share. The whole-run figures replace them; the window
+            # figures stay under their own keys.
+            for k in ("kv_active_gb_per_100_sessions", "kv_waiting_gb_per_100_sessions", "kv_gb_per_active_request", "kv_gb_per_waiting_session", "sessions_waiting_share",
+                      "kv_waiting_share_of_demand"):
+                if k in out:
+                    out[k + "_window"] = out[k]
+            out["kv_active_gb_per_100_sessions"] = kr["active_gb_per_100_sessions"]
+            out["kv_waiting_gb_per_100_sessions"] = kr["waiting_gb_per_100_sessions"]
+            out["kv_gb_per_active_request"] = kr["gb_per_active_request"]
+            out["kv_gb_per_waiting_session"] = kr["gb_per_waiting_session"]
+            out["sessions_waiting_share"] = kr["waiting_share_of_session_time"]
+            out["kv_waiting_share_of_demand"] = out["kv_waiting_gb_per_100_sessions"] / (out["kv_waiting_gb_per_100_sessions"] + out["kv_active_gb_per_100_sessions"])
+            out["kv_demand_basis"] = "whole run"
+        elif kd:
+            out["kv_demand_basis"] = "steady window"
         tot = ex["static_j_gate0"] + ex["dynamic_j"]
         out["idle_gate_saving"] = (ex["static_j_gate0"] - ex["static_j_gate50"]) / tot if tot else None
         out["static_share_of_energy"] = ex["static_j_gate0"] / tot if tot else None
@@ -278,7 +296,7 @@ def decisive(raw, old):
 # ----------------------------------------------------------------------------------------------------------------------
 def build():
     raw = ld("inv24_usage_mix_raw.json")
-    i23, i03, old, i20 = ld("inv23_timed_public_traces.json"), ld("inv03_trace_stats.json"), ld("inv13_raw_tables.json"), ld("inv20_corrected_crossover.json")
+    i23, i03, old, i20 = ld("inv23_timed_public_traces.json"), ld("inv03_trace_stats.json"), ld("inv13_raw_tables.json"), ld("inv20_crossover_map.json")
     B = Brk(raw)
     meas = measured_shares(i23, i03)
     out = {"title": "INV-24: what this implies for a chip design, given independently timed workloads and a changing usage mix",
@@ -432,7 +450,7 @@ def section_mixes(o):
     L = ["## 4. Usage-mix scenarios (RQ-15)", "",
          "A mix is one trace of 200 parent tasks cycled by the simulator, the interactive and the unattended preset interleaved in the stated ratio of simulated sessions (a simulated session is one trace task: a human turn for the interactive preset, a whole session for the unattended ones). `today` is TraceLab's own ratio of interactive to unattended Claude Code sessions "
          f"({o['measured']['tracelab']['sessions']['interactive']:,} to {o['measured']['tracelab']['sessions']['unattended']:,}); because an unattended session has {o['mixes']['mix-today']['unattended_calls_per_session']:.0f} model calls in the simulated trace against {o['mixes']['mix-today']['interactive_calls_per_session']:.1f} for an interactive turn, that mix is {pct(o['mixes']['mix-today']['interactive_call_share'])} interactive by model calls; `today by calls` weights the sessions so that the model calls match TraceLab's own split ({o['measured']['tracelab']['calls']['interactive']:,} to {o['measured']['tracelab']['calls']['unattended']:,}). "
-         "Variants with `-sub` use the author's sub-agent class as the unattended part (the heavy tail). 70B, one seed, bracketing probe; KV at FP8 (164 kB a token); every figure at the capacity point of the design named.", "",
+         "Variants with `-sub` use the author's sub-agent class as the unattended part (the heavy tail). 70B, one seed, bracketing probe; KV at FP8 (164 kB a token); every figure at the capacity point of the design named. The KV in use and parked columns are time averages over the steady window of the burst run, which covers the first minutes of sessions that last tens of minutes, so they describe early contexts (about a third of a session's average) and are lower than the whole-run KV demand of section 5.", "",
          "| Mix | Interactive share: sessions / calls | Design | Sessions in flight | KV in use, GB per 100 sessions | KV parked, GB per 100 sessions | Parked share of KV in use | Device idle share | Tool share of task time | Idle-gating saving | Cost per task |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     order = ["mix-calls", "mix-calls-first10", "mix-int80", "mix-int80-first10", "mix-today", "mix-unatt80", "mix-int80-sub", "mix-int80-sub-first10", "mix-today-sub", "mix-unatt80-sub"]
     for k in order:
@@ -501,7 +519,7 @@ def section_rq15(o):
     f = lambda v, fmt: "n/a" if v is None else fmt(v)  # noqa: E731
     L = ["## 5. RQ-15: usage mix, expectation and result", "",
          "Expectation as written before measuring: *A move to unattended work lengthens tool tails, raises the KV parked per active session and lowers the value of per-user speed, so it widens the capacity-first cost lead. Contradicted if an unattended-heavy mix narrows the lead or moves a cell to speed-first.*", "",
-         "| Mix (70B, one seed) | Interactive share of calls | Cost ratio speed/capacity (steady-arrival check) | v* | KV demand of sessions waiting, GB per 100 in flight | KV demand of sessions running a step, GB per 100 in flight | KV in use on the device, GB per 100 in flight |", "|---|---|---|---|---|---|---|"]
+         "| Mix (70B, one seed) | Interactive share of calls | Cost ratio speed/capacity (steady-arrival check) | v* | KV demand of sessions waiting, GB per 100 in flight (whole run) | KV demand of sessions running a step, GB per 100 in flight (whole run) | KV in use on the device, GB per 100 in flight (steady window) |", "|---|---|---|---|---|---|---|"]
     keys = ["mix-calls", "mix-calls-first10", "mix-int80", "mix-int80-first10", "mix-today", "mix-unatt80", "mix-int80-sub", "mix-int80-sub-first10", "mix-today-sub", "mix-unatt80-sub"]
     for k in keys:
         m = o["mixes"].get(k)
@@ -522,13 +540,15 @@ def verdict_and_build(o):
     pr = o["presets"]
     inte, una = cs["70b"][INT + F10], cs["70b"][UNA]
     kw = {k: M[k]["capacity"]["kv_waiting_gb_per_100_sessions"] for k in ("mix-int80", "mix-today", "mix-unatt80")}
+    kg = {k: M[k]["capacity"]["kv_gb_per_waiting_session"] for k in ("mix-int80", "mix-today", "mix-unatt80")}
+    kshare = {k: M[k]["capacity"]["sessions_waiting_share"] for k in ("mix-int80", "mix-today", "mix-unatt80")}
     st = {k: M[k].get("steady_check") for k in M}
     dec = o["decisive"]["rows"]
     n_ok, n_bad = sum(1 for x in dec if x["survives"]), sum(1 for x in dec if x["survives"] is False)
     L = ["## 7. RQ-15 verdict", "",
          f"**Contradicted as stated, with one reading under which it held.** The stated contradiction condition is met: between 80% interactive and 80% unattended sessions the capacity-first lead narrows from {x_(r('mix-int80'))} to {x_(r('mix-unatt80'))} (today, TraceLab's own session ratio: {x_(r('mix-today'))}), and with the author's sub-agent class as the unattended part it is {x_(r('mix-today-sub'))} to {x_(r('mix-unatt80-sub'))}. "
          f"The parts of the expectation: (1) tool tails: not in TraceLab, where unattended waits are shorter (median 56 ms against 155 ms, p90 4.2 s against 12.9 s, p99 166 s against 233 s, mean 7.5 s against 12.3 s); longer only in the author's sub-agent class (mean 36 s). "
-         f"(2) KV held by sessions that wait: held, the KV demand of waiting sessions rises from {kw['mix-int80']:.0f} to {kw['mix-today']:.0f} and {kw['mix-unatt80']:.0f} GB per 100 sessions in flight across the three mixes (capacity-first, 70B, FP8 KV; the device keeps little of it pinned, see the table). "
+         f"(2) KV held by sessions that wait: held, the KV demand of waiting sessions rises from {kw['mix-int80']:.0f} to {kw['mix-today']:.0f} and {kw['mix-unatt80']:.0f} GB per 100 sessions in flight across the three mixes (capacity-first, 70B, FP8 KV, measured over every session's whole life; the rise is {kw['mix-today'] / kw['mix-int80']:.1f}x by today's mix and flat after it, because a waiting session holds {kg['mix-int80']:.1f} to {kg['mix-unatt80']:.1f} GB in every mix and what rises is the share of session time spent waiting, {pct(kshare['mix-int80'])} to {pct(kshare['mix-unatt80'])}; the device keeps little of it pinned, see the table). "
          f"(3) Value of per-user speed: held, v* falls from {dl(M['mix-int80']['pair']['v_star'])} to {dl(M['mix-today']['pair']['v_star'])} and {dl(M['mix-unatt80']['pair']['v_star'])} an hour. (4) A wider capacity-first lead: not inside the unattended-heavy range. "
          f"The reading under which it held is the whole span: when most calls are interactive turns (`mix-calls`, 76% of calls interactive) the capacity-first design as defined misses the 2 s first-token target at every load and, with 10 s allowed for a session's first call, is at parity or behind (bracket {x_(r('mix-calls-first10'))}, steady-arrival check {x_(st['mix-calls-first10']['ratio']) if st.get('mix-calls-first10') else 'n/a'}), so its lead appears as the interactive share of calls falls and is largest ({x_(r('mix-int80'))}) at about a quarter of calls interactive. "
          f"No unattended-heavy mix moves to speed-first. The two interactive-dominated mixes that do (`mix-calls`, and `mix-int80-sub` at 0.2x from a 2-session burst capacity) are short-burst probes; at steady arrivals `mix-int80-sub` is 0.9x (2 s target) to 1.5x (10 s for a first call) and `mix-calls` 1.0x.", ""]
@@ -536,7 +556,7 @@ def verdict_and_build(o):
           f"- **Build the software stack, not a bet on the tool share.** Independently timed tool shares are {pct(pr[INT]['measured_tool_share'])} (TraceLab interactive) and {pct(pr[UNA]['measured_tool_share'])} (unattended, 50+ steps), below the 55% to 88% INV-06 to INV-20 were checked at; {n_ok} of {len(dec)} decisive findings keep their sign on all five workloads (prefix caching, speculation, FP8 KV, idle gating and the `all` stack all still gain), {n_bad} do not (the best single lever, the best tool-wait KV policy and three marginal-value claims differ by workload). R4, INV-13's grid at 2 models x 3 systems.",
           f"- **For long, tool-heavy unattended sessions, size for capacity.** At 70B the capacity-first design is {x_(una['cost_ratio'])} cheaper per successful task on TraceLab unattended ({usd(una['usd_capacity'])} against {usd(una['usd_speed'])}, {una['in_flight_capacity']:.0f} against {una['in_flight_speed']:,.0f} sessions in flight, v* {dl(una['v_star'])} an hour) and {x_(cs['70b'][SUB]['cost_ratio'])} on the author's sub-agent class (v* {dl(cs['70b'][SUB]['v_star'])}); at 8B {x_(cs['8b'][UNA]['cost_ratio'])}. R4, bracketing probe, two seeds at 70B.",
           f"- **For short interactive turns, first-call prefill and the first-token target set the design, not tool share.** On TraceLab interactive the capacity-first design (3 chips per instance) cannot meet a 2 s first token on a cold first call at any load; allowed 10 s (an assumption) it holds about {inte['in_flight_capacity']:.0f} sessions and the speed-first design is cheaper ({x_(inte['cost_ratio'])}, i.e. {usd(inte['usd_speed'])} against {usd(inte['usd_capacity'])}; two seeds, steady-arrival check {x_(o['steady_checks'][0]['ratio_steady'])} to {x_(o['steady_checks'][1]['ratio_steady'])}). The same shape at 8B favours capacity-first ({x_(cs['8b'][INT + F10]['cost_ratio'])}). Tool share alone does not predict this: cells at the same 20% to 48% tool share on INV-20's map are 1.6x to 19x in favour of capacity-first. R4, one assumed target.",
-          f"- **The mix moves the answer less than the interactive share of calls does.** 80% interactive sessions give {x_(r('mix-int80'))}, today {x_(r('mix-today'))}, 80% unattended {x_(r('mix-unatt80'))}; the weak point is the interactive-by-calls mix (above). KV for waiting sessions grows {kw['mix-today'] / kw['mix-int80']:.1f}x from 80% interactive to today's mix, so the KV tier and its parking policy matter more as work moves to unattended. R4, one seed per mix.",
+          f"- **The mix moves the answer less than the interactive share of calls does.** 80% interactive sessions give {x_(r('mix-int80'))}, today {x_(r('mix-today'))}, 80% unattended {x_(r('mix-unatt80'))}; the weak point is the interactive-by-calls mix (above). KV for waiting sessions grows {kw['mix-today'] / kw['mix-int80']:.1f}x from 80% interactive to today's mix and is level after it ({kw['mix-unatt80'] / kw['mix-today'] - 1:+.0%}), at {kg['mix-today']:.0f} GB a waiting session, so the KV tier and its parking policy matter more as work moves from interactive towards today's mix. R4, one seed per mix.",
           f"- **Idle gating is a modest, load-dependent saving.** Median energy per task falls by {pct(o['decisive']['rows'][[x['finding'] for x in dec].index('idle gating on energy per task')]['values'][INT], 1)} (interactive) and {pct(o['decisive']['rows'][[x['finding'] for x in dec].index('idle gating on energy per task')]['values'][UNA], 1)} (unattended) against +12% on INV-13's public preset, and 27% and 9% on the SRAM chip; it follows utilisation at 0.1 sessions a second, not tool share. It rests on an assumed 50% of static power. R4.",
           "- **What this does not settle.** TraceLab is one corpus of 52 users and its unattended rule cannot separate sub-agent files, headless runs and short tasks; the 10 s first-call target, the 90% per-call attainment test, the 131,072-token context cap, the price rule and the burst-arrival probe (checked at steady arrival for the five short-burst cells) are assumptions or protocol choices; simulated tool shares sit 8 to 9 points above the measured ones for TraceLab and 23 points below for the author's interactive preset; nothing here is measured on hardware (all R4).", ""]
     return L

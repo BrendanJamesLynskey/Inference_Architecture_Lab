@@ -33,10 +33,10 @@ SCHEMA = {
 }
 
 def _inv20():
-    """Figures of INV-20 (the corrected crossover map) for the rows it changes, formatted from `inv20_corrected_crossover.json` and the
+    """Figures of INV-20 (the corrected crossover map) for the rows it changes, formatted from `inv20_crossover_map.json` and the
     earlier JSONs it corrects, so the row text cannot drift from the data. Empty strings when the file is not there yet."""
     d = os.path.join(ROOT, "results", "investigation")
-    path = os.path.join(d, "inv20_corrected_crossover.json")
+    path = os.path.join(d, "inv20_crossover_map.json")
     if not os.path.exists(path):
         return {}
     o = json.load(open(path))
@@ -280,6 +280,8 @@ def _inv24():
     ie, un, sub = cs["70b"][INT + "-first10"], cs["70b"][UNA], cs["70b"][SUB]
     r = lambda k: M[k]["pair"]["ratio"]                                                            # noqa: E731
     kw = {k: M[k]["capacity"]["kv_waiting_gb_per_100_sessions"] for k in ("mix-int80", "mix-today", "mix-unatt80")}
+    kg = {k: M[k]["capacity"]["kv_gb_per_waiting_session"] for k in ("mix-int80", "mix-today", "mix-unatt80")}
+    kshare = {k: M[k]["capacity"]["sessions_waiting_share"] for k in ("mix-int80", "mix-today", "mix-unatt80")}
     sh = lambda q: f"{p(P[q]['measured_tool_share'])} measured, {p(sum(P[q]['sim_tool_share_70b_gpu']) / 2)} simulated (70B on H100 and B200)"   # noqa: E731
     K = {}
     K["r1"] = (f" INV-24 (R4, decisive cells of INV-13 on TraceLab's timed presets, {sh(INT)} for interactive and {sh(UNA)} for unattended 50+ steps; the author's sub-agent class as the heavy tail): "
@@ -289,7 +291,7 @@ def _inv24():
     K["r3"] = (f" INV-24 (R4, bracketing probe, 70B two seeds): on TraceLab unattended the capacity-first design is {x(un['cost_ratio'])} cheaper per successful task ({d(un['usd_capacity'])} against {d(un['usd_speed'])}) and {x(sub['cost_ratio'])} on the author's sub-agent class, so the winner holds there. "
                f"On TraceLab interactive turns the winner changes: the capacity-first design misses a 2 s first token on every cold first call at any load, and with 10 s allowed for a session's first call (an assumption) it holds about {ie['in_flight_capacity']:.0f} sessions and the speed-first design is cheaper ({x(ie['cost_ratio'])}; {x(o['steady_checks'][0]['ratio_steady'])} to {x(o['steady_checks'][1]['ratio_steady'])} at steady arrivals); at 8B capacity-first still wins ({x(cs['8b'][INT + '-first10']['cost_ratio'])}). "
                f"The cause is first-call prefill and the first-token target, not tool share.")
-    K["r4"] = (f" INV-24 (R4, 70B, FP8 KV, capacity-first design at its capacity point): the KV demand of sessions waiting for a tool rises from {kw['mix-int80']:.0f} GB per 100 sessions in flight at 80% interactive sessions to {kw['mix-today']:.0f} (today's TraceLab ratio) and {kw['mix-unatt80']:.0f} at 80% unattended; "
+    K["r4"] = (f" INV-24 (R4, 70B, FP8 KV, capacity-first design at its capacity point): the KV demand of sessions waiting for a tool rises from {kw['mix-int80']:.0f} GB per 100 sessions in flight at 80% interactive sessions to {kw['mix-today']:.0f} (today's TraceLab ratio) and {kw['mix-unatt80']:.0f} at 80% unattended (measured over every session's whole life: a waiting session holds {kg['mix-int80']:.0f} to {kg['mix-unatt80']:.0f} GB, a context of about 60,000 to 70,000 tokens at 160 KiB a token, and what rises is the {p(kshare['mix-int80'])} to {p(kshare['mix-unatt80'])} of session time spent waiting); "
                f"keeping KV over tool waits is the best single policy on both timed presets (on the other workloads the best single policy varies).")
     K["r6"] = (f" INV-24 (R4, median cell, tool shares 46% and 48%): idle gating saves {p(ig[INT])} of energy per task on TraceLab interactive and {p(ig[UNA])} on unattended, against 12% on the public preset at 87%, and {p(sram[INT])} and {p(sram[UNA])} on the SRAM chip ({p(sram['agent-public'])} there); "
                f"the saving follows utilisation at 0.1 sessions a second rather than tool share, so it falls from the 87% preset as expected but not in the order of tool share. Still an assumed 50% of static power.")
@@ -299,6 +301,63 @@ def _inv24():
 
 
 K24 = _inv24()
+
+def _inv28():
+    """Figures of INV-28 (the agentic scenario AGS-1) for rows 12 and 13, read from `inv28_agentic_scenario.json`. Empty when the file is not there."""
+    path = os.path.join(ROOT, "results", "investigation", "inv28_agentic_scenario.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    G, f, sp = o["groups"], o["finding"], o["finding"]["spearman"]
+    cheapest = {g["key"]: g["top_by_cost"] for g in G}
+    n = f["cells"]
+    names = {"b200": "B200", "capacity": "the capacity-first design", "speed": "the speed-first design"}
+    cost_first = "; ".join(f"{g['size'].upper()} {'interactive' if g['scenario'] == 'AGS-1I' else 'unattended'} {names.get(g['top_by_cost'], g['top_by_cost'])} at ${min(r['usd_per_task'] for r in g['rows'].values() if r.get('usd_per_task') is not None):.4f}"
+                          for g in G)
+    base = " INV-28 (R4, scenario AGS-1, rules written and the prediction committed before any run): "
+    K = {}
+    K["r12"] = (base + f"cost per successful task is scored at the largest session count that meets the per-call latency target (2 s to the first token, 30 ms a token, 90% of calls) and, for unattended sessions of 50 or more steps, a task deadline, with tool waits counted as wall time. "
+                f"Cheapest in each of {n} cells: {cost_first}. The design ranked first by tokens/s per accelerator is B200 in every cell and the cheapest in {n - f['cells_top_by_tokens_differs_from_top_by_cost']} of {n}; "
+                f"the design with the highest tokens/s per user is the cheapest in {n - f['cells_top_by_user_speed_differs_from_top_by_cost']} of {n}. "
+                f"Rank correlation of tokens/s per accelerator with cost is {min(sp.values()):.2f} to {max(sp.values()):.2f}, so the cost ranking is mostly kept but the winner changes. "
+                f"The task deadline sets the session count of {f['unattended_designs_set_by_deadline']} of {f['unattended_passing_designs']} passing unattended designs. One seed; the deadline factor, the 10 s first call and the prices are assumptions.")
+    K["r13"] = (base + f"the acceptance test to run on a first board or first silicon is this scenario's metric, cost and energy per successful task at the largest passing session count, with tokens/s per accelerator and per user as secondary figures. "
+                f"A bring-up report that quotes only tokens/s per accelerator would name the cheapest design in {n - f['cells_top_by_tokens_differs_from_top_by_cost']} of {n} cells, so the report has to carry the session count, the latency rules and the task rule beside any throughput figure. "
+                f"Nothing here has been run on hardware.")
+    return K
+
+
+K28 = _inv28()
+
+
+def _inv29():
+    """Figures of INV-29 (die cost and dependability) for rows 12 and 13, read from `inv29_die_cost.json` and `inv29_dependability.json`. Empty when the files are not there."""
+    pd = os.path.join(ROOT, "results", "investigation", "inv29_die_cost.json")
+    pf = os.path.join(ROOT, "results", "investigation", "inv29_dependability.json")
+    if not (os.path.exists(pd) and os.path.exists(pf)):
+        return {}
+    v = json.load(open(pd))["verdict"]
+    rows = json.load(open(pf))["rows"]
+    cap = [r for r in rows if r["design"] == "capacity-first"]
+    spd = [r for r in rows if r["design"] == "speed-first"]
+    pc = lambda r, c: 100 * r["cases"][c]["extra_cost_share"]                                         # noqa: E731
+    rg = lambda xs, f: f"{f(xs):.2f}"                                                                # noqa: E731
+    K = {}
+    K["r12"] = (f" INV-29 (R4, die-cost model of Hennessy and Patterson 1.6 with public and assumed inputs; RQ-21 {'held' if v['held'] else 'not held'}): the process node moves the cost per successful task by {v['node_effect_ratio']['gmean']:.2f}x "
+                f"(geometric mean over {v['node_effect_ratio']['n']} cases, at most {v['node_effect_corners']['max']:.2f}x with every input at a corner) while the memory choice moves it {v['memory_choice_simulated']['gmean']:.1f}x "
+                f"({v['memory_choice_simulated']['min']:.1f}x to {v['memory_choice_simulated']['max']:.1f}x, simulated; {v['memory_choice_repriced']['gmean']:.1f}x repriced). A 3 nm die uses {100 * (1 - v['energy_3nm_over_7nm']):.0f}% less dynamic energy per operation (assumed) for {v['cost_3nm_over_7nm']['gmean']:.2f}x the cost per task, "
+                f"because capital is {100 * v['capital_share']:.0f}% of it and HBM, package and board are most of the chip; HBM at the spot price instead of the long-term price lifts the chip {v['hbm_spot_over_long_term']:.1f}x, more than any node. "
+                f"The wafer prices of 3 nm and the LPDDR5X and DDR5 prices per GB are assumed and not source-checked.")
+    K["r13"] = (f" INV-29 (R4, series-system failure model with one public anchor, 419 unexpected interruptions in 54 days on 16,384 GPUs, arXiv 2407.21783, applied as an assumed 0.25x to 4x): a failure adds "
+                f"{pc(cap[0], 'middle'):.4f}% to the cost per successful task of the three-chip capacity-first design (up to {max(pc(r, 'high') for r in cap):.2f}% at the pessimistic end) and {min(pc(r, 'middle') for r in spd):.2f}% to {max(pc(r, 'middle') for r in spd):.2f}% for the 280-chip speed-first design "
+                f"(up to {max(pc(r, 'high') for r in spd):.1f}%). The larger effect is the blast radius: a failed instance takes down {min(r['sessions_disturbed_per_failure'] for r in cap):.0f} to {max(r['sessions_disturbed_per_failure'] for r in cap):.0f} sessions on the capacity-first design and "
+                f"{min(r['sessions_disturbed_per_failure'] for r in spd):.0f} to {max(r['sessions_disturbed_per_failure'] for r in spd):.0f} on the speed-first, so bring-up has to show the resume path (recompute or fetch a parked copy of the KV) and the repair time, not only the failure rate. "
+                f"No failure data exists for the proposed chip; the rate is borrowed.")
+    return K
+
+
+K29 = _inv29()
+
 
 
 def _inv26():
@@ -566,19 +625,22 @@ ROWS = [
          current_answer="As modelled, a four-HBM3e-stack chip with a 350 mm2 logic allowance is 19% to 36% cheaper per successful task than the best of H100 and B200 in 5 of 6 cells and 63% dearer in the sixth (8B, 65,000-token trace); no SRAM-based placement beats the GPUs as simulated, and INV-10's pipeline-overlap model did not change that (the best SRAM placement per cell is still 3.7 to 31 times the best GPU; R4; only under an assumed bubble-filling upper estimate does SRAM plus attached HBM undercut the GPUs in two long-context cells, and the four-stack chip still wins at M = pp). "
                         "The margin is smaller than the assumptions' range: with DRAM cost x2 the chip is 9% to 39% dearer, priced as an H100 it wins 11% for 8B and loses 6% and 13% for 70B and Mixtral, and with the logic allowance doubled its lead falls to 2% to 8% for 70B and Mixtral. Not a basis for a build decision. R4, INV-08. "
                         + K["r12a"]
-                        + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", ""),
+                        + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", "") + K28.get("r12", "") + K29.get("r12", ""),
          sources=["results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md",
-                  "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv17_value_of_latency.md", "results/investigation/inv20_corrected_crossover.md"],
+                  "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv17_value_of_latency.md", "results/investigation/inv20_crossover_map.md",
+                  "results/investigation/inv28_agentic_scenario.md", "results/investigation/inv29_die_cost.md"],
          confidence="assumed", next_step="Quotes or published prices for die, HBM and LPDDR; a measured cost basis; a measured value of an agent-hour (INV-17 brackets it at $5 to $200 an hour, assumed); measure the sessions in progress a speed-first cluster holds at the latency target (the cost per task assumes it is kept that full) before reopening SRAM placements.",
-         rqs=["RQ-15", "RQ-19"]),
+         rqs=["RQ-15", "RQ-19", "RQ-21", "RQ-22"]),
     dict(id=13, decision="Verification and bring-up",
          answers_with="Bit-exact engine against the golden model (R2); cycles per stage in simulation (R2); the engine on the board (R1); the confirmation loop and device calibration (INV-07)",
          rungs=["R2"],
          current_answer="The built engine (2 layers, d_model 64) is bit-exact against its golden model and its R2 cycle counts are logged per stage; R3 reproduces them (REQ-INV-5). The board run (R1) and "
-                        "any scaled configuration have not been run, so nothing measured on hardware stands behind a system-level figure. INV-07 prepares a device-calibration suite for GPUs; no measurement exists.",
-         sources=["results/investigation/inv01_probe_stages.json", "results/investigation/inv01_model_check.json", "docs/investigation.md (Device calibration and the confirmation loop)"],
+                        "any scaled configuration have not been run, so nothing measured on hardware stands behind a system-level figure. INV-07 prepares a device-calibration suite for GPUs; no measurement exists."
+                        + K28.get("r13", "") + K29.get("r13", ""),
+         sources=["results/investigation/inv01_probe_stages.json", "results/investigation/inv01_model_check.json", "docs/investigation.md (Device calibration and the confirmation loop)",
+                  "results/investigation/inv28_agentic_scenario.md", "results/investigation/inv29_dependability.md"],
          confidence="partial", next_step="R1 board run of the built engine (REQ-PERF-1); scaled RTL configurations for REQ-INV-10; the owner's GPU runs.",
-         rqs=[]),
+         rqs=["RQ-22"]),
     dict(id=14, decision="How tool calls flow through the system", answers_with="INV-09", rungs=[], current_answer="INV-09", sources=[], confidence="not started",
          next_step="INV-09", rqs=[]),
 ]
