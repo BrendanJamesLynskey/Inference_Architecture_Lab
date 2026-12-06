@@ -516,6 +516,28 @@ def _inv27b():
 K27B = _inv27b()
 
 
+def _inv32():
+    """Figures of INV-32 (end of prefill as a load release, RQ-26) for rows 6 and 9, read from `inv32_load_release.json`. Empty when the file is not there.
+    Each block stays at 70 words or fewer."""
+    path = os.path.join(ROOT, "results", "investigation", "inv32_load_release.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    h = o["headline"]["by_design"]["capacity"]
+    s = o["headline"]["by_design"]["speed"]
+    K = {}
+    K["r6"] = (f" INV-32 (R4, first-order power model on simulated steps): the end of prefill is the largest and most frequent workload release: {h['pd_capacity_p50'][0]:.0f} to {h['pd_capacity_p50'][1]:.0f} A on the capacity-first chip, "
+               f"{h['pd_over_di'][0]:.1f} to {h['pd_over_di'][1]:.1f} times the decode-to-idle release at a tool wait, but {h['pd_share_of_envelope'][0] * 100:.0f}% of INV-27b's envelope. Stage it as well as the tool-wait release: a 12 V regulator takes {h['free_release_class_a']:.0f} A unstaged.")
+    lock = [v for k, v in o["lockstep"].items() if k.endswith("70b|capacity")]
+    n = lock[0]["chips"] if lock else 3
+    K["r9"] = (f" INV-32: chips of one tensor-parallel instance step together, so their shared input bus sees the end of prefill summed over the chips: {n} chips x {lock[0]['chip_step_p50_a']:.0f} A on the capacity-first 70B instance; "
+               f"the pipelined speed-first instance is not in lockstep ({s['pd_capacity_p50'][0]:.0f} to {s['pd_capacity_p50'][1]:.0f} A a chip).") if lock else ""
+    return K
+
+
+K32 = _inv32()
+
+
 ROWS = [
     dict(id=1, decision="What the workload looks like to the chip",
          answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes); INV-11 statistics of three published trajectory datasets (second source); INV-23 statistics of TraceLab, a timed public corpus (third source)",
@@ -608,10 +630,10 @@ ROWS = [
                         "50% of static power while idle (range 25% to 75%, no source); wake latency is not modelled. "
                         "On the public-trace workload (INV-13, R4, tool waits borrowed from the measured author) the saving is larger: " + SC["ig_pub"] + " of energy per task (geometric mean over 6 cells), " + SC["ig_sram"] + " on the SRAM chip, " + SC["ig_h100"] + " on H100 and " + SC["ig_b200"] + " on B200, because tool waits are a larger share of the task there."
                         " INV-04b (R1-GPU): First measurement (R1-GPU, L4, one repeat, tool waits capped at 5 s): the GPU idles at 28.8 to 32.9 W with the model loaded (40% to 46% of its 72 W limit, 60 s with no request in flight), and idle power is 45% to 73% of the energy of a task (energy of the window minus active energy, active meaning the measured idle power subtracted over the window): 45% to 51% for the baseline at concurrency 8 and 2, 65% to 73% with all levers on. The pool that gating could draw on is large on a real GPU too, as the simulator found for the SRAM chip (89%). The 50% saving of that pool when gated is still an assumption: no gating was applied, and idle power was not measured between the steps of a busy session."
-                        + K24.get("r6", "") + K27B.get("r6", ""),
-         sources=["results/investigation/inv27b_routing_and_power.md", "results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv24_usage_mix.md"],
+                        + K24.get("r6", "") + K27B.get("r6", "") + K32.get("r6", ""),
+         sources=["results/investigation/inv32_load_release.md", "results/investigation/inv27b_routing_and_power.md", "results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv24_usage_mix.md"],
          confidence="assumed", next_step="Measure the engine's idle power with and without clock and block-RAM enables on the board (R1), including the wake cost; sweep static power in INV-08's cost chart. Next: measure idle power in the gaps between a session's steps while other sessions run (the 20 Hz power log against request timestamps).",
-         rqs=["RQ-9", "RQ-15"]),
+         rqs=["RQ-9", "RQ-15", "RQ-26"]),
     dict(id=7, decision="Number formats and accuracy",
          answers_with="Weight and activation precision on the engine (Q8.8, w8a8: R2/R3); KV format in the system simulator (R4); accuracy by next-token agreement (not simulated at system level)",
          rungs=["R4"],
@@ -643,10 +665,10 @@ ROWS = [
          current_answer="Chips per model from the rule: Llama-3-8B 1 (H100, B200, four-stack chip), 2 (one HBM stack), 24 (1 GiB SRAM per chip, KV in HBM), 32 (SRAM only); 70B 4 H100, 2 B200, 3 four-stack chips, 280 or 560 SRAM chips; Mixtral-8x7B 2, 1, 2, 112 or 192. "
                         "The embedding table (first stage) and LM head (last) set the split, which can double an SRAM placement's chips. The chip-to-chip link is the NVLink 5 preset (900 GB/s one way) and the host link PCIe Gen5 x16 per chip, both illustrative and not varied; link time is not broken out. INV-10 (R4) models the activation hop between stages (tokens per micro-batch x hidden x 2 bytes over the chip-to-chip link) and shows that, with pipelining modelled, the stage count of an all-SRAM instance (4 to 80) sets how many sequences must be in flight to keep its chips busy: the stage busy fraction is 2% to 33% across the runs. R4, INV-08 and INV-10. "
                         + K["r9"]
-                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", ""),
-         sources=["results/investigation/inv27_physical_feasibility.md", "results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
+                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", ""),
+         sources=["results/investigation/inv32_load_release.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
          confidence="assumed", next_step="Vary link bandwidth and latency; report the share of step time in communication (INV-10 charges one activation hop per stage boundary and per-stage busy time, but does not vary the link).",
-         rqs=["RQ-17"]),
+         rqs=["RQ-17", "RQ-26"]),
     dict(id=10, decision="Model mix: dense or mixture-of-experts",
          answers_with="INV-08 sweep on Mixtral-8x7B (8 experts, top-2, 46.7B parameters, 12.9B active; arXiv:2401.04088) next to Llama-3-8B and 70B; expert parallelism over the tensor group",
          rungs=["R4"],
