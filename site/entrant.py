@@ -28,6 +28,7 @@ MD25 = f"{INV}/inv25_reference_bottlenecks.md"
 MD26 = f"{INV}/inv26_memory_without_hbm.md"
 MD27 = f"{INV}/inv27_physical_feasibility.md"
 MD27B = f"{INV}/inv27b_routing_and_power.md"
+MDDRAM = f"{INV}/inv33_dram_supply_outlook.md"
 JD29 = f"{INV}/inv29_die_cost.json"
 MD29D = f"{INV}/inv29_die_cost.md"
 J28 = f"{INV}/inv28_agentic_scenario.json"
@@ -181,6 +182,8 @@ def dec_links(ids):
 
 def cards():
     d29 = J(JD29)["verdict"]
+    import dram
+    DR = dram.card_facts()
     g28 = J(J28)["finding"]
     d25 = J(J25)
     f = facts24()
@@ -329,6 +332,16 @@ def cards():
              ran=[quote(MD27, "A reasoned first estimate for the owner's board review, not a measurement and not a simulation") + ": public statements and prices, one packaging route per design."],
              limits=["No public per-unit substrate price was found for the LPDDR5X routes.", "Access for a small buyer rests on public statements only; the contradiction condition is not shown."],
              dec=(3, 9, 12), mdfile=MD27, inv="INV-27"),
+        dict(rq=27, q="When does the DRAM shortage end?", status="met", status_t="Answered: forecasts, not measured",
+             exp="part", exp_t="Held in part",
+             big=calc(f"{DR['first']} to {DR['last']}", MDDRAM), big_l="analysts' first fall in DDR5 contract prices; HBM sold out for 2027",
+             rung=tag("R4") + " " + JT,
+             ans="No sourced forecast puts HBM easing first and none has contract prices falling before 2028 in its base case; the order of the two segments is not shown, and LPDDR5X has no forecast of its own.",
+             short=(f'A first chip should plan on LPDDR5X at about {calc(f"${DR["lp26"]:.0f}", MDDRAM)} a GB, not the $5 assumed before. Across 2026 to 2028 the node moves cost per task by at most '
+                    f'{calc(f"{DR["node_max"]:.2f}x", MDDRAM)} and the memory choice by {calc(f"{DR["mem_min"]:.1f}x", MDDRAM)} to {calc(f"{DR["mem_max"]:.0f}x", MDDRAM)}.'),
+             ran=["INV-33: dated analyst forecasts and company guidance by segment, capacity ramps and price anchors, read from the web on 6 Dec 2026; the memory term of the INV-29 die-cost model repriced for 2026 to 2028."],
+             limits=["Forecasts are analysts' and companies' claims, several read through press reports of a tracker's note.", "No LPDDR5X end date, no lead-time figure and no small-buyer allocation terms were found."],
+             dec=(3, 4, 12), mdfile=MDDRAM, inv="INV-33"),
     ]
 
 

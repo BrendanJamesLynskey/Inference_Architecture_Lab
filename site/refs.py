@@ -34,7 +34,7 @@ FLAG = {"vendor": "vendor self-report", "authors": "authors' own baseline", "sim
         "single": "single author, not replicated", "secondary": "secondary source", "unchecked": "figure not checked against the paper's tables",
         "community": "community measurement"}
 KIND = {"book": "book", "paper": "paper", "preprint": "preprint", "dataset": "dataset", "benchmark": "benchmark", "project": "open-source project", "blog": "blog or report",
-        "docs": "project documentation", "discussion": "community discussion"}
+        "docs": "project documentation", "discussion": "community discussion", "market": "market report or press"}
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 CITE_RE = re.compile(r'<a class="cite"[^>]*>.*?</a>', re.S)
 
@@ -43,7 +43,8 @@ SLOT_WHERE = {f"rq{n}": (f"RQ-{n}", f"/questions#rq{n}") for n in range(8, 23)}
 SLOT_WHERE.update({"hardware": ("Hardware: bottlenecks", "/hardware#pw-hardware"), "park-resume": ("Lever: park and resume", "/levers/park-resume#pw-park-resume"),
                    "prefix-reuse": ("Lever: prefix reuse", "/levers/prefix-reuse#pw-prefix-reuse"), "idle-power": ("Lever: idle power", "/levers/idle-power#pw-idle-power"),
                    "approaches": ("Approaches", "/approaches#pw-approaches"), "gaps": ("Disagreements and gaps", "/questions#gaps"), "pitfalls": ("Fallacies and pitfalls", "/pitfalls#pw-pitfalls"),
-                   "ags": ("Scored the way agents are used", "/levers/speed-vs-capacity#pw-ags")})
+                   "ags": ("Scored the way agents are used", "/levers/speed-vs-capacity#pw-ags"),
+                   "dram": ("DRAM supply outlook", "/hardware#pw-dram")})
 LEVER_SLOTS = ("park-resume", "prefix-reuse", "idle-power")
 
 _CACHE = {}
@@ -168,13 +169,18 @@ def panel_note():
             '<a href="/references">the references</a>.</p>')
 
 
-def panel_drawer(slot, summary="What published work says"):
+def market_note():
+    return ('<p class="src"><b>Method.</b> Web sources read on 6 Dec 2026: trackers\' public summaries, memory makers\' statements as reported, and press; each entry says what the source states and who made it. '
+            'Analyst forecasts and company guidance are claims, not measurements, and the press reports are secondary to the tracker or maker they quote. <a href="/references">The references</a>.</p>')
+
+
+def panel_drawer(slot, summary="What published work says", lead="default", note=None):
     _, _, pw, _ = load()
     items = pw["panels"][slot]
-    lead = pw["lead"]["default"]
+    lead_t = pw["lead"][lead]
     return (f'<details class="drawer pwdrawer" id="pw-{slot}"><summary>{escape(summary)}</summary>'
             f'<p class="inshort"><b>In short.</b> Of {len(items)} published findings set beside this result, {tally(items)}.</p>'
-            f'<p>{escape(lead)}</p><ul class="pwlist">{"".join(entry_li(e) for e in items)}</ul>{panel_note()}</details>')
+            f'<p>{escape(lead_t)}</p><ul class="pwlist">{"".join(entry_li(e) for e in items)}</ul>{note or panel_note()}</details>')
 
 
 def gap_list():
@@ -222,7 +228,7 @@ def references_body():
     n = len(order)
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/techniques#t-literature">Techniques</a> · references</p>'
             '<h1>References: the published work the panels cite</h1>'
-            f'<p class="lead">{calc(str(n), "count of references in site/references.yaml")} sources, each defined once and numbered; a panel named "What published work says" links to them. Academic papers, open-source serving projects, published datasets and benchmarks, and GPU makers\' own documentation as baselines.</p>'
+            f'<p class="lead">{calc(str(n), "count of references in site/references.yaml")} sources, each defined once and numbered; a panel named "What published work says" links to them. Academic papers, open-source serving projects, published datasets and benchmarks, and GPU makers\' own documentation as baselines, with one group of market sources (trackers and press, read on 6 Dec 2026) for the DRAM outlook.</p>'
             '<nav class="lnav" aria-label="On this page"><a href="#list">The list</a><a href="/techniques#t-literature">How the search was run →</a><a href="/questions#gaps">Where published work disagrees →</a></nav></div></section>')
     secs = []
     for gi, (g, rs) in enumerate(groups):

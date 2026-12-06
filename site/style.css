@@ -962,3 +962,10 @@ svg.chart.ags text.ptl{fill:var(--fg);font-size:11px}
 .ctags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .agrp .anslist.cards li.card .ctags{grid-area:tag;justify-self:start}
 .lvcards .agrp .anslist.cards li.card .at{font-size:14px;line-height:1.4}
+
+/* DRAM supply outlook (INV-33): timeline by segment and year */
+svg.chart.dram .drshort{fill:var(--c-warn);opacity:.5}svg.chart.dram .drspread{fill:var(--c-a);opacity:.95}
+svg.chart.dram .drshort.inferred,svg.chart.dram .drspread.inferred{opacity:.3;stroke:var(--mut);stroke-dasharray:4 3;fill:var(--c-a)}
+svg.chart.dram .drco{stroke:var(--mut);stroke-width:2}svg.chart.dram .drcom{fill:var(--mut)}svg.chart.dram .dran{fill:var(--c-c);stroke:var(--bg);stroke-width:1.5}
+.sw.drs{background:var(--c-warn);opacity:.5}.sw.drp{background:var(--c-a)}.sw.drc{background:var(--mut)}
+

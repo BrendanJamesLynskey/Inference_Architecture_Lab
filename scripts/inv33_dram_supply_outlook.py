@@ -86,7 +86,7 @@ F = [
     ("DDR5 and commodity DRAM", "GF Securities, J. Pu (week before 30 Nov 2026)", "analyst forecast", "2026-11-27", "price", 2028.0, "Conventional DRAM $16/GB in 2027; $8/GB in 2028 base case (-50%), $12 better-demand, $4 bear (-75%).", "S2"),
     ("DDR5 and commodity DRAM", "Nvidia CFO (Aug 2026)", "company guidance", "2026-08", "tight", 2028.0, "Supply bottleneck lasts at least through fiscal 2028 (ends Jan 2028).", "S3"),
     ("DDR5 and commodity DRAM", "Samsung (Jul 2026)", "company guidance", "2026-07", "tight", 2029.0, "Worse in 2027 than 2026 and lasting through 2028.", "S3"),
-    ("DDR5 and commodity DRAM", "Micron CEO (30 Sep 2026 call; 1 Dec 2026 UBS conference)", "company guidance", "2026-12-01", "tight", 2029.0, "'In calendar 2027 as well as 2028, we see demand exceeding supply'; more than 75% of 2027 output committed; no date for balance.", "S2"),
+    ("DDR5 and commodity DRAM", "Micron CEO (30 Sep 2026 call; 1 Dec 2026 UBS conference)", "company guidance", "2026-12-01", "tight", 2029.0, "demand exceeds supply in both 2027 and 2028; more than 75% of 2027 output committed; no date for balance.", "S2"),
     ("DDR5 and commodity DRAM", "SK hynix CEO (Jul 2026, via Reuters)", "company guidance", "2026-07", "tight", 2031.0, "2027 the worst year; demand outstrips its capacity beyond 2030.", "S2"),
     # LPDDR5X: no segment forecast of easing was found; the base-case near-term step is the only dated figure
     ("LPDDR5X", "VLSI Korea, base case (29 Nov 2026)", "analyst forecast", "2026-11-29", "near-term price", None, "LPDDR5X contract prices +12% to +17% in 1Q27, the largest rise of the segments modelled; mobile DRAM 2027 bit demand +6% to +11% against supply +4% to +9%.", "S4"),
