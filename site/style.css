@@ -941,3 +941,8 @@ svg.chart.dc .bar.d1{fill:var(--c-c)}svg.chart.dc .bar.d2{fill:var(--c-b)}svg.ch
 .sw.dc1{background:var(--c-c)}.sw.dc2{background:var(--c-b)}.sw.dc3{background:var(--c-a)}.sw.dc4{background:var(--c-d)}.sw.dc5{background:var(--mut)}
 details.pitfall summary .pfk{font:12px/1 var(--mono);border:1px solid var(--line);border-radius:4px;padding:3px 6px;margin-right:6px;white-space:nowrap}
 .pfline{font-weight:600}
+
+svg.chart.ags .diag{stroke:var(--line);stroke-width:1.5;stroke-dasharray:5 4}
+svg.chart.ags .pt{stroke:var(--bg);stroke-width:1.5}
+svg.chart.ags .pt.ds1{fill:var(--c-c)}svg.chart.ags .pt.ds2{fill:var(--c-a)}svg.chart.ags .pt.ds3{fill:var(--c-d)}svg.chart.ags .pt.ds4{fill:var(--c-ok)}svg.chart.ags .pt.ds5{fill:var(--c-b)}svg.chart.ags .pt.ds6{fill:var(--c-warn)}
+svg.chart.ags text.ptl{fill:var(--fg);font-size:11px}

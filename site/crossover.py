@@ -17,6 +17,7 @@ from html import escape
 import arch
 import corner
 import entrant
+import ags
 import hp
 from arch import J, M15, blob, calc, tag
 from mdlite import table_html
@@ -412,8 +413,8 @@ def page():
             f'<h3>The KV ladder</h3><p>The KV per token is shrunk to 1/16 of dense at one cell (\u201cup to\u201d and \u201cat most\u201d mark speed-first brackets that did not close). With a ceiling of 10,240 sessions the brackets close, so the speed-first cost falls with the KV; the coding-corner section above gives the closed ladder:</p>{ladder_table()}</div></section>'
             f'<section id="assume"><div class="wrap"><h2>11. Assumptions and what is not done</h2><p>Every input below is an assumption or a published figure, as its label says. The reasoning-heavy shapes and the tool-share axis are the weakest: they are constructed, not measured.</p>{assumptions()}'
             f'<p>Not done: more than two seeds at 70B and more than one at 8B; the shape maps for latent attention, hybrid and Mixtral and the sensitivity cases with the bracketed probe; a speed-first design other than INV-08\'s SRAM-plus-HBM placement; the 8B workload points; token-level reasoning traces. Per-token speed is not priced separately from task latency.</p></div></section>'
-            + hp.die_cost_html().replace("<h2>A die-cost model", "<h2>12. A die-cost model") +
-            f'<section id="decision"><div class="wrap"><h2>13. The decisions this answers</h2><div class="dlist">{arch.decision_rows_for({1, 3, 4, 12})}</div><p class="src">Evidence files: {blob(M20)}, {blob(MD20)}.</p></div></section>')
+            + hp.die_cost_html().replace("<h2>A die-cost model", "<h2>12. A die-cost model") + ags.section(13) +
+            f'<section id="decision"><div class="wrap"><h2>14. The decisions this answers</h2><div class="dlist">{arch.decision_rows_for({1, 3, 4, 12})}</div><p class="src">Evidence files: {blob(M20)}, {blob(MD20)}.</p></div></section>')
     check_map(html)
     check_map(html, "8b")
     arch.PARTS.append(("speed-vs-capacity page", html))

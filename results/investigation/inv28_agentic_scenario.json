@@ -1,0 +1,1323 @@
+{
+ "meta": {
+  "rung": "R4 (system-level simulation; nothing measured on hardware)",
+  "seed": 1,
+  "stack": "prefix+adaptive+chunked+kv-fp8",
+  "slo_target": 0.9,
+  "scenarios": {
+   "AGS-1I": "agent-timed-public-interactive-first10",
+   "AGS-1U": "agent-timed-public-unattended"
+  },
+  "deadline_factor": 1.25,
+  "first_call_ttft_s": 10.0,
+  "gb10_usd_per_hour": 0.15220700152207,
+  "usd_kwh": 0.08,
+  "pue": 1.3,
+  "runs_in_cache": 205
+ },
+ "groups": [
+  {
+   "scenario": "AGS-1I",
+   "size": "70b",
+   "key": "70b|AGS-1I",
+   "rows": {
+    "capacity": {
+     "design": "capacity",
+     "status": "bracketed",
+     "lo": 13,
+     "hi": 15,
+     "simulated": 3,
+     "usd_per_task": 0.07893157539515312,
+     "usd_capital": 0.07838557730090034,
+     "usd_energy": 0.0005459980942527732,
+     "energy_kj": 18.899934031826763,
+     "price_per_hour": 2.132701421800948,
+     "sessions_in_progress": 4.776893460980353,
+     "devices": 6,
+     "chips_per_instance": 3,
+     "tok_s_per_accelerator": 28.506596395074798,
+     "tok_s_user_p50": 56.32858288238485,
+     "slo_attainment": 0.9117647058823529,
+     "task_stretch": 0.8806195551146884,
+     "light_task_p50_s": 97.6490322223342,
+     "tool_share_light": 0.2307085914175406,
+     "capital_share": 0.9930826403562913,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 6.4,
+      "miss_slo": 0.8936170212765957,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.8936170212765957,
+       "memory bandwidth": 0.9574468085106383,
+       "compute": 0.9361702127659575
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 4,
+     "rank_tokens": 3,
+     "rank_user": 3,
+     "rank_move": -1
+    },
+    "speed": {
+     "design": "speed",
+     "status": "bracketed",
+     "lo": 520,
+     "hi": 560,
+     "simulated": 3,
+     "usd_per_task": 0.0649802081850252,
+     "usd_capital": 0.06461367181878137,
+     "usd_energy": 0.00036653636624383283,
+     "energy_kj": 12.687797293055752,
+     "price_per_hour": 1.568965706119776,
+     "sessions_in_progress": 455.7272675447458,
+     "devices": 560,
+     "chips_per_instance": 280,
+     "tok_s_per_accelerator": 29.682943036758445,
+     "tok_s_user_p50": 72.80626909238664,
+     "slo_attainment": 0.9319513294276701,
+     "task_stretch": 1.2594484381533984,
+     "light_task_p50_s": 57.534912950412945,
+     "tool_share_light": 0.35149511032183106,
+     "capital_share": 0.9943592614354182,
+     "binding": {
+      "named": "compute",
+      "gain_points": 3.4,
+      "miss_slo": 0.8883798417326114,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.8883798417326114,
+       "memory bandwidth": 0.8883798417326114,
+       "compute": 0.9225322782174095
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 3,
+     "rank_tokens": 2,
+     "rank_user": 1,
+     "rank_move": -1
+    },
+    "h100": {
+     "design": "h100",
+     "status": "bracketed",
+     "lo": 12,
+     "hi": 13,
+     "simulated": 10,
+     "usd_per_task": 0.18146429928697205,
+     "usd_capital": 0.18019531828687058,
+     "usd_energy": 0.0012689810001014798,
+     "energy_kj": 43.926265388128144,
+     "price_per_hour": 3.0,
+     "sessions_in_progress": 4.368061606720976,
+     "devices": 8,
+     "chips_per_instance": 4,
+     "tok_s_per_accelerator": 18.143892280483644,
+     "tok_s_user_p50": 49.3981961223423,
+     "slo_attainment": 0.90625,
+     "task_stretch": 0.9346845937522252,
+     "light_task_p50_s": 103.56675051748027,
+     "tool_share_light": 0.2102208174916983,
+     "capital_share": 0.9930069936340774,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 5.9,
+      "miss_slo": 0.8823529411764706,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.8823529411764706,
+       "memory bandwidth": 0.9411764705882353,
+       "compute": 0.9117647058823529
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 5,
+     "rank_tokens": 5,
+     "rank_user": 4,
+     "rank_move": 0
+    },
+    "b200": {
+     "design": "b200",
+     "status": "bracketed",
+     "lo": 20,
+     "hi": 22,
+     "simulated": 9,
+     "usd_per_task": 0.03015490997272122,
+     "usd_capital": 0.029702927982812398,
+     "usd_energy": 0.00045198198990882186,
+     "energy_kj": 15.645530419920755,
+     "price_per_hour": 5.0,
+     "sessions_in_progress": 17.64306040855191,
+     "devices": 4,
+     "chips_per_instance": 2,
+     "tok_s_per_accelerator": 93.37543235510378,
+     "tok_s_user_p50": 57.256042717308226,
+     "slo_attainment": 0.9137931034482759,
+     "task_stretch": 0.900168482309339,
+     "light_task_p50_s": 76.80727825108227,
+     "tool_share_light": 0.2761413129237934,
+     "capital_share": 0.985011330150954,
+     "binding": {
+      "named": "compute",
+      "gain_points": 4.2,
+      "miss_slo": 0.8873239436619719,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.9014084507042254,
+       "memory bandwidth": 0.9014084507042254,
+       "compute": 0.9295774647887324
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 1,
+     "rank_tokens": 1,
+     "rank_user": 2,
+     "rank_move": 0
+    },
+    "lp8-tp8": {
+     "design": "lp8-tp8",
+     "status": "no-pass",
+     "lo": null,
+     "hi": 4,
+     "simulated": 9,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 100.0,
+      "miss_slo": 0.0,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.0,
+       "memory bandwidth": 1.0,
+       "compute": 0.0
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": null,
+     "rank_tokens": null,
+     "rank_user": null,
+     "rank_move": null
+    },
+    "lp8-tp8-fp8": {
+     "design": "lp8-tp8-fp8",
+     "status": "bracketed",
+     "lo": 27,
+     "hi": 30,
+     "simulated": 9,
+     "usd_per_task": 0.045718959241705215,
+     "usd_capital": 0.04548631438752461,
+     "usd_energy": 0.00023264485418060876,
+     "energy_kj": 8.053091106251841,
+     "price_per_hour": 1.6642826367944852,
+     "sessions_in_progress": 23.82325473504371,
+     "devices": 16,
+     "chips_per_instance": 8,
+     "tok_s_per_accelerator": 27.59454494890753,
+     "tok_s_user_p50": 36.98542861705765,
+     "slo_attainment": 0.9148936170212766,
+     "task_stretch": 1.0742362705454953,
+     "light_task_p50_s": 108.28155507438305,
+     "tool_share_light": 0.20022896978051957,
+     "capital_share": 0.994911414038306,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 13.3,
+      "miss_slo": 0.8285714285714286,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.8285714285714286,
+       "memory bandwidth": 0.9619047619047619,
+       "compute": 0.9523809523809523
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 2,
+     "rank_tokens": 4,
+     "rank_user": 5,
+     "rank_move": 2
+    }
+   },
+   "order_by_cost": [
+    "b200",
+    "lp8-tp8-fp8",
+    "speed",
+    "capacity",
+    "h100"
+   ],
+   "order_by_tokens": [
+    "b200",
+    "speed",
+    "capacity",
+    "lp8-tp8-fp8",
+    "h100"
+   ],
+   "spearman": 0.7,
+   "spearman_user": 0.19999999999999996,
+   "order_by_user": [
+    "speed",
+    "b200",
+    "capacity",
+    "h100",
+    "lp8-tp8-fp8"
+   ],
+   "top_by_cost": "b200",
+   "top_by_tokens": "b200",
+   "top_by_user": "speed",
+   "max_move": 2,
+   "max_move_design": "lp8-tp8-fp8",
+   "best_gpu": "b200",
+   "no_pass": [
+    "lp8-tp8"
+   ],
+   "unbracketed": [],
+   "cost_vs_best_gpu": {
+    "capacity": 2.6175364299398116,
+    "speed": 2.1548798601556993,
+    "h100": 6.017736396863017,
+    "b200": 1.0,
+    "lp8-tp8-fp8": 1.516136486000574
+   }
+  },
+  {
+   "scenario": "AGS-1U",
+   "size": "70b",
+   "key": "70b|AGS-1U",
+   "rows": {
+    "capacity": {
+     "design": "capacity",
+     "status": "bracketed",
+     "lo": 32,
+     "hi": 35,
+     "simulated": 3,
+     "usd_per_task": 0.12048048249795508,
+     "usd_capital": 0.11893974422785897,
+     "usd_energy": 0.00154073827009611,
+     "energy_kj": 53.333247811019184,
+     "price_per_hour": 2.132701421800948,
+     "sessions_in_progress": 30.433820412471718,
+     "devices": 6,
+     "chips_per_instance": 3,
+     "tok_s_per_accelerator": 155.78847471036417,
+     "tok_s_user_p50": 43.413400008747686,
+     "slo_attainment": 0.9372333942717855,
+     "task_stretch": 1.1776641865751232,
+     "light_task_p50_s": 851.8368982633592,
+     "tool_share_light": 0.4521686920729506,
+     "capital_share": 0.9872117189593571,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 9.6,
+      "miss_slo": 0.865979381443299,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.9099294628323386,
+       "memory bandwidth": 0.9620184481823114,
+       "compute": 0.9381443298969072
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 1,
+     "rank_tokens": 2,
+     "rank_user": 3,
+     "rank_move": 1
+    },
+    "speed": {
+     "design": "speed",
+     "status": "bracketed",
+     "lo": 720,
+     "hi": 760,
+     "simulated": 6,
+     "usd_per_task": 0.30249719904304867,
+     "usd_capital": 0.30084824157646967,
+     "usd_energy": 0.0016489574665790293,
+     "energy_kj": 57.07929692004331,
+     "price_per_hour": 1.568965706119776,
+     "sessions_in_progress": 650.8034985949126,
+     "devices": 560,
+     "chips_per_instance": 280,
+     "tok_s_per_accelerator": 47.08700246486537,
+     "tok_s_user_p50": 67.50216950833978,
+     "slo_attainment": 1.0,
+     "task_stretch": 1.2406875282682068,
+     "light_task_p50_s": 640.4305247281,
+     "tool_share_light": 0.5559038167474399,
+     "capital_share": 0.994548850462763,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 10.9,
+      "miss_slo": 1.0,
+      "test": "task deadline",
+      "with": {
+       "memory capacity": 807.7705743996726,
+       "memory bandwidth": 719.4558724903771,
+       "compute": 802.176503242931
+      }
+     },
+     "first_fail_reason": "task deadline",
+     "rank_cost": 3,
+     "rank_tokens": 4,
+     "rank_user": 1,
+     "rank_move": 1
+    },
+    "h100": {
+     "design": "h100",
+     "status": "bracketed",
+     "lo": 20,
+     "hi": 22,
+     "simulated": 9,
+     "usd_per_task": 0.387408129517773,
+     "usd_capital": 0.38280440225188833,
+     "usd_energy": 0.004603727265884652,
+     "energy_kj": 159.3597899729303,
+     "price_per_hour": 3.0,
+     "sessions_in_progress": 18.434663454868453,
+     "devices": 8,
+     "chips_per_instance": 4,
+     "tok_s_per_accelerator": 70.84007134714219,
+     "tok_s_user_p50": 41.939153659379144,
+     "slo_attainment": 0.9248826291079812,
+     "task_stretch": 1.087634805368731,
+     "light_task_p50_s": 956.7434242924569,
+     "tool_share_light": 0.4122446667316141,
+     "capital_share": 0.9881165961292161,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 9.9,
+      "miss_slo": 0.8811129848229342,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.8802698145025295,
+       "memory bandwidth": 0.9797639123102867,
+       "compute": 0.9671163575042159
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 4,
+     "rank_tokens": 3,
+     "rank_user": 4,
+     "rank_move": -1
+    },
+    "b200": {
+     "design": "b200",
+     "status": "bracketed",
+     "lo": 32,
+     "hi": 35,
+     "simulated": 9,
+     "usd_per_task": 0.1784186786734492,
+     "usd_capital": 0.17606474782289247,
+     "usd_energy": 0.002353930850556749,
+     "energy_kj": 81.48222175004129,
+     "price_per_hour": 5.0,
+     "sessions_in_progress": 30.248870337261692,
+     "devices": 4,
+     "chips_per_instance": 2,
+     "tok_s_per_accelerator": 257.6618023024227,
+     "tok_s_user_p50": 47.211449929577796,
+     "slo_attainment": 0.9750152346130408,
+     "task_stretch": 1.214083091243471,
+     "light_task_p50_s": 770.6489763368854,
+     "tool_share_light": 0.4917736315298284,
+     "capital_share": 0.9868067016970514,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 28.6,
+      "miss_slo": 0.9386869234943027,
+      "test": "task deadline",
+      "with": {
+       "memory capacity": 992.6811277142825,
+       "memory bandwidth": 742.33242340913,
+       "compute": 1034.5556328606692
+      }
+     },
+     "first_fail_reason": "task deadline",
+     "rank_cost": 2,
+     "rank_tokens": 1,
+     "rank_user": 2,
+     "rank_move": -1
+    },
+    "lp8-tp8": {
+     "design": "lp8-tp8",
+     "status": "no-pass",
+     "lo": null,
+     "hi": 4,
+     "simulated": 9,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 98.1,
+      "miss_slo": 0.014285714285714285,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.014285714285714285,
+       "memory bandwidth": 0.9952380952380953,
+       "compute": 0.014285714285714285
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": null,
+     "rank_tokens": null,
+     "rank_user": null,
+     "rank_move": null
+    },
+    "lp8-tp8-fp8": {
+     "design": "lp8-tp8-fp8",
+     "status": "bracketed",
+     "lo": 13,
+     "hi": 15,
+     "simulated": 10,
+     "usd_per_task": 0.6484323176610711,
+     "usd_capital": 0.6461437191981367,
+     "usd_energy": 0.0022885984629343486,
+     "energy_kj": 79.22071602465053,
+     "price_per_hour": 1.6642826367944852,
+     "sessions_in_progress": 12.120119722881746,
+     "devices": 16,
+     "chips_per_instance": 8,
+     "tok_s_per_accelerator": 26.655309862600717,
+     "tok_s_user_p50": 40.265217859366885,
+     "slo_attainment": 0.9539748953974896,
+     "task_stretch": 1.1366494595914327,
+     "light_task_p50_s": 1012.7357615013557,
+     "tool_share_light": 0.38871695100912457,
+     "capital_share": 0.9964705669341258,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 14.4,
+      "miss_slo": 0.854320987654321,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.854320987654321,
+       "memory bandwidth": 0.9987654320987654,
+       "compute": 0.9654320987654321
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 5,
+     "rank_tokens": 5,
+     "rank_user": 5,
+     "rank_move": 0
+    }
+   },
+   "order_by_cost": [
+    "capacity",
+    "b200",
+    "speed",
+    "h100",
+    "lp8-tp8-fp8"
+   ],
+   "order_by_tokens": [
+    "b200",
+    "capacity",
+    "h100",
+    "speed",
+    "lp8-tp8-fp8"
+   ],
+   "spearman": 0.8,
+   "spearman_user": 0.6,
+   "order_by_user": [
+    "speed",
+    "b200",
+    "capacity",
+    "h100",
+    "lp8-tp8-fp8"
+   ],
+   "top_by_cost": "capacity",
+   "top_by_tokens": "b200",
+   "top_by_user": "speed",
+   "max_move": 1,
+   "max_move_design": "capacity",
+   "best_gpu": "b200",
+   "no_pass": [
+    "lp8-tp8"
+   ],
+   "unbracketed": [],
+   "cost_vs_best_gpu": {
+    "capacity": 0.6752683261289278,
+    "speed": 1.6954345884193782,
+    "h100": 2.1713428907677694,
+    "b200": 1.0,
+    "lp8-tp8-fp8": 3.634329782521618
+   }
+  },
+  {
+   "scenario": "AGS-1I",
+   "size": "8b",
+   "key": "8b|AGS-1I",
+   "rows": {
+    "capacity": {
+     "design": "capacity",
+     "status": "bracketed",
+     "lo": 60,
+     "hi": 65,
+     "simulated": 3,
+     "usd_per_task": 0.0029273333411042714,
+     "usd_capital": 0.002878199289647718,
+     "usd_energy": 4.913405145655364e-05,
+     "energy_kj": 1.7007940888807027,
+     "price_per_hour": 2.132701421800948,
+     "sessions_in_progress": 54.2418223927675,
+     "devices": 2,
+     "chips_per_instance": 1,
+     "tok_s_per_accelerator": 579.6943457711883,
+     "tok_s_user_p50": 57.18411532561378,
+     "slo_attainment": 0.9029535864978903,
+     "task_stretch": 3.0588407134449196,
+     "light_task_p50_s": 32.76911007941828,
+     "tool_share_light": 0.48936324070977516,
+     "capital_share": 0.9832154231407009,
+     "binding": {
+      "named": "compute",
+      "gain_points": 7.5,
+      "miss_slo": 0.8941176470588236,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.8941176470588236,
+       "memory bandwidth": 0.9098039215686274,
+       "compute": 0.9686274509803922
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 1,
+     "rank_tokens": 2,
+     "rank_user": 2,
+     "rank_move": 1
+    },
+    "speed": {
+     "design": "speed",
+     "status": "bracketed",
+     "lo": 520,
+     "hi": 560,
+     "simulated": 3,
+     "usd_per_task": 0.0059056439420450595,
+     "usd_capital": 0.005857473920705974,
+     "usd_energy": 4.817002133908528e-05,
+     "energy_kj": 1.6674238155837213,
+     "price_per_hour": 1.568965706119776,
+     "sessions_in_progress": 448.0085484315137,
+     "devices": 48,
+     "chips_per_instance": 24,
+     "tok_s_per_accelerator": 279.82066966103986,
+     "tok_s_user_p50": 63.311059135172364,
+     "slo_attainment": 0.9310500225326723,
+     "task_stretch": 3.7498718008700527,
+     "light_task_p50_s": 23.96054990765549,
+     "tool_share_light": 0.5929593439217329,
+     "capital_share": 0.9918433922173769,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 4.2,
+      "miss_slo": 0.899625156184923,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.899625156184923,
+       "memory bandwidth": 0.9416909620991254,
+       "compute": 0.8992086630570596
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 4,
+     "rank_tokens": 4,
+     "rank_user": 1,
+     "rank_move": 0
+    },
+    "h100": {
+     "design": "h100",
+     "status": "bracketed",
+     "lo": 45,
+     "hi": 50,
+     "simulated": 9,
+     "usd_per_task": 0.005408653638802736,
+     "usd_capital": 0.0053003248492772504,
+     "usd_energy": 0.00010832878952548554,
+     "energy_kj": 3.74984271434373,
+     "price_per_hour": 3.0,
+     "sessions_in_progress": 40.127614975540745,
+     "devices": 2,
+     "chips_per_instance": 1,
+     "tok_s_per_accelerator": 438.5671492451742,
+     "tok_s_user_p50": 51.02695322551827,
+     "slo_attainment": 0.9024390243902439,
+     "task_stretch": 2.2306459835679022,
+     "light_task_p50_s": 44.48494133297538,
+     "tool_share_light": 0.4100868424555106,
+     "capital_share": 0.9799712097021126,
+     "binding": {
+      "named": "compute",
+      "gain_points": 7.6,
+      "miss_slo": 0.875,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.875,
+       "memory bandwidth": 0.9130434782608695,
+       "compute": 0.9510869565217391
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 3,
+     "rank_tokens": 3,
+     "rank_user": 3,
+     "rank_move": 0
+    },
+    "b200": {
+     "design": "b200",
+     "status": "bracketed",
+     "lo": 140,
+     "hi": 150,
+     "simulated": 10,
+     "usd_per_task": 0.003423611788049055,
+     "usd_capital": 0.0033549949856069706,
+     "usd_energy": 6.861680244208408e-05,
+     "energy_kj": 2.3751970076106024,
+     "price_per_hour": 5.0,
+     "sessions_in_progress": 126.40979492190606,
+     "devices": 2,
+     "chips_per_instance": 1,
+     "tok_s_per_accelerator": 1194.5958406892296,
+     "tok_s_user_p50": 45.939401767147245,
+     "slo_attainment": 0.913477537437604,
+     "task_stretch": 5.241531509739252,
+     "light_task_p50_s": 21.024112451754036,
+     "tool_share_light": 0.6191275623887058,
+     "capital_share": 0.9799577736349642,
+     "binding": {
+      "named": "compute",
+      "gain_points": 10.5,
+      "miss_slo": 0.8803827751196173,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.9202551834130781,
+       "memory bandwidth": 0.9234449760765551,
+       "compute": 0.9856459330143541
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 2,
+     "rank_tokens": 1,
+     "rank_user": 4,
+     "rank_move": -1
+    },
+    "lp8": {
+     "design": "lp8",
+     "status": "bracketed",
+     "lo": 12,
+     "hi": 13,
+     "simulated": 10,
+     "usd_per_task": 0.025611088595737363,
+     "usd_capital": 0.02552399647046506,
+     "usd_energy": 8.709212527230385e-05,
+     "energy_kj": 3.0147274132720563,
+     "price_per_hour": 1.6642826367944852,
+     "sessions_in_progress": 4.3500127379982,
+     "devices": 2,
+     "chips_per_instance": 1,
+     "tok_s_per_accelerator": 71.06096710663924,
+     "tok_s_user_p50": 43.770419477118466,
+     "slo_attainment": 0.90625,
+     "task_stretch": 0.8039688659496493,
+     "light_task_p50_s": 126.40956805167599,
+     "tool_share_light": 0.16668144238973445,
+     "capital_share": 0.9965994368046192,
+     "binding": {
+      "named": "compute",
+      "gain_points": 11.8,
+      "miss_slo": 0.8823529411764706,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.8823529411764706,
+       "memory bandwidth": 0.9411764705882353,
+       "compute": 1.0
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 6,
+     "rank_tokens": 6,
+     "rank_user": 5,
+     "rank_move": 0
+    },
+    "lp8-tp8": {
+     "design": "lp8-tp8",
+     "status": "bracketed",
+     "lo": 200,
+     "hi": 220,
+     "simulated": 11,
+     "usd_per_task": 0.006513028896389214,
+     "usd_capital": 0.006466612016847278,
+     "usd_energy": 4.641687954193605e-05,
+     "energy_kj": 1.606738137990094,
+     "price_per_hour": 1.6642826367944852,
+     "sessions_in_progress": 176.7946145694717,
+     "devices": 16,
+     "chips_per_instance": 8,
+     "tok_s_per_accelerator": 226.17596570167643,
+     "tok_s_user_p50": 42.52442222504188,
+     "slo_attainment": 0.9904420549581839,
+     "task_stretch": 2.7738002518029976,
+     "light_task_p50_s": 39.18691010530449,
+     "tool_share_light": 0.44746939267440233,
+     "capital_share": 0.9928732268380278,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 11.1,
+      "miss_slo": 0.8846153846153846,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.8846153846153846,
+       "memory bandwidth": 0.9957264957264957,
+       "compute": 0.8952991452991453
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 5,
+     "rank_tokens": 5,
+     "rank_user": 6,
+     "rank_move": 0
+    },
+    "gb10": {
+     "design": "gb10",
+     "status": "no-pass",
+     "lo": null,
+     "hi": 4,
+     "simulated": 9,
+     "binding": {
+      "named": "none of the three alone",
+      "gain_points": 0.0,
+      "miss_slo": 0.0,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.0,
+       "memory bandwidth": 0.0,
+       "compute": 0.0
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": null,
+     "rank_tokens": null,
+     "rank_user": null,
+     "rank_move": null
+    }
+   },
+   "order_by_cost": [
+    "capacity",
+    "b200",
+    "h100",
+    "speed",
+    "lp8-tp8",
+    "lp8"
+   ],
+   "order_by_tokens": [
+    "b200",
+    "capacity",
+    "h100",
+    "speed",
+    "lp8-tp8",
+    "lp8"
+   ],
+   "spearman": 0.9428571428571428,
+   "spearman_user": 0.5428571428571429,
+   "order_by_user": [
+    "speed",
+    "capacity",
+    "h100",
+    "b200",
+    "lp8",
+    "lp8-tp8"
+   ],
+   "top_by_cost": "capacity",
+   "top_by_tokens": "b200",
+   "top_by_user": "speed",
+   "max_move": 1,
+   "max_move_design": "capacity",
+   "best_gpu": "b200",
+   "no_pass": [
+    "gb10"
+   ],
+   "unbracketed": [],
+   "cost_vs_best_gpu": {
+    "capacity": 0.8550424295543194,
+    "speed": 1.7249747657313654,
+    "h100": 1.5798092697551018,
+    "b200": 1.0,
+    "lp8": 7.480722167489627,
+    "lp8-tp8": 1.9023853461202924
+   }
+  },
+  {
+   "scenario": "AGS-1U",
+   "size": "8b",
+   "key": "8b|AGS-1U",
+   "rows": {
+    "capacity": {
+     "design": "capacity",
+     "status": "bracketed",
+     "lo": 22,
+     "hi": 25,
+     "simulated": 7,
+     "usd_per_task": 0.036964546773843344,
+     "usd_capital": 0.03654883294616815,
+     "usd_energy": 0.00041571382767519537,
+     "energy_kj": 14.390094034910607,
+     "price_per_hour": 2.132701421800948,
+     "sessions_in_progress": 20.00793071595755,
+     "devices": 2,
+     "chips_per_instance": 1,
+     "tok_s_per_accelerator": 658.568729787436,
+     "tok_s_user_p50": 120.51144672351771,
+     "slo_attainment": 0.9949409780775716,
+     "task_stretch": 1.2312203415389227,
+     "light_task_p50_s": 444.4527246889538,
+     "tool_share_light": 0.7108014895366332,
+     "capital_share": 0.9887537150064731,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 27.0,
+      "miss_slo": 0.9942652329749104,
+      "test": "task deadline",
+      "with": {
+       "memory capacity": 573.6225345630756,
+       "memory bandwidth": 418.8964967751735,
+       "compute": 569.2552505064142
+      }
+     },
+     "first_fail_reason": "task deadline",
+     "rank_cost": 1,
+     "rank_tokens": 2,
+     "rank_user": 3,
+     "rank_move": 1
+    },
+    "speed": {
+     "design": "speed",
+     "status": "bracketed",
+     "lo": 160,
+     "hi": 170,
+     "simulated": 7,
+     "usd_per_task": 0.08611692323302887,
+     "usd_capital": 0.08566258010278287,
+     "usd_energy": 0.00045434313024600166,
+     "energy_kj": 15.727262200823134,
+     "price_per_hour": 1.568965706119776,
+     "sessions_in_progress": 142.94876711677117,
+     "devices": 48,
+     "chips_per_instance": 24,
+     "tok_s_per_accelerator": 193.29638637247862,
+     "tok_s_user_p50": 140.08831690387134,
+     "slo_attainment": 1.0,
+     "task_stretch": 1.2289597332201698,
+     "light_task_p50_s": 417.0774250294239,
+     "tool_share_light": 0.7693296145826518,
+     "capital_share": 0.9947241132963311,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 15.5,
+      "miss_slo": 1.0,
+      "test": "task deadline",
+      "with": {
+       "memory capacity": 528.2780741952108,
+       "memory bandwidth": 446.4748688045904,
+       "compute": 520.3724003685833
+      }
+     },
+     "first_fail_reason": "task deadline",
+     "rank_cost": 4,
+     "rank_tokens": 4,
+     "rank_user": 2,
+     "rank_move": 0
+    },
+    "h100": {
+     "design": "h100",
+     "status": "bracketed",
+     "lo": 22,
+     "hi": 25,
+     "simulated": 9,
+     "usd_per_task": 0.06434231311974599,
+     "usd_capital": 0.06353629367119105,
+     "usd_energy": 0.0008060194485549377,
+     "energy_kj": 27.90067321920938,
+     "price_per_hour": 3.0,
+     "sessions_in_progress": 20.1190149070457,
+     "devices": 2,
+     "chips_per_instance": 1,
+     "tok_s_per_accelerator": 472.9173477167055,
+     "tok_s_user_p50": 73.72972420528639,
+     "slo_attainment": 0.9907251264755481,
+     "task_stretch": 1.237097266955758,
+     "light_task_p50_s": 542.5816819855427,
+     "tool_share_light": 0.6218663545880153,
+     "capital_share": 0.9874729488345426,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 31.4,
+      "miss_slo": 0.989247311827957,
+      "test": "task deadline",
+      "with": {
+       "memory capacity": 795.1805665327793,
+       "memory bandwidth": 546.6127032433128,
+       "compute": 873.3553670352038
+      }
+     },
+     "first_fail_reason": "task deadline",
+     "rank_cost": 3,
+     "rank_tokens": 3,
+     "rank_user": 5,
+     "rank_move": 0
+    },
+    "b200": {
+     "design": "b200",
+     "status": "bracketed",
+     "lo": 32,
+     "hi": 35,
+     "simulated": 9,
+     "usd_per_task": 0.05590902404467111,
+     "usd_capital": 0.05534098834069947,
+     "usd_energy": 0.0005680357039716381,
+     "energy_kj": 19.66277436824901,
+     "price_per_hour": 5.0,
+     "sessions_in_progress": 28.338012130951334,
+     "devices": 2,
+     "chips_per_instance": 1,
+     "tok_s_per_accelerator": 968.2562868130433,
+     "tok_s_user_p50": 158.3637896994624,
+     "slo_attainment": 0.9993906154783668,
+     "task_stretch": 1.1413832321955129,
+     "light_task_p50_s": 408.79116988272835,
+     "tool_share_light": 0.7812384181187845,
+     "capital_share": 0.9898399996480393,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 22.0,
+      "miss_slo": 0.9989148128052089,
+      "test": "task deadline",
+      "with": {
+       "memory capacity": 465.55017812482816,
+       "memory bandwidth": 409.5564645079428,
+       "compute": 508.2476169108941
+      }
+     },
+     "first_fail_reason": "task deadline",
+     "rank_cost": 2,
+     "rank_tokens": 1,
+     "rank_user": 1,
+     "rank_move": -1
+    },
+    "lp8": {
+     "design": "lp8",
+     "status": "bracketed",
+     "lo": 7,
+     "hi": 8,
+     "simulated": 10,
+     "usd_per_task": 0.14109629939775312,
+     "usd_capital": 0.14037847065308529,
+     "usd_energy": 0.0007178287446678363,
+     "energy_kj": 24.847918084655873,
+     "price_per_hour": 1.6642826367944852,
+     "sessions_in_progress": 6.991033050069958,
+     "devices": 2,
+     "chips_per_instance": 1,
+     "tok_s_per_accelerator": 138.65922306756295,
+     "tok_s_user_p50": 42.86514945470164,
+     "slo_attainment": 0.912718204488778,
+     "task_stretch": 0.8928241697709083,
+     "light_task_p50_s": 1069.514381793002,
+     "tool_share_light": 0.3759315473443874,
+     "capital_share": 0.9949124906341855,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 17.5,
+      "miss_slo": 0.8210526315789474,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.8210526315789474,
+       "memory bandwidth": 0.9957894736842106,
+       "compute": 0.783157894736842
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": 6,
+     "rank_tokens": 5,
+     "rank_user": 6,
+     "rank_move": -1
+    },
+    "lp8-tp8": {
+     "design": "lp8-tp8",
+     "status": "bracketed",
+     "lo": 42,
+     "hi": 45,
+     "simulated": 10,
+     "usd_per_task": 0.13141386302256267,
+     "usd_capital": 0.13093690004692898,
+     "usd_energy": 0.000476962975633683,
+     "energy_kj": 16.510256848858255,
+     "price_per_hour": 1.6642826367944852,
+     "sessions_in_progress": 37.25047609323709,
+     "devices": 16,
+     "chips_per_instance": 8,
+     "tok_s_per_accelerator": 130.53455268673144,
+     "tok_s_user_p50": 101.18123893729441,
+     "slo_attainment": 1.0,
+     "task_stretch": 1.2497834403691932,
+     "light_task_p50_s": 490.7845361219379,
+     "tool_share_light": 0.6613603087026257,
+     "capital_share": 0.996370527700325,
+     "binding": {
+      "named": "memory bandwidth",
+      "gain_points": 22.7,
+      "miss_slo": 1.0,
+      "test": "task deadline",
+      "with": {
+       "memory capacity": 651.8727917987634,
+       "memory bandwidth": 503.88130531675324,
+       "compute": 645.643803242394
+      }
+     },
+     "first_fail_reason": "task deadline",
+     "rank_cost": 5,
+     "rank_tokens": 6,
+     "rank_user": 4,
+     "rank_move": 1
+    },
+    "gb10": {
+     "design": "gb10",
+     "status": "no-pass",
+     "lo": null,
+     "hi": 4,
+     "simulated": 9,
+     "binding": {
+      "named": "none of the three alone",
+      "gain_points": 0.0,
+      "miss_slo": 0.004761904761904762,
+      "test": "per-call latency",
+      "with": {
+       "memory capacity": 0.004761904761904762,
+       "memory bandwidth": 0.004761904761904762,
+       "compute": 0.004761904761904762
+      }
+     },
+     "first_fail_reason": "per-call latency",
+     "rank_cost": null,
+     "rank_tokens": null,
+     "rank_user": null,
+     "rank_move": null
+    }
+   },
+   "order_by_cost": [
+    "capacity",
+    "b200",
+    "h100",
+    "speed",
+    "lp8-tp8",
+    "lp8"
+   ],
+   "order_by_tokens": [
+    "b200",
+    "capacity",
+    "h100",
+    "speed",
+    "lp8",
+    "lp8-tp8"
+   ],
+   "spearman": 0.8857142857142857,
+   "spearman_user": 0.6,
+   "order_by_user": [
+    "b200",
+    "speed",
+    "capacity",
+    "lp8-tp8",
+    "h100",
+    "lp8"
+   ],
+   "top_by_cost": "capacity",
+   "top_by_tokens": "b200",
+   "top_by_user": "b200",
+   "max_move": 1,
+   "max_move_design": "capacity",
+   "best_gpu": "b200",
+   "no_pass": [
+    "gb10"
+   ],
+   "unbracketed": [],
+   "cost_vs_best_gpu": {
+    "capacity": 0.6611552858498979,
+    "speed": 1.5403045340984982,
+    "h100": 1.1508394971862987,
+    "b200": 1.0,
+    "lp8": 2.523676665953204,
+    "lp8-tp8": 2.3504946700118294
+   }
+  }
+ ],
+ "cost_vs_best_gpu_spread": {
+  "capacity": {
+   "gmean": 0.9998044459854685,
+   "min": 0.6611552858498979,
+   "max": 2.6175364299398116,
+   "n": 4
+  },
+  "speed": {
+   "gmean": 1.7651164415680078,
+   "min": 1.5403045340984982,
+   "max": 2.1548798601556993,
+   "n": 4
+  },
+  "h100": {
+   "gmean": 2.207726378950519,
+   "min": 1.1508394971862987,
+   "max": 6.017736396863017,
+   "n": 4
+  },
+  "b200": {
+   "gmean": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "n": 4
+  },
+  "lp8-tp8-fp8": {
+   "gmean": 2.347368736572837,
+   "min": 1.516136486000574,
+   "max": 3.634329782521618,
+   "n": 2
+  },
+  "lp8": {
+   "gmean": 4.344988374964016,
+   "min": 2.523676665953204,
+   "max": 7.480722167489627,
+   "n": 2
+  },
+  "lp8-tp8": {
+   "gmean": 2.114603181772967,
+   "min": 1.9023853461202924,
+   "max": 2.3504946700118294,
+   "n": 2
+  }
+ },
+ "prediction_check": {
+  "cost_rank": {
+   "70b|AGS-1I": {
+    "predicted": [
+     "b200",
+     "speed",
+     "h100",
+     "capacity",
+     "lp8-tp8-fp8"
+    ],
+    "got": [
+     "b200",
+     "lp8-tp8-fp8",
+     "speed",
+     "capacity",
+     "h100"
+    ],
+    "same_position": 2,
+    "of": 5,
+    "exact": false,
+    "first_correct": true
+   },
+   "70b|AGS-1U": {
+    "predicted": [
+     "capacity",
+     "b200",
+     "h100",
+     "speed",
+     "lp8-tp8-fp8"
+    ],
+    "got": [
+     "capacity",
+     "b200",
+     "speed",
+     "h100",
+     "lp8-tp8-fp8"
+    ],
+    "same_position": 3,
+    "of": 5,
+    "exact": false,
+    "first_correct": true
+   },
+   "8b|AGS-1I": {
+    "predicted": [
+     "capacity",
+     "b200",
+     "h100",
+     "speed",
+     "lp8-tp8",
+     "lp4-tp8",
+     "lp8",
+     "gb10"
+    ],
+    "got": [
+     "capacity",
+     "b200",
+     "h100",
+     "speed",
+     "lp8-tp8",
+     "lp8"
+    ],
+    "same_position": 6,
+    "of": 6,
+    "exact": true,
+    "first_correct": true
+   },
+   "8b|AGS-1U": {
+    "predicted": [
+     "capacity",
+     "b200",
+     "h100",
+     "speed",
+     "lp8-tp8",
+     "lp4-tp8",
+     "lp8",
+     "gb10"
+    ],
+    "got": [
+     "capacity",
+     "b200",
+     "h100",
+     "speed",
+     "lp8-tp8",
+     "lp8"
+    ],
+    "same_position": 6,
+    "of": 6,
+    "exact": true,
+    "first_correct": true
+   }
+  },
+  "no_pass": {
+   "70b|AGS-1I|lp8-tp8": "no-pass",
+   "70b|AGS-1U|lp8-tp8": "no-pass",
+   "8b|AGS-1I|gb10": "no-pass",
+   "8b|AGS-1U|gb10": "no-pass"
+  },
+  "finding": null,
+  "binding": {
+   "capacity-hbm4": {
+    "memory bandwidth": 3,
+    "compute": 1
+   },
+   "speed": {
+    "compute": 1,
+    "memory bandwidth": 3
+   },
+   "h100": {
+    "memory bandwidth": 3,
+    "compute": 1
+   },
+   "b200": {
+    "compute": 2,
+    "memory bandwidth": 2
+   },
+   "lp-variants": {
+    "memory bandwidth": 5,
+    "compute": 1
+   }
+  }
+ },
+ "finding": {
+  "cells_with_a_move_of_2_or_more": 1,
+  "cells": 4,
+  "cells_top_by_tokens_differs_from_top_by_cost": 3,
+  "cells_top_by_user_speed_differs_from_top_by_cost": 4,
+  "unattended_passing_designs": 11,
+  "unattended_designs_set_by_deadline": 7,
+  "spearman": {
+   "70b|AGS-1I": 0.7,
+   "70b|AGS-1U": 0.8,
+   "8b|AGS-1I": 0.9428571428571428,
+   "8b|AGS-1U": 0.8857142857142857
+  }
+ }
+}

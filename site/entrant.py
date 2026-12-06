@@ -30,6 +30,8 @@ MD27 = f"{INV}/inv27_physical_feasibility.md"
 MD27B = f"{INV}/inv27b_routing_and_power.md"
 JD29 = f"{INV}/inv29_die_cost.json"
 MD29D = f"{INV}/inv29_die_cost.md"
+J28 = f"{INV}/inv28_agentic_scenario.json"
+MD28 = f"{INV}/inv28_agentic_scenario.md"
 JT = '<span class="jt">judgement</span>'
 J26 = f"{INV}/inv26_memory_without_hbm.json"
 PLAN26 = f"{INV}/inv26_gb10_run_plan.md"
@@ -179,6 +181,7 @@ def dec_links(ids):
 
 def cards():
     d29 = J(JD29)["verdict"]
+    g28 = J(J28)["finding"]
     d25 = J(J25)
     f = facts24()
     mx = f["mx"]
@@ -288,13 +291,16 @@ def cards():
                   quote(MD29D, "Across the 7, 5 and 3 nm nodes the cost per task of the four-stack chip differs by 1.01x")],
              limits=["The model prices a chip; the simulation was not repeated at a node, so the energy factor per node is an assumption.", "The absolute price rests on the H100 anchor of $3.00 an hour (assumed); wafer prices are modelled estimates, not quotes."],
              dec=(12,), mdfile=MD29D, inv="INV-29"),
-        dict(rq=22, q="What is the minimum proof a buyer needs from a first board?", status="pend", status_t="Open: planned",
-             exp=None, exp_t="Not yet tested",
-             big="open", big_l="no result yet", rung=tag("R1") + " " + tag("R2") + " " + tag("judgement"),
-             ans="Open: planned. A written note will say which figures a first board or FPGA demonstration must show, using the test engine's measured numbers.",
-             short="Cost per successful task at a stated session count, power during a tool wait and the resume cost of a parked session are expected to matter more than peak tokens per second.",
-             ran=["Nothing yet."], limits=["What a buyer accepts is a judgement."],
-             dec=(13, 12), mdfile=None, inv=None),
+        dict(rq=22, q="What is the minimum proof a buyer needs from a first board?", status="met", status_t="Answered in part: the simulated part",
+             exp="part", exp_t="Held in part",
+             big=f"{g28['cells'] - g28['cells_top_by_tokens_differs_from_top_by_cost']} of {g28['cells']}", big_l="cells in which the design first by tokens per second per accelerator is also the cheapest per successful task",
+             rung=tag("R4") + " " + tag("R1") + " " + tag("R2") + " " + tag("judgement"),
+             ans="Tokens per second alone picks the wrong chip. On the agentic scenario the design with the most tokens per second per accelerator is the cheapest per successful task in one cell of four.",
+             short="The figures a buyer needs are cost per successful task at a stated session count, with the tool waits counted, and the energy per task. Power during a tool wait and the resume cost of a parked session still need hardware.",
+             ran=["INV-28: the agentic scenario AGS-1, an MLPerf-style fixed workload, fixed rules and one metric, scored on the lab's design points at 8B and 70B on two timed workloads (simulation).",
+                  quote(MD28, "- In AGS-1U the task deadline, not the per-call latency rule, sets the session count of 7 of 11 passing designs.")],
+             limits=["Simulation only: a board's measured figures are not in this result.", "What a buyer accepts is a judgement."],
+             dec=(13, 12), mdfile=MD28, inv="INV-28"),
         dict(rq=23, q="How many memory packages fit round a large SoC?", status="met", status_t="Answered: first estimate, pending board review",
              exp="part", exp_t="Held in part",
              big="5 to 16", big_l="practical LPDDR5X x64 packages in one ring, at a 45 mm to 70 mm SoC package; the 4-channel chip (8 packages, 0.61 TB/s) builds on one die, the 8-channel chip does not",

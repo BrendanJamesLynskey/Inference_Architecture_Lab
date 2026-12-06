@@ -353,3 +353,14 @@ panels:
       flags: [authors]
       says: "A 54-day snapshot of pre-training on 16,384 H100 GPUs had 466 job interruptions, 47 planned and 419 unexpected; the paper attributes most of the unexpected ones to hardware."
       lab: "The lab takes this as the only public failure rate for a large GPU fleet and carries it to inference as an assumed range: 19,733 FIT per chip, a failure somewhere in a 16,384-chip cluster every 3.1 hours."
+  ags:
+    - refs: [mlperf]
+      verdict: agrees
+      flags: []
+      says: "MLPerf Inference fixes a workload, a quality target and a latency rule, and reports one figure per scenario; its four scenarios are single-stream, multistream, server (Poisson arrivals under a tail-latency bound) and offline."
+      lab: "The agentic scenario takes that structure: a fixed workload, a quality gate (a task counts only when it completes), a latency rule and one metric, cost per successful task at the largest session count that meets the rules."
+    - refs: [mlperfrules]
+      verdict: adds
+      flags: []
+      says: "The Server scenario reports the maximum Poisson throughput parameter supported at the 99th percentile, and the language-model bounds are per request, for example 2,000 ms to the first token and 200 ms per output token for Llama 2 70B, or 500 ms and 30 ms for the interactive Llama 3.1 8B benchmark."
+      lab: "The bounds are per request and do not count tool waits. The agentic scenario keeps 2 s and 30 ms per call, scores the whole task with its tool waits as wall time, and tests 90% of calls, not 99%."

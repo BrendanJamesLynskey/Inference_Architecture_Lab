@@ -42,7 +42,8 @@ CITE_RE = re.compile(r'<a class="cite"[^>]*>.*?</a>', re.S)
 SLOT_WHERE = {f"rq{n}": (f"RQ-{n}", f"/questions#rq{n}") for n in range(8, 23)}
 SLOT_WHERE.update({"hardware": ("Hardware: bottlenecks", "/hardware#pw-hardware"), "park-resume": ("Lever: park and resume", "/levers/park-resume#pw-park-resume"),
                    "prefix-reuse": ("Lever: prefix reuse", "/levers/prefix-reuse#pw-prefix-reuse"), "idle-power": ("Lever: idle power", "/levers/idle-power#pw-idle-power"),
-                   "approaches": ("Approaches", "/approaches#pw-approaches"), "gaps": ("Disagreements and gaps", "/questions#gaps"), "pitfalls": ("Fallacies and pitfalls", "/pitfalls#pw-pitfalls")})
+                   "approaches": ("Approaches", "/approaches#pw-approaches"), "gaps": ("Disagreements and gaps", "/questions#gaps"), "pitfalls": ("Fallacies and pitfalls", "/pitfalls#pw-pitfalls"),
+                   "ags": ("Scored the way agents are used", "/levers/speed-vs-capacity#pw-ags")})
 LEVER_SLOTS = ("park-resume", "prefix-reuse", "idle-power")
 
 _CACHE = {}
