@@ -209,24 +209,28 @@ LEV_LABEL = {"prefix": "prefix caching", "keep": "keep KV over waits", "swap": "
 METRICS = ("latency_p50", "energy_per_task", "cost_per_success")
 
 
-def gain(raw6, w, lever, metric, old6):
+STAT = "geomean"   # INV-31: the cell summary is the geometric mean of the per-cell ratios (the statistic of the screen since INV-30); the medians stay in the JSON as `median_values`
+
+
+def gain(raw6, w, lever, metric, old6, stat=None):
     src = old6.get(w) if w in OLD else raw6.get(w)
     if src is None:
         return None
-    return src["levers"].get(lever, {}).get(metric, {}).get("median")
+    return src["levers"].get(lever, {}).get(metric, {}).get(stat or STAT)
 
 
-def decisive(raw, old):
+def decisive(raw, old, stat=None):
     """The INV-13 findings that the sim's S6 grid answers, on five workloads (three earlier, two timed) plus the author's sub-agent class (heavy tail)."""
+    stat = stat or STAT
     s6 = raw["s6"]
     old6 = {w: {"levers": old["inv06"][w]["levers"]} for w in OLD}
     ws = OLD + [INT, UNA]
 
     def g(w, lever, metric):
-        return gain(s6, w, lever, metric, old6)
+        return gain(s6, w, lever, metric, old6, stat)
 
     def sub_g(lever, metric):
-        return s6[SUB]["levers"].get(lever, {}).get(metric, {}).get("median") if SUB in s6 else None
+        return s6[SUB]["levers"].get(lever, {}).get(metric, {}).get(stat) if SUB in s6 else None
 
     def surv(vals, kind="sign"):
         if any(v is None for v in vals.values()):
@@ -268,26 +272,26 @@ def decisive(raw, old):
     # marginals
     def marg(w, key, metric):
         src = old["inv06"][w]["marginals"] if w in OLD else s6[w]["marginals"]
-        return (src.get(key, {}).get(metric) or {}).get("median")
+        return (src.get(key, {}).get(metric) or {}).get(stat)
 
     for key, label in (("adaptive | prefix", "adaptive over a prefix cache"), ("keep | prefix", "keep over a prefix cache"), ("swap | prefix", "swap over a prefix cache")):
         vals = {w: marg(w, key, "energy_per_task") for w in ws}
         rows.append({"finding": f"{label} adds under 10% of energy per task", "kind": "threshold10", "values": vals,
-                     "sub_agent": (s6[SUB]["marginals"].get(key, {}).get("energy_per_task") or {}).get("median") if SUB in s6 else None,
+                     "sub_agent": (s6[SUB]["marginals"].get(key, {}).get("energy_per_task") or {}).get(stat) if SUB in s6 else None,
                      "survives": None if any(v is None for v in vals.values()) else all(v < 0.10 for v in vals.values())})
     vals = {w: marg(w, "idle-gate | all", "energy_per_task") for w in ws}
     rows.append({"finding": "idle gating adds energy on top of the `all` stack", "kind": "sign", "values": vals, "survives": surv(vals),
-                 "sub_agent": (s6[SUB]["marginals"].get("idle-gate | all", {}).get("energy_per_task") or {}).get("median") if SUB in s6 else None})
+                 "sub_agent": (s6[SUB]["marginals"].get("idle-gate | all", {}).get("energy_per_task") or {}).get(stat) if SUB in s6 else None})
     # idle-gating saving by system
-    ig = {w: (old["inv06"][w]["idle_gate_energy_by_system"] if w in OLD else None) for w in ws}
+    igk = "idle_gate_energy_by_system" + ("_geomean" if stat == "geomean" else "")
     by_sys = {}
     for w in ws:
         if w in OLD:
-            by_sys[w] = {k.split("|")[1]: v for k, v in old["inv06"][w]["idle_gate_energy_by_system"].items()}
+            by_sys[w] = {k.split("|")[1]: v for k, v in old["inv06"][w][igk].items()}
         else:
-            by_sys[w] = s6[w]["idle_gate_energy_by_system"]
+            by_sys[w] = s6[w][igk]
     if SUB in s6:
-        by_sys[SUB] = s6[SUB]["idle_gate_energy_by_system"]
+        by_sys[SUB] = s6[SUB][igk]
     rows.append({"finding": "idle gating saves most energy on the SRAM ASIC and least on the GPUs", "kind": "idle_by_system", "values": by_sys,
                  "survives": all(max(v, key=lambda k: v[k]) == "sram-asic" for w, v in by_sys.items() if w in ws and all(x is not None for x in v.values()))})
     return {"workloads": ws, "heavy_tail": SUB, "rows": rows}
@@ -323,6 +327,8 @@ def build():
     out["presets"] = pr
     # 2. decisive cells
     out["decisive"] = decisive(raw, old)
+    for r, m in zip(out["decisive"]["rows"], decisive(raw, old, "median")["rows"]):
+        r["median_values"] = {"values": m["values"], "sub_agent": m.get("sub_agent"), "survives": m["survives"]}
     # 3. capacity-first against speed-first
     cs = {"70b": {}, "8b": {}}
     for p in (AUTH, INT, INT + F10, UNA, SUB):
@@ -408,7 +414,7 @@ def section_decisive(o):
     ws = d["workloads"]
     heads = {"agent": "`agent`", "agent-measured": "`agent-measured`", "agent-public": "`agent-public`", INT: "timed interactive", UNA: "timed unattended"}
     L = ["## 2. The decisive cells at the independently timed tool shares", "",
-         "INV-13's grid (2 models x 3 systems, median gain against each cell's own baseline; positive is better; a change inside 0.5% counts as zero), the three earlier workloads read from `inv13_raw_tables.json`, the two timed presets run here; the author's sub-agent class is the heavy-tail check in the last column. `survives` means the same sign (or winner, or threshold side) on all five workloads.", "",
+         "INV-13's grid (2 models x 3 systems, geometric mean of the gain against each cell's own baseline, medians in the JSON; positive is better; a change inside 0.5% counts as zero), the three earlier workloads read from `inv13_raw_tables.json`, the two timed presets run here; the author's sub-agent class is the heavy-tail check in the last column. `survives` means the same sign (or winner, or threshold side) on all five workloads.", "",
          "| Finding | " + " | ".join(heads[w] for w in ws) + " | sub-agent (heavy tail) | Survives |", "|---|" + "---|" * (len(ws) + 2)]
     for r in d["rows"]:
         k = r["kind"]
@@ -421,7 +427,7 @@ def section_decisive(o):
             subt = sub["winner"]
         L.append(f"| {r['finding']} | " + " | ".join(cells) + f" | {subt} | {'n/a' if r['survives'] is None else ('yes' if r['survives'] else 'no')} |")
     ig = next(r for r in d["rows"] if r["kind"] == "idle_by_system")
-    L += ["", "Idle gating, energy gain per system (median over the 2 models):", "", "| Workload | b200 | h100 | sram-asic |", "|---|---|---|---|"]
+    L += ["", "Idle gating, energy gain per system (geometric mean over the 2 models):", "", "| Workload | b200 | h100 | sram-asic |", "|---|---|---|---|"]
     for w, v in ig["values"].items():
         L.append(f"| {heads.get(w, 'sub-agent')} | " + " | ".join(spct(v.get(k), 1) for k in ("b200", "h100", "sram-asic")) + " |")
     return L
@@ -544,6 +550,8 @@ def verdict_and_build(o):
     kshare = {k: M[k]["capacity"]["sessions_waiting_share"] for k in ("mix-int80", "mix-today", "mix-unatt80")}
     st = {k: M[k].get("steady_check") for k in M}
     dec = o["decisive"]["rows"]
+    idr = dec[[x['finding'] for x in dec].index('idle gating on energy per task')]
+    igs = next(x for x in dec if x["kind"] == "idle_by_system")["values"]
     n_ok, n_bad = sum(1 for x in dec if x["survives"]), sum(1 for x in dec if x["survives"] is False)
     L = ["## 7. RQ-15 verdict", "",
          f"**Contradicted as stated, with one reading under which it held.** The stated contradiction condition is met: between 80% interactive and 80% unattended sessions the capacity-first lead narrows from {x_(r('mix-int80'))} to {x_(r('mix-unatt80'))} (today, TraceLab's own session ratio: {x_(r('mix-today'))}), and with the author's sub-agent class as the unattended part it is {x_(r('mix-today-sub'))} to {x_(r('mix-unatt80-sub'))}. "
@@ -557,7 +565,7 @@ def verdict_and_build(o):
           f"- **For long, tool-heavy unattended sessions, size for capacity.** At 70B the capacity-first design is {x_(una['cost_ratio'])} cheaper per successful task on TraceLab unattended ({usd(una['usd_capacity'])} against {usd(una['usd_speed'])}, {una['in_flight_capacity']:.0f} against {una['in_flight_speed']:,.0f} sessions in flight, v* {dl(una['v_star'])} an hour) and {x_(cs['70b'][SUB]['cost_ratio'])} on the author's sub-agent class (v* {dl(cs['70b'][SUB]['v_star'])}); at 8B {x_(cs['8b'][UNA]['cost_ratio'])}. R4, bracketing probe, two seeds at 70B.",
           f"- **For short interactive turns, first-call prefill and the first-token target set the design, not tool share.** On TraceLab interactive the capacity-first design (3 chips per instance) cannot meet a 2 s first token on a cold first call at any load; allowed 10 s (an assumption) it holds about {inte['in_flight_capacity']:.0f} sessions and the speed-first design is cheaper ({x_(inte['cost_ratio'])}, i.e. {usd(inte['usd_speed'])} against {usd(inte['usd_capacity'])}; two seeds, steady-arrival check {x_(o['steady_checks'][0]['ratio_steady'])} to {x_(o['steady_checks'][1]['ratio_steady'])}). The same shape at 8B favours capacity-first ({x_(cs['8b'][INT + F10]['cost_ratio'])}). Tool share alone does not predict this: cells at the same 20% to 48% tool share on INV-20's map are 1.6x to 19x in favour of capacity-first. R4, one assumed target.",
           f"- **The mix moves the answer less than the interactive share of calls does.** 80% interactive sessions give {x_(r('mix-int80'))}, today {x_(r('mix-today'))}, 80% unattended {x_(r('mix-unatt80'))}; the weak point is the interactive-by-calls mix (above). KV for waiting sessions grows {kw['mix-today'] / kw['mix-int80']:.1f}x from 80% interactive to today's mix and is level after it ({kw['mix-unatt80'] / kw['mix-today'] - 1:+.0%}), at {kg['mix-today']:.0f} GB a waiting session, so the KV tier and its parking policy matter more as work moves from interactive towards today's mix. R4, one seed per mix.",
-          f"- **Idle gating is a modest, load-dependent saving.** Median energy per task falls by {pct(o['decisive']['rows'][[x['finding'] for x in dec].index('idle gating on energy per task')]['values'][INT], 1)} (interactive) and {pct(o['decisive']['rows'][[x['finding'] for x in dec].index('idle gating on energy per task')]['values'][UNA], 1)} (unattended) against +12% on INV-13's public preset, and 27% and 9% on the SRAM chip; it follows utilisation at 0.1 sessions a second, not tool share. It rests on an assumed 50% of static power. R4.",
+          f"- **Idle gating is a modest, load-dependent saving.** The geometric mean of the energy-per-task gain falls by {pct(idr['values'][INT], 1)} (interactive) and {pct(idr['values'][UNA], 1)} (unattended) against {pct(idr['values']['agent-public'])} on INV-13's public preset, and {pct(igs[INT]['sram-asic'])} and {pct(igs[UNA]['sram-asic'])} on the SRAM chip; it follows utilisation at 0.1 sessions a second, not tool share. It rests on an assumed 50% of static power. R4.",
           "- **What this does not settle.** TraceLab is one corpus of 52 users and its unattended rule cannot separate sub-agent files, headless runs and short tasks; the 10 s first-call target, the 90% per-call attainment test, the 131,072-token context cap, the price rule and the burst-arrival probe (checked at steady arrival for the five short-burst cells) are assumptions or protocol choices; simulated tool shares sit 8 to 9 points above the measured ones for TraceLab and 23 points below for the author's interactive preset; nothing here is measured on hardware (all R4).", ""]
     return L
 

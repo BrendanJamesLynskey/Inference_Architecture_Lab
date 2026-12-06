@@ -506,201 +506,355 @@
     "finding": "prefix caching cuts latency p50",
     "kind": "sign",
     "lever": "prefix",
+    "median_values": {
+     "sub_agent": 0.17095945127888293,
+     "survives": true,
+     "values": {
+      "agent": 0.37829664177388844,
+      "agent-measured": 0.5042730075959574,
+      "agent-public": 0.029040035704424098,
+      "agent-timed-public-interactive": 0.19817871367339984,
+      "agent-timed-public-unattended": 0.5850999018030417
+     }
+    },
     "metric": "latency_p50",
-    "sub_agent": 0.17095945127888293,
+    "sub_agent": 0.18743596134944096,
     "survives": true,
     "values": {
-     "agent": 0.37829664177388844,
-     "agent-measured": 0.5042730075959574,
-     "agent-public": 0.029040035704424098,
-     "agent-timed-public-interactive": 0.19817871367339984,
-     "agent-timed-public-unattended": 0.5850999018030417
+     "agent": 0.3963642631183447,
+     "agent-measured": 0.481389130813035,
+     "agent-public": 0.09850284223187367,
+     "agent-timed-public-interactive": 0.166060783057024,
+     "agent-timed-public-unattended": 0.5339516665707278
     }
    },
    {
     "finding": "prefix caching cuts energy per task",
     "kind": "sign",
     "lever": "prefix",
+    "median_values": {
+     "sub_agent": 0.42716285321420533,
+     "survives": true,
+     "values": {
+      "agent": 0.598949942261437,
+      "agent-measured": 0.5455349176973396,
+      "agent-public": 0.20087218204837828,
+      "agent-timed-public-interactive": 0.20578449528716108,
+      "agent-timed-public-unattended": 0.7041794948675493
+     }
+    },
     "metric": "energy_per_task",
-    "sub_agent": 0.42716285321420533,
+    "sub_agent": 0.37860677814397414,
     "survives": true,
     "values": {
-     "agent": 0.598949942261437,
-     "agent-measured": 0.5455349176973396,
-     "agent-public": 0.20087218204837828,
-     "agent-timed-public-interactive": 0.20578449528716108,
-     "agent-timed-public-unattended": 0.7041794948675493
+     "agent": 0.5742915232614478,
+     "agent-measured": 0.5197945181103605,
+     "agent-public": 0.18052607461461811,
+     "agent-timed-public-interactive": 0.19465395683381415,
+     "agent-timed-public-unattended": 0.6501080706614868
     }
    },
    {
     "finding": "prefix caching cuts cost per success",
     "kind": "sign",
     "lever": "prefix",
+    "median_values": {
+     "sub_agent": 0.30359239042198405,
+     "survives": true,
+     "values": {
+      "agent": 0.6286070401079571,
+      "agent-measured": 0.41807296823377127,
+      "agent-public": 0.2909510213983943,
+      "agent-timed-public-interactive": 0.1431007480235318,
+      "agent-timed-public-unattended": 0.5317935557420316
+     }
+    },
     "metric": "cost_per_success",
-    "sub_agent": 0.30359239042198405,
+    "sub_agent": 0.26637311520839235,
     "survives": true,
     "values": {
-     "agent": 0.6286070401079571,
-     "agent-measured": 0.41807296823377127,
-     "agent-public": 0.2909510213983943,
-     "agent-timed-public-interactive": 0.1431007480235318,
-     "agent-timed-public-unattended": 0.5317935557420316
+     "agent": 0.5893625817772081,
+     "agent-measured": 0.38553062332038623,
+     "agent-public": 0.2590567282447779,
+     "agent-timed-public-interactive": 0.1284963112899301,
+     "agent-timed-public-unattended": 0.4935168544243367
     }
    },
    {
     "finding": "speculative decoding cuts latency p50",
     "kind": "sign",
     "lever": "spec",
+    "median_values": {
+     "sub_agent": 0.14842571543744756,
+     "survives": true,
+     "values": {
+      "agent": 0.16054067369196923,
+      "agent-measured": 0.29949640693341756,
+      "agent-public": 0.10129214919645184,
+      "agent-timed-public-interactive": 0.3563164435657967,
+      "agent-timed-public-unattended": 0.15223408395107518
+     }
+    },
     "metric": "latency_p50",
-    "sub_agent": 0.14842571543744756,
+    "sub_agent": 0.15114877842524965,
     "survives": true,
     "values": {
-     "agent": 0.16054067369196923,
-     "agent-measured": 0.29949640693341756,
-     "agent-public": 0.10129214919645184,
-     "agent-timed-public-interactive": 0.3563164435657967,
-     "agent-timed-public-unattended": 0.15223408395107518
+     "agent": 0.15974535282257152,
+     "agent-measured": 0.3215526530297278,
+     "agent-public": 0.15890058380873762,
+     "agent-timed-public-interactive": 0.3301046732203381,
+     "agent-timed-public-unattended": 0.16589507131892212
     }
    },
    {
     "finding": "speculative decoding cuts energy per task",
     "kind": "sign",
     "lever": "spec",
+    "median_values": {
+     "sub_agent": 0.10941448347776231,
+     "survives": true,
+     "values": {
+      "agent": 0.06968229755530081,
+      "agent-measured": 0.09581840443282667,
+      "agent-public": 0.16283718331755295,
+      "agent-timed-public-interactive": 0.1338795597429666,
+      "agent-timed-public-unattended": 0.04704154087506997
+     }
+    },
     "metric": "energy_per_task",
-    "sub_agent": 0.10941448347776231,
+    "sub_agent": 0.11016715509737363,
     "survives": true,
     "values": {
-     "agent": 0.06968229755530081,
-     "agent-measured": 0.09581840443282667,
-     "agent-public": 0.16283718331755295,
-     "agent-timed-public-interactive": 0.1338795597429666,
-     "agent-timed-public-unattended": 0.04704154087506997
+     "agent": 0.07696964371139847,
+     "agent-measured": 0.12163182333206168,
+     "agent-public": 0.1385748644252507,
+     "agent-timed-public-interactive": 0.1546202241534378,
+     "agent-timed-public-unattended": 0.07769987491321084
     }
    },
    {
     "finding": "speculative decoding cuts cost per success",
     "kind": "sign",
     "lever": "spec",
+    "median_values": {
+     "sub_agent": 0.2687973703307656,
+     "survives": true,
+     "values": {
+      "agent": 0.10177781358082043,
+      "agent-measured": 0.20606519415834346,
+      "agent-public": 0.2884700358462581,
+      "agent-timed-public-interactive": 0.33998911356022676,
+      "agent-timed-public-unattended": 0.14309367426566721
+     }
+    },
     "metric": "cost_per_success",
-    "sub_agent": 0.2687973703307656,
+    "sub_agent": 0.3366267887415222,
     "survives": true,
     "values": {
-     "agent": 0.10177781358082043,
-     "agent-measured": 0.20606519415834346,
-     "agent-public": 0.2884700358462581,
-     "agent-timed-public-interactive": 0.33998911356022676,
-     "agent-timed-public-unattended": 0.14309367426566721
+     "agent": 0.18050129495373857,
+     "agent-measured": 0.26212409162707806,
+     "agent-public": 0.35320776107605034,
+     "agent-timed-public-interactive": 0.39456152861794624,
+     "agent-timed-public-unattended": 0.2171137000672333
     }
    },
    {
     "finding": "FP8 KV cuts latency p50",
     "kind": "sign",
     "lever": "kv-fp8",
+    "median_values": {
+     "sub_agent": 0.05836908038485012,
+     "survives": true,
+     "values": {
+      "agent": 0.042530564334224474,
+      "agent-measured": 0.19279621502743027,
+      "agent-public": 0.00839722870852333,
+      "agent-timed-public-interactive": 0.05576422313196501,
+      "agent-timed-public-unattended": 0.08248015129632981
+     }
+    },
     "metric": "latency_p50",
-    "sub_agent": 0.05836908038485012,
+    "sub_agent": 0.05984248023723282,
     "survives": true,
     "values": {
-     "agent": 0.042530564334224474,
-     "agent-measured": 0.19279621502743027,
-     "agent-public": 0.00839722870852333,
-     "agent-timed-public-interactive": 0.05576422313196501,
-     "agent-timed-public-unattended": 0.08248015129632981
+     "agent": 0.04534734488185588,
+     "agent-measured": 0.2000302943958897,
+     "agent-public": 0.014592119260649405,
+     "agent-timed-public-interactive": 0.0878289149389403,
+     "agent-timed-public-unattended": 0.10162963625436428
     }
    },
    {
     "finding": "FP8 KV cuts energy per task",
     "kind": "sign",
     "lever": "kv-fp8",
+    "median_values": {
+     "sub_agent": 0.054325721061595666,
+     "survives": true,
+     "values": {
+      "agent": 0.02598918894885243,
+      "agent-measured": 0.08385901702129386,
+      "agent-public": 0.007765276596706649,
+      "agent-timed-public-interactive": 0.04965104715028036,
+      "agent-timed-public-unattended": 0.04309861013282204
+     }
+    },
     "metric": "energy_per_task",
-    "sub_agent": 0.054325721061595666,
+    "sub_agent": 0.0532872063068357,
     "survives": true,
     "values": {
-     "agent": 0.02598918894885243,
-     "agent-measured": 0.08385901702129386,
-     "agent-public": 0.007765276596706649,
-     "agent-timed-public-interactive": 0.04965104715028036,
-     "agent-timed-public-unattended": 0.04309861013282204
+     "agent": 0.02667997428762825,
+     "agent-measured": 0.08430344661339573,
+     "agent-public": 0.011040335183558292,
+     "agent-timed-public-interactive": 0.04868669003993298,
+     "agent-timed-public-unattended": 0.05052954656594133
     }
    },
    {
     "finding": "FP8 KV cuts cost per success",
     "kind": "sign",
     "lever": "kv-fp8",
+    "median_values": {
+     "sub_agent": 0.10681300047407077,
+     "survives": true,
+     "values": {
+      "agent": 0.05551474620814849,
+      "agent-measured": 0.11827969666008051,
+      "agent-public": 0.04452512556743196,
+      "agent-timed-public-interactive": 0.06275852160753922,
+      "agent-timed-public-unattended": 0.08222409779488267
+     }
+    },
     "metric": "cost_per_success",
-    "sub_agent": 0.10681300047407077,
+    "sub_agent": 0.11955645323339803,
     "survives": true,
     "values": {
-     "agent": 0.05551474620814849,
-     "agent-measured": 0.11827969666008051,
-     "agent-public": 0.04452512556743196,
-     "agent-timed-public-interactive": 0.06275852160753922,
-     "agent-timed-public-unattended": 0.08222409779488267
+     "agent": 0.06109590460900571,
+     "agent-measured": 0.13533899930238957,
+     "agent-public": 0.04731984607079709,
+     "agent-timed-public-interactive": 0.08496241122660675,
+     "agent-timed-public-unattended": 0.09246108216813309
     }
    },
    {
     "finding": "the `all` stack cuts latency p50",
     "kind": "sign",
     "lever": "all",
+    "median_values": {
+     "sub_agent": 0.31905212461611554,
+     "survives": true,
+     "values": {
+      "agent": 0.5062432680499385,
+      "agent-measured": 0.8536308816040361,
+      "agent-public": 0.1309796466155569,
+      "agent-timed-public-interactive": 0.5340924650018558,
+      "agent-timed-public-unattended": 0.7479329153373246
+     }
+    },
     "metric": "latency_p50",
-    "sub_agent": 0.31905212461611554,
+    "sub_agent": 0.3489284759849818,
     "survives": true,
     "values": {
-     "agent": 0.5062432680499385,
-     "agent-measured": 0.8536308816040361,
-     "agent-public": 0.1309796466155569,
-     "agent-timed-public-interactive": 0.5340924650018558,
-     "agent-timed-public-unattended": 0.7479329153373246
+     "agent": 0.5431689632604602,
+     "agent-measured": 0.819221005440051,
+     "agent-public": 0.22505830443550712,
+     "agent-timed-public-interactive": 0.5427953054609516,
+     "agent-timed-public-unattended": 0.7154600665784581
     }
    },
    {
     "finding": "the `all` stack cuts energy per task",
     "kind": "sign",
     "lever": "all",
+    "median_values": {
+     "sub_agent": 0.6587656097841161,
+     "survives": true,
+     "values": {
+      "agent": 0.7167643832901409,
+      "agent-measured": 0.797552410361261,
+      "agent-public": 0.38422487495335744,
+      "agent-timed-public-interactive": 0.43927632536785316,
+      "agent-timed-public-unattended": 0.8530646546293362
+     }
+    },
     "metric": "energy_per_task",
-    "sub_agent": 0.6587656097841161,
+    "sub_agent": 0.599302346561731,
     "survives": true,
     "values": {
-     "agent": 0.7167643832901409,
-     "agent-measured": 0.797552410361261,
-     "agent-public": 0.38422487495335744,
-     "agent-timed-public-interactive": 0.43927632536785316,
-     "agent-timed-public-unattended": 0.8530646546293362
+     "agent": 0.6894346039671446,
+     "agent-measured": 0.7740222275937856,
+     "agent-public": 0.3810611278930298,
+     "agent-timed-public-interactive": 0.4263297301395942,
+     "agent-timed-public-unattended": 0.8100447301370055
     }
    },
    {
     "finding": "the `all` stack cuts cost per success",
     "kind": "sign",
     "lever": "all",
+    "median_values": {
+     "sub_agent": 0.706497362097263,
+     "survives": true,
+     "values": {
+      "agent": 0.7904543831176707,
+      "agent-measured": 0.7370378753383406,
+      "agent-public": 0.6386178745323174,
+      "agent-timed-public-interactive": 0.5454008683997208,
+      "agent-timed-public-unattended": 0.7648661774694342
+     }
+    },
     "metric": "cost_per_success",
-    "sub_agent": 0.706497362097263,
+    "sub_agent": 0.6908870777819025,
     "survives": true,
     "values": {
-     "agent": 0.7904543831176707,
-     "agent-measured": 0.7370378753383406,
-     "agent-public": 0.6386178745323174,
-     "agent-timed-public-interactive": 0.5454008683997208,
-     "agent-timed-public-unattended": 0.7648661774694342
+     "agent": 0.7664818780577007,
+     "agent-measured": 0.7283319652587004,
+     "agent-public": 0.6260064885292762,
+     "agent-timed-public-interactive": 0.5529845746489388,
+     "agent-timed-public-unattended": 0.7399148748324393
     }
    },
    {
     "finding": "idle gating on energy per task",
     "kind": "sign",
     "lever": "idle-gate",
+    "median_values": {
+     "sub_agent": 0.04173173770347551,
+     "survives": true,
+     "values": {
+      "agent": 0.025361358017601268,
+      "agent-measured": 0.01092053601370161,
+      "agent-public": 0.12411308597288698,
+      "agent-timed-public-interactive": 0.0897959239886445,
+      "agent-timed-public-unattended": 0.015990159138549072
+     }
+    },
     "metric": "energy_per_task",
-    "sub_agent": 0.04173173770347551,
+    "sub_agent": 0.09844097109738936,
     "survives": true,
     "values": {
-     "agent": 0.025361358017601268,
-     "agent-measured": 0.01092053601370161,
-     "agent-public": 0.12411308597288698,
-     "agent-timed-public-interactive": 0.0897959239886445,
-     "agent-timed-public-unattended": 0.015990159138549072
+     "agent": 0.05278073017542795,
+     "agent-measured": 0.027314442861706256,
+     "agent-public": 0.18470592276454845,
+     "agent-timed-public-interactive": 0.1385167818722196,
+     "agent-timed-public-unattended": 0.03942378136911018
     }
    },
    {
     "finding": "idle gating on cost per success",
     "kind": "sign",
     "lever": "idle-gate",
+    "median_values": {
+     "sub_agent": 0.0,
+     "survives": true,
+     "values": {
+      "agent": 0.0,
+      "agent-measured": 0.0,
+      "agent-public": 0.0,
+      "agent-timed-public-interactive": 0.0,
+      "agent-timed-public-unattended": 0.0
+     }
+    },
     "metric": "cost_per_success",
     "sub_agent": 0.0,
     "survives": true,
@@ -715,29 +869,57 @@
    {
     "finding": "the single lever with the largest cost gain",
     "kind": "winner",
+    "median_values": {
+     "sub_agent": {
+      "winner": "keep"
+     },
+     "survives": false,
+     "values": {
+      "agent": {
+       "gain": 0.6286070401079571,
+       "winner": "prefix"
+      },
+      "agent-measured": {
+       "gain": 0.45564999238315457,
+       "winner": "adaptive"
+      },
+      "agent-public": {
+       "gain": 0.35942985134231786,
+       "winner": "keep"
+      },
+      "agent-timed-public-interactive": {
+       "gain": 0.33998911356022676,
+       "winner": "spec"
+      },
+      "agent-timed-public-unattended": {
+       "gain": 0.5650630097371546,
+       "winner": "keep"
+      }
+     }
+    },
     "sub_agent": {
      "winner": "keep"
     },
     "survives": false,
     "values": {
      "agent": {
-      "gain": 0.6286070401079571,
+      "gain": 0.5893625817772081,
       "winner": "prefix"
      },
      "agent-measured": {
-      "gain": 0.45564999238315457,
+      "gain": 0.4270179107853824,
       "winner": "adaptive"
      },
      "agent-public": {
-      "gain": 0.35942985134231786,
-      "winner": "keep"
+      "gain": 0.35320776107605034,
+      "winner": "spec"
      },
      "agent-timed-public-interactive": {
-      "gain": 0.33998911356022676,
+      "gain": 0.39456152861794624,
       "winner": "spec"
      },
      "agent-timed-public-unattended": {
-      "gain": 0.5650630097371546,
+      "gain": 0.537328679319873,
       "winner": "keep"
      }
     }
@@ -745,29 +927,57 @@
    {
     "finding": "the tool-wait KV policy with the largest cost gain alone",
     "kind": "winner",
+    "median_values": {
+     "sub_agent": {
+      "winner": "keep"
+     },
+     "survives": false,
+     "values": {
+      "agent": {
+       "gain": 0.6020162513276373,
+       "winner": "keep"
+      },
+      "agent-measured": {
+       "gain": 0.45564999238315457,
+       "winner": "adaptive"
+      },
+      "agent-public": {
+       "gain": 0.35942985134231786,
+       "winner": "keep"
+      },
+      "agent-timed-public-interactive": {
+       "gain": 0.1637540612912684,
+       "winner": "keep"
+      },
+      "agent-timed-public-unattended": {
+       "gain": 0.5650630097371546,
+       "winner": "keep"
+      }
+     }
+    },
     "sub_agent": {
      "winner": "keep"
     },
     "survives": false,
     "values": {
      "agent": {
-      "gain": 0.6020162513276373,
+      "gain": 0.5673825559398374,
       "winner": "keep"
      },
      "agent-measured": {
-      "gain": 0.45564999238315457,
+      "gain": 0.4270179107853824,
       "winner": "adaptive"
      },
      "agent-public": {
-      "gain": 0.35942985134231786,
+      "gain": 0.32759861198732654,
       "winner": "keep"
      },
      "agent-timed-public-interactive": {
-      "gain": 0.1637540612912684,
+      "gain": 0.14672281544632437,
       "winner": "keep"
      },
      "agent-timed-public-unattended": {
-      "gain": 0.5650630097371546,
+      "gain": 0.537328679319873,
       "winner": "keep"
      }
     }
@@ -775,6 +985,17 @@
    {
     "finding": "swapping KV to the host over tool waits loses on cost per successful task on the illustrative SRAM ASIC with Llama-3-70B (negative result)",
     "kind": "sign",
+    "median_values": {
+     "sub_agent": -0.038269605684949075,
+     "survives": true,
+     "values": {
+      "agent": -0.21380998507362722,
+      "agent-measured": -0.04134390213717799,
+      "agent-public": -0.10354467956168593,
+      "agent-timed-public-interactive": -0.026938348583326898,
+      "agent-timed-public-unattended": -0.10919163492882526
+     }
+    },
     "sub_agent": -0.038269605684949075,
     "survives": true,
     "values": {
@@ -788,89 +1009,169 @@
    {
     "finding": "adaptive over a prefix cache adds under 10% of energy per task",
     "kind": "threshold10",
+    "median_values": {
+     "sub_agent": null,
+     "survives": false,
+     "values": {
+      "agent": 0.05364885461973745,
+      "agent-measured": 0.21618777609677176,
+      "agent-public": 0.052093212330009186,
+      "agent-timed-public-interactive": 0.014921976398690528,
+      "agent-timed-public-unattended": 0.15416423092876053
+     }
+    },
     "sub_agent": null,
     "survives": false,
     "values": {
-     "agent": 0.05364885461973745,
-     "agent-measured": 0.21618777609677176,
-     "agent-public": 0.052093212330009186,
-     "agent-timed-public-interactive": 0.014921976398690528,
-     "agent-timed-public-unattended": 0.15416423092876053
+     "agent": 0.03277079039750852,
+     "agent-measured": 0.2443426932670617,
+     "agent-public": 0.04720606430865615,
+     "agent-timed-public-interactive": 0.008108447675020503,
+     "agent-timed-public-unattended": 0.15126402801037053
     }
    },
    {
     "finding": "keep over a prefix cache adds under 10% of energy per task",
     "kind": "threshold10",
+    "median_values": {
+     "sub_agent": null,
+     "survives": false,
+     "values": {
+      "agent": 0.057980962226158894,
+      "agent-measured": 0.2046656329767782,
+      "agent-public": 0.05929754742635429,
+      "agent-timed-public-interactive": 0.022920967056864416,
+      "agent-timed-public-unattended": 0.1679004769628175
+     }
+    },
     "sub_agent": null,
     "survives": false,
     "values": {
-     "agent": 0.057980962226158894,
-     "agent-measured": 0.2046656329767782,
-     "agent-public": 0.05929754742635429,
-     "agent-timed-public-interactive": 0.022920967056864416,
-     "agent-timed-public-unattended": 0.1679004769628175
+     "agent": 0.04979550740764482,
+     "agent-measured": 0.2204928748350128,
+     "agent-public": 0.05288030224793849,
+     "agent-timed-public-interactive": 0.01053738399317361,
+     "agent-timed-public-unattended": 0.16253259380437413
     }
    },
    {
     "finding": "swap over a prefix cache adds under 10% of energy per task",
     "kind": "threshold10",
+    "median_values": {
+     "sub_agent": null,
+     "survives": false,
+     "values": {
+      "agent": 0.03276823325476674,
+      "agent-measured": 0.20284854137955682,
+      "agent-public": 0.06667693395230972,
+      "agent-timed-public-interactive": 0.014921976398690528,
+      "agent-timed-public-unattended": 0.16565025673461758
+     }
+    },
     "sub_agent": null,
     "survives": false,
     "values": {
-     "agent": 0.03276823325476674,
-     "agent-measured": 0.20284854137955682,
-     "agent-public": 0.06667693395230972,
-     "agent-timed-public-interactive": 0.014921976398690528,
-     "agent-timed-public-unattended": 0.16565025673461758
+     "agent": 0.019861161044283482,
+     "agent-measured": 0.21497916482664436,
+     "agent-public": 0.058526833395373457,
+     "agent-timed-public-interactive": 0.007562377031786194,
+     "agent-timed-public-unattended": 0.12603599879965988
     }
    },
    {
     "finding": "idle gating adds energy on top of the `all` stack",
     "kind": "sign",
+    "median_values": {
+     "sub_agent": null,
+     "survives": true,
+     "values": {
+      "agent": 0.12875029857362202,
+      "agent-measured": 0.060344602374586165,
+      "agent-public": 0.3023565444930615,
+      "agent-timed-public-interactive": 0.17760996664672235,
+      "agent-timed-public-unattended": 0.13216778945099433
+     }
+    },
     "sub_agent": null,
     "survives": true,
     "values": {
-     "agent": 0.12875029857362202,
-     "agent-measured": 0.060344602374586165,
-     "agent-public": 0.3023565444930615,
-     "agent-timed-public-interactive": 0.17760996664672235,
-     "agent-timed-public-unattended": 0.13216778945099433
+     "agent": 0.1685941510274921,
+     "agent-measured": 0.10741381407240347,
+     "agent-public": 0.3053595544886044,
+     "agent-timed-public-interactive": 0.2386058450119155,
+     "agent-timed-public-unattended": 0.184903576680714
     }
    },
    {
     "finding": "idle gating saves most energy on the SRAM ASIC and least on the GPUs",
     "kind": "idle_by_system",
+    "median_values": {
+     "sub_agent": null,
+     "survives": true,
+     "values": {
+      "agent": {
+       "b200": 0.024202976677831646,
+       "h100": 0.016822101523475297,
+       "sram-asic": 0.11408869265753689
+      },
+      "agent-measured": {
+       "b200": 0.008423170804602805,
+       "h100": 0.009431049677189177,
+       "sram-asic": 0.06297383793176273
+      },
+      "agent-measured-subagent": {
+       "b200": 0.039221660378466194,
+       "h100": 0.014312525490145087,
+       "sram-asic": 0.22547622039916482
+      },
+      "agent-public": {
+       "b200": 0.1051273652163603,
+       "h100": 0.06658847084941813,
+       "sram-asic": 0.3496475582842821
+      },
+      "agent-timed-public-interactive": {
+       "b200": 0.07958746644745524,
+       "h100": 0.03990026910939413,
+       "sram-asic": 0.27546414451223433
+      },
+      "agent-timed-public-unattended": {
+       "b200": 0.014865984090360771,
+       "h100": 0.010639765374981982,
+       "sram-asic": 0.09047524837588178
+      }
+     }
+    },
     "survives": true,
     "values": {
      "agent": {
-      "b200": 0.024202976677831646,
-      "h100": 0.016822101523475297,
-      "sram-asic": 0.11408869265753689
+      "b200": 0.024235780374738836,
+      "h100": 0.01682356517944894,
+      "sram-asic": 0.11411933259809903
      },
      "agent-measured": {
-      "b200": 0.008423170804602805,
-      "h100": 0.009431049677189177,
-      "sram-asic": 0.06297383793176273
+      "b200": 0.008429665121216123,
+      "h100": 0.009431129670762983,
+      "sram-asic": 0.06306556473591485
      },
      "agent-measured-subagent": {
-      "b200": 0.039221660378466194,
-      "h100": 0.014312525490145087,
-      "sram-asic": 0.22547622039916482
+      "b200": 0.03957325569193204,
+      "h100": 0.014320396678285774,
+      "sram-asic": 0.22592598918255202
      },
      "agent-public": {
-      "b200": 0.1051273652163603,
-      "h100": 0.06658847084941813,
-      "sram-asic": 0.3496475582842821
+      "b200": 0.10712443738215216,
+      "h100": 0.06673892725761466,
+      "sram-asic": 0.34964755999797004
      },
      "agent-timed-public-interactive": {
-      "b200": 0.07958746644745524,
-      "h100": 0.03990026910939413,
-      "sram-asic": 0.27546414451223433
+      "b200": 0.0807292654167503,
+      "h100": 0.040006358009143206,
+      "sram-asic": 0.275516207847756
      },
      "agent-timed-public-unattended": {
-      "b200": 0.014865984090360771,
-      "h100": 0.010639765374981982,
-      "sram-asic": 0.09047524837588178
+      "b200": 0.01487807335818414,
+      "h100": 0.010641049621218368,
+      "sram-asic": 0.09060697544028651
      }
     }
    }

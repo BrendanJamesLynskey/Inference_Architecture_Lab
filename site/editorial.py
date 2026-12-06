@@ -38,11 +38,14 @@ LEVER_Q = {
     "tool-calls": "Is the tool or the model the slow part of an agent task?",
     "memory-hierarchy": "Where should the weights and the KV cache live, and how firm is the HBM chip's cost lead?",
 }
+LEVERS_INDEX = [None]   # the spec of the /levers page, set by build.py once the lever pages are framed
+LEVER_SPECS = {}      # slug -> the question, answer and findings frame() gave each lever page; read by levers_index.py
 NEXT = {
     "questions.html": ("/what-pays", "Which improvement pays most, and does the gain hold when the inputs move?"),
     "what-pays.html": ("/gpu-check", "Do real GPU runs match the predictions?"),
     "gpu-check.html": ("/architect", "Which design decisions does the evidence settle, and which rest on an assumption?"),
-    "architect.html": ("/levers/prefix-reuse", LEVER_Q["prefix-reuse"]),
+    "architect.html": ("/levers", "Which levers act on the model call or the tool wait, and which pay?"),
+    "levers.html": ("/levers/prefix-reuse", LEVER_Q["prefix-reuse"]),
     "levers/memory-hierarchy.html": ("/levers/speed-vs-capacity", "Speed-first or capacity-first: which is cheaper?"),
     "levers/speed-vs-capacity.html": ("/hardware", "Where does the hardware design decide the answer?"),
     "hardware.html": ("/proposals", "What would a system built from these findings look like?"),
@@ -261,6 +264,10 @@ def frame(body, path):
         sp = architect_spec()
     elif path.startswith("levers/") and path not in SPEC:
         sp = lever_spec(path, body[m.end():]) if m else None
+        if sp:
+            LEVER_SPECS[path[len("levers/"):-len(".html")]] = sp
+    elif path == "levers.html":
+        sp = LEVERS_INDEX[0]
     else:
         sp = SPEC.get(path)
     if not sp:
@@ -278,5 +285,6 @@ def frame(body, path):
         fig = ""
     else:
         fig, rest = first_visible_figure(rest)
+    cards = sp.get("cards", "")
     detail = f'<details class="drawer detail" id="detail"><summary>{html.escape(sp["detail"])}</summary>{rest}</details>'
-    return body[:m.start()] + hero + f'<section class="keyfind" id="key-findings"><div class="wrap">{fig}{raw_findings(sp["finds"]) if path.startswith("levers/") else findings(sp["finds"])}</div></section>' + detail + next_question(path)
+    return body[:m.start()] + hero + f'<section class="keyfind" id="key-findings"><div class="wrap">{fig}{raw_findings(sp["finds"]) if path.startswith("levers/") else findings(sp["finds"])}</div></section>' + cards + detail + next_question(path)

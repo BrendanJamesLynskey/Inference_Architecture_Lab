@@ -10,22 +10,22 @@ A finding **survives** when it has the same sign (beyond 0.5%) on every metric i
 
 | # | Finding (source) | `agent` | `agent-measured` | `agent-public` | Survives | Why not |
 |---|---|---|---|---|---|---|
-| 1 | Prefix caching alone cuts task latency, energy and cost (INV-06) | latency_p50 +38%; energy_per_task +60%; cost_per_success +63% | latency_p50 +50%; energy_per_task +55%; cost_per_success +42% | latency_p50 +3%; energy_per_task +20%; cost_per_success +29% | yes |  |
-| 2 | Speculative decoding (MTP head, assumed acceptance 0.7) cuts latency, energy and cost (INV-06) | latency_p50 +16%; energy_per_task +7%; cost_per_success +10% | latency_p50 +30%; energy_per_task +10%; cost_per_success +21% | latency_p50 +10%; energy_per_task +16%; cost_per_success +29% | yes |  |
-| 3 | FP8 KV cuts latency, energy and cost (INV-06) | latency_p50 +4%; energy_per_task +3%; cost_per_success +6% | latency_p50 +19%; energy_per_task +8%; cost_per_success +12% | latency_p50 +1%; energy_per_task +1%; cost_per_success +4% | yes |  |
-| 4 | Idle gating (assumed 50% of static power) cuts energy and leaves cost unchanged (never worse) (INV-06) | energy_per_task +3%; cost_per_success +0% | energy_per_task +1%; cost_per_success +0% | energy_per_task +12%; cost_per_success +0% | yes |  |
-| 5 | The `all` stack cuts latency, energy and cost (INV-06) | latency_p50 +51%; energy_per_task +72%; cost_per_success +79% | latency_p50 +85%; energy_per_task +80%; cost_per_success +74% | latency_p50 +13%; energy_per_task +38%; cost_per_success +64% | yes |  |
-| 6 | The same single lever has the largest cost gain (prefix, keep, swap, adaptive, spec, kv-fp8) (INV-06) | winner prefix; gain +63% | winner adaptive; gain +46% | winner keep; gain +36% | NO | winner is prefix on agent, adaptive on agent-measured, keep on agent-public; cause not tested |
-| 7 | The same tool-wait KV policy (keep, swap, adaptive) has the largest cost gain alone (INV-06) | winner keep; gain +60% | winner adaptive; gain +46% | winner keep; gain +36% | NO | winner is keep on agent, adaptive on agent-measured, keep on agent-public; the three policies are within a few points of each other on `agent` and `agent-public`; cause not tested |
-| 8 | Adaptive adds under 10% of energy per task to a prefix cache (the two are mostly one saving) (INV-06 marginal value inside a stack) | energy_per_task +5% | energy_per_task +22% | energy_per_task +5% | NO | marginal outside +-10% on agent-measured (+22%); cause not tested |
-| 9 | Keep adds under 10% of energy per task to a prefix cache (INV-06 marginal value inside a stack) | energy_per_task +6% | energy_per_task +20% | energy_per_task +6% | NO | marginal outside +-10% on agent-measured (+20%); cause not tested |
-| 10 | Swap adds under 10% of energy per task to a prefix cache (INV-06 marginal value inside a stack) | energy_per_task +3% | energy_per_task +20% | energy_per_task +7% | NO | marginal outside +-10% on agent-measured (+20%); cause not tested |
-| 11 | Chunked prefill adds nothing within 1% on cost over prefix + adaptive (INV-06 marginal value inside a stack) | cost_per_success +2% | cost_per_success +1% | cost_per_success +0% | NO | marginal outside +-1% on agent (+2%); cause not tested |
-| 12 | Speculative decoding still adds energy on top of the other software levers (INV-06 marginal value inside a stack) | energy_per_task +20% | energy_per_task +23% | energy_per_task +19% | yes |  |
-| 13 | FP8 KV still adds energy on top of prefix + adaptive + chunked (INV-06 marginal value inside a stack) | energy_per_task +6% | energy_per_task +17% | energy_per_task +1% | yes |  |
-| 14 | Idle gating still adds energy on top of the `all` stack (INV-06 marginal value inside a stack) | energy_per_task +13% | energy_per_task +6% | energy_per_task +30% | yes |  |
+| 1 | Prefix caching alone cuts task latency, energy and cost (INV-06) | latency_p50 +40%; energy_per_task +57%; cost_per_success +59% | latency_p50 +48%; energy_per_task +52%; cost_per_success +39% | latency_p50 +10%; energy_per_task +18%; cost_per_success +26% | yes |  |
+| 2 | Speculative decoding (MTP head, assumed acceptance 0.7) cuts latency, energy and cost (INV-06) | latency_p50 +16%; energy_per_task +8%; cost_per_success +18% | latency_p50 +32%; energy_per_task +12%; cost_per_success +26% | latency_p50 +16%; energy_per_task +14%; cost_per_success +35% | yes |  |
+| 3 | FP8 KV cuts latency, energy and cost (INV-06) | latency_p50 +5%; energy_per_task +3%; cost_per_success +6% | latency_p50 +20%; energy_per_task +8%; cost_per_success +14% | latency_p50 +1%; energy_per_task +1%; cost_per_success +5% | yes |  |
+| 4 | Idle gating (assumed 50% of static power) cuts energy and leaves cost unchanged (never worse) (INV-06) | energy_per_task +5%; cost_per_success +0% | energy_per_task +3%; cost_per_success +0% | energy_per_task +18%; cost_per_success +0% | yes |  |
+| 5 | The `all` stack cuts latency, energy and cost (INV-06) | latency_p50 +54%; energy_per_task +69%; cost_per_success +77% | latency_p50 +82%; energy_per_task +77%; cost_per_success +73% | latency_p50 +23%; energy_per_task +38%; cost_per_success +63% | yes |  |
+| 6 | The same single lever has the largest cost gain (prefix, keep, swap, adaptive, spec, kv-fp8) (INV-06) | winner prefix; gain +59% | winner adaptive; gain +43% | winner spec; gain +35% | NO | winner is prefix on agent, adaptive on agent-measured, spec on agent-public; cause not tested |
+| 7 | The same tool-wait KV policy (keep, swap, adaptive) has the largest cost gain alone (INV-06) | winner keep; gain +57% | winner adaptive; gain +43% | winner keep; gain +33% | NO | winner is keep on agent, adaptive on agent-measured, keep on agent-public; the three policies are within a few points of each other on `agent` and `agent-public`; cause not tested |
+| 8 | Adaptive adds under 10% of energy per task to a prefix cache (the two are mostly one saving) (INV-06 marginal value inside a stack) | energy_per_task +3% | energy_per_task +24% | energy_per_task +5% | NO | marginal outside +-10% on agent-measured (+24%); cause not tested |
+| 9 | Keep adds under 10% of energy per task to a prefix cache (INV-06 marginal value inside a stack) | energy_per_task +5% | energy_per_task +22% | energy_per_task +5% | NO | marginal outside +-10% on agent-measured (+22%); cause not tested |
+| 10 | Swap adds under 10% of energy per task to a prefix cache (INV-06 marginal value inside a stack) | energy_per_task +2% | energy_per_task +21% | energy_per_task +6% | NO | marginal outside +-10% on agent-measured (+21%); cause not tested |
+| 11 | Chunked prefill adds nothing within 1% on cost over prefix + adaptive (INV-06 marginal value inside a stack) | cost_per_success +2% | cost_per_success +2% | cost_per_success -0% | NO | marginal outside +-1% on agent (+2%), agent-measured (+2%); cause not tested |
+| 12 | Speculative decoding still adds energy on top of the other software levers (INV-06 marginal value inside a stack) | energy_per_task +21% | energy_per_task +24% | energy_per_task +21% | yes |  |
+| 13 | FP8 KV still adds energy on top of prefix + adaptive + chunked (INV-06 marginal value inside a stack) | energy_per_task +6% | energy_per_task +18% | energy_per_task +1% | yes |  |
+| 14 | Idle gating still adds energy on top of the `all` stack (INV-06 marginal value inside a stack) | energy_per_task +17% | energy_per_task +11% | energy_per_task +31% | yes |  |
 | 15 | Swapping KV to the host over tool waits costs more than discarding it on the illustrative SRAM ASIC with Llama-3-70B (negative result) (INV-06 (negative result kept)) | cost_per_success -21% | cost_per_success -4% | cost_per_success -10% | yes |  |
-| 16 | Idle gating saves most of energy on the SRAM ASIC and least on H100 and B200 (INV-06) | b200 +2.4%; h100 +1.7%; sram-asic +11.4% | b200 +0.8%; h100 +0.9%; sram-asic +6.3% | b200 +10.5%; h100 +6.7%; sram-asic +35.0% | yes |  |
+| 16 | Idle gating saves most of energy on the SRAM ASIC and least on H100 and B200 (INV-06) | b200 +2.4%; h100 +1.7%; sram-asic +11.4% | b200 +0.8%; h100 +0.9%; sram-asic +6.3% | b200 +10.7%; h100 +6.7%; sram-asic +35.0% | yes |  |
 | 17 | llama3-8b: the cheapest placement per successful task is the four-HBM-stack chip (INV-08) | winner hbm-4; usd_per_task 0.0117; best_gpu b200; best_gpu_usd 0.0184 | winner b200; usd_per_task 0.0123; best_gpu b200; best_gpu_usd 0.0123 | winner hbm-4; usd_per_task 0.0047; best_gpu b200; best_gpu_usd 0.0081 | NO | on `agent-measured` the best GPU (B200) is cheapest for the 8B model ($0.0123 per task); cause not tested |
 | 18 | llama3-8b: no all-SRAM or SRAM-cache placement beats the best GPU on cost (INV-08) | best_sram sram-cache+hbm; ratio 1.05 | best_sram sram-cache+hbm; ratio 2.92 | best_sram sram-cache+hbm; ratio 1.14 | yes |  |
 | 19 | llama3-8b: with DRAM cost doubled the cheapest placement is a GPU (the chip's lead rests on the price rule) (INV-08) | winner b200 | winner b200 | winner b200 | yes |  |
@@ -42,22 +42,22 @@ A finding **survives** when it has the same sign (beyond 0.5%) on every metric i
 
 Methods per row (all R4):
 
-1. R4, INV-06 reference cells, median gain over 6 cells (2 models x 3 systems), against each cell's own baseline
-2. R4, INV-06 reference cells, median gain over 6 cells (2 models x 3 systems), against each cell's own baseline
-3. R4, INV-06 reference cells, median gain over 6 cells (2 models x 3 systems), against each cell's own baseline
-4. R4, INV-06 reference cells, median gain over 6 cells (2 models x 3 systems), against each cell's own baseline
-5. R4, INV-06 reference cells, median gain over 6 cells (2 models x 3 systems), against each cell's own baseline
-6. R4, INV-06 reference cells, median over 6 cells
-7. R4, median over 6 cells
-8. R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells
-9. R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells
-10. R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells
-11. R4, marginal gain on cost per success = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells
-12. R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells
-13. R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells
-14. R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells
+1. R4, INV-06 reference cells, geometric mean of the gain over 6 cells (2 models x 3 systems), against each cell's own baseline
+2. R4, INV-06 reference cells, geometric mean of the gain over 6 cells (2 models x 3 systems), against each cell's own baseline
+3. R4, INV-06 reference cells, geometric mean of the gain over 6 cells (2 models x 3 systems), against each cell's own baseline
+4. R4, INV-06 reference cells, geometric mean of the gain over 6 cells (2 models x 3 systems), against each cell's own baseline
+5. R4, INV-06 reference cells, geometric mean of the gain over 6 cells (2 models x 3 systems), against each cell's own baseline
+6. R4, INV-06 reference cells, geometric mean over 6 cells
+7. R4, geometric mean over 6 cells
+8. R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), geometric mean over 6 cells
+9. R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), geometric mean over 6 cells
+10. R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), geometric mean over 6 cells
+11. R4, marginal gain on cost per success = 1 - (1 - stack gain) / (1 - gain without the lever), geometric mean over 6 cells
+12. R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), geometric mean over 6 cells
+13. R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), geometric mean over 6 cells
+14. R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), geometric mean over 6 cells
 15. R4, cost per successful task gain of `swap` in the one cell
-16. R4, median energy-per-task gain over the 2 models, per system
+16. R4, geometric mean of the energy-per-task gain over the 2 models, per system
 17. R4, capacity-estimate cost per successful task, best of each placement (reference prices)
 18. R4, cost of the cheapest SRAM-based placement over the best GPU's
 19. R4, same runs re-scored with DRAM cost x2
@@ -74,21 +74,21 @@ Methods per row (all R4):
 
 ## Tool-wait sensitivity of the public preset (task 1)
 
-Cost-per-successful-task gain, median over 6 cells, with every tool wait scaled (the borrowed distribution at 0.25x and 4x):
+Cost-per-successful-task gain, geometric mean over 6 cells, with every tool wait scaled (the borrowed distribution at 0.25x and 4x):
 
 | Lever | x0.25 | x1 | x4 |
 |---|---|---|---|
-| `prefix` | +32% | +29% | +29% |
-| `adaptive` | +36% | +33% | +31% |
-| `all` | +63% | +64% | +63% |
+| `prefix` | +29% | +26% | +24% |
+| `adaptive` | +34% | +30% | +25% |
+| `all` | +63% | +63% | +63% |
 
 Reading: the sign of each lever's gain does not change with the borrowed wait over a 16-fold range; the sizes move by a few points. The tool share and the idle-gating gain are the figures that rest on the borrowed waits most (INV-09 row: the durations are the same for all three workloads by construction, so the share differs only through the token side).
 
 ## Method details and assumptions
 
 - Public preset: simulator `examples/three_workloads.py`; the trace is `agent_trace_public.jsonl` (48 sessions, 1,493 steps, seed 1; input to output 86 to 1 against the fit's 118 to 1, a difference of the generator's independent length draws from the fit (not investigated)).
-- INV-06: 17 levers x 6 cells at 0.1 sessions/s, 16 sessions per run; the earlier workloads' numbers are re-derived per workload from `screening.json` (6 cells each; INV-06's published medians are over 12 cells of both workloads, so they differ).
+- INV-06: 17 levers x 6 cells at 0.1 sessions/s, 16 sessions per run; the earlier workloads' numbers are re-derived per workload from `screening.json` (6 cells each; INV-06's published geometric means are over 12 cells of both workloads, so they differ).
 - INV-08: stage 1 (every configuration), capacity probes (40 sessions at 3 sessions/s) and low-concurrency probes; the capacity is an extrapolation from one probe, as before. Prices, the cost rule and the 70% busy limit are INV-08's assumptions.
 - INV-09: 4 cells x seeds 1 and 2 on the best stack; tool durations are INV-09's fitted interactive durations on all three workloads.
 - INV-12: round trip 10 µs, host base 200 µs, 1 µs per sequence and 0.2 µs per session; all assumptions as INV-12.
-- One seed (INV-09: two). A median over cells moves by a few points with the seed; single-cell values move more.
+- One seed (INV-09: two). A geometric mean over cells moves by a few points with the seed; single-cell values move more.

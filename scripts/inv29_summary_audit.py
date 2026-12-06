@@ -32,6 +32,9 @@ PLACES = [
     ("Disaggregated_Inference_Sim examples/screening.py (copied as `inv06_screening.md`, `.json`)", "gain of each lever over twelve cells, in per cent",
      "geometric mean [lowest, highest] of the per-cell ratios, restated as a gain; the rank is the geometric mean of the three metrics' ratios (latency, energy, cost); the median of the percentages stays in `inv06_screening.json`", "a median of percentages is not a ratio summary, and a mean of percentages of unlike metrics is not either",
      "fixed (INV-30) in the simulator's `screening.py`: ratios are summarised by the geometric mean; the movement of a gain when one input moves (percentage points, not a ratio) stays a median"),
+    ("scripts/inv13_three_workloads.py, scripts/inv24_usage_mix.py (decisive tables)", "gain of each lever over the six cells of a workload, and the marginal value of a lever inside a stack",
+     "median of the per-cell percentages, and a threshold (\"adds under 10%\") judged on it", "a median of percentages is not a ratio summary",
+     "fixed (INV-31): the simulator's `three_workloads.py` and `usage_mix.py` write the geometric mean beside the median; both tables use it, keep the medians in their JSON (`median_values`) and re-apply the thresholds; no survives/not-survives verdict changes"),
     ("site/cards.py, site/editorial.py, site/screen.py, site/r4.py", "the summary text for the INV-06 gains over twelve cells on the home page, what-pays and the lever pages",
      "reads the INV-06 geometric means", "inherits the INV-06 statistic", "fixed (INV-30): the text says geometric mean of twelve cells"),
     ("scripts/inv22*.py, scripts/gpu_power/*.py", "repeats of one configuration on one GPU", "arithmetic mean of repeats, with the repeats' spread", "replicates, not unlike cells", "none"),
@@ -83,7 +86,7 @@ def render(D):
     bigl = max(abs(r["gmean_latency_as_reduction"] - r["inv06_median_latency_reduction"]) for r in D["levers"])
     L += ["", f"The order of the levers and the sign of every gain agree. The geometric mean differs from the median by at most {big * 100:.0f} percentage points on energy and {bigl * 100:.0f} on latency, so the prefix-caching energy headline (55%) is unchanged and the figures for the tool-wait KV policies and the small levers move by several points. The tables this lab generates, INV-06's among them since INV-30, use the geometric mean.", "",
           "## Not changed, for the planner", "",
-          "- `Disaggregated_Inference_Sim` `examples/usage_mix.py` and `three_workloads.py` still print medians of per-cell percentages for their own tables (INV-24 idle gating, INV-13); they are not changed here.",
+          "- `Disaggregated_Inference_Sim` `examples/usage_mix.py` and `three_workloads.py` write the geometric mean beside the median since INV-31; the INV-13 and INV-24 decisive tables use it. The INV-09 tool-lever latency (median over cells and seeds) and the INV-12 exposed shares are not gains over unlike cells and stay as they were.",
           "- `scripts/inv17_value_of_latency.py` keeps arithmetic means of percentages; its tables are superseded by INV-20 and are not on the site."]
     return "\n".join(L) + "\n"
 

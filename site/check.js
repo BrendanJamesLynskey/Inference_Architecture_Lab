@@ -15,13 +15,13 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const srv = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split("?")[0].split("#")[0]); if (p === "/") p = "/index.html";
   let f = path.join(PUB, p);
-  if (f.startsWith(PUB) && !fs.existsSync(f) && fs.existsSync(f + ".html")) f += ".html";     // cleanUrls, as on Vercel
+  if (f.startsWith(PUB) && (!fs.existsSync(f) || fs.statSync(f).isDirectory()) && fs.existsSync(f + ".html")) f += ".html";     // cleanUrls, as on Vercel (/levers is a page and a folder)
   if (!f.startsWith(PUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
 });
 const LEVERS = fs.readdirSync(path.join(PUB, "levers")).map((f) => "/levers/" + f.replace(/\.html$/, ""));
 const FULL = ["/levers/prefix-reuse", "/levers/park-resume", "/levers/token-mask"];
-const MAIN = ["/", "/method", "/instrument", "/decisions", "/what-pays", "/gpu-check", "/hardware", "/architect", "/approaches", "/proposals", "/techniques", "/questions", "/references", "/pitfalls"].concat(FULL);
+const MAIN = ["/", "/method", "/instrument", "/decisions", "/what-pays", "/gpu-check", "/hardware", "/architect", "/levers", "/approaches", "/proposals", "/techniques", "/questions", "/references", "/pitfalls"].concat(FULL);
 let fails = 0;
 const bad = (m) => { fails++; console.log("FAIL", m); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -15,42 +15,42 @@ Simulated: tool wait over task time (queueing included) in the decisive cells on
 
 ## 2. The decisive cells at the independently timed tool shares
 
-INV-13's grid (2 models x 3 systems, median gain against each cell's own baseline; positive is better; a change inside 0.5% counts as zero), the three earlier workloads read from `inv13_raw_tables.json`, the two timed presets run here; the author's sub-agent class is the heavy-tail check in the last column. `survives` means the same sign (or winner, or threshold side) on all five workloads.
+INV-13's grid (2 models x 3 systems, geometric mean of the gain against each cell's own baseline, medians in the JSON; positive is better; a change inside 0.5% counts as zero), the three earlier workloads read from `inv13_raw_tables.json`, the two timed presets run here; the author's sub-agent class is the heavy-tail check in the last column. `survives` means the same sign (or winner, or threshold side) on all five workloads.
 
 | Finding | `agent` | `agent-measured` | `agent-public` | timed interactive | timed unattended | sub-agent (heavy tail) | Survives |
 |---|---|---|---|---|---|---|---|
-| prefix caching cuts latency p50 | +38% | +50% | +2.9% | +20% | +59% | +17% | yes |
-| prefix caching cuts energy per task | +60% | +55% | +20% | +21% | +70% | +43% | yes |
-| prefix caching cuts cost per success | +63% | +42% | +29% | +14% | +53% | +30% | yes |
-| speculative decoding cuts latency p50 | +16% | +30% | +10% | +36% | +15% | +15% | yes |
-| speculative decoding cuts energy per task | +7.0% | +9.6% | +16% | +13% | +4.7% | +11% | yes |
-| speculative decoding cuts cost per success | +10% | +21% | +29% | +34% | +14% | +27% | yes |
-| FP8 KV cuts latency p50 | +4.3% | +19% | +0.8% | +5.6% | +8.2% | +5.8% | yes |
-| FP8 KV cuts energy per task | +2.6% | +8.4% | +0.8% | +5.0% | +4.3% | +5.4% | yes |
-| FP8 KV cuts cost per success | +5.6% | +12% | +4.5% | +6.3% | +8.2% | +11% | yes |
-| the `all` stack cuts latency p50 | +51% | +85% | +13% | +53% | +75% | +32% | yes |
-| the `all` stack cuts energy per task | +72% | +80% | +38% | +44% | +85% | +66% | yes |
-| the `all` stack cuts cost per success | +79% | +74% | +64% | +55% | +76% | +71% | yes |
-| idle gating on energy per task | +2.5% | +1.1% | +12% | +9.0% | +1.6% | +4.2% | yes |
+| prefix caching cuts latency p50 | +40% | +48% | +9.9% | +17% | +53% | +19% | yes |
+| prefix caching cuts energy per task | +57% | +52% | +18% | +19% | +65% | +38% | yes |
+| prefix caching cuts cost per success | +59% | +39% | +26% | +13% | +49% | +27% | yes |
+| speculative decoding cuts latency p50 | +16% | +32% | +16% | +33% | +17% | +15% | yes |
+| speculative decoding cuts energy per task | +7.7% | +12% | +14% | +15% | +7.8% | +11% | yes |
+| speculative decoding cuts cost per success | +18% | +26% | +35% | +39% | +22% | +34% | yes |
+| FP8 KV cuts latency p50 | +4.5% | +20% | +1.5% | +8.8% | +10% | +6.0% | yes |
+| FP8 KV cuts energy per task | +2.7% | +8.4% | +1.1% | +4.9% | +5.1% | +5.3% | yes |
+| FP8 KV cuts cost per success | +6.1% | +14% | +4.7% | +8.5% | +9.2% | +12% | yes |
+| the `all` stack cuts latency p50 | +54% | +82% | +23% | +54% | +72% | +35% | yes |
+| the `all` stack cuts energy per task | +69% | +77% | +38% | +43% | +81% | +60% | yes |
+| the `all` stack cuts cost per success | +77% | +73% | +63% | +55% | +74% | +69% | yes |
+| idle gating on energy per task | +5.3% | +2.7% | +18% | +14% | +3.9% | +9.8% | yes |
 | idle gating on cost per success | +0.0% | +0.0% | +0.0% | +0.0% | +0.0% | +0.0% | yes |
-| the single lever with the largest cost gain | prefix (+63%) | adaptive (+46%) | keep (+36%) | spec (+34%) | keep (+57%) | keep | no |
-| the tool-wait KV policy with the largest cost gain alone | keep (+60%) | adaptive (+46%) | keep (+36%) | keep (+16%) | keep (+57%) | keep | no |
+| the single lever with the largest cost gain | prefix (+59%) | adaptive (+43%) | spec (+35%) | spec (+39%) | keep (+54%) | keep | no |
+| the tool-wait KV policy with the largest cost gain alone | keep (+57%) | adaptive (+43%) | keep (+33%) | keep (+15%) | keep (+54%) | keep | no |
 | swapping KV to the host over tool waits loses on cost per successful task on the illustrative SRAM ASIC with Llama-3-70B (negative result) | -21% | -4.1% | -10% | -2.7% | -11% | -3.8% | yes |
-| adaptive over a prefix cache adds under 10% of energy per task | +5.4% | +22% | +5.2% | +1.5% | +15% | n/a | no |
-| keep over a prefix cache adds under 10% of energy per task | +5.8% | +20% | +5.9% | +2.3% | +17% | n/a | no |
-| swap over a prefix cache adds under 10% of energy per task | +3.3% | +20% | +6.7% | +1.5% | +17% | n/a | no |
-| idle gating adds energy on top of the `all` stack | +13% | +6.0% | +30% | +18% | +13% | n/a | yes |
+| adaptive over a prefix cache adds under 10% of energy per task | +3.3% | +24% | +4.7% | +0.8% | +15% | n/a | no |
+| keep over a prefix cache adds under 10% of energy per task | +5.0% | +22% | +5.3% | +1.1% | +16% | n/a | no |
+| swap over a prefix cache adds under 10% of energy per task | +2.0% | +21% | +5.9% | +0.8% | +13% | n/a | no |
+| idle gating adds energy on top of the `all` stack | +17% | +11% | +31% | +24% | +18% | n/a | yes |
 
-Idle gating, energy gain per system (median over the 2 models):
+Idle gating, energy gain per system (geometric mean over the 2 models):
 
 | Workload | b200 | h100 | sram-asic |
 |---|---|---|---|
 | `agent` | +2.4% | +1.7% | +11.4% |
 | `agent-measured` | +0.8% | +0.9% | +6.3% |
-| `agent-public` | +10.5% | +6.7% | +35.0% |
-| timed interactive | +8.0% | +4.0% | +27.5% |
-| timed unattended | +1.5% | +1.1% | +9.0% |
-| sub-agent | +3.9% | +1.4% | +22.5% |
+| `agent-public` | +10.7% | +6.7% | +35.0% |
+| timed interactive | +8.1% | +4.0% | +27.6% |
+| timed unattended | +1.5% | +1.1% | +9.1% |
+| sub-agent | +4.0% | +1.4% | +22.6% |
 
 ## 3. Capacity-first against speed-first at the timed tool shares
 
@@ -149,6 +149,6 @@ INV-19's bracketing probe starts a burst of `n` sessions and averages the sessio
 - **For long, tool-heavy unattended sessions, size for capacity.** At 70B the capacity-first design is 2.1x cheaper per successful task on TraceLab unattended ($0.120 against $0.246, 30 against 872 sessions in flight, v* $2.14 an hour) and 1.4x on the author's sub-agent class (v* $1.02); at 8B 2.2x. R4, bracketing probe, two seeds at 70B.
 - **For short interactive turns, first-call prefill and the first-token target set the design, not tool share.** On TraceLab interactive the capacity-first design (3 chips per instance) cannot meet a 2 s first token on a cold first call at any load; allowed 10 s (an assumption) it holds about 5 sessions and the speed-first design is cheaper (0.8x, i.e. $0.0648 against $0.0789; two seeds, steady-arrival check 0.6x to 0.7x). The same shape at 8B favours capacity-first (2.0x). Tool share alone does not predict this: cells at the same 20% to 48% tool share on INV-20's map are 1.6x to 19x in favour of capacity-first. R4, one assumed target.
 - **The mix moves the answer less than the interactive share of calls does.** 80% interactive sessions give 3.0x, today 2.2x, 80% unattended 2.2x; the weak point is the interactive-by-calls mix (above). KV for waiting sessions grows 1.8x from 80% interactive to today's mix and is level after it (-3%), at 11 GB a waiting session, so the KV tier and its parking policy matter more as work moves from interactive towards today's mix. R4, one seed per mix.
-- **Idle gating is a modest, load-dependent saving.** Median energy per task falls by 9.0% (interactive) and 1.6% (unattended) against +12% on INV-13's public preset, and 27% and 9% on the SRAM chip; it follows utilisation at 0.1 sessions a second, not tool share. It rests on an assumed 50% of static power. R4.
+- **Idle gating is a modest, load-dependent saving.** The geometric mean of the energy-per-task gain falls by 13.9% (interactive) and 3.9% (unattended) against 18% on INV-13's public preset, and 28% and 9% on the SRAM chip; it follows utilisation at 0.1 sessions a second, not tool share. It rests on an assumed 50% of static power. R4.
 - **What this does not settle.** TraceLab is one corpus of 52 users and its unattended rule cannot separate sub-agent files, headless runs and short tasks; the 10 s first-call target, the 90% per-call attainment test, the 131,072-token context cap, the price rule and the burst-arrival probe (checked at steady arrival for the five short-burst cells) are assumptions or protocol choices; simulated tool shares sit 8 to 9 points above the measured ones for TraceLab and 23 points below for the author's interactive preset; nothing here is measured on hardware (all R4).
 

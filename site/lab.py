@@ -801,7 +801,7 @@ def lever_pages(doc, r3):
             term_link(t)
         for k in lv["reading"]:
             assert k in doc["reading"], f"docs/levers.yaml: no reading entry {k!r}"
-        head = (f'<section class="hero lhero"><div class="wrap"><p class="kicker"><a href="/#levers">Levers</a> · {status_chip(lv["status"])} {rung_chips(lv["rungs"])}</p>'
+        head = (f'<section class="hero lhero"><div class="wrap"><p class="kicker"><a href="/levers">Levers</a> · {status_chip(lv["status"])} {rung_chips(lv["rungs"])}</p>'
                 f'<h1>{escape(lv["name"])}</h1><p class="lead">{escape(lv["short"])}.</p>{lever_nav(doc, lv)}</div></section>')
         import screen
         body = screen.lever_summary(lv["slug"], lv, doc) + (full_page(doc, lv, r3) if lv["page"] == "full" else stub_page(doc, lv))

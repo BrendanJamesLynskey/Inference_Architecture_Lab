@@ -13,9 +13,9 @@ VOID = {"br", "img", "hr", "input", "meta", "link", "source", "col", "wbr"}
 BUDGET = {"index.html": 700, "instrument.html": 500, "decisions.html": 500}   # the fold pass folds sections into "More:" drawers down to this; every other page: 300
 # What --check enforces (site-14): words outside closed drawers, counted two ways. A is the fold pass's count (paragraphs and lists, not
 # tables, figures or cards); B is all visible text outside closed drawers, tables, figure captions and cards included.
-CHECK_A = {"index.html": 480, "instrument.html": 500, "decisions.html": 500}   # every other page: 300
+CHECK_A = {"index.html": 480, "levers.html": 520, "instrument.html": 500, "decisions.html": 500}   # every other page: 300
 CHECK_B = {"index.html": 520, "questions.html": 830, "hardware.html": 340, "proposals.html": 240, "approaches.html": 380, "what-pays.html": 210,
-           "gpu-check.html": 280, "levers/speed-vs-capacity.html": 400, "decisions.html": 340, "architect.html": 210}   # before site-14: 1159, 1393, 1035, 2010, 607, 426, 455, 899, 327, 203
+           "gpu-check.html": 280, "levers/speed-vs-capacity.html": 400, "decisions.html": 340, "architect.html": 210, "levers.html": 640}   # before site-14: 1159, 1393, 1035, 2010, 607, 426, 455, 899, 327, 203
 PARA_MAX = 70
 DRAWER_SHORT = 150
 

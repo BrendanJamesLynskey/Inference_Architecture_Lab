@@ -42,6 +42,7 @@ import refs  # noqa: E402
 import proposals  # noqa: E402
 import editorial  # noqa: E402
 import hp  # noqa: E402
+import levers_index  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
@@ -132,7 +133,7 @@ def check_page(page):
 
 # Reading order for a newcomer: the questions, the findings (what pays, the GPU check), the architect decisions, the levers, speed against capacity, hardware, the proposals,
 # the techniques and method, the references, and last the engine and the decision log.
-NAV = [("/questions", "Questions", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPU check", False), ("/architect", "Decisions to take", False), ("/levers/prefix-reuse", "Levers", False),
+NAV = [("/questions", "Questions", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPU check", False), ("/architect", "Decisions to take", False), ("/levers", "Levers", False),
        ("/levers/speed-vs-capacity", "Speed or capacity", False), ("/hardware", "Hardware", False),
        ("/proposals", "Proposals", False), ("/approaches", "Approaches", False), ("/techniques", "Techniques", False), ("/method", "Method", False), ("/pitfalls", "Pitfalls", False), ("/references", "References", False),
        ("/instrument", "Test engine", False), ("/decisions", "Decisions", True)]
@@ -143,7 +144,7 @@ def nav(page):
     out = []
     here = url_of(page)
     for href, lab_, key in NAV:
-        lever = href == "/levers/prefix-reuse" and here.startswith("/levers/") and here != "/levers/speed-vs-capacity"
+        lever = href == "/levers" and here.startswith("/levers/") and here != "/levers/speed-vs-capacity"
         a = ' aria-current="page"' if href == here or lever else ""
         out.append(f'<a href="{href}"{" class=\"key\"" if key else ""}{a}>{lab_}</a>')
     return "".join(out)
@@ -240,6 +241,8 @@ def build():
         bodies[name + ".html"] = (title, desc, fill(read(f"site/src/{name}.html"), {**lab.home(doc), **arch.parts(doc), **sp}), False)
     for path, pg in {**lab.lever_pages(doc, r3), **arch.pages(doc)}.items():
         bodies[path] = (pg["title"], pg["desc"], fill(pg["body"], {}), pg["script"])
+    bodies["levers.html"] = ("The levers: where each acts and whether it pays: Inference Architecture Lab",
+                             "The fourteen levers by where they act (the model call or the tool wait), the evidence each has and whether the gain holds.", "", False)   # body: once the lever pages are framed
     n_panel = refs.verify_numbers(SOURCES)
     print(f"published work: {n_panel} panel entries; every number in their lab text is in a results file")
     n_checked = r4.crosscheck()
@@ -250,6 +253,8 @@ def build():
     for path, (title, desc, body, script) in bodies.items():
         if path == "index.html":
             body = (body.replace("{{answers}}", drawers.answers()).replace("{{herograph}}", flow.hero_graphic(doc)))
+        if path == "levers.html":
+            body, editorial.LEVERS_INDEX[0] = levers_index.build(doc)
         body = drawers.drawerise(body)
         if path.startswith("levers/") and path[7:-5] in LEVER_SLUGS:
             body = drawers.fold_lever(body)

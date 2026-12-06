@@ -952,3 +952,13 @@ svg.chart.ags text.ptl{fill:var(--fg);font-size:11px}
 .agrp .anslist.cards .asp .spark{max-height:46px}
 @media (min-width:1000px){.agrp .anslist.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.agrp.valid .anslist.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:480px){.agrp .anslist.cards li.card{grid-template-areas:"an an" "kn kn" "at at" "sp sp" "tag lnk"}.agrp .anslist.cards li.card .asp{grid-area:sp;max-width:none}}
+/* the /levers index (INV-31): evidence graphic and card tags */
+.spark.lvgraph{max-height:none;max-width:560px;margin:8px 0}
+.lvgraph .st{font:12px var(--sans);fill:var(--fg)}
+.lvgraph .st.lh{fill:var(--mut);font-size:11px}
+.lvgraph .st.vh{font-weight:650}
+.lvgraph .vband{fill:var(--bg2);stroke:var(--line)}
+.spark .dot-half{fill:var(--c-ok);fill-opacity:.3;stroke:var(--c-ok);stroke-width:1.5}
+.ctags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.agrp .anslist.cards li.card .ctags{grid-area:tag;justify-self:start}
+.lvcards .agrp .anslist.cards li.card .at{font-size:14px;line-height:1.4}

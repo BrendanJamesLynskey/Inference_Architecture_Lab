@@ -55,6 +55,16 @@ def main():
     for p, v in out["presets"].items():
         if "gap_points" in v:
             assert abs(v["gap_points"] - (sum(v["sim_tool_share_70b_gpu"]) / 2 - v["measured_tool_share"]) * 100) < 1e-9
+    # INV-31: the decisive rows use the geometric mean of the per-cell ratios; the medians stay beside them and the threshold is re-applied to the new statistic
+    raw = json.load(open(os.path.join(RES, "inv13_raw_tables.json")))
+    gm = lambda w, lever, metric: raw["inv06"][w]["levers"][lever][metric]["geomean"]                 # noqa: E731
+    row = next(r for r in out["decisive"]["rows"] if r["finding"] == "prefix caching cuts cost per success")
+    assert abs(row["values"]["agent"] - gm("agent", "prefix", "cost_per_success")) < 1e-12
+    assert row["median_values"]["values"]["agent"] == raw["inv06"]["agent"]["levers"]["prefix"]["cost_per_success"]["median"]
+    for r in out["decisive"]["rows"]:
+        if r["kind"] == "threshold10":
+            assert r["survives"] == all(v < 0.10 for v in r["values"].values()), r["finding"]
+        assert "median_values" in r, r["finding"]
     print("test_inv24_usage_mix: ok")
 
 

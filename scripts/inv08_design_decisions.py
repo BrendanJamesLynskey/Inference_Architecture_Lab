@@ -262,6 +262,33 @@ def _inv23():
 K23 = _inv23()
 
 
+def _screen():
+    """INV-06's current figures (geometric mean of the per-cell ratios since INV-30) and INV-13's, read from their JSON files, for decisions 5 and 6. Empty when a file is missing."""
+    d = os.path.join(ROOT, "results", "investigation")
+    try:
+        a = json.load(open(os.path.join(d, "inv06_screening.json")))["ranking"]
+        b = json.load(open(os.path.join(d, "inv13_three_workloads.json")))
+    except OSError:
+        return {}
+    pc = lambda v: f"{abs(v) * 100:.0f}%"                                                           # noqa: E731
+    rc = a["levers"]["prefix"]["metrics"]["cost_per_success"]
+    mg = a["marginals"]["adaptive | prefix"]["energy_per_task"]
+    mk, ms = a["marginals"]["keep | prefix"]["energy_per_task"], a["marginals"]["swap | prefix"]["energy_per_task"]
+    f13 = {r["finding"]: r for r in b["findings"]}
+    pf = f13["Prefix caching alone cuts task latency, energy and cost"]["values"]
+    pol = f13["The same tool-wait KV policy (keep, swap, adaptive) has the largest cost gain alone"]["values"]
+    ig = f13["Idle gating saves most of energy on the SRAM ASIC and least on H100 and B200"]["values"]["agent-public"]
+    ie = f13["Idle gating (assumed 50% of static power) cuts energy and leaves cost unchanged (never worse)"]["values"]["agent-public"]["energy_per_task"]
+    return dict(prefix_cost=pc(rc["ref_cells"]["geomean"]), prefix_lo=pc(rc["ref_cells"]["min"]), prefix_hi=pc(rc["ref_cells"]["max"]),
+                adaptive_m=pc(mg["geomean"]), keep_m=pc(mk["geomean"]), swap_m=pc(ms["geomean"]), adaptive_med=pc(mg["median"]),
+                p13=[pf[w]["cost_per_success"].lstrip("+").lstrip("-") for w in ("agent", "agent-measured", "agent-public")],
+                pol=[pol[w]["winner"] for w in ("agent", "agent-measured", "agent-public")], ig_pub=ie.lstrip("+"), ig_sram=ig["sram-asic"].lstrip("+").split(".")[0] + "%",
+                ig_h100=ig["h100"].lstrip("+").split(".")[0] + "%", ig_b200=ig["b200"].lstrip("+").split(".")[0] + "%")
+
+
+SC = _screen()
+
+
 def _inv24():
     """Figures of INV-24 (usage mix and the independently timed workloads) for rows 1, 3, 4, 6 and 12, read from `inv24_usage_mix.json`. Empty when the file is not there."""
     path = os.path.join(ROOT, "results", "investigation", "inv24_usage_mix.json")
@@ -293,7 +320,7 @@ def _inv24():
                f"The cause is first-call prefill and the first-token target, not tool share.")
     K["r4"] = (f" INV-24 (R4, 70B, FP8 KV, capacity-first design at its capacity point): the KV demand of sessions waiting for a tool rises from {kw['mix-int80']:.0f} GB per 100 sessions in flight at 80% interactive sessions to {kw['mix-today']:.0f} (today's TraceLab ratio) and {kw['mix-unatt80']:.0f} at 80% unattended (measured over every session's whole life: a waiting session holds {kg['mix-int80']:.0f} to {kg['mix-unatt80']:.0f} GB, a context of about 60,000 to 70,000 tokens at 160 KiB a token, and what rises is the {p(kshare['mix-int80'])} to {p(kshare['mix-unatt80'])} of session time spent waiting); "
                f"keeping KV over tool waits is the best single policy on both timed presets (on the other workloads the best single policy varies).")
-    K["r6"] = (f" INV-24 (R4, median cell, tool shares 46% and 48%): idle gating saves {p(ig[INT])} of energy per task on TraceLab interactive and {p(ig[UNA])} on unattended, against 12% on the public preset at 87%, and {p(sram[INT])} and {p(sram[UNA])} on the SRAM chip ({p(sram['agent-public'])} there); "
+    K["r6"] = (f" INV-24 (R4, geometric mean over 6 cells, tool shares 46% and 48%): idle gating saves {p(ig[INT])} of energy per task on TraceLab interactive and {p(ig[UNA])} on unattended, against {p(ig['agent-public'])} on the public preset at 87%, and {p(sram[INT])} and {p(sram[UNA])} on the SRAM chip ({p(sram['agent-public'])} there); "
                f"the saving follows utilisation at 0.1 sessions a second rather than tool share, so it falls from the 87% preset as expected but not in the order of tool share. Still an assumed 50% of static power.")
     K["r12"] = (f" INV-24 (R4): the cost ratio speed-first over capacity-first is {x(r('mix-int80'))} at 80% interactive sessions, {x(r('mix-today'))} at TraceLab's session ratio and {x(r('mix-unatt80'))} at 80% unattended (sub-agent as the unattended part {x(r('mix-today-sub'))} to {x(r('mix-unatt80-sub'))}): the lead narrows, not widens, with unattended share, and v* is {d(M['mix-int80']['pair']['v_star'])}, {d(M['mix-today']['pair']['v_star'])} and {d(M['mix-unatt80']['pair']['v_star'])} an hour. "
                 f"In an interactive-dominated mix (76% of calls) the speed-first design is at parity or cheaper, so the build case for a capacity-first chip rests on the share of unattended work.")
@@ -542,10 +569,10 @@ ROWS = [
          answers_with="INV-06 screening: every simulator lever ranked, sensitivity to the uncertain inputs, routed to the rung that verifies it",
          rungs=["R4"],
          current_answer="Software levers (verify on a GPU): prefix caching, chunked prefill, speculative decoding, FP8 KV, structured output. Silicon candidates, in order: idle power "
-                        "through tool waits, KV park and resume, the token-mask datapath. Method: one-at-a-time and stacked sweep, 2,124 runs, 12 cells, median over cells (R4, INV-06). "
-                        "Prefix caching alone: -46% cost per successful task (range -16% to -73%); the tool-wait KV policy adds a median 6% of energy per task on top of a prefix cache; "
+                        "through tool waits, KV park and resume, the token-mask datapath. Method: one-at-a-time and stacked sweep, 2,124 runs, 12 cells, geometric mean of the per-cell ratios (the median is in the JSON; R4, INV-06). "
+                        f"Prefix caching alone: -{SC['prefix_cost']} cost per successful task (range -{SC['prefix_lo']} to -{SC['prefix_hi']}); the tool-wait KV policy adds a geometric mean of {SC['adaptive_m']} (adaptive), {SC['keep_m']} (keep) and {SC['swap_m']} (swap) of energy per task on top of a prefix cache (the median cell is {SC['adaptive_med']} for adaptive: the distribution across cells is skewed); "
                         "the token-mask datapath is worth 1% to 4% of energy per task at system level and rests on the assumed parse-failure probability; the LM-head skip about 1%. "
-                        "INV-13 (R4, 6 cells per workload) repeats eight levers (prefix, keep, swap, adaptive, speculation, FP8 KV, idle gating, the `all` stack) on a third workload: each keeps its sign, prefix caching's cost gain is -63%, -42% and -29% on the assumed, measured and public-trace workloads, and the best single tool-wait policy is keep, adaptive and keep, so the choice between policies is not settled by this screen.",
+                        f"INV-13 (R4, 6 cells per workload, geometric mean) repeats eight levers (prefix, keep, swap, adaptive, speculation, FP8 KV, idle gating, the `all` stack) on a third workload: each keeps its sign, prefix caching's cost gain is -{SC['p13'][0]}, -{SC['p13'][1]} and -{SC['p13'][2]} on the assumed, measured and public-trace workloads, and the best single tool-wait policy is {SC['pol'][0]}, {SC['pol'][1]} and {SC['pol'][2]}, so the choice between policies is not settled by this screen (the same winners on medians and on geometric means).",
          sources=["results/investigation/inv06_screening.md", "results/investigation/inv06_screening.json", "results/investigation/inv06_gpu_predictions.json"],
          confidence="partial", next_step="Run the GPU verification set (owner: Colab T4 or L4, notebooks/gpu_power_colab.ipynb); measure the idle-gating mechanism on the engine.",
          rqs=["RQ-3", "RQ-4"]),
@@ -555,7 +582,7 @@ ROWS = [
          current_answer="Idle power dominates a chip that waits: 89% of the energy of the illustrative SRAM chip's task is static (R4, INV-02). Clock enables and power gating through waits are "
                         "never worse and save 1% of energy per task on H100 and B200 but 5% to 12% on the SRAM chip and up to 31% with tool waits x4 (R4, INV-06). The saving rests on an assumed "
                         "50% of static power while idle (range 25% to 75%, no source); wake latency is not modelled. "
-                        "On the public-trace workload (INV-13, R4, tool waits borrowed from the measured author) the saving is larger: 12% of energy per task in the median cell, 35% on the SRAM chip, 7% on H100 and 11% on B200, because tool waits are a larger share of the task there."
+                        "On the public-trace workload (INV-13, R4, tool waits borrowed from the measured author) the saving is larger: " + SC["ig_pub"] + " of energy per task (geometric mean over 6 cells), " + SC["ig_sram"] + " on the SRAM chip, " + SC["ig_h100"] + " on H100 and " + SC["ig_b200"] + " on B200, because tool waits are a larger share of the task there."
                         " INV-04b (R1-GPU): First measurement (R1-GPU, L4, one repeat, tool waits capped at 5 s): the GPU idles at 28.8 to 32.9 W with the model loaded (40% to 46% of its 72 W limit, 60 s with no request in flight), and idle power is 45% to 73% of the energy of a task (energy of the window minus active energy, active meaning the measured idle power subtracted over the window): 45% to 51% for the baseline at concurrency 8 and 2, 65% to 73% with all levers on. The pool that gating could draw on is large on a real GPU too, as the simulator found for the SRAM chip (89%). The 50% saving of that pool when gated is still an assumption: no gating was applied, and idle power was not measured between the steps of a busy session."
                         + K24.get("r6", "") + K27B.get("r6", ""),
          sources=["results/investigation/inv27b_routing_and_power.md", "results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv24_usage_mix.md"],

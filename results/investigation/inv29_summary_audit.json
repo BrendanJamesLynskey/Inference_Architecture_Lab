@@ -189,6 +189,13 @@
    "where": "Disaggregated_Inference_Sim examples/screening.py (copied as `inv06_screening.md`, `.json`)"
   },
   {
+   "action": "fixed (INV-31): the simulator's `three_workloads.py` and `usage_mix.py` write the geometric mean beside the median; both tables use it, keep the medians in their JSON (`median_values`) and re-apply the thresholds; no survives/not-survives verdict changes",
+   "finding": "a median of percentages is not a ratio summary",
+   "statistic": "median of the per-cell percentages, and a threshold (\"adds under 10%\") judged on it",
+   "summarises": "gain of each lever over the six cells of a workload, and the marginal value of a lever inside a stack",
+   "where": "scripts/inv13_three_workloads.py, scripts/inv24_usage_mix.py (decisive tables)"
+  },
+  {
    "action": "fixed (INV-30): the text says geometric mean of twelve cells",
    "finding": "inherits the INV-06 statistic",
    "statistic": "reads the INV-06 geometric means",

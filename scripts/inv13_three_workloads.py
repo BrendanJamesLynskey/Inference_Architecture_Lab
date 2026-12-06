@@ -20,6 +20,11 @@ D = json.load(open(os.path.join(RES, "inv13_raw_tables.json")))
 S6, S8, S9, S12 = D["inv06"], D["inv08"], D["inv09"], D["inv12"]
 
 
+def gm(e):
+    """The cell summary of a gain: the geometric mean of the per-cell ratios (INV-31; the statistic of the INV-06 screen since INV-30). The medians stay in the raw file and are written to the JSON beside it."""
+    return e["geomean"]
+
+
 def sg(x):
     return 0 if x is None or abs(x) <= EPS else (1 if x > 0 else -1)
 
@@ -29,16 +34,18 @@ def pct(x, d=0):
 
 
 def lever_row(lever, metrics, finding, source, why_if_not=""):
-    vals = {w: {m: S6[w]["levers"][lever][m]["median"] for m in metrics} for w in W}
+    vals = {w: {m: gm(S6[w]["levers"][lever][m]) for m in metrics} for w in W}
+    meds = {w: {m: pct(S6[w]["levers"][lever][m]["median"]) for m in metrics} for w in W}
     signs = {m: {sg(vals[w][m]) for w in W} for m in metrics}
     ok = all(len(s) == 1 for s in signs.values())
-    return dict(finding=finding, source=source, method="R4, INV-06 reference cells, median gain over 6 cells (2 models x 3 systems), against each cell's own baseline",
-                values={w: {m: pct(v) for m, v in vals[w].items()} for w in W},
+    return dict(finding=finding, source=source, method="R4, INV-06 reference cells, geometric mean of the gain over 6 cells (2 models x 3 systems), against each cell's own baseline",
+                values={w: {m: pct(v) for m, v in vals[w].items()} for w in W}, median_values=meds,
                 survives=ok, reason="" if ok else why_if_not)
 
 
 def marg_row(key, metric, finding, bound=None):
-    vals = {w: S6[w]["marginals"][key][metric]["median"] for w in W}
+    vals = {w: gm(S6[w]["marginals"][key][metric]) for w in W}
+    meds = {w: pct(S6[w]["marginals"][key][metric]["median"]) for w in W}
     ok = len({sg(v) for v in vals.values()}) == 1
     why = ""
     if bound is not None:
@@ -46,8 +53,8 @@ def marg_row(key, metric, finding, bound=None):
         ok = all(small.values())
         if not ok:
             why = "marginal outside +-" + pct(bound).lstrip("+") + " on " + ", ".join(f"{w} ({pct(vals[w])})" for w in W if not small[w]) + "; cause not tested"
-    return dict(finding=finding, source="INV-06 marginal value inside a stack", method=f"R4, marginal gain on {metric.replace('_', ' ')} = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells",
-                values={w: {metric: pct(vals[w])} for w in W}, survives=ok, reason=why)
+    return dict(finding=finding, source="INV-06 marginal value inside a stack", method=f"R4, marginal gain on {metric.replace('_', ' ')} = 1 - (1 - stack gain) / (1 - gain without the lever), geometric mean over 6 cells",
+                values={w: {metric: pct(vals[w])} for w in W}, median_values={w: {metric: meds[w]} for w in W}, survives=ok, reason=why)
 
 
 rows = []
@@ -58,14 +65,18 @@ rows.append(lever_row("idle-gate", ["energy_per_task", "cost_per_success"], "Idl
 rows.append(lever_row("all", ["latency_p50", "energy_per_task", "cost_per_success"], "The `all` stack cuts latency, energy and cost", "INV-06"))
 # the winner among the single tool-wait policies and prefix caching, by cost gain
 for name, levs in (("the best single lever by cost per successful task is `all` (stack) and the best software single is", ["prefix", "keep", "swap", "adaptive", "spec", "kv-fp8"]),):
-    win = {w: max(levs, key=lambda l: S6[w]["levers"][l]["cost_per_success"]["median"]) for w in W}
+    win = {w: max(levs, key=lambda l: gm(S6[w]["levers"][l]["cost_per_success"])) for w in W}
+    win_med = {w: max(levs, key=lambda l: S6[w]["levers"][l]["cost_per_success"]["median"]) for w in W}
     rows.append(dict(finding="The same single lever has the largest cost gain (prefix, keep, swap, adaptive, spec, kv-fp8)", source="INV-06",
-                     method="R4, INV-06 reference cells, median over 6 cells", values={w: {"winner": win[w], "gain": pct(S6[w]["levers"][win[w]]["cost_per_success"]["median"])} for w in W},
+                     method="R4, INV-06 reference cells, geometric mean over 6 cells", values={w: {"winner": win[w], "gain": pct(gm(S6[w]["levers"][win[w]]["cost_per_success"]))} for w in W},
+                     median_values={w: {"winner": win_med[w], "gain": pct(S6[w]["levers"][win_med[w]]["cost_per_success"]["median"])} for w in W},
                      survives=len(set(win.values())) == 1,
                      reason="" if len(set(win.values())) == 1 else "winner is " + ", ".join(f"{win[w]} on {w}" for w in W) + "; cause not tested"))
-pol = {w: max(["keep", "swap", "adaptive"], key=lambda l: S6[w]["levers"][l]["cost_per_success"]["median"]) for w in W}
-rows.append(dict(finding="The same tool-wait KV policy (keep, swap, adaptive) has the largest cost gain alone", source="INV-06", method="R4, median over 6 cells",
-                 values={w: {"winner": pol[w], "gain": pct(S6[w]["levers"][pol[w]]["cost_per_success"]["median"])} for w in W},
+pol = {w: max(["keep", "swap", "adaptive"], key=lambda l: gm(S6[w]["levers"][l]["cost_per_success"])) for w in W}
+pol_med = {w: max(["keep", "swap", "adaptive"], key=lambda l: S6[w]["levers"][l]["cost_per_success"]["median"]) for w in W}
+rows.append(dict(finding="The same tool-wait KV policy (keep, swap, adaptive) has the largest cost gain alone", source="INV-06", method="R4, geometric mean over 6 cells",
+                 values={w: {"winner": pol[w], "gain": pct(gm(S6[w]["levers"][pol[w]]["cost_per_success"]))} for w in W},
+                 median_values={w: {"winner": pol_med[w], "gain": pct(S6[w]["levers"][pol_med[w]]["cost_per_success"]["median"])} for w in W},
                  survives=len(set(pol.values())) == 1, reason="" if len(set(pol.values())) == 1 else "winner is " + ", ".join(f"{pol[w]} on {w}" for w in W) + "; the three policies are within a few points of each other on `agent` and `agent-public`; cause not tested"))
 rows.append(marg_row("adaptive | prefix", "energy_per_task", "Adaptive adds under 10% of energy per task to a prefix cache (the two are mostly one saving)", bound=0.10))
 rows.append(marg_row("keep | prefix", "energy_per_task", "Keep adds under 10% of energy per task to a prefix cache", bound=0.10))
@@ -80,9 +91,10 @@ rows.append(dict(finding="Swapping KV to the host over tool waits costs more tha
                  method="R4, cost per successful task gain of `swap` in the one cell", values={w: {"cost_per_success": pct(sw[w])} for w in W},
                  survives=all(v is not None and v < -EPS for v in sw.values()), reason=""))
 # idle gate by system
-ig = {w: S6[w]["idle_gate_energy_by_system"] for w in W}
-rows.append(dict(finding="Idle gating saves most of energy on the SRAM ASIC and least on H100 and B200", source="INV-06", method="R4, median energy-per-task gain over the 2 models, per system",
+ig = {w: S6[w]["idle_gate_energy_by_system_geomean"] for w in W}
+rows.append(dict(finding="Idle gating saves most of energy on the SRAM ASIC and least on H100 and B200", source="INV-06", method="R4, geometric mean of the energy-per-task gain over the 2 models, per system",
                  values={w: {k.split("|")[1]: pct(v, 1) for k, v in ig[w].items()} for w in W},
+                 median_values={w: {k.split("|")[1]: pct(v, 1) for k, v in S6[w]["idle_gate_energy_by_system"].items()} for w in W},
                  survives=all(ig[w]["idle-gate|sram-asic"] > max(ig[w]["idle-gate|h100"], ig[w]["idle-gate|b200"]) for w in W), reason=""))
 # INV-08
 for m in ("llama3-8b", "llama3-70b", "mixtral-8x7b"):
@@ -145,19 +157,19 @@ for i, r in enumerate(rows, 1):
     L.append(f"| {i} | {r['finding']} ({r['source']}) | " + " | ".join(cell(r, w) for w in W) + f" | {'yes' if r['survives'] else 'NO'} | {r['reason']} |")
 L += ["", "Methods per row (all R4):", ""] + [f"{i}. {r['method']}" for i, r in enumerate(rows, 1)]
 L += ["", "## Tool-wait sensitivity of the public preset (task 1)", "",
-      "Cost-per-successful-task gain, median over 6 cells, with every tool wait scaled (the borrowed distribution at 0.25x and 4x):", "",
+      "Cost-per-successful-task gain, geometric mean over 6 cells, with every tool wait scaled (the borrowed distribution at 0.25x and 4x):", "",
       "| Lever | x0.25 | x1 | x4 |", "|---|---|---|---|"]
 for lever in ("prefix", "adaptive", "all"):
     g = S6["agent-public"]
-    L.append(f"| `{lever}` | {pct(g['tool_wait_sensitivity'][f'x0.25|{lever}|cost_per_success']['median'])} | {pct(g['levers'][lever]['cost_per_success']['median'])} | {pct(g['tool_wait_sensitivity'][f'x4|{lever}|cost_per_success']['median'])} |")
+    L.append(f"| `{lever}` | {pct(gm(g['tool_wait_sensitivity'][f'x0.25|{lever}|cost_per_success']))} | {pct(gm(g['levers'][lever]['cost_per_success']))} | {pct(gm(g['tool_wait_sensitivity'][f'x4|{lever}|cost_per_success']))} |")
 L += ["", "Reading: the sign of each lever's gain does not change with the borrowed wait over a 16-fold range; the sizes move by a few points. The tool share and the idle-gating gain are the figures that rest on the borrowed waits most (INV-09 row: the durations are the same for all three workloads by construction, so the share differs only through the token side).", "",
       "## Method details and assumptions", "",
       "- Public preset: simulator `examples/three_workloads.py`; the trace is `agent_trace_public.jsonl` (48 sessions, 1,493 steps, seed 1; input to output 86 to 1 against the fit's 118 to 1, a difference of the generator's independent length draws from the fit (not investigated)).",
-      "- INV-06: 17 levers x 6 cells at 0.1 sessions/s, 16 sessions per run; the earlier workloads' numbers are re-derived per workload from `screening.json` (6 cells each; INV-06's published medians are over 12 cells of both workloads, so they differ).",
+      "- INV-06: 17 levers x 6 cells at 0.1 sessions/s, 16 sessions per run; the earlier workloads' numbers are re-derived per workload from `screening.json` (6 cells each; INV-06's published geometric means are over 12 cells of both workloads, so they differ).",
       "- INV-08: stage 1 (every configuration), capacity probes (40 sessions at 3 sessions/s) and low-concurrency probes; the capacity is an extrapolation from one probe, as before. Prices, the cost rule and the 70% busy limit are INV-08's assumptions.",
       "- INV-09: 4 cells x seeds 1 and 2 on the best stack; tool durations are INV-09's fitted interactive durations on all three workloads.",
       "- INV-12: round trip 10 µs, host base 200 µs, 1 µs per sequence and 0.2 µs per session; all assumptions as INV-12.",
-      "- One seed (INV-09: two). A median over cells moves by a few points with the seed; single-cell values move more."]
+      "- One seed (INV-09: two). A geometric mean over cells moves by a few points with the seed; single-cell values move more."]
 open(os.path.join(RES, "inv13_three_workloads.md"), "w").write("\n".join(L) + "\n")
 print(out["survive"], "of", out["total"])
 for r in rows:
