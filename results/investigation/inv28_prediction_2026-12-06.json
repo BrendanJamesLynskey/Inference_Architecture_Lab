@@ -1,0 +1,59 @@
+{
+ "date": "2026-12-06",
+ "committed_before_any_run": true,
+ "scenarios": {
+  "AGS-1I": "interactive",
+  "AGS-1U": "unattended"
+ },
+ "cost_rank_prediction": {
+  "70b|AGS-1I": [
+   "b200",
+   "speed",
+   "h100",
+   "capacity-hbm4",
+   "lp8-tp8-fp8"
+  ],
+  "70b|AGS-1U": [
+   "capacity-hbm4",
+   "b200",
+   "h100",
+   "speed",
+   "lp8-tp8-fp8"
+  ],
+  "8b|AGS-1I": [
+   "capacity-hbm4",
+   "b200",
+   "h100",
+   "speed",
+   "lp8-tp8",
+   "lp4-tp8",
+   "lp8",
+   "gb10"
+  ],
+  "8b|AGS-1U": [
+   "capacity-hbm4",
+   "b200",
+   "h100",
+   "speed",
+   "lp8-tp8",
+   "lp4-tp8",
+   "lp8",
+   "gb10"
+  ]
+ },
+ "no_pass_prediction": [
+  "70b lp8-tp8 (BF16)",
+  "8b gb10 (BF16, 273 GB/s: 17 tok/s per user at one sequence against 33 needed)",
+  "70b gb10 (weights 141 GB exceed 128 GB; not run)"
+ ],
+ "binding_limit_prediction": {
+  "capacity-hbm4": "memory capacity (unattended), memory bandwidth (interactive 70B)",
+  "h100": "memory capacity (KV of waiting sessions)",
+  "b200": "memory bandwidth",
+  "speed": "memory capacity (SRAM)",
+  "lp-variants": "memory bandwidth",
+  "gb10": "memory bandwidth"
+ },
+ "tokens_per_s_ranking_prediction": "tokens/s per accelerator ranks b200 first, speed-first second, h100 third, capacity-first and the no-HBM chips last; so the two rankings disagree for capacity-first on AGS-1U (cost rank 1, tokens/s rank 4 or lower).",
+ "finding_prediction": "at least one design moves 2 or more places between the tokens/s-per-accelerator ranking and the cost-per-successful-task ranking in at least 3 of the 4 size x scenario cells."
+}
