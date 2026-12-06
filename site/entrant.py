@@ -324,7 +324,7 @@ def cards():
              ans="Both LPDDR5X chips are below 400 W, but their heat flux needs a cold plate, or a vapour chamber if the limit is not held. The HBM-needs-liquid half was contradicted: the simulated HBM chip's limit is under the chassis airflow limit.",
              short="The die area allowed for the compute, more than the memory type, sets the cooling class. A 45 kW air rack holds 71 four-stack or 95 8-channel LPDDR5X chips at 1.3 times the board limit.",
              ran=[quote(MD27, "A reasoned first estimate for the owner's board review, not a measurement and not a simulation") + ": heat flux from each chip's limit and die area against published thresholds."],
-             limits=["The thresholds are published values for shipped accelerators; no thermal simulation was run.", "Facility cost of $8,000 to $20,000 per kW changes the cost ratios by under 5%."],
+             limits=["The thresholds are published values for shipped accelerators; no thermal simulation was run.", "Facility cost of $10,700 to $20,000 per kW changes the cost ratios by under 5%."],
              dec=(3, 9, 12), mdfile=MD27, inv="INV-27"),
         dict(rq=25, q="What packaging does each design need, and can a small-volume design get it?", status="met", status_t="Answered: first estimate, pending board review",
              exp="part", exp_t="Held in part",

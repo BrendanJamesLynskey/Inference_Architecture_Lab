@@ -2721,11 +2721,11 @@
    "envelope_step_a": 533,
    "free_step_a": {
     "A": {
-     "release": 108.8,
+     "release": 125.9,
      "wake": 171.1
     },
     "B": {
-     "release": 338.1,
+     "release": 417.8,
      "wake": 1900.9
     },
     "C": {
@@ -2748,12 +2748,12 @@
    },
    "staged_release_us": {
     "70b: prefill (2,048-token chunk) to decode batch that fits": {
-     "A": 2.41,
+     "A": 1.47,
      "B": 0.0,
      "C": 0.0
     },
     "70b: prefill (2,048-token chunk) to decode of one sequence": {
-     "A": 3.13,
+     "A": 2.06,
      "B": 0.0,
      "C": 0.0
     },
@@ -2763,22 +2763,22 @@
      "C": 0.0
     },
     "70b: prefill (2,048-token chunk) to clocked idle": {
-     "A": 4.62,
+     "A": 3.2,
      "B": 0.0,
      "C": 0.0
     },
     "70b: wake from parked into prefill (2,048-token chunk)": {
-     "A": 5.68,
+     "A": 3.93,
      "B": 0.0,
      "C": 0.0
     },
     "8b: prefill (2,048-token chunk) to decode batch that fits": {
-     "A": 2.69,
+     "A": 1.7,
      "B": 0.0,
      "C": 0.0
     },
     "8b: prefill (2,048-token chunk) to decode of one sequence": {
-     "A": 3.21,
+     "A": 2.13,
      "B": 0.0,
      "C": 0.0
     },
@@ -2788,18 +2788,18 @@
      "C": 0.0
     },
     "8b: prefill (2,048-token chunk) to clocked idle": {
-     "A": 4.6,
+     "A": 3.18,
      "B": 0.0,
      "C": 0.0
     },
     "8b: wake from parked into prefill (2,048-token chunk)": {
-     "A": 5.66,
+     "A": 3.92,
      "B": 0.0,
      "C": 0.0
     },
     "envelope: parked to peak (INV-27b)": {
-     "A": 11.84,
-     "B": 2.28,
+     "A": 8.2,
+     "B": 1.55,
      "C": 0.0
     }
    },
@@ -2876,24 +2876,24 @@
    },
    "floor": {
     "70b": {
-     "floor_a": 168.2,
+     "floor_a": 151.1,
      "decode_a": 138.6,
-     "extra_w": 22.2,
-     "extra_pct_of_decode_chip_power": 21.3
+     "extra_w": 9.3,
+     "extra_pct_of_decode_chip_power": 9.0
     },
     "8b": {
-     "floor_a": 167.3,
+     "floor_a": 150.2,
      "decode_a": 131.1,
-     "extra_w": 27.2,
-     "extra_pct_of_decode_chip_power": 27.6
+     "extra_w": 14.3,
+     "extra_pct_of_decode_chip_power": 14.6
     }
    },
    "staged": {
     "70b class A": {
      "step_a": 138.4,
-     "staged_us": 2.41,
-     "share_of_token_pct": 0.008,
-     "energy_mj": 0.125
+     "staged_us": 1.47,
+     "share_of_token_pct": 0.0049,
+     "energy_mj": 0.076
     },
     "70b class B": {
      "step_a": 138.4,
@@ -2903,9 +2903,9 @@
     },
     "8b class A": {
      "step_a": 145.0,
-     "staged_us": 2.69,
-     "share_of_token_pct": 0.009,
-     "energy_mj": 0.146
+     "staged_us": 1.7,
+     "share_of_token_pct": 0.0057,
+     "energy_mj": 0.092
     },
     "8b class B": {
      "step_a": 145.0,
@@ -2919,11 +2919,11 @@
    "envelope_step_a": 696,
    "free_step_a": {
     "A": {
-     "release": 142.9,
+     "release": 160.2,
      "wake": 222.2
     },
     "B": {
-     "release": 445.8,
+     "release": 525.9,
      "wake": 2469.4
     },
     "C": {
@@ -2946,12 +2946,12 @@
    },
    "staged_release_us": {
     "70b: prefill (2,048-token chunk) to decode batch that fits": {
-     "A": 2.14,
+     "A": 1.42,
      "B": 0.0,
      "C": 0.0
     },
     "70b: prefill (2,048-token chunk) to decode of one sequence": {
-     "A": 1.06,
+     "A": 0.0,
      "B": 0.0,
      "C": 0.0
     },
@@ -2961,22 +2961,22 @@
      "C": 0.0
     },
     "70b: prefill (2,048-token chunk) to clocked idle": {
-     "A": 3.12,
+     "A": 2.26,
      "B": 0.0,
      "C": 0.0
     },
     "70b: wake from parked into prefill (2,048-token chunk)": {
-     "A": 4.15,
+     "A": 3.11,
      "B": 0.0,
      "C": 0.0
     },
     "8b: prefill (2,048-token chunk) to decode batch that fits": {
-     "A": 2.38,
+     "A": 1.63,
      "B": 0.0,
      "C": 0.0
     },
     "8b: prefill (2,048-token chunk) to decode of one sequence": {
-     "A": 2.12,
+     "A": 1.4,
      "B": 0.0,
      "C": 0.0
     },
@@ -2986,18 +2986,18 @@
      "C": 0.0
     },
     "8b: prefill (2,048-token chunk) to clocked idle": {
-     "A": 3.13,
+     "A": 2.27,
      "B": 0.0,
      "C": 0.0
     },
     "8b: wake from parked into prefill (2,048-token chunk)": {
-     "A": 4.15,
+     "A": 3.11,
      "B": 0.0,
      "C": 0.0
     },
     "envelope: parked to peak (INV-27b)": {
-     "A": 11.6,
-     "B": 2.24,
+     "A": 8.7,
+     "B": 1.66,
      "C": 0.0
     }
    },
@@ -3074,24 +3074,24 @@
    },
    "floor": {
     "70b": {
-     "floor_a": 133.7,
+     "floor_a": 116.3,
      "decode_a": 102.7,
-     "extra_w": 23.2,
-     "extra_pct_of_decode_chip_power": 30.2
+     "extra_w": 10.3,
+     "extra_pct_of_decode_chip_power": 13.3
     },
     "8b": {
-     "floor_a": 134.1,
+     "floor_a": 116.7,
      "decode_a": 95.7,
-     "extra_w": 28.8,
-     "extra_pct_of_decode_chip_power": 40.1
+     "extra_w": 15.8,
+     "extra_pct_of_decode_chip_power": 22.0
     }
    },
    "staged": {
     "70b class A": {
      "step_a": 173.8,
-     "staged_us": 2.14,
-     "share_of_token_pct": 0.0071,
-     "energy_mj": 0.139
+     "staged_us": 1.42,
+     "share_of_token_pct": 0.0047,
+     "energy_mj": 0.092
     },
     "70b class B": {
      "step_a": 173.8,
@@ -3101,9 +3101,9 @@
     },
     "8b class A": {
      "step_a": 181.2,
-     "staged_us": 2.38,
-     "share_of_token_pct": 0.0079,
-     "energy_mj": 0.162
+     "staged_us": 1.63,
+     "share_of_token_pct": 0.0054,
+     "energy_mj": 0.11
     },
     "8b class B": {
      "step_a": 181.2,
@@ -9065,7 +9065,7 @@
      1.01,
      0.96
     ],
-    "free_release_class_a": 108.8,
+    "free_release_class_a": 125.9,
     "free_wake_class_a": 171.1
    },
    "speed": {
@@ -9123,7 +9123,7 @@
      1.22,
      0.61
     ],
-    "free_release_class_a": 142.9,
+    "free_release_class_a": 160.2,
     "free_wake_class_a": 222.2
    }
   },

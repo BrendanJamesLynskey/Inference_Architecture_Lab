@@ -11,16 +11,20 @@
   "S6": "Infineon TDA21472 datasheet (70 A smart power stage, 5 x 6 mm PQFN): https://www.infineon.com/dgdl/Infineon-TDA21472-DataSheet-v01_00-EN.pdf",
   "S7": "Vicor, 48 V factorized power: current multiplier at 5 A/mm2, 417 A at the load, ChiP-set 650 A continuous (1,200 A peak): https://www.vicorpower.com/resource-library/articles/high-performance-computing/powering-ai-processors-using-a-48v-fpa and https://www.eenewseurope.com/en/current-multiplier-chipset-enables-48v-ai-accelerator-cards/",
   "S8": "AMD Versal PCB design guide UG863, LPDDR5/5x routing (2000 mil limit for CA/CK and data): https://docs.amd.com/r/en-US/ug863-versal-pcb-design/Physical-Design-Rules-for-LPDDR5/5x-Signals",
-  "S9": "NVIDIA GB10 whitepaper (128 GB LPDDR5x external to the SoC): https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf ; The Register on GB10 (LPDDR5x 9400 MT/s on a 256-bit bus, 273 to 301 GB/s): https://www.theregister.com/2025/08/27/nvidia_blackwell_gb10/",
+  "S9": "NVIDIA GB10 whitepaper v02 (128 GB LPDDR5x external to the SoC at 8,533 Mbps; flip-chip BGA, 2,970 pins, 31 x 50 mm): https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf ; The Register on GB10 (LPDDR5x 9400 MT/s on a 256-bit bus, 273 to 301 GB/s): https://www.theregister.com/2025/08/27/nvidia_blackwell_gb10/",
   "S10": "Apple Mac Studio technical specifications (M4 Max 546 GB/s up to 128 GB; M3 Ultra 819 GB/s up to 512 GB): https://www.apple.com/am/mac-studio/specs ; the bus widths (512 and 1,024 bit) are derived here as bandwidth over transfer rate, not stated by the source",
   "S11": "OCP white paper, Thermal Boundaries in AI Infrastructure, v0.98 public review, Oct 2026 (chassis airflow limit taken at 1,000 W per device; air rack ceiling 45 kW; announced liquid rack 250 kW; die-level flux 50 to 90 W/cm2 through 2024; Table 6: Hopper 700 W, 814 mm2, 86 W/cm2; Blackwell 1,000 W standalone, 1,600 mm2): https://www.opencompute.org/wp-content/uploads/2026/10/Thermal-Boundaries-in-AI-Infrastructure.pdf",
   "S12": "TrendForce, CoWoS wafer average selling price near 7 nm levels, about $10,000 per wafer (Apr 2026): https://www.trendforce.com/news/2026/04/28/news-tsmc-cowos-wafer-asp-reportedly-nears-7nm-levels-advanced-packaging-poised-to-become-a-key-profit-driver/ ; further 10% to 20% rise reported, unconfirmed: https://trendforce.com/news/2026/10/27/news-tsmc-reportedly-eyes-20-cowos-price-hike-skips-equipment-price-renegotiations-amid-ai-demand-surge",
   "S13": "CoWoS capacity and concentration (reported 106,000 wafers a month in 2026 on one bank's projection; four large buyers over 90% of CoWoS and HBM by value in 2025, via Epoch AI): https://xenospectrum.com/en/cowos-packaging-bottleneck-nvidia/",
   "S14": "HBM supply: SK hynix reported sold out for 2026 (https://www.notebookcheck.net/SK-hynix-sells-out-its-DRAM-NAND-and-HBM-chip-supply-to-Nvidia-through-2026-as-AI-demand-outpaces-Samsung-and-Microns-capacity.1151402.0.html); Micron priced most 2026 HBM3E (https://www.theregister.com/2025/09/24/micron_q4_2025/); spot about $2,100 against $300 to $400 long-term for a 36 GB HBM3E module (one secondary source, Sep 2026): https://intuitionlabs.ai/pdfs/hbm-dram-ai-memory-demand.pdf",
-  "S15": "Data-centre construction cost: about $11.3 M per MW shell and core, above $20 M per MW for AI-optimised liquid-cooled (JLL, secondary summary); about $7.7 M to $10.7 M per MW (CBRE, secondary); liquid-cooling premium 7% to 10% (Turner & Townsend): https://www.turnerandtownsend.com/en-us/news/ai-data-center-rush-raises-alarm-over-construction-supply-chain/ and https://build.inc/insights/data-center-construction-costs-2025",
+  "S15": "Data-centre construction cost: about $11.3 M per MW shell and core, above $20 M per MW for AI-optimised liquid-cooled (JLL, secondary summary); about $7.7 M (2020) to $10.7 M (2025) per MW (JLL, S20); liquid-cooling premium 7% to 10% (Turner & Townsend): https://www.turnerandtownsend.com/en-us/news/ai-data-center-rush-raises-alarm-over-construction-supply-chain/ and https://build.inc/insights/data-center-construction-costs-2025",
   "S16": "Graphics card with 16 GDDR7 devices on a 512-bit bus (32 GB, 1,792 GB/s at 28 Gb/s): https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-32g-gaming/spec/",
   "S17": "Hardware System Design Explorer (author's tool, read-only): `DRAM_LINES` catalogue (shore mm and signal pins per unit, capacity, energy) and the pad model in `index.html` lines 1339 to 1341: shoreNeed = units x shore; pad-limited die = (shoreNeed / (4 x 0.8))^2; edge available = 4 x sqrt(die) x 0.8",
-  "S18": "INV-26 (`inv26_memory_without_hbm.json`, `inv26_raw.json`): chip presets (board limit `tdp_w`, static power, area), cost per task, energy per task, devices, sessions in flight; INV-25 (`inv25_raw.json`): recorded B200 and H100 board power"
+  "S18": "INV-26 (`inv26_memory_without_hbm.json`, `inv26_raw.json`): chip presets (board limit `tdp_w`, static power, area), cost per task, energy per task, devices, sessions in flight; INV-25 (`inv25_raw.json`): recorded B200 and H100 board power",
+  "S19": "AOS AOZ52177QI smart power stage datasheet listing (70 A continuous output current; up to 100 A for 10 ms and up to 150 A for 10 \u00b5s instantaneous; OCP 120 A; datasheet dated 2024-08-16): https://www.aosmd.com/products/power-ics/drmos-smart-power-stages-sps/aoz52177qi",
+  "S20": "JLL, 2026 Global Data Center Market Outlook (average global build cost $7.7 M per MW in 2020, $10.7 M in 2025, forecast $11.3 M in 2026, shell and core; tenant fit-out up to $25 M per MW for AI): https://www.jll.com/en-us/insights/market-outlook/data-center-outlook.html ; Turner & Townsend, US data centre construction trends from the 2026-27 index (23 Nov 2026; $14 to $16 per W for the most advanced AI sites, $12.08 country average, AI builds about 10% above traditional; typical 60 MW design): https://www.turnerandtownsend.com/en-us/insights/us-data-center-construction-trends-from-our-2026-27-index/",
+  "S21": "Texas Instruments SPRAD66B, Jacinto 7 LPDDR4 board design and layout guidelines (Feb 2023 to Dec 2024), section 2.6: keep-out size varies with placement and DDR routing (no distance given in the section read): https://www.ti.com/document-viewer/lit/html/SPRAD66B/GUID-68DE4733-99F1-49EB-9F6A-019B743DCA0B",
+  "S22": "AMD UltraScale+ product selection guide, as summarised by a search result (all packages other than B784 at 1.0 mm ball pitch; FLGA2577 52.5 x 52.5 mm); the page was not opened: https://www.mouser.lt/pdfDocs/ultrascale-plus-fpga-product-selection-guide.pdf"
  },
  "assumptions": [
   {
@@ -37,14 +41,14 @@
   },
   {
    "id": "A3",
-   "text": "LPDDR5X board route budget 40 mm from the SoC ball to the memory ball for 8,533 MT/s (one vendor LPDDR5 guide gives 2000 mil, about 50 mm, at lower rates; no published LPDDR5X-8533 limit found); 25 mm if 9,600 is wanted",
-   "basis": "S8, judgement",
+   "text": "LPDDR5X board route budget 40 mm from the SoC ball to the memory ball for 8,533 MT/s (AMD's LPDDR5/5x guide gives 2000 mil, 50.8 mm, from the SoC to the furthest device, for the LPDDR5 data rates; no published length limit for LPDDR5X at 8,533 or 9,600 MT/s found, so both figures are unknown and 40 mm and 25 mm are judgement inside the 50.8 mm bound); a published system runs LPDDR5x at 8,533 Mbps off the SoC package (S9)",
+   "basis": "S8, S9, judgement; unknown (researched 6 Dec)",
    "if_wrong": "Decides whether a second ring is possible at all"
   },
   {
    "id": "A4",
-   "text": "Ring 1 keep-out between the SoC package edge and a memory package: 3 mm (decoupling, via fields, rework clearance); gap between memory packages: 1 mm",
-   "basis": "judgement",
+   "text": "Ring 1 keep-out between the SoC package edge and a memory package: 3 mm (decoupling, via fields, rework clearance); gap between memory packages: 1 mm; no numeric keep-out or package-to-package spacing found in vendor LPDDR5 guides (S8 gives trace spacing in multiples of the plane height, S21 says the keep-out size varies with placement)",
+   "basis": "S8, S21, judgement; unknown (researched 6 Dec)",
    "if_wrong": "Each extra mm of gap removes about one package per 55 mm side at 8 mm gap"
   },
   {
@@ -67,8 +71,8 @@
   },
   {
    "id": "A8",
-   "text": "SoC BGA ball pitch 0.8 mm, 85% of the area usable for balls; signal to ground and power balls 1 to 1 for memory signals (the explorer notes 'roughly double with power and ground'); 1,000 balls for the scale-up link, host link and control",
-   "basis": "S17, judgement",
+   "text": "SoC BGA ball pitch 0.8 mm, 85% of the area usable for balls (this gives 2,059 balls on the 31 x 50 mm GB10 package, which has 2,970, so the published AI-class package is denser than the model: its average area per ball is 0.52 mm2, a square pitch of 0.72 mm; 1.0 mm is the pitch of AMD's 52.5 mm FPGA packages, S22); signal to ground and power balls 1 to 1 for memory signals (the explorer notes 'roughly double with power and ground'; no published ratio found, unknown); 1,000 balls for the scale-up link, host link and control",
+   "basis": "S9, S17, S22, judgement; pitch researched 6 Dec (0.8 mm stands as between 1.0 mm and the GB10 density); ratio unknown",
    "if_wrong": "Decides the minimum package size for 16 LPDDR5X packages"
   },
   {
@@ -79,9 +83,9 @@
   },
   {
    "id": "A10",
-   "text": "VRM phase: 70 A power stage (5 x 6 mm) derated to 70% (49 A continuous) at board temperatures; phase footprint with inductor and capacitors 200 mm2 (power stage 30 mm2 plus 170 mm2); conversion efficiency 90% at full load from 12 V; 48 V vertical delivery counted from the 650 A continuous ChiP-set",
-   "basis": "S6, S7, judgement",
-   "if_wrong": "The owner knows these figures better than any of the sources; phase area is the least certain"
+   "text": "VRM phase: smart power stage (DrMOS class, 70 A part, 5 x 6 mm) sized for 35 A continuous per phase, the owner's rule of thumb, with more allowed for short peaks (datasheet short-term ratings of 70 A parts: 100 A for 10 ms, 150 A for 10 \u00b5s; the 1.3 x, under 1 ms peak of B14 is 45.5 A on a 35 A phase, inside them); phase footprint with inductor and capacitors 200 mm2 (power stage 30 mm2 plus 170 mm2); conversion efficiency 90% at full load from 12 V; 48 V vertical delivery counted from the 650 A continuous ChiP-set",
+   "basis": "owner 6 Dec (35 A); S6, S7, S19; phase area judgement",
+   "if_wrong": "Continuous rating is the owner's; phase area is the least certain. A 49 A rating (70 A stage at 70%) would need 29% fewer phases"
   },
   {
    "id": "A11",
@@ -133,8 +137,8 @@
   },
   {
    "id": "A19",
-   "text": "Facility capital $8,000, $11,300 and $20,000 per kW of provisioned IT power (low, middle, high); capital recovery over 15 years at 6% (0.103 a year), the facility 80% used; liquid adds 10% to the facility capital; the provisioned power per device is its board limit",
-   "basis": "S15, S11",
+   "text": "Facility capital $10,700, $15,000 and $20,000 per kW of provisioned IT power (low, middle, high; low is the 2025 global average build cost of JLL, middle the midpoint of $14 to $16 per W for the most advanced US AI sites in the Turner & Townsend 2026-27 index, high held from the secondary figure for AI-optimised liquid-cooled builds; JLL puts tenant fit-out for AI at up to $25 M per MW on top of the shell, which no source adds to the other figures, unknown); capital recovery over 15 years at 6% (0.103 a year), the facility 80% used; liquid adds 10% to the facility capital (Turner & Townsend: AI builds cost about 10% more); the provisioned power per device is its board limit",
+   "basis": "S15, S11, S20, researched 6 Dec",
    "if_wrong": "Replace with the owner's real cost per kW"
   },
   {
@@ -204,15 +208,15 @@
   "ball_pitch": 0.8,
   "core_v": 0.75,
   "stage_a": 70.0,
-  "derate": 0.7,
+  "derate": 0.5,
   "phase_mm2": 200.0,
   "vrm_eff": 0.9,
   "rack_air_kw": 45.0,
   "rack_liquid_kw": 250.0,
   "overhead": 1.3,
   "facility_usd_per_kw": {
-   "low": 8000.0,
-   "mid": 11300.0,
+   "low": 10700.0,
+   "mid": 15000.0,
    "high": 20000.0
   },
   "crf": 0.103,
@@ -228,9 +232,9 @@
    "flux_w_cm2": 137.0,
    "core_rail_w": 320.0,
    "core_current_a": 426.0,
-   "vrm_phases": 9,
-   "vrm_area_mm2": 1800.0,
-   "vrm_slot_equivalents": 8.0,
+   "vrm_phases": 13,
+   "vrm_area_mm2": 2600.0,
+   "vrm_slot_equivalents": 11.6,
    "vrm_loss_w": 36.0,
    "vicor_pairs": 1,
    "cooling": "above the shipped air band at the limit: cold plate, or a vapour chamber if the limit is not held",
@@ -271,9 +275,9 @@
    "flux_w_cm2": 98.0,
    "core_rail_w": 317.0,
    "core_current_a": 423.0,
-   "vrm_phases": 9,
-   "vrm_area_mm2": 1800.0,
-   "vrm_slot_equivalents": 8.0,
+   "vrm_phases": 13,
+   "vrm_area_mm2": 2600.0,
+   "vrm_slot_equivalents": 11.6,
    "vrm_loss_w": 35.0,
    "vicor_pairs": 1,
    "cooling": "above the shipped air band at the limit: cold plate, or a vapour chamber if the limit is not held",
@@ -305,9 +309,9 @@
    "flux_w_cm2": 94.0,
    "core_rail_w": 314.0,
    "core_current_a": 419.0,
-   "vrm_phases": 9,
-   "vrm_area_mm2": 1800.0,
-   "vrm_slot_equivalents": 8.0,
+   "vrm_phases": 12,
+   "vrm_area_mm2": 2400.0,
+   "vrm_slot_equivalents": 10.7,
    "vrm_loss_w": 35.0,
    "vicor_pairs": 1,
    "cooling": "above the shipped air band at the limit: cold plate, or a vapour chamber if the limit is not held",
@@ -339,9 +343,9 @@
    "flux_w_cm2": 56.0,
    "core_rail_w": 418.0,
    "core_current_a": 557.0,
-   "vrm_phases": 12,
-   "vrm_area_mm2": 2400.0,
-   "vrm_slot_equivalents": 10.7,
+   "vrm_phases": 16,
+   "vrm_area_mm2": 3200.0,
+   "vrm_slot_equivalents": 14.2,
    "vrm_loss_w": 46.0,
    "vicor_pairs": 1,
    "cooling": "air, high-end heat sink with vapour chamber or heat pipes",
@@ -373,9 +377,9 @@
    "flux_w_cm2": 62.0,
    "core_rail_w": 850.0,
    "core_current_a": 1133.0,
-   "vrm_phases": 24,
-   "vrm_area_mm2": 4800.0,
-   "vrm_slot_equivalents": 21.3,
+   "vrm_phases": 33,
+   "vrm_area_mm2": 6600.0,
+   "vrm_slot_equivalents": 29.3,
    "vrm_loss_w": 94.0,
    "vicor_pairs": 2,
    "cooling": "air, high-end heat sink with vapour chamber or heat pipes",
@@ -416,9 +420,9 @@
    "flux_w_cm2": 86.0,
    "core_rail_w": 595.0,
    "core_current_a": 793.0,
-   "vrm_phases": 17,
-   "vrm_area_mm2": 3400.0,
-   "vrm_slot_equivalents": 15.1,
+   "vrm_phases": 23,
+   "vrm_area_mm2": 4600.0,
+   "vrm_slot_equivalents": 20.4,
    "vrm_loss_w": 66.0,
    "vicor_pairs": 2,
    "cooling": "air, high-end heat sink with vapour chamber or heat pipes",
@@ -940,38 +944,38 @@
    "workload": "interactive",
    "case": "low",
    "usd": {
-    "hbm": 0.008025327781851433,
-    "speed": 0.01734666026329151,
-    "b200": 0.009355455344646976,
-    "h100": 0.023334059645372423,
-    "lp8": 0.02144125067879496,
-    "lp4": 0.030453991822665855
+    "hbm": 0.008094233767893581,
+    "speed": 0.017539436275256066,
+    "b200": 0.009426724937119955,
+    "h100": 0.023541157201747025,
+    "lp8": 0.021620947764627307,
+    "lp4": 0.03081486372593698
    },
-   "lp8_over_hbm": 2.671697812428602,
-   "lp8_over_gpu": 2.2918446926330804,
-   "lp4_over_gpu": 3.2552121410200607,
-   "speed_over_hbm": 2.1614893166755684,
-   "hbm_over_gpu": 0.857823321923436,
-   "facility_share_hbm": 0.025440192615064458
+   "lp8_over_hbm": 2.671154353162928,
+   "lp8_over_gpu": 2.2935799982335032,
+   "lp4_over_gpu": 3.268883300561383,
+   "speed_over_hbm": 2.16690508060536,
+   "hbm_over_gpu": 0.8586474965468256,
+   "facility_share_hbm": 0.03373659304165861
   },
   {
    "size": "8b",
    "workload": "interactive",
    "case": "mid",
    "usd": {
-    "hbm": 0.008109546209236282,
-    "speed": 0.01758227538902597,
-    "b200": 0.009442562624336175,
-    "h100": 0.023587178880941383,
-    "lp8": 0.021660880450367827,
-    "lp4": 0.03089505748221945
+    "hbm": 0.008203972930849596,
+    "speed": 0.017846449923940362,
+    "b200": 0.009540228362169516,
+    "h100": 0.02387097923597325,
+    "lp8": 0.021907132012434376,
+    "lp4": 0.03138958564596136
    },
-   "lp8_over_hbm": 2.6710348386322034,
-   "lp8_over_gpu": 2.2939620643385052,
-   "lp4_over_gpu": 3.2718933102539434,
-   "speed_over_hbm": 2.1680960852039814,
-   "hbm_over_gpu": 0.858828956912149,
-   "facility_share_hbm": 0.035561091152760765
+   "lp8_over_hbm": 2.6703076908087375,
+   "lp8_over_gpu": 2.296290107614629,
+   "lp4_over_gpu": 3.2902342013564905,
+   "speed_over_hbm": 2.1753423706253256,
+   "hbm_over_gpu": 0.8599346492984737,
+   "facility_share_hbm": 0.046661664634216136
   },
   {
    "size": "8b",
@@ -997,19 +1001,19 @@
    "workload": "interactive",
    "case": "mid+liquid-for-b200",
    "usd": {
-    "hbm": 0.008109546209236282,
-    "speed": 0.01758227538902597,
-    "b200": 0.009472390268593384,
-    "h100": 0.023587178880941383,
-    "lp8": 0.021660880450367827,
-    "lp4": 0.03089505748221945
+    "hbm": 0.008203972930849596,
+    "speed": 0.017846449923940362,
+    "b200": 0.009579822580210059,
+    "h100": 0.02387097923597325,
+    "lp8": 0.021907132012434376,
+    "lp4": 0.03138958564596136
    },
-   "lp8_over_hbm": 2.6710348386322034,
-   "lp8_over_gpu": 2.286738598829331,
-   "lp4_over_gpu": 3.261590433478545,
-   "speed_over_hbm": 2.1680960852039814,
-   "hbm_over_gpu": 0.8561245872780662,
-   "facility_share_hbm": 0.035561091152760765
+   "lp8_over_hbm": 2.6703076908087375,
+   "lp8_over_gpu": 2.2867993461267226,
+   "lp4_over_gpu": 3.2766353847518825,
+   "speed_over_hbm": 2.1753423706253256,
+   "hbm_over_gpu": 0.8563804665649356,
+   "facility_share_hbm": 0.046661664634216136
   },
   {
    "size": "8b",
@@ -1042,38 +1046,38 @@
    "workload": "public",
    "case": "low",
    "usd": {
-    "hbm": 0.0019921834444342357,
-    "speed": 0.004594735974059274,
-    "b200": 0.002506839894692119,
-    "h100": 0.003740884282541343,
-    "lp8": 0.0036785701015018806,
-    "lp4": 0.005616259546884399
+    "hbm": 0.0020092087026425997,
+    "speed": 0.004645808300331427,
+    "b200": 0.0025259493322994384,
+    "h100": 0.0037739436233594375,
+    "lp8": 0.0037093473329741777,
+    "lp4": 0.005682739050457728
    },
-   "lp8_over_hbm": 1.8465016922909754,
-   "lp8_over_gpu": 1.467413259734192,
-   "lp4_over_gpu": 2.2403742491796304,
-   "speed_over_hbm": 2.3063819684357143,
-   "hbm_over_gpu": 0.7946991144717316,
-   "facility_share_hbm": 0.02532156847663642
+   "lp8_over_hbm": 1.8461732363071497,
+   "lp8_over_gpu": 1.4684963334547414,
+   "lp4_over_gpu": 2.2497438795752016,
+   "speed_over_hbm": 2.3122577033540894,
+   "hbm_over_gpu": 0.7954271595834284,
+   "facility_share_hbm": 0.033580616899522034
   },
   {
    "size": "8b",
    "workload": "public",
    "case": "mid",
    "usd": {
-    "hbm": 0.0020129920933555693,
-    "speed": 0.004657157706169683,
-    "b200": 0.002530195873989954,
-    "h100": 0.003781290143541236,
-    "lp8": 0.0037161867177457992,
-    "lp4": 0.005697512273474023
+    "hbm": 0.002036323002752216,
+    "speed": 0.004727145708838929,
+    "b200": 0.0025563828810814663,
+    "h100": 0.0038265936846623282,
+    "lp8": 0.0037583629238374656,
+    "lp4": 0.005788613815407844
    },
-   "lp8_over_hbm": 1.84610100060109,
-   "lp8_over_gpu": 1.4687347947831466,
-   "lp4_over_gpu": 2.251806799640937,
-   "speed_over_hbm": 2.313549924782072,
-   "hbm_over_gpu": 0.795587453939371,
-   "facility_share_hbm": 0.035396988722801885
+   "lp8_over_hbm": 1.845661478438247,
+   "lp8_over_gpu": 1.4701877999775632,
+   "lp4_over_gpu": 2.2643766934313834,
+   "speed_over_hbm": 2.32141251778323,
+   "hbm_over_gpu": 0.7965641679976979,
+   "facility_share_hbm": 0.04644880389624144
   },
   {
    "size": "8b",
@@ -1099,19 +1103,19 @@
    "workload": "public",
    "case": "mid+liquid-for-b200",
    "usd": {
-    "hbm": 0.0020129920933555693,
-    "speed": 0.004657157706169683,
-    "b200": 0.0025381935275070916,
-    "h100": 0.003781290143541236,
-    "lp8": 0.0037161867177457992,
-    "lp4": 0.005697512273474023
+    "hbm": 0.002036323002752216,
+    "speed": 0.004727145708838929,
+    "b200": 0.002566999235307755,
+    "h100": 0.0038265936846623282,
+    "lp8": 0.0037583629238374656,
+    "lp4": 0.005788613815407844
    },
-   "lp8_over_hbm": 1.84610100060109,
-   "lp8_over_gpu": 1.4641069238702549,
-   "lp4_over_gpu": 2.2447115287816066,
-   "speed_over_hbm": 2.313549924782072,
-   "hbm_over_gpu": 0.793080618770881,
-   "facility_share_hbm": 0.035396988722801885
+   "lp8_over_hbm": 1.845661478438247,
+   "lp8_over_gpu": 1.464107535422339,
+   "lp4_over_gpu": 2.255011897077505,
+   "speed_over_hbm": 2.32141251778323,
+   "hbm_over_gpu": 0.7932698127617803,
+   "facility_share_hbm": 0.04644880389624144
   },
   {
    "size": "8b",

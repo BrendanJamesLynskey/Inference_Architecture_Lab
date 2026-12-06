@@ -487,7 +487,7 @@ def _inv27():
                f"or a 70 mm board package with {pk['packages']} packages at 8,533 MT/s ({pk['bw_gbs'] / 1000:.2f} TB/s).")
     K["r9"] = (" " + base + f"a 45 kW air rack holds {D['hbm-4']['devices_per_air_rack']} four-stack chips or {D['lp8']['devices_per_air_rack']} 8-channel LPDDR5X chips; a 250 kW liquid rack {D['hbm-4']['devices_per_liquid_rack']} and {D['lp8']['devices_per_liquid_rack']}. "
                f"Core current is about {D['lp8']['core_current_a']:.0f} A ({D['lp8']['vrm_phases']} phases), {D['b200']['core_current_a']:.0f} A for B200 ({D['b200']['vrm_phases']}).")
-    K["r12"] = (" " + base + f"facility cost of $8,000 to $20,000 per kW leaves 8-channel LPDDR5X at {lo:.2f}x to {hi:.2f}x the best GPU (8B interactive). Interposer and HBM supply are the gating items at small volume (judgement from public statements).")
+    K["r12"] = (" " + base + f"facility cost of $10,700 to $20,000 per kW leaves 8-channel LPDDR5X at {lo:.2f}x to {hi:.2f}x the best GPU (8B interactive). Interposer and HBM supply are the gating items at small volume (judgement from public statements).")
     return K
 
 

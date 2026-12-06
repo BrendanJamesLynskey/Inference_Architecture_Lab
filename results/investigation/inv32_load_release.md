@@ -9,8 +9,8 @@ Rung R4 for the load (the system-level simulator's steps on INV-26 and INV-28's 
 - **Larger and more frequent than the release at a tool wait: held.** Capacity-first chip: the prefill-to-decode step is a median of 151 to 158 A at light load and 148 to 153 A at the capacity count (largest 187 A), against 41 to 51 A for the decode-to-idle release at a tool wait: 3.0 to 3.7 times larger in 4 of 4 cells, and 2.4 to 15 times as often (once per model call against once per wait that empties the chip). Speed-first chip: 14 to 59 A against 0.1 to 1.5 A (its static power is so large that decode draws what idle draws), 1.7 to 7.5 times as often. The ordering holds while the share F of memory energy that sits on the core rail is below 0.57 to 0.61 (assumed 0.3); above that a bandwidth-bound decode draws nearly what prefill draws (C2).
 - **Larger than INV-27b's active-to-idle release: contradicted, in 8 of 8 cells.** INV-27b's figure is 533 A (capacity-first) and 696 A (speed-first): the envelope from parked tiles to 1.3 times the limit current, not a step the workload produces. The simulated prefill-to-decode step is 28% to 29% of it on the capacity-first chip (largest 35%) and 1% to 4% on the speed-first chip (largest 20%), because compute runs at 55% of peak in the simulator's cost model and a dense prefill at the full 300 W compute budget is not reached (C4).
 - **Batching with decoding sessions** leaves the capacity-first step where it is (0.96 to 1.01 times its light-load size: the chunk's own compute dominates) and changes the speed-first step to 0.23 to 1.22 times (smaller in 3 of 4 cells). It does not take the step below the decode-to-idle release in any cell: the smallest capacity-count median is 148 A against at most 51 A on the capacity-first chip, and 8 A against at most 1.5 A on the speed-first chip.
-- **The largest single step is the wake into prefill after a wait**, 246 to 255 A on the capacity-first chip (46% to 48% of the envelope). On a 12 V (class A) regulator the prefill-to-decode step is 1.36 to 1.40 times the 108.8 A an unstaged release takes, the wake into prefill 1.44 to 1.49 times the 171.1 A an unstaged wake takes, and the decode-to-idle release at most 0.47 times: the first two need staging, the third does not. The fall is the slower direction (staged ramp 2.4 to 2.7 µs for the end of prefill, 1.49 µs for the wake).
-- **What to do:** stage the release at the end of prefill as well as at a tool wait. A staged ramp-down of the arrays costs 2.1 to 2.7 µs and 0.12 to 0.16 mJ per release; a scheduler taper costs 22 to 23 ms (whole decode steps) to the finishing request; a current floor costs 21% to 40% of decode power for as long as decode runs (task 4). A regulator with a fast fall (class B or C) takes every modelled step unstaged.
+- **The largest single step is the wake into prefill after a wait**, 246 to 255 A on the capacity-first chip (46% to 48% of the envelope). On a 12 V (class A) regulator the prefill-to-decode step is 1.17 to 1.21 times the 125.9 A an unstaged release takes, the wake into prefill 1.44 to 1.49 times the 171.1 A an unstaged wake takes, and the decode-to-idle release at most 0.41 times: the first two need staging, the third does not. The fall is the slower direction (staged ramp 1.5 to 1.7 µs for the end of prefill, 1.49 µs for the wake).
+- **What to do:** stage the release at the end of prefill as well as at a tool wait. A staged ramp-down of the arrays costs 1.4 to 1.7 µs and 0.08 to 0.11 mJ per release; a scheduler taper costs 22 to 23 ms (whole decode steps) to the finishing request; a current floor costs 9% to 22% of decode power for as long as decode runs (task 4). A regulator with a fast fall (class B or C) takes every modelled step unstaged.
 
 ## Core current per phase (task 1)
 
@@ -147,51 +147,51 @@ Steps of one composition run back to back at a flat current, so chunked prefill 
 
 ### capacity-first chip
 
-The step an unstaged release takes within the 18 mV band over a 1 µs edge, with the decoupling allowance of INV-27b: class A (12 V buck) 108.8 A release and 171.1 A wake; class B (trans-inductor) 338.1 and 1900.9 A; class C (48 V multiplier) 1139.2 and 1139.2 A.
+The step an unstaged release takes within the 18 mV band over a 1 µs edge, with the decoupling allowance of INV-27b: class A (12 V buck) 125.9 A release and 171.1 A wake; class B (trans-inductor) 417.8 and 1900.9 A; class C (48 V multiplier) 1139.2 and 1139.2 A.
 
 | release or step | A | staged release µs, class A / B / C | staged wake µs, class A / B / C |
 |---|---|---|---|
-| 70b: prefill (2,048-token chunk) to decode batch that fits | 138 | 2.41 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
-| 70b: prefill (2,048-token chunk) to decode of one sequence | 156 | 3.13 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
+| 70b: prefill (2,048-token chunk) to decode batch that fits | 138 | 1.47 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
+| 70b: prefill (2,048-token chunk) to decode of one sequence | 156 | 2.06 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
 | 70b: decode of one sequence to clocked idle | 52 | 0.0 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
-| 70b: prefill (2,048-token chunk) to clocked idle | 208 | 4.62 / 0.0 / 0.0 | 1.21 / 0.0 / 0.0 |
-| 70b: wake from parked into prefill (2,048-token chunk) | 256 | 5.68 / 0.0 / 0.0 | 1.49 / 0.0 / 0.0 |
-| 8b: prefill (2,048-token chunk) to decode batch that fits | 145 | 2.69 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
-| 8b: prefill (2,048-token chunk) to decode of one sequence | 158 | 3.21 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
+| 70b: prefill (2,048-token chunk) to clocked idle | 208 | 3.2 / 0.0 / 0.0 | 1.21 / 0.0 / 0.0 |
+| 70b: wake from parked into prefill (2,048-token chunk) | 256 | 3.93 / 0.0 / 0.0 | 1.49 / 0.0 / 0.0 |
+| 8b: prefill (2,048-token chunk) to decode batch that fits | 145 | 1.7 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
+| 8b: prefill (2,048-token chunk) to decode of one sequence | 158 | 2.13 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
 | 8b: decode of one sequence to clocked idle | 48 | 0.0 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
-| 8b: prefill (2,048-token chunk) to clocked idle | 207 | 4.6 / 0.0 / 0.0 | 1.21 / 0.0 / 0.0 |
-| 8b: wake from parked into prefill (2,048-token chunk) | 255 | 5.66 / 0.0 / 0.0 | 1.49 / 0.0 / 0.0 |
-| envelope: parked to peak (INV-27b) | 533 | 11.84 / 2.28 / 0.0 | 3.12 / 0.0 / 0.0 |
+| 8b: prefill (2,048-token chunk) to clocked idle | 207 | 3.18 / 0.0 / 0.0 | 1.21 / 0.0 / 0.0 |
+| 8b: wake from parked into prefill (2,048-token chunk) | 255 | 3.92 / 0.0 / 0.0 | 1.49 / 0.0 / 0.0 |
+| envelope: parked to peak (INV-27b) | 533 | 8.2 / 1.55 / 0.0 | 3.12 / 0.0 / 0.0 |
 
 | model | prefill-to-decode step A | staged ramp-down of the arrays (class A) | scheduler taper of the chunk size | dummy activity: current floor during decode |
 |---|---|---|---|---|
-| 70B | 138 | 2.41 µs (0.008% of a token, 0.125 mJ) | 1 extra steps, 23 ms (0.76 tokens) | 168.2 A floor: +22.2 W (21.3% of decode power) |
-| 8B | 145 | 2.69 µs (0.009% of a token, 0.146 mJ) | 1 extra steps, 23 ms (0.76 tokens) | 167.3 A floor: +27.2 W (27.6% of decode power) |
+| 70B | 138 | 1.47 µs (0.0049% of a token, 0.076 mJ) | 1 extra steps, 23 ms (0.76 tokens) | 151.1 A floor: +9.3 W (9.0% of decode power) |
+| 8B | 145 | 1.7 µs (0.0057% of a token, 0.092 mJ) | 1 extra steps, 23 ms (0.76 tokens) | 150.2 A floor: +14.3 W (14.6% of decode power) |
 
 ### speed-first chip
 
-The step an unstaged release takes within the 18 mV band over a 1 µs edge, with the decoupling allowance of INV-27b: class A (12 V buck) 142.9 A release and 222.2 A wake; class B (trans-inductor) 445.8 and 2469.4 A; class C (48 V multiplier) 1213.4 and 1213.4 A.
+The step an unstaged release takes within the 18 mV band over a 1 µs edge, with the decoupling allowance of INV-27b: class A (12 V buck) 160.2 A release and 222.2 A wake; class B (trans-inductor) 525.9 and 2469.4 A; class C (48 V multiplier) 1213.4 and 1213.4 A.
 
 | release or step | A | staged release µs, class A / B / C | staged wake µs, class A / B / C |
 |---|---|---|---|
-| 70b: prefill (2,048-token chunk) to decode batch that fits | 174 | 2.14 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
-| 70b: prefill (2,048-token chunk) to decode of one sequence | 144 | 1.06 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
+| 70b: prefill (2,048-token chunk) to decode batch that fits | 174 | 1.42 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
+| 70b: prefill (2,048-token chunk) to decode of one sequence | 144 | 0.0 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
 | 70b: decode of one sequence to clocked idle | 62 | 0.0 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
-| 70b: prefill (2,048-token chunk) to clocked idle | 206 | 3.12 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
-| 70b: wake from parked into prefill (2,048-token chunk) | 249 | 4.15 / 0.0 / 0.0 | 1.12 / 0.0 / 0.0 |
-| 8b: prefill (2,048-token chunk) to decode batch that fits | 181 | 2.38 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
-| 8b: prefill (2,048-token chunk) to decode of one sequence | 173 | 2.12 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
+| 70b: prefill (2,048-token chunk) to clocked idle | 206 | 2.26 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
+| 70b: wake from parked into prefill (2,048-token chunk) | 249 | 3.11 / 0.0 / 0.0 | 1.12 / 0.0 / 0.0 |
+| 8b: prefill (2,048-token chunk) to decode batch that fits | 181 | 1.63 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
+| 8b: prefill (2,048-token chunk) to decode of one sequence | 173 | 1.4 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
 | 8b: decode of one sequence to clocked idle | 33 | 0.0 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
-| 8b: prefill (2,048-token chunk) to clocked idle | 206 | 3.13 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
-| 8b: wake from parked into prefill (2,048-token chunk) | 249 | 4.15 / 0.0 / 0.0 | 1.12 / 0.0 / 0.0 |
-| envelope: parked to peak (INV-27b) | 696 | 11.6 / 2.24 / 0.0 | 3.13 / 0.0 / 0.0 |
+| 8b: prefill (2,048-token chunk) to clocked idle | 206 | 2.27 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
+| 8b: wake from parked into prefill (2,048-token chunk) | 249 | 3.11 / 0.0 / 0.0 | 1.12 / 0.0 / 0.0 |
+| envelope: parked to peak (INV-27b) | 696 | 8.7 / 1.66 / 0.0 | 3.13 / 0.0 / 0.0 |
 
 | model | prefill-to-decode step A | staged ramp-down of the arrays (class A) | scheduler taper of the chunk size | dummy activity: current floor during decode |
 |---|---|---|---|---|
-| 70B | 174 | 2.14 µs (0.0071% of a token, 0.139 mJ) | 1 extra steps, 22 ms (0.75 tokens) | 133.7 A floor: +23.2 W (30.2% of decode power) |
-| 8B | 181 | 2.38 µs (0.0079% of a token, 0.162 mJ) | 1 extra steps, 22 ms (0.75 tokens) | 134.1 A floor: +28.8 W (40.1% of decode power) |
+| 70B | 174 | 1.42 µs (0.0047% of a token, 0.092 mJ) | 1 extra steps, 22 ms (0.75 tokens) | 116.3 A floor: +10.3 W (13.3% of decode power) |
+| 8B | 181 | 1.63 µs (0.0054% of a token, 0.11 mJ) | 1 extra steps, 22 ms (0.75 tokens) | 116.7 A floor: +15.8 W (22.0% of decode power) |
 
-The staged ramp costs microseconds and millijoules per release; a taper by the scheduler costs whole decode steps (milliseconds) of latency to the request that is finishing; a current floor costs a permanent share of decode power. A regulator with a faster fall takes every modelled step unstaged (class B: 338 A release; class C: 1139 A) at the price of the regulator.
+The staged ramp costs microseconds and millijoules per release; a taper by the scheduler costs whole decode steps (milliseconds) of latency to the request that is finishing; a current floor costs a permanent share of decode power. A regulator with a faster fall takes every modelled step unstaged (class B: 418 A release; class C: 1139 A) at the price of the regulator.
 
 ## Instance-level lockstep (decision 9)
 

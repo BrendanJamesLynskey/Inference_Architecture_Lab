@@ -436,7 +436,7 @@ def write(res):
     a("## Core power delivery (task 2)\n")
     c = res["constants"]
     a(f"Rail {c['core_v']} V +-{TOL * 100:.0f}% (B13): window {c['tob_mv']:.0f} mV, {c['dyn_mv']:.0f} mV for the dynamic excursion and {c['dyn_mv']:.0f} mV for the load-line. Peak current is {PEAK_X} x the limit current for under 1 ms (B14). "
-      "Steady current at the average is INV-26's average power at capacity (8B interactive) scaled by the core share. Phases are INV-27's (70 A stages derated to 49 A).\n")
+      "Steady current at the average is INV-26's average power at capacity (8B interactive) scaled by the core share. Phases are INV-27's (35 A continuous per phase, A10).\n")
     rows = []
     for r in pw:
         rows.append([r["name"], r["core_current_avg_a"] if r["core_current_avg_a"] is not None else "n/a", r["core_current_limit_a"], r["core_current_peak_a"], f"{r['rail_v']} V +-{r['tol_pct']:.0f}%",

@@ -304,7 +304,7 @@ def card1():
     assert len(set(cost[1:7])) == 1 and cost[1] == "+0.0%", "INV-24: idle gating now changes cost per success; the text needs rewording"
     e_int, e_un = gate[4], gate[5]
     idle = quote(MD4, "Between 45% and 73% of the energy of a task was idle power.")
-    wake = quote(MD27B, "The staged wake and release together cost 0.049% of a 30 ms token and 0.00073% of a 2 s first token, once per wake.")
+    wake = quote(MD27B, "The staged wake and release together cost 0.039% of a 30 ms token and 0.00059% of a 2 s first token, once per wake.")
     opt = (f'Cost per successful agent task, by holding many {T("session", "sessions")}\' {T("kv-cache", "KV")} cheaply: a large {T("hbm", "HBM")} memory, a cheap host tier for '
            f'{T("parked-kv", "parked KV")} and a runtime that decides per session whether to keep, park or drop.')
     why = (f'{T("capacity-first", "Capacity-first")} is cheaper per successful task in {n36} of {n36} cells of the 70B map, by 1.3x to 47x ({tag("R4")}); '
