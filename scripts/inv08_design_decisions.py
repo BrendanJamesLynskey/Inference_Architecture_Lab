@@ -80,9 +80,9 @@ def _inv20():
     lad = o["ladder"]["rows"]
     K = {}
     K["r1"] = (f"INV-20 (R4, Llama-3-70B and 8B) maps a generation-heavy agent over the input-to-output ratio (about 309 to 2 to 1 in six shapes; the measured traces are 178, 108 and 86 to 1) and the tool share of task time (2% to 90%), with a measured capacity (INV-19's bracketing probe; 70B two seeds, 8B one seed): the measured coding traces and every shape sit on the capacity-first side, and the speed-first SRAM design is faster per task "
-               f"(70B {p(1 - s70['latency_ratio_max'])} to {p(1 - s70['latency_ratio_min'])} shorter) but not cheaper ({x(s70['cost_ratio_min'])} to {x(s70['cost_ratio_max'])} dearer per successful task at 70B); the reasoning-heavy shapes are an assumption, and no tool share for a reasoning agent is measured.")
+               f"(70B {p(1 - s70['latency_ratio_max'])} to {p(1 - s70['latency_ratio_min'])} shorter) but not cheaper at the simulator's price rule ({x(s70['cost_ratio_min'])} to {x(s70['cost_ratio_max'])} dearer per successful task at 70B); the reasoning-heavy shapes are an assumption, and no tool share for a reasoning agent is measured.")
     K["r3"] = (f"INV-20 (R4) puts the two designs side by side over a map of workloads, with a measured capacity {why}: "
-               f"the capacity-first HBM design is cheaper per successful task in {s70['cost_capacity_wins']} of {s70['cells']} cells at 70B (the speed-first SRAM design is {x(s70['cost_ratio_min'])} to {x(s70['cost_ratio_max'])} dearer; {cx} in the coding corner, {rx} in the reasoning corner; two seeds, "
+               f"at the simulator's price rule the capacity-first HBM design is cheaper per successful task in {s70['cost_capacity_wins']} of {s70['cells']} cells at 70B (the speed-first SRAM design is {x(s70['cost_ratio_min'])} to {x(s70['cost_ratio_max'])} dearer; {cx} in the coding corner, {rx} in the reasoning corner; two seeds, "
                f"no seed of any cell favours the speed-first design) and in {s8['cost_capacity_wins']} of {s8['cells']} cells at 8B ({x(s8['cost_ratio_min'])} to {x(s8['cost_ratio_max'])}; one seed), while the speed-first design finishes tasks sooner everywhere "
                f"(70B {p(1 - s70['latency_ratio_max'])} to {p(1 - s70['latency_ratio_min'])} shorter, the lead falling as tool share rises). It needs its cluster kept at {ip} sessions in progress to be charged that cost. "
                f"Not run with the bracketed probe: sensitivity cases (SRAM cost, static power, per-token target) and shape maps (latent attention, hybrid, Mixtral-8x22B), so no range is quoted for them. "
@@ -96,7 +96,7 @@ def _inv20():
                f"at 8B (4 stages) the KV capacity binds (92% to 99% used) with the busiest stage 81% to 93% busy. INV-20 (R4) bracketed the per-stage model at two 70B anchors (one seed): {stg.rstrip('; ')}. The stage link (NVLink 5 preset, illustrative) was not varied; link busy time was recorded in every run and is in the JSON. ")
     K["r10"] = ("INV-16 (R4) adds Mixtral-8x22B (141B parameters, 39B active, config.json; no open model of about 70B active was found). The mixture-of-experts ordering with a measured capacity is untested; only the dense shape is bracketed, where the speed-first design is " + (f"{x(s70['cost_ratio_min'])} to {x(s70['cost_ratio_max'])}" if s70 else "") + " dearer; "
                 "6 chips per instance for the four-stack chip and 392 for the speed-first design; a DeepSeek-V3 shape (256 experts, latent attention) did not resolve (the speed-first design needs over 640 chips; the four-stack chip's 61-stage pipeline misses the latency target without overlap)." + m21)
-    K["r12a"] = (f"INV-20 (R4): over a map of agent workloads from coding to reasoning-heavy shapes, none of {s70['cells']} points (70B, two seeds) or {s8['cells']} (8B, one seed) makes the speed-first SRAM design cheaper than the capacity-first four-stack chip "
+    K["r12a"] = (f"INV-20 (R4): over a map of agent workloads from coding to reasoning-heavy shapes, none of {s70['cells']} points (70B, two seeds) or {s8['cells']} (8B, one seed) makes the speed-first SRAM design cheaper at the simulator's price rule than the capacity-first four-stack chip "
                  f"with a measured capacity ({x(s70['cost_ratio_min'])} to {x(s70['cost_ratio_max'])} dearer at 70B, {cx} in the coding corner in the map's pipeline model{c21}), so a build case for a speed-first design rests on latency and on the value of time, not on cost per task. ")
     K["r12b"] = (f"INV-17 (R4, post-processed) prices the latency, from the bracketed costs of INV-20: the speed-first design wins on total cost per task (device cost plus the value of the time someone waits) above a break-even value of time of {dl(s70['v_star_min'])} to {dl(s70['v_star_max'])} an hour for Llama-3-70B "
                  f"and {dl(s8['v_star_min'])} to {dl(s8['v_star_max'])} for 8B (p50 task latency). "
@@ -436,6 +436,36 @@ def _inv35():
 K35 = _inv35()
 
 
+def _inv40():
+    """Figures of INV-40 (INV-20's speed-first against capacity-first map repriced with INV-33's memory tables) for rows 1, 3 and 12, read from `inv40_inv20_repriced.json`. Empty when the file is not there."""
+    path = os.path.join(ROOT, "results", "investigation", "inv40_inv20_repriced.json")
+    if not os.path.exists(path):
+        return {}
+    R = json.load(open(path))
+    S = R["sizes"]["70b"]["summary"]
+    cells = R["sizes"]["70b"]["cells"]
+    n = S["rule"]["cells"]
+    x = lambda v: f"{v:.2f}x" if v < 10 else f"{v:.1f}x" if v < 100 else f"{v:.0f}x"             # noqa: E731
+    mid, m27, hi = S["2026|middle"], S["2027|middle"], S["2026|high"]
+    fl = [c for c in cells if not c["at"]["2026|high"]["capacity_cheaper"]]
+    fl_r = [c["at"]["2026|high"]["ratio"] for c in fl]
+    p = R["usd_per_device_hour"]
+    ex = next(r for r in R["inv24"] if r["size"] == "70b" and r["preset"] == "agent-timed-public-interactive-first10")
+    exr = [ex["at"][k]["ratio"] for k in ex["at"]]
+    base = ("INV-40 (R4, INV-20's and INV-24's measured capacities priced with INV-33's 2026 and 2027 HBM3e tables at the low, middle and high corner; the four-stack chip against the one-stack SRAM chip, H100 anchored at $3.00 an hour; no new simulator runs): ")
+    K = {}
+    K["main"] = (base + f"capacity-first is cheaper per successful task in {mid['capacity_cheaper_cells']} of {n} cells of the 70B map at 2026 middle prices ({x(mid['ratio_min'])} to {x(mid['ratio_max'])} dearer for speed-first, against {x(S['rule']['ratio_min'])} to {x(S['rule']['ratio_max'])} at the simulator's price rule) and at 2027 middle prices ({x(m27['ratio_min'])} to {x(m27['ratio_max'])}). "
+                 f"At the high corner (HBM3e ${R['memory_tables']['2026']['hbm3e'][2]:.2f} a GB, the reported spot price of a stack) it is cheaper in {hi['capacity_cheaper_cells']} of {n}: the {len(fl)} coding-shape cells at 2%, 10%, 50%, 70% and 90% tool share fall to {x(min(fl_r))} to {x(max(fl_r))}, inside the 28% seed noise of parity, because four HBM stacks make the capacity-first hour {p['2026|high']['capacity'] / p['2026|high']['speed']:.2f}x the speed-first hour against {R['rule_usd_per_device_hour']['capacity'] / R['rule_usd_per_device_hour']['speed']:.2f}x at the rule. "
+                 f"The reasoning column stays {x(min(c['at']['2026|high']['ratio'] for c in cells if c['t'] == 1.0))} or more. On short interactive turns at 70B speed-first costs {x(min(exr))} to {x(max(exr))} of capacity-first across the six price points (assuming 10 s for a first call). ")
+    K["r1"] = " " + K["main"]
+    K["r3"] = " " + K["main"]
+    K["r12"] = (" " + base + f"the build case for a capacity-first chip against a speed-first chip covers {mid['capacity_cheaper_cells']} of {n} cells at 2026 and 2027 middle memory prices and {hi['capacity_cheaper_cells']} of {n} at the reported spot price of HBM, where the coding corner is a tie.")
+    return K
+
+
+K40 = _inv40()
+
+
 def _inv36():
     """Figures of INV-36 (INV-08's design points re-run with INV-19's bracketing probe) for rows 3, 4, 10 and 12, read from `inv36_inv08_bracketed.json`. Empty when the file is not there."""
     path = os.path.join(ROOT, "results", "investigation", "inv36_inv08_bracketed.json")
@@ -696,7 +726,7 @@ ROWS = [
                            "(Opus 5.5 sub-agent against interactive calls: model time {opus_sub_mt}, output {opus_sub_out}; Sonnet 5.5 sub-agent against one-brief: {son_mt}; Opus against Sonnet in the same unattended class: {tier_mt} on model time), "
                            "while in TraceLab unattended Opus calls have {tl_out} output and {tl_mt} model time against interactive ones (Sonnet {tl_son}, Codex gpt-5.5 {tl_cx} on output): unattended calls are somewhat simpler there for Opus, not for every model. "
                            "No simulation has used the new timed presets (`agent-timed-public*`) yet.".format(**K23) if K23 else "")
-                        + K24.get("r1", ""),
+                        + K24.get("r1", "") + K40.get("r1", ""),
          sources=["results/investigation/inv24_usage_mix.md", "results/investigation/inv03_real_traces.md", "results/investigation/inv03_trace_stats.json", "model/agent_traces.py (INV-01)",
                   "results/investigation/inv11_public_traces.md", "results/investigation/inv11_public_traces.json (preset fit_params.agent_public)",
                   "results/investigation/inv23_timed_public_traces.md", "results/investigation/inv23_timed_public_traces.json (presets agent-timed-public*)",
@@ -721,7 +751,7 @@ ROWS = [
          answers_with="INV-08 memory-hierarchy sweep: seven weight placements of one generic chip family (all weights in SRAM over N chips, SRAM as a cache over HBM3e or LPDDR5X, HBM3e only) on three models and two workloads, against H100 and B200 on the same software stack; INV-05 node table for energies",
          rungs=["R4"],
          current_answer=K36.get("r3", "")
-                        + " " + K["r3"] + K24.get("r3", "") + K26.get("r3", "") + K26B.get("r3", "") + K27.get("r3", "") + K27B.get("r3", "") + K33.get("r3", "") + K35.get("r3", ""),
+                        + " " + K["r3"] + K24.get("r3", "") + K26.get("r3", "") + K26B.get("r3", "") + K27.get("r3", "") + K27B.get("r3", "") + K33.get("r3", "") + K35.get("r3", "") + K40.get("r3", ""),
          sources=["results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27b_routing_and_power.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md", "results/investigation/inv10_pipeline_overlap.json",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv16_model_churn.md"],
          confidence="assumed", next_step="Measure a pipelined multi-chip system, or saturation runs with many more sessions, to settle whether the pipeline bubbles can be filled; replace the price rule with quotes; run FP8 weights (not run here).",
@@ -821,7 +851,7 @@ ROWS = [
          rungs=["R4"],
          current_answer=K36.get("r12", "")
                         + K["r12a"]
-                        + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", "") + K28.get("r12", "") + K29.get("r12", "") + K33.get("r12", "") + K35.get("r12", ""),
+                        + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", "") + K28.get("r12", "") + K29.get("r12", "") + K33.get("r12", "") + K35.get("r12", "") + K40.get("r12", ""),
          sources=["results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv17_value_of_latency.md", "results/investigation/inv20_crossover_map.md",
                   "results/investigation/inv28_agentic_scenario.md", "results/investigation/inv29_die_cost.md"],

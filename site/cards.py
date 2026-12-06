@@ -95,7 +95,7 @@ def spark_speed():
         x, y = ss.index(c["share"]) * (cw + 2), ts.index(c["t"]) * 7.4
         k = (math.log(c["cost_ratio"]) - math.log(lo)) / ((math.log(hi) - math.log(lo)) or 1)
         out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw}" height="6.4" rx="1" class="hc" style="opacity:{0.25 + 0.75 * k:.2f}"/>')
-    return svg("The 36 cells of the 70B map; every cell is cheaper on the capacity-first design, darker where the gap is larger; short interactive turns lie off the map", "".join(out)[: 10 ** 6])
+    return svg("The 36 cells of the 70B map; at the simulator's rule every cell is cheaper on the capacity-first design, darker where the gap is larger", "".join(out)[: 10 ** 6])
 
 
 def spark_gpu():
@@ -143,7 +143,7 @@ def answer_rows():
         ("Which improvement pays most?", reads[1], "r4", "R4 system sim", "/what-pays#screen", None, None, spark_screen()),
         ("Is the tool or the model the slow part?", title_of(arch.tools_headlines()[0]) + " (simulated on the author's traces; 42% to 48% in public timed traces).", "r4", "R4 system sim", "/levers/tool-calls", None, None, spark_tools()),
         ("How firm is the HBM chip's cost lead?", title_of(arch.memory_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/memory-hierarchy", None, None, spark_memory()),
-        ("Speed-first or capacity-first: which is cheaper?", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", "36 of 36", "RQ-15", spark_speed()),
+        ("Speed-first or capacity-first: which is cheaper?", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", "31 to 36", "RQ-15", spark_speed()),
         ("How do the design bets in the field compare?", "Six classes of design, not companies; where the lab has no model of a class, the page says so.", "", "", "/approaches", "6 classes", None, ""),
     ]
     valid_rows = [

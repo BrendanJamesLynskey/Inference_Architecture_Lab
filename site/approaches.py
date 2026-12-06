@@ -22,6 +22,7 @@ import crossover
 import entrant
 from arch import J, blob, calc, tag
 import refs
+import repriced
 from mdlite import read
 
 INV = "results/investigation"
@@ -314,7 +315,7 @@ def classes():
                f'({times(r_sram["tok_s_user_p50"] / r_h100["tok_s_user_p50"], 1, I2)}), yet a task costs {usd(r_sram["trace"]["usd_per_successful_task"], 3, I2)} against {usd(r_h100["trace"]["usd_per_successful_task"], 3, I2)} because '
                f'{n(r_sram["trace"]["tool_s"]["p50"], 0, I2)} s of its {n(r_sram["trace"]["latency_s"]["p50"], 0, I2)} s are tool waiting ({tag("R4")}, INV-02, {blob(I2)}). '
                f'At 70B with all weights and KV in SRAM over {n(sram_only["devices"], 0, M36)} chips the task cost {usd(sram_only["usd_per_task"], 2, M36)} against {usd(hbm4["usd_per_task"], 2, M36)} for the four-stack chip, {n(sram_only["lat"], 0, M36)} s against {n(hbm4["lat"], 0, M36)} s ({tag("R4")}, INV-36, one seed, measured capacity; the SRAM cost is a floor on what pipelining could save, because the simulator does not overlap pipeline stages).'),
-        need=(f'In the lab\'s map the faster design is dearer in every cell, and for short interactive turns of a 70B model, where a person waits for the first token, it is cheaper ({entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} the cost, INV-24, an assumed 10 s for a first call); so it wins where someone is waiting: the break-even value of time is {crossover.dol(s20["v_star_min"])} to {crossover.dol(s20["v_star_max"])} an hour at 70B (INV-20). '
+        need=(f'In the lab\'s map the faster design is dearer in every cell at the simulator\'s price rule and at 2026 middle memory prices ({repriced.c(str(repriced.facts()["n_hi"]))} of {repriced.c("36")} at HBM spot price), and for short interactive turns of a 70B model, where a person waits for the first token, it is cheaper ({entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} the cost, INV-24, an assumed 10 s for a first call); so it wins where someone is waiting: the break-even value of time is {crossover.dol(s20["v_star_min"])} to {crossover.dol(s20["v_star_max"])} an hour at 70B (INV-20). '
               f'It needs its cluster kept full ({n(s20["in_progress_speed_min"], 0)} to {n(s20["in_progress_speed_max"], 0)} sessions in progress, against {n(s20["in_progress_capacity_min"], 0)} to {n(s20["in_progress_capacity_max"], 0)} for the capacity-first chip) and low static power through waits: idle gating saves '
               f'{pct(g_idle["sram-asic"])} of a task\'s energy on the SRAM chip and {pct(g_idle["h100"])} on an H100 (INV-06); the one GPU measured, an L4, idled at {quote(MD4, "28.8 to 32.9 W")} with the model loaded (INV-04b). {JT}'),
         no=("A wafer-scale part: the lab's family is many 1 GiB chips on a chip-to-chip link, so the on-wafer fabric, defect handling and power delivery are not modelled. Pipeline overlap is only partly tested (INV-10, INV-18). "
@@ -335,7 +336,7 @@ def classes():
         n=3, name="Hybrid split", status="R4", head="modelled in part: SRAM and HBM together, not different parts for prefill and decode",
         opt="Speed in decode from SRAM, with HBM kept for the context and KV, and prefill on a part built for it.",
         place=(f'The lab\'s speed-first design (SRAM weights over {n(p["chips_per_instance_speed"], 0)} chips per instance, KV in HBM) costs {usd(p["usd_speed"])} a task against {usd(p["usd_capacity"])} for capacity-first on the measured trace, '
-               f'{times(p["cost_ratio"], 1)} dearer, and finishes the task {pct(1 - p["latency_ratio"])} sooner at light load ({tag("R4")}, INV-20). Over all {n(s20["cells"])} cells of the 70B map the gap is {times(s20["cost_ratio_min"], 1)} to {times(s20["cost_ratio_max"], 0)} dearer and the tasks are always faster. '
+               f'{times(p["cost_ratio"], 1)} dearer, and finishes the task {pct(1 - p["latency_ratio"])} sooner at light load ({tag("R4")}, INV-20). Over all {n(s20["cells"])} cells of the 70B map the gap is {times(s20["cost_ratio_min"], 1)} to {times(s20["cost_ratio_max"], 0)} dearer at the simulator\'s rule ({repriced.c(repriced.xr(repriced.facts()["mid"]["ratio_min"]))} to {repriced.c(repriced.xr(repriced.facts()["mid"]["ratio_max"]))} at 2026 middle memory prices) and the tasks are always faster. '
                f'Splitting prefill from decode on identical devices made the median agent task {calc(f"{-dis_lat}%", "INV-06 ranking row of disagg, " + S6)} slower ({tag("R4")}, INV-06, rank 23; the screen marks it not robust, because the sign changes in some scenarios).'),
         need=(f'To win on cost it must run its decode part nearly full of sessions and put prefill where the prefix cache is: the split lost on identical devices because agent calls reuse a long cached prefix. '
               f'A cost win also needs a price per hour far under the lab\'s rule: parity at {pct(s20["parity_price_fraction_min"])} to {pct(s20["parity_price_fraction_max"])} of it. {JT}'),

@@ -17,6 +17,7 @@ from html import escape
 from arch import J, blob, calc, tag
 from mdlite import read
 import refs
+import repriced
 
 INV = "results/investigation"
 J24 = f"{INV}/inv24_usage_mix.json"
@@ -121,21 +122,23 @@ def exception_short():
     """One sentence for a card or a callout: the map result with its exception."""
     f = facts24()
     w = "cells of the 70B map, " + INV + "/inv20_crossover_map.json"
-    return (f'Capacity-first is cheaper in {calc("36", w)} of {calc("36", w)} map cells, except short interactive turns of a large model, '
-            f'where a person waits and speed-first costs {fx(f["f10"]["cost_ratio"])} (assumes {calc("10", J24)} s for a first call).')
+    r = repriced.facts()
+    return (f'Capacity-first is cheaper in {calc("36", w)} of {calc("36", w)} cells at 2026 middle memory prices ({repriced.c(str(r["n_hi"]))} at HBM spot price), except short interactive turns of large models, '
+            f'where speed-first costs {fx(f["f10"]["cost_ratio"])} (assumes a {calc("10", J24)} s first call).')
 
 
 def exception_lead():
     """The visible answer at the head of the crossover-map section of /levers/speed-vs-capacity."""
     f = facts24()
     w = "cells of the 70B map, " + INV + "/inv20_crossover_map.json"
-    return (f'Capacity-first is cheaper in {calc("36", w)} of {calc("36", w)} map cells, except short interactive turns of a large model, where a person waits for the first token and speed-first costs '
+    r = repriced.facts()
+    return (f'Capacity-first is cheaper in {calc("36", w)} of {calc("36", w)} map cells at 2026 middle memory prices ({repriced.c(str(r["n_hi"]))} at HBM spot price), except short interactive turns of a large model, where a person waits for the first token and speed-first costs '
             f'{fx(f["f10"]["cost_ratio"])} ({fx(f["steady"][0])} to {fx(f["steady"][1])} at steady arrivals, assuming {calc("10", J24)} s for a session\'s first call).')
 
 
 def exception_note():
     """A short visible note for pages that quote the map result (architect, memory hierarchy, approaches)."""
-    return (f'<p class="callout" id="speed-exception"><b>Since INV-24.</b> The map result holds, with one exception: short interactive turns of a large model, where a person waits for the first token. '
+    return (f'<p class="callout" id="speed-exception"><b>One exception.</b> The map result (capacity-first is cheaper) has one exception: short interactive turns of a large model, where a person waits for the first token. '
             f'{exception_link()}</p>')
 
 

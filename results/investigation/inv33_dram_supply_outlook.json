@@ -88,11 +88,21 @@
    },
    "what": "LPDDR5X 12 GB contract $145.9 in Q2 2026, +89% on the quarter (TrendForce data via a secondary aggregator, search summary)"
   },
+  "lpddr5x_estimate_26": {
+   "source": "S14",
+   "usd_per_gb": 12.0,
+   "verification": {
+    "note": "Edaily's page (S14, read by INV-39) reports Mirae Asset Securities' estimate of $1.5 per Gb for 2026 mobile LPDDR5X, $12 a GB: an analyst's estimate, not a price list. It is the 2026 middle since INV-40 and sits within 1.4% of the Q2 contract figure ($12.16).",
+    "primary": [],
+    "status": "secondary only"
+   },
+   "what": "2026 mobile LPDDR5X $1.5 per Gb, $12 per GB (Mirae Asset Securities estimate, Edaily 5 Jun 2026; page read by INV-39); replaces the SOCAMM figure as the 2026 middle (INV-40)"
+  },
   "lpddr5x_socamm_exit_26": {
    "source": "S19",
    "usd_per_gb": 13.0,
    "verification": {
-    "note": "Origin not verified. The cited Edaily page (S14) does not mention SemiAnalysis or $8 and $13; the figures trace to an AI-generated summary of a NextBigFuture piece (S19) that names no source; SemiAnalysis's pages are paywalled. Other estimates: SemiAnalysis LPDDR5 about $10 a GB (via Wccftech, S18); Mirae Asset SOCAMM $3.6 per Gb, $28.8 a GB (S14).",
+    "note": "Not used in the price table since INV-40. Origin not verified. The cited Edaily page (S14) does not mention SemiAnalysis or $8 and $13; the figures trace to an AI-generated summary of a NextBigFuture piece (S19) that names no source; SemiAnalysis's pages are paywalled. Other estimates: SemiAnalysis LPDDR5 about $10 a GB (via Wccftech, S18); Mirae Asset SOCAMM $3.6 per Gb, $28.8 a GB (S14).",
     "primary": [],
     "status": "secondary only"
    },
@@ -105,21 +115,21 @@
     "holds_all_crossed": true,
     "holds_same_corner": true,
     "memory_distance_max": 8.99303117232217,
-    "memory_distance_min": 1.689178027124535,
+    "memory_distance_min": 1.670638911221888,
     "node_max": 1.0137548871926774
    },
    "2027": {
     "holds_all_crossed": true,
     "holds_same_corner": true,
     "memory_distance_max": 12.023461768441013,
-    "memory_distance_min": 1.8281222604539973,
+    "memory_distance_min": 1.807773726952872,
     "node_max": 1.0123212363464307
    },
    "2028": {
     "holds_all_crossed": true,
     "holds_same_corner": true,
     "memory_distance_max": 15.063009608649557,
-    "memory_distance_min": 1.581991663159395,
+    "memory_distance_min": 1.5666163246784826,
     "node_max": 1.0140826065917705
    }
   },
@@ -148,8 +158,8 @@
     "design": "lp8",
     "gb": 256.0,
     "memory": "lpddr5x",
-    "memory_usd": 3112.5333333333333,
-    "usd_per_gb": 12.158333333333333,
+    "memory_usd": 3072.0,
+    "usd_per_gb": 12.0,
     "year": 2026
    },
    {
@@ -166,8 +176,8 @@
     "design": "lp8",
     "gb": 256.0,
     "memory": "lpddr5x",
-    "memory_usd": 3328.0,
-    "usd_per_gb": 13.0,
+    "memory_usd": 3072.0,
+    "usd_per_gb": 12.0,
     "year": 2026
    },
    {
@@ -202,8 +212,8 @@
     "design": "lp8",
     "gb": 256.0,
     "memory": "lpddr5x",
-    "memory_usd": 3416.316586666667,
-    "usd_per_gb": 13.344986666666667,
+    "memory_usd": 3371.8272000000006,
+    "usd_per_gb": 13.171200000000002,
     "year": 2027
    },
    {
@@ -220,8 +230,8 @@
     "design": "lp8",
     "gb": 256.0,
     "memory": "lpddr5x",
-    "memory_usd": 3896.2976,
-    "usd_per_gb": 15.2199125,
+    "memory_usd": 3596.5824000000002,
+    "usd_per_gb": 14.049150000000001,
     "year": 2027
    },
    {
@@ -256,8 +266,8 @@
     "design": "lp8",
     "gb": 256.0,
     "memory": "lpddr5x",
-    "memory_usd": 1708.1582933333334,
-    "usd_per_gb": 6.672493333333334,
+    "memory_usd": 1685.9136000000003,
+    "usd_per_gb": 6.585600000000001,
     "year": 2028
    },
    {
@@ -274,8 +284,8 @@
     "design": "lp8",
     "gb": 256.0,
     "memory": "lpddr5x",
-    "memory_usd": 2922.2232,
-    "usd_per_gb": 11.414934375,
+    "memory_usd": 2697.4368000000004,
+    "usd_per_gb": 10.536862500000002,
     "year": 2028
    },
    {
@@ -306,22 +316,22 @@
       "middle": 0.004853232128548088
      },
      "memory_choice_distance_max": 8.99303117232217,
-     "memory_choice_distance_min": 1.689178027124535,
+     "memory_choice_distance_min": 1.670638911221888,
      "memory_choice_ratio": {
       "hbm_high_lpddr_high": 2.148291910480151,
-      "hbm_high_lpddr_low": 1.689178027124535,
-      "hbm_high_lpddr_middle": 1.7877280640445454,
+      "hbm_high_lpddr_low": 1.670638911221888,
+      "hbm_high_lpddr_middle": 1.670638911221888,
       "hbm_low_lpddr_high": 8.99303117232217,
-      "hbm_low_lpddr_low": 7.071120353535848,
-      "hbm_low_lpddr_middle": 7.483663709367355,
+      "hbm_low_lpddr_low": 6.993513187393082,
+      "hbm_low_lpddr_middle": 6.993513187393082,
       "hbm_middle_lpddr_high": 7.2152364301458505,
-      "hbm_middle_lpddr_low": 5.673260127664317,
-      "hbm_middle_lpddr_middle": 6.004249511885641
+      "hbm_middle_lpddr_low": 5.6109947978034524,
+      "hbm_middle_lpddr_middle": 5.6109947978034524
      },
      "memory_choice_same_corner": {
       "hbm_high_lpddr_high": 2.148291910480151,
-      "hbm_low_lpddr_low": 7.071120353535848,
-      "hbm_middle_lpddr_middle": 6.004249511885641
+      "hbm_low_lpddr_low": 6.993513187393082,
+      "hbm_middle_lpddr_middle": 5.6109947978034524
      },
      "node_effect": {
       "gmean": 1.0096305131944774,
@@ -341,22 +351,22 @@
       "middle": 0.004659330705755913
      },
      "memory_choice_distance_max": 9.008377821060447,
-     "memory_choice_distance_min": 1.6836876274681025,
+     "memory_choice_distance_min": 1.6652919340132997,
      "memory_choice_ratio": {
       "hbm_high_lpddr_high": 2.1392496841436905,
-      "hbm_high_lpddr_low": 1.6836876274681025,
-      "hbm_high_lpddr_middle": 1.781475259183324,
+      "hbm_high_lpddr_low": 1.6652919340132997,
+      "hbm_high_lpddr_middle": 1.6652919340132997,
       "hbm_low_lpddr_high": 9.008377821060447,
-      "hbm_low_lpddr_low": 7.082786291786764,
-      "hbm_low_lpddr_middle": 7.496119721583159,
+      "hbm_low_lpddr_low": 7.005030497907102,
+      "hbm_low_lpddr_middle": 7.005030497907102,
       "hbm_middle_lpddr_high": 7.211436464978972,
-      "hbm_middle_lpddr_low": 5.670399838017472,
-      "hbm_middle_lpddr_middle": 6.001187518517169
+      "hbm_middle_lpddr_low": 5.608172452407781,
+      "hbm_middle_lpddr_middle": 5.608172452407781
      },
      "memory_choice_same_corner": {
       "hbm_high_lpddr_high": 2.1392496841436905,
-      "hbm_low_lpddr_low": 7.082786291786764,
-      "hbm_middle_lpddr_middle": 6.001187518517169
+      "hbm_low_lpddr_low": 7.005030497907102,
+      "hbm_middle_lpddr_middle": 5.608172452407781
      },
      "node_effect": {
       "gmean": 1.0095426267162464,
@@ -377,13 +387,13 @@
      },
      "lp8": {
       "high": 5267.753385267841,
-      "low": 3493.9613852678417,
-      "middle": 3899.4280519345084
+      "low": 3453.4280519345084,
+      "middle": 3643.4280519345084
      }
     },
     "memory_share_of_chip_middle": {
      "hbm-4": 0.632866231175679,
-     "lp8": 0.8534584958809478
+     "lp8": 0.8431619771848922
     }
    },
    "2027": {
@@ -394,22 +404,22 @@
       "middle": 0.005458655785249336
      },
      "memory_choice_distance_max": 12.023461768441013,
-     "memory_choice_distance_min": 1.8281222604539973,
+     "memory_choice_distance_min": 1.807773726952872,
      "memory_choice_ratio": {
       "hbm_high_lpddr_high": 2.872213512681445,
-      "hbm_high_lpddr_low": 1.8281222604539973,
-      "hbm_high_lpddr_middle": 2.0476557362817256,
+      "hbm_high_lpddr_low": 1.807773726952872,
+      "hbm_high_lpddr_middle": 1.9105721481713396,
       "hbm_low_lpddr_high": 12.023461768441013,
-      "hbm_low_lpddr_low": 7.652759103582154,
-      "hbm_low_lpddr_middle": 8.571754972744893,
+      "hbm_low_lpddr_low": 7.5675774784994765,
+      "hbm_low_lpddr_middle": 7.997905127164579,
       "hbm_middle_lpddr_high": 8.576682820197897,
-      "hbm_middle_lpddr_low": 5.458934273246041,
-      "hbm_middle_lpddr_middle": 6.114480590494648
+      "hbm_middle_lpddr_low": 5.398171757881231,
+      "hbm_middle_lpddr_middle": 5.705136908388021
      },
      "memory_choice_same_corner": {
       "hbm_high_lpddr_high": 2.872213512681445,
-      "hbm_low_lpddr_low": 7.652759103582154,
-      "hbm_middle_lpddr_middle": 6.114480590494648
+      "hbm_low_lpddr_low": 7.5675774784994765,
+      "hbm_middle_lpddr_middle": 5.705136908388021
      },
      "node_effect": {
       "gmean": 1.0086087179757492,
@@ -429,22 +439,22 @@
       "middle": 0.004813661425599257
      },
      "memory_choice_distance_max": 12.044612095428688,
-     "memory_choice_distance_min": 1.8215569562812144,
+     "memory_choice_distance_min": 1.8013658440264855,
      "memory_choice_ratio": {
       "hbm_high_lpddr_high": 2.8575707768622993,
-      "hbm_high_lpddr_low": 1.8215569562812144,
-      "hbm_high_lpddr_middle": 2.039392061607563,
+      "hbm_high_lpddr_low": 1.8013658440264855,
+      "hbm_high_lpddr_middle": 1.903368990463192,
       "hbm_low_lpddr_high": 12.044612095428688,
-      "hbm_low_lpddr_low": 7.665538955473787,
-      "hbm_low_lpddr_middle": 8.586294822042854,
+      "hbm_low_lpddr_low": 7.5801941964924,
+      "hbm_low_lpddr_middle": 8.011345978735159,
       "hbm_middle_lpddr_high": 8.563451032511853,
-      "hbm_middle_lpddr_low": 5.451132652379992,
-      "hbm_middle_lpddr_middle": 6.105537209501606
+      "hbm_middle_lpddr_low": 5.390475966567512,
+      "hbm_middle_lpddr_middle": 5.696906478377264
      },
      "memory_choice_same_corner": {
       "hbm_high_lpddr_high": 2.8575707768622993,
-      "hbm_low_lpddr_low": 7.665538955473787,
-      "hbm_middle_lpddr_middle": 6.105537209501606
+      "hbm_low_lpddr_low": 7.5801941964924,
+      "hbm_middle_lpddr_middle": 5.696906478377264
      },
      "node_effect": {
       "gmean": 1.0083581456474442,
@@ -465,13 +475,13 @@
      },
      "lp8": {
       "high": 6850.512583272107,
-      "low": 3797.744638601175,
-      "middle": 4467.725651934508
+      "low": 3753.255251934509,
+      "middle": 4168.010451934509
      }
     },
     "memory_share_of_chip_middle": {
      "hbm-4": 0.6741146036875673,
-     "lp8": 0.8720986702289828
+     "lp8": 0.8629014829679014
     }
    },
    "2028": {
@@ -482,22 +492,22 @@
       "middle": 0.004732147366574754
      },
      "memory_choice_distance_max": 15.063009608649557,
-     "memory_choice_distance_min": 1.581991663159395,
+     "memory_choice_distance_min": 1.5666163246784826,
      "memory_choice_ratio": {
       "hbm_high_lpddr_high": 4.340484978618826,
-      "hbm_high_lpddr_low": 1.581991663159395,
-      "hbm_high_lpddr_middle": 2.4211427336336873,
+      "hbm_high_lpddr_low": 1.5666163246784826,
+      "hbm_high_lpddr_middle": 2.265772338285323,
       "hbm_low_lpddr_high": 15.063009608649557,
-      "hbm_low_lpddr_low": 5.490067524794475,
-      "hbm_low_lpddr_middle": 8.402216904397905,
+      "hbm_low_lpddr_low": 5.436709692106404,
+      "hbm_low_lpddr_middle": 7.863026982174789,
       "hbm_middle_lpddr_high": 9.893428008056574,
-      "hbm_middle_lpddr_low": 3.6058921309280794,
-      "hbm_middle_lpddr_middle": 5.518600214130061
+      "hbm_middle_lpddr_low": 3.5708465530468687,
+      "hbm_middle_lpddr_middle": 5.164458723367097
      },
      "memory_choice_same_corner": {
       "hbm_high_lpddr_high": 4.340484978618826,
-      "hbm_low_lpddr_low": 5.490067524794475,
-      "hbm_middle_lpddr_middle": 5.518600214130061
+      "hbm_low_lpddr_low": 5.436709692106404,
+      "hbm_middle_lpddr_middle": 5.164458723367097
      },
      "node_effect": {
       "gmean": 1.0098647285387181,
@@ -517,22 +527,22 @@
       "middle": 0.004625072950813927
      },
      "memory_choice_distance_max": 15.135705491211564,
-     "memory_choice_distance_min": 1.5782561260934753,
+     "memory_choice_distance_min": 1.562976114362049,
      "memory_choice_ratio": {
       "hbm_high_lpddr_high": 4.319646356512643,
-      "hbm_high_lpddr_low": 1.5782561260934753,
-      "hbm_high_lpddr_middle": 2.41220439693316,
+      "hbm_high_lpddr_low": 1.562976114362049,
+      "hbm_high_lpddr_middle": 2.2577973181189583,
       "hbm_low_lpddr_high": 15.135705491211564,
-      "hbm_low_lpddr_low": 5.5133493312330115,
-      "hbm_low_lpddr_middle": 8.44053075103283,
+      "hbm_low_lpddr_low": 5.4597160748709985,
+      "hbm_low_lpddr_middle": 7.898557614125797,
       "hbm_middle_lpddr_high": 9.890327685268671,
-      "hbm_middle_lpddr_low": 3.604978682128711,
-      "hbm_middle_lpddr_middle": 5.517021507041276
+      "hbm_middle_lpddr_low": 3.569945293378825,
+      "hbm_middle_lpddr_middle": 5.1630031904241385
      },
      "memory_choice_same_corner": {
       "hbm_high_lpddr_high": 4.319646356512643,
-      "hbm_low_lpddr_low": 5.5133493312330115,
-      "hbm_middle_lpddr_middle": 5.517021507041276
+      "hbm_low_lpddr_low": 5.4597160748709985,
+      "hbm_middle_lpddr_middle": 5.1630031904241385
      },
      "node_effect": {
       "gmean": 1.0098145399355811,
@@ -553,13 +563,13 @@
      },
      "lp8": {
       "high": 6850.512583272107,
-      "low": 2089.5863452678414,
-      "middle": 3493.6512519345083
+      "low": 2067.3416519345083,
+      "middle": 3268.864851934509
      }
     },
     "memory_share_of_chip_middle": {
      "hbm-4": 0.623330987235317,
-     "lp8": 0.836438152887156
+     "lp8": 0.8251906769420773
     }
    }
   }
@@ -977,6 +987,15 @@
    2028
   ]
  },
+ "module_spot": {
+  "ddr5_rdimm_module_spot": {
+   "over_ddr5_2026_high": 1.6741980133528742,
+   "over_ddr5_2026_middle": 1.8277777777777777,
+   "source": "P6",
+   "usd_per_gb": 51.40625,
+   "what": "DDR5 RDIMM 32 GB module spot $1,645.00 on 23 Nov 2026 (TrendForce public price page, P6): a spot price for a module with buffer and PCB, not a contract or a die"
+  }
+ },
  "paths_2027_qoq": {
   "ddr5": {
    "high": {
@@ -1147,18 +1166,18 @@
   "lpddr5x": {
    "2026": {
     "basis": [
-     "12 GB LPDDR5X contract, Q2 2026 (S13); Q3 and Q4 rises not found",
-     "SOCAMM (LPDDR5X) exit-2026 estimate (S19, original unverified)",
+     "the lower of the 12 GB LPDDR5X contract of Q2 2026 ($12.16, S13; Q3 and Q4 rises not found) and the middle",
+     "Mirae Asset's 2026 mobile LPDDR5X estimate, $1.5 per Gb (S14); derived: an independent estimate, not a price list",
      "Q2 2026 contract with two further quarters at +15%, the top of TrendForce's +10% to +15% for conventional DRAM in Q4 (S1, S9); assumed"
     ],
     "status": [
-     "cited",
-     "cited",
+     "derived",
+     "derived",
      "assumed"
     ],
     "values": [
-     12.158333333333333,
-     13.0,
+     12.0,
+     12.0,
      16.07939583333333
     ]
    },
@@ -1174,8 +1193,8 @@
      "derived"
     ],
     "values": [
-     13.344986666666667,
-     15.2199125,
+     13.171200000000002,
+     14.049150000000001,
      22.262048950537494
     ]
    },
@@ -1191,8 +1210,8 @@
      "assumed"
     ],
     "values": [
-     6.672493333333334,
-     11.414934375,
+     6.585600000000001,
+     10.536862500000002,
      22.262048950537494
     ]
    }
@@ -1211,7 +1230,7 @@
   "counts": {
    "anchors": {
     "primary": 2,
-    "secondary only": 7
+    "secondary only": 8
    },
    "forecast_rows": {
     "none found": 1,
@@ -1222,7 +1241,7 @@
   "headline": [
    "Commodity DRAM first fall: stands. TrendForce's own release (P1) has the base case at 1Q28 and the bear case at 4Q27; the other dates (Goldman Sachs, Counterpoint, UBS, IDC) stay secondary.",
    "HBM '2027 sold out at all three makers': does not stand as worded. Micron's own remarks (P7) say agreements are complete for the vast majority of 2027 HBM bit supply; SK hynix's release (P9) says long-term agreements cover more than 50% of 2027 and 2028 capacity; 'sold out' is Samsung's, from press reports of a call with no public transcript. The site and the decisions now say 'almost all contracted'.",
-   "LPDDR5X price: unchanged. Its 2026 low ($12.16 a GB) is secondary but matches an independent estimate ($12); its middle ($13.00) has no verifiable origin."
+   "LPDDR5X price: the 2026 middle of $13.00 a GB had no verifiable origin and is replaced by an independent estimate, $12.00 (INV-40); the low corner is the lower of $12.16 and $12.00, so $12.00."
   ],
   "lpddr5x_findings": {
    "forecast": "No LPDDR5X-specific end-of-shortage forecast in any primary document. LPDDR5X-specific figures that exist: TrendForce 2Q26 +78% to +83% QoQ (P4); VLSI Korea 1Q27 +12% to +17% (S4); Counterpoint 'sharp increase in Q1' 2027 for mobile (P12). SK hynix's F-1 and release name SOCAMM and LPDDR5 as growth products (P9, P11).",

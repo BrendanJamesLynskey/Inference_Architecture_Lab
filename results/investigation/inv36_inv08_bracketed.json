@@ -9,7 +9,7 @@
      "hbm-1": 0.019893741146873967,
      "hbm-4": 0.008011566295693917,
      "sram+hbm-kv": 0.03039817482081657,
-     "sram+lpddr-kv": 0.08155615836464017,
+     "sram+lpddr-kv": 0.07830316434818795,
      "sram-cache+hbm": 0.020687501401238824,
      "sram-only": 0.2644697544913462
     },
@@ -63,7 +63,7 @@
      "hbm-1": 0.03141501184799056,
      "hbm-4": 0.00972444039378951,
      "sram+hbm-kv": 0.03791148383485297,
-     "sram+lpddr-kv": 0.09822840875470248,
+     "sram+lpddr-kv": 0.09430896645701106,
      "sram-cache+hbm": 0.03208827212537924,
      "sram-only": 0.3112660226751511
     },
@@ -116,7 +116,7 @@
     "generic": {
      "hbm-4": 0.06936180392047114,
      "sram+hbm-kv": 0.2584372482073187,
-     "sram+lpddr-kv": 0.6450910215291187,
+     "sram+lpddr-kv": 0.6193476158023191,
      "sram-only": 1.0650441021858479
     },
     "gpu": {
@@ -166,7 +166,7 @@
     "generic": {
      "hbm-4": 0.11707251370718072,
      "sram+hbm-kv": 0.3221528163615959,
-     "sram+lpddr-kv": 0.7598770575621056,
+     "sram+lpddr-kv": 0.7295454923262104,
      "sram-only": 0.8557582545768107
     },
     "gpu": {
@@ -217,7 +217,7 @@
      "hbm-1": 0.03526275572121247,
      "hbm-4": 0.017155255644131975,
      "sram+hbm-kv": 0.05212154672607051,
-     "sram+lpddr-kv": 0.1020041615814099,
+     "sram+lpddr-kv": 0.09793555696979224,
      "sram-cache+hbm": 0.03617959254469234,
      "sram-only": 0.40215437760219985
     },
@@ -271,7 +271,7 @@
      "hbm-1": 0.03618389644862883,
      "hbm-4": 0.016774467406444334,
      "sram+hbm-kv": 0.051775950563712536,
-     "sram+lpddr-kv": 0.12393270445749471,
+     "sram+lpddr-kv": 0.11898760708936088,
      "sram-cache+hbm": 0.037389913583324684,
      "sram-only": 0.24680661235213738
     },
@@ -548,7 +548,7 @@
    "latency_p50_light_s": 208.45463355426824,
    "sessions_in_progress": 139.14161340875617,
    "status": "bracketed",
-   "usd_per_task_headline": 0.7598770575621056,
+   "usd_per_task_headline": 0.7295454923262104,
    "usd_per_task_rule": 0.47577437730575484
   },
   "sram-only": {
@@ -681,9 +681,9 @@
    "sessions_in_progress": 180.58346569581096,
    "sessions_per_chip": 3.762155535329395,
    "status": "bracketed",
-   "usd_per_chip_hour_headline": 2.3031561898222983,
+   "usd_per_chip_hour_headline": 2.2109724701209594,
    "usd_per_chip_hour_rule": 1.439711074495476,
-   "usd_per_task_headline": 0.08155615836464017,
+   "usd_per_task_headline": 0.07830316434818795,
    "usd_per_task_rule": 0.05108676742670585
   },
   {
@@ -937,9 +937,9 @@
    "sessions_in_progress": 74.8995011804571,
    "sessions_per_chip": 1.5604062745928562,
    "status": "bracketed",
-   "usd_per_chip_hour_headline": 2.3031561898222983,
+   "usd_per_chip_hour_headline": 2.2109724701209594,
    "usd_per_chip_hour_rule": 1.439711074495476,
-   "usd_per_task_headline": 0.09822840875470248,
+   "usd_per_task_headline": 0.09430896645701106,
    "usd_per_task_rule": 0.061516684409976916
   },
   {
@@ -1193,9 +1193,9 @@
    "sessions_in_progress": 315.8286492481934,
    "sessions_per_chip": 0.5639797308003454,
    "status": "bracketed",
-   "usd_per_chip_hour_headline": 2.3031561898222983,
+   "usd_per_chip_hour_headline": 2.2109724701209594,
    "usd_per_chip_hour_rule": 1.439711074495476,
-   "usd_per_task_headline": 0.6450910215291187,
+   "usd_per_task_headline": 0.6193476158023191,
    "usd_per_task_rule": 0.40396365111385546
   },
   {
@@ -1385,9 +1385,9 @@
    "sessions_in_progress": 139.14161340875617,
    "sessions_per_chip": 0.2484671668013503,
    "status": "bracketed",
-   "usd_per_chip_hour_headline": 2.3031561898222983,
+   "usd_per_chip_hour_headline": 2.2109724701209594,
    "usd_per_chip_hour_rule": 1.439711074495476,
-   "usd_per_task_headline": 0.7598770575621056,
+   "usd_per_task_headline": 0.7295454923262104,
    "usd_per_task_rule": 0.47577437730575484
   },
   {
@@ -1577,9 +1577,9 @@
    "sessions_in_progress": 721.8429005728385,
    "sessions_per_chip": 3.2225129489858864,
    "status": "bracketed",
-   "usd_per_chip_hour_headline": 2.3031561898222983,
+   "usd_per_chip_hour_headline": 2.2109724701209594,
    "usd_per_chip_hour_rule": 1.439711074495476,
-   "usd_per_task_headline": 0.1020041615814099,
+   "usd_per_task_headline": 0.09793555696979224,
    "usd_per_task_rule": 0.06389529822159869
   },
   {
@@ -1833,9 +1833,9 @@
    "sessions_in_progress": 303.398557199047,
    "sessions_per_chip": 1.3544578446386026,
    "status": "bracketed",
-   "usd_per_chip_hour_headline": 2.3031561898222983,
+   "usd_per_chip_hour_headline": 2.2109724701209594,
    "usd_per_chip_hour_rule": 1.439711074495476,
-   "usd_per_task_headline": 0.12393270445749471,
+   "usd_per_task_headline": 0.11898760708936088,
    "usd_per_task_rule": 0.07761411174758621
   },
   {

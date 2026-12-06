@@ -21,6 +21,7 @@ import entrant
 import flow
 import lab
 import refs
+import repriced
 from arch import J, blob, calc, tag
 from mdlite import ROOT, blob_url, read
 
@@ -299,6 +300,9 @@ def card1():
     f, w20 = c["f"], c["w20"]
     r = f["ratios"]
     n36 = calc("36", c["w20"])
+    rf = repriced.facts()
+    rp = dict(mid_lo=repriced.c(repriced.xr(rf["mid"]["ratio_min"])), mid_hi=repriced.c(repriced.xr(rf["mid"]["ratio_max"])), n_hi=repriced.c(str(rf["n_hi"])),
+              rule_lo=repriced.c(f'{rf["rule_lo"]:.1f}x'), rule_hi=repriced.c(f'{rf["rule_hi"]:.0f}x'), seeds=repriced.c(str(rf["rule"]["cell_seeds"])))
     gate = md_row(MD24, "idle gating on energy per task")
     cost = md_row(MD24, "idle gating on cost per success")
     assert len(set(cost[1:7])) == 1 and cost[1] == "+0.0%", "INV-24: idle gating now changes cost per success; the text needs rewording"
@@ -307,14 +311,14 @@ def card1():
     wake = quote(MD27B, "The staged wake and release together cost 0.039% of a 30 ms token and 0.00059% of a 2 s first token, once per wake.")
     opt = (f'Cost per successful agent task, by holding many {T("session", "sessions")}\' {T("kv-cache", "KV")} cheaply: a large {T("hbm", "HBM")} memory, a cheap host tier for '
            f'{T("parked-kv", "parked KV")} and a runtime that decides per session whether to keep, park or drop.')
-    why = (f'{T("capacity-first", "Capacity-first")} is cheaper per successful task in {n36} of {n36} cells of the 70B map, by 1.3x to 47x ({tag("R4")}); '
+    why = (f'{T("capacity-first", "Capacity-first")} is cheaper per successful task in {n36} of {n36} cells of the 70B map at 2026 middle memory prices, by {rp["mid_lo"]} to {rp["mid_hi"]} ({rp["rule_lo"]} to {rp["rule_hi"]} at the simulator\'s price rule), and in {rp["n_hi"]} of {n36} at the spot price of HBM ({tag("R4")}, INV-40); '
            f'the KV of waiting sessions grows from {entrant.nm(c["kv"][0])} to {entrant.nm(c["kv"][1])} GB per 100 sessions in flight as use turns unattended.')
     bullets = [
-        f'<a href="/levers/speed-vs-capacity">INV-20 and INV-24</a>: capacity-first is cheaper in every one of the 72 cell-seeds; the lead narrows from {entrant.fx(r["mix-int80"])} to {entrant.fx(r["mix-unatt80"])} as sessions move from 80% interactive to 80% unattended.',
+        f'<a href="/levers/speed-vs-capacity">INV-20 and INV-24</a>: capacity-first is cheaper in every one of the {rp["seeds"]} cell-seeds at the simulator\'s price rule; the lead narrows from {entrant.fx(r["mix-int80"])} to {entrant.fx(r["mix-unatt80"])} as sessions move from 80% interactive to 80% unattended.',
         f'<a href="/hardware#bottlenecks">INV-25</a>: HBM bandwidth binds first in {c["bw"]} of {c["nt"]} tested cells and KV capacity also regains the target in {c["kv_also"]}; serial KV swaps cost over 5% of task time in {c["swaps"]} of {c["ncells"]} cells, which an overlapped copy removes.',
         f'<a href="/levers/idle-power">Idle power</a>: gating idle logic saves {e_int.lstrip("+")} of energy per task interactive and {e_un.lstrip("+")} unattended and changes cost per task by {cost[1].lstrip("+")} (INV-24, {tag("R4")}); on an L4 idle power was 45% to 73% of a task\'s energy ({R1G}).',
     ]
-    key = ("36 of 36", f'map cells where capacity-first is cheaper per successful task (70B); not short interactive turns of a large model', tag("R4"))
+    key = (repriced.chip(), f'map cells where capacity-first is cheaper per successful task (70B), at 2026 middle memory prices and at the spot price of HBM; not short interactive turns of a large model', tag("R4"))
     how = ['A chip with four HBM stacks and a large memory (the INV-20 capacity-first design)',
            'A host-DRAM or CXL tier that holds parked KV, with a layer-ordered copy engine that overlaps the copy with compute',
            'Paged KV attention and FP8 KV',

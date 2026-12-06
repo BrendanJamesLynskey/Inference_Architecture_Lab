@@ -167,12 +167,15 @@ ANCHORS = {
     "ddr5_spot_die": (61.41 / 2, "DDR5 16 Gb die spot $61.41 on 2 Nov 2026 (DRAMeXchange / TrendForce board), 2 GB per die", "S8"),
     "lpddr5x_contract_q2_26": (145.9 / 12, "LPDDR5X 12 GB contract $145.9 in Q2 2026, +89% on the quarter (TrendForce data via a secondary aggregator, search summary)", "S13"),
     "lpddr5x_socamm_exit_26": (13.0, "SOCAMM (LPDDR5X-based) contract above $13/GB at the end of 2026; $8/GB in Q1 2026 (NextBigFuture of 1 May 2026, as an AI-generated summary; the original and the claimed SemiAnalysis origin are unverified)", "S19"),
+    "lpddr5x_estimate_26": (1.5 * 8, "2026 mobile LPDDR5X $1.5 per Gb, $12 per GB (Mirae Asset Securities estimate, Edaily 5 Jun 2026; page read by INV-39); replaces the SOCAMM figure as the 2026 middle (INV-40)", "S14"),
     "hbm3e_factory_gate": (300 / 36, "HBM3E 36 GB 12-high stack about $300, factory-gate component price (Silicon Analysts, page updated Nov 2026)", "S10"),
     "hbm3e_contract_blended": (12.20, "HBM3E blended 2026 contract estimate $11.10 to $13.90 per GB, middle $12.20 (Silicon Analysts estimate, Jul 2026)", "S10"),
     "hbm3e_resale": (2100 / 36, "HBM3E 36 GB stack at $2,100 on the spot market ('reportedly', Seoul Economic Daily, via TrendForce news of 1 Sep 2026; not on the Silicon Analysts page)", "S20"),
     "hbm4_contract_2027": (1300 / 36, "HBM4 36 GB 12-high contract expected about $1,300 in 2027, from about $600 in 2026 (Seoul Economic Daily, 1 Oct 2026, via Silicon Analysts)", "S10"),
 }
 A = {k: v[0] for k, v in ANCHORS.items()}
+# INV-40: a sensitivity row, not a corner. TrendForce's public module spot for DDR5 RDIMM 32 GB (P6), 23 Nov 2026: $1,645.00, a module with buffer and PCB.
+MODULE_SPOT = {"ddr5_rdimm_module_spot": (1645.0 / 32, "DDR5 RDIMM 32 GB module spot $1,645.00 on 23 Nov 2026 (TrendForce public price page, P6): a spot price for a module with buffer and PCB, not a contract or a die", "P6")}
 
 # Quarterly price paths for 2027, QoQ changes (low, middle, high); each entry says where it comes from
 PATHS = {
@@ -213,9 +216,11 @@ def price_table():
     T["ddr5"][2028] = {"values": [avg27[c] * Y28[c][0] for c in ("low", "mid", "high")], "status": ["derived", "assumed", "assumed"],
                        "basis": [f"2027 average times {Y28[c][0]}: {Y28[c][1]}" for c in ("low", "mid", "high")]}
     # LPDDR5X
-    lb = {"low": A["lpddr5x_contract_q2_26"], "mid": A["lpddr5x_socamm_exit_26"], "high": A["lpddr5x_contract_q2_26"] * 1.15 ** 2}
-    T["lpddr5x"][2026] = {"values": [lb[c] for c in ("low", "mid", "high")], "status": ["cited", "cited", "assumed"],
-                          "basis": ["12 GB LPDDR5X contract, Q2 2026 (S13); Q3 and Q4 rises not found", "SOCAMM (LPDDR5X) exit-2026 estimate (S19, original unverified)",
+    # INV-40: the middle is the independent $12 estimate (the SOCAMM $13 has no verifiable origin); the low corner is the lower of it and the Q2 contract
+    lb = {"mid": A["lpddr5x_estimate_26"], "high": A["lpddr5x_contract_q2_26"] * 1.15 ** 2}
+    lb["low"] = min(A["lpddr5x_contract_q2_26"], lb["mid"])
+    T["lpddr5x"][2026] = {"values": [lb[c] for c in ("low", "mid", "high")], "status": ["derived", "derived", "assumed"],
+                          "basis": ["the lower of the 12 GB LPDDR5X contract of Q2 2026 ($12.16, S13; Q3 and Q4 rises not found) and the middle", "Mirae Asset's 2026 mobile LPDDR5X estimate, $1.5 per Gb (S14); derived: an independent estimate, not a price list",
                                     "Q2 2026 contract with two further quarters at +15%, the top of TrendForce's +10% to +15% for conventional DRAM in Q4 (S1, S9); assumed"]}
     a27, e27 = {}, {}
     for c in ("low", "mid", "high"):
@@ -279,7 +284,8 @@ PC_A = {
     "ddr5_rdimm_contract": ("secondary only", ["P6"], "A Chinese market tracker's quote (S9). TrendForce module spot for DDR5 RDIMM 32 GB (P6): $1,645.00 on 23 Nov 2026, $51.41 a GB, above this contract quote and above the lab's 2026 high of $30.70 a GB (a spot module, not a contract)."),
     "ddr5_spot_die": ("secondary only", ["P6"], "The 2 Nov value is an aggregator's copy of the board (S8) and is not archived at source. TrendForce's board (P6) now reads $57.833 for a 16 Gb die (weekly average to 4 Dec 2026), $28.92 a GB, 5.8% below the 2 Nov $61.41."),
     "lpddr5x_contract_q2_26": ("secondary only", ["P4"], "TrendForce's contract page lists LPDDR5X 12 GB without values (P6). Its release (P4) gives +78% to +83% QoQ for LPDDR5X in 2Q26 (an estimate, May), against the aggregator's +89% (final). An independent estimate, Mirae Asset's $1.5 per Gb for 2026 mobile LPDDR5X (S14, via Edaily), is $12 a GB, close to this $12.16."),
-    "lpddr5x_socamm_exit_26": ("secondary only", [], "Origin not verified. The cited Edaily page (S14) does not mention SemiAnalysis or $8 and $13; the figures trace to an AI-generated summary of a NextBigFuture piece (S19) that names no source; SemiAnalysis's pages are paywalled. Other estimates: SemiAnalysis LPDDR5 about $10 a GB (via Wccftech, S18); Mirae Asset SOCAMM $3.6 per Gb, $28.8 a GB (S14)."),
+    "lpddr5x_estimate_26": ("secondary only", [], "Edaily's page (S14, read by INV-39) reports Mirae Asset Securities' estimate of $1.5 per Gb for 2026 mobile LPDDR5X, $12 a GB: an analyst's estimate, not a price list. It is the 2026 middle since INV-40 and sits within 1.4% of the Q2 contract figure ($12.16)."),
+    "lpddr5x_socamm_exit_26": ("secondary only", [], "Not used in the price table since INV-40. Origin not verified. The cited Edaily page (S14) does not mention SemiAnalysis or $8 and $13; the figures trace to an AI-generated summary of a NextBigFuture piece (S19) that names no source; SemiAnalysis's pages are paywalled. Other estimates: SemiAnalysis LPDDR5 about $10 a GB (via Wccftech, S18); Mirae Asset SOCAMM $3.6 per Gb, $28.8 a GB (S14)."),
     "hbm3e_factory_gate": ("primary", [], "Silicon Analysts' own data page (S10): '$300 per stack ($8.33/GB)', 'factory-gate per-stack basis', a composite of supply agreements, teardown reports and disclosed contract pricing; no single source named. The tracker's estimate, not a price list."),
     "hbm3e_contract_blended": ("primary", [], "Silicon Analysts' own page (S10), labelled 'our model estimate', July 2026: $11.10 to $13.90 a GB. The tracker's model, not a reported price."),
     "hbm3e_resale": ("secondary only", [], "Not on the Silicon Analysts page (S10), as INV-33 said. TrendForce news of 1 Sep 2026 (S20) says a 36 GB HBM3E 'reportedly costs US$2,100 on the spot market, roughly four to five times its LTA price', from Seoul Economic Daily. A tracker (MemoryIndex) showed the stack at $300.87 on 13 Sep (a different basis)."),
@@ -289,7 +295,7 @@ INV39 = {
     "headline": [
         "Commodity DRAM first fall: stands. TrendForce's own release (P1) has the base case at 1Q28 and the bear case at 4Q27; the other dates (Goldman Sachs, Counterpoint, UBS, IDC) stay secondary.",
         "HBM '2027 sold out at all three makers': does not stand as worded. Micron's own remarks (P7) say agreements are complete for the vast majority of 2027 HBM bit supply; SK hynix's release (P9) says long-term agreements cover more than 50% of 2027 and 2028 capacity; 'sold out' is Samsung's, from press reports of a call with no public transcript. The site and the decisions now say 'almost all contracted'.",
-        "LPDDR5X price: unchanged. Its 2026 low ($12.16 a GB) is secondary but matches an independent estimate ($12); its middle ($13.00) has no verifiable origin.",
+        "LPDDR5X price: the 2026 middle of $13.00 a GB had no verifiable origin and is replaced by an independent estimate, $12.00 (INV-40); the low corner is the lower of $12.16 and $12.00, so $12.00.",
     ],
     "corrections": [
         "Counterpoint Research was credited with an HBM blended ASP rise of 121% in 2027. The BigGo page (S12) does not say so; the figure is TrendForce's (P3). The Counterpoint HBM row is removed.",
@@ -482,6 +488,8 @@ def build():
             "paths_2027_qoq": {m: {c: {"qoq": PATHS[m][c][0], "basis": PATHS[m][c][1]} for c in PATHS[m]} for m in PATHS},
             "y28": {c: {"factor": Y28[c][0], "basis": Y28[c][1]} for c in Y28}, "tail_28": {"factor": TAIL_28[0], "basis": TAIL_28[1]},
             "prices": {m: {str(y): T[m][y] for y in YEARS} for m in T},
+            "module_spot": {k: {"usd_per_gb": v[0], "what": v[1], "source": v[2], "over_ddr5_2026_high": v[0] / T["ddr5"][2026]["values"][2], "over_ddr5_2026_middle": v[0] / T["ddr5"][2026]["values"][1]}
+                            for k, v in MODULE_SPOT.items()},
             "die_cost": DF, "verdict": verdict(S),
             "timeline": {"x0": 2026.0, "x1": 2031.0, "segments": SEGMENTS}}
 
@@ -604,7 +612,11 @@ def render(D):
             e = P[m][str(y)]
             v = e["values"]
             L.append(f"| {names[m]} | {y} | {usd(v[0])} | {usd(v[1])} | {usd(v[2])} | {', '.join(e['status'])} | low: {e['basis'][0]}; middle: {e['basis'][1]}; high: {e['basis'][2]} |")
-    L += ["", f"Tail outside the 2028 range: GF Securities' bear case (-75%, 'pre-AI pricing') would put conventional DRAM at a quarter of 2027. INV-29 had assumed LPDDR5X and DDR5 at {DF['inv29_assumed_lpddr5x_ddr5_usd_per_gb'][0]:.0f}, {DF['inv29_assumed_lpddr5x_ddr5_usd_per_gb'][1]:.0f} and {DF['inv29_assumed_lpddr5x_ddr5_usd_per_gb'][2]:.0f} USD per GB (low, middle, high); "
+    ms = D["module_spot"]["ddr5_rdimm_module_spot"]
+    L += ["", "Sensitivity row (INV-40), not a corner of the range:", "", "| Memory | Basis | $ per GB | Over the 2026 high corner | Over the 2026 middle |", "|---|---|---|---|---|",
+          f"| DDR5 module spot | {ms['what']} | {usd(ms['usd_per_gb'])} | {fx(ms['over_ddr5_2026_high'])} | {fx(ms['over_ddr5_2026_middle'])} |", "",
+          "The table's corners are contract and die prices; a buyer who must buy modules on the spot market pays about this much. The comparisons that take DDR5 (INV-35's `ddr5-8` design) use the corners.", ""]
+    L += [f"Tail outside the 2028 range: GF Securities' bear case (-75%, 'pre-AI pricing') would put conventional DRAM at a quarter of 2027. INV-29 had assumed LPDDR5X and DDR5 at {DF['inv29_assumed_lpddr5x_ddr5_usd_per_gb'][0]:.0f}, {DF['inv29_assumed_lpddr5x_ddr5_usd_per_gb'][1]:.0f} and {DF['inv29_assumed_lpddr5x_ddr5_usd_per_gb'][2]:.0f} USD per GB (low, middle, high); "
           f"the sourced 2026 prices are {usd(P['lpddr5x']['2026']['values'][0])} to {usd(P['lpddr5x']['2026']['values'][2])} (LPDDR5X) and {usd(P['ddr5']['2026']['values'][0])} to {usd(P['ddr5']['2026']['values'][2])} (DDR5), so that assumption was low by a factor of about 3 to 6 and is replaced here.", "",
           "### Quarterly paths for 2027 (QoQ change)", "", "| Memory | Corner | Q1 | Q2 | Q3 | Q4 | Basis |", "|---|---|---|---|---|---|---|"]
     for m in ("ddr5", "lpddr5x"):
@@ -657,6 +669,7 @@ def render(D):
     L += ["", "## Limits", "",
           "- The forecasts are analysts' and companies' statements as reported by the press and trackers named in each row; the primary-source check (INV-39) upgraded the rows marked primary and left the rest secondary only because the document is paywalled or not public (Goldman Sachs, UBS, IDC, Counterpoint's iForum talk, SemiAnalysis, TrendForce's contract price series). Search-summary rows that remain (S13, S15) were not read in full.",
           "- Price levels mix bases (module contract, die spot, factory-gate, resale); the table says which. HBM $/GB bases differ by a factor of 7 in 2026 (S10).",
+          f"- Public DDR5 RDIMM module spot ({usd(ms['usd_per_gb'])} a GB, TrendForce, 23 Nov 2026, P6) sits above the DDR5 2026 high corner (the die spot, {usd(P['ddr5']['2026']['values'][2])}) by {fx(ms['over_ddr5_2026_high'])}. It is a module with buffer and PCB and a spot price, so it is shown as a sensitivity row under the price table and is not a corner.",
           "- 2027 and 2028 prices are derived from the stated paths; the paths for the low and high corners combine the most favourable or least favourable cited quarterly changes and are a corner of a range, not a forecast. 2028 uses GF Securities' single published scenario set.",
           "- The die-cost model is INV-29's (wafer prices modelled, other inputs assumed); only the memory term changes. The 8-channel LPDDR5X chip is priced at 256 GB and the four-stack chip at 96 GB as in INV-29; the simulated throughput of both designs is unchanged.",
           "- No LPDDR5X-specific end-date forecast, no primary lead-time figure and no primary small-buyer allocation terms were found (INV-33 and INV-39)."]
