@@ -977,3 +977,9 @@ svg.chart.rl .unst{stroke:var(--fg);stroke-width:2;stroke-dasharray:none}svg.cha
 .seg.hco{fill:var(--c-ok)}.seg.hcb{fill:var(--c-warn)}.sw.seg.hco{background:var(--c-ok)}.sw.seg.hcb{background:var(--c-warn)}
 svg.hcsvg .grid{stroke:var(--bg2);stroke-width:1}svg.hcsvg{min-width:560px}
 svg.hcsvg .seg.stat{fill:var(--c-warn);opacity:.5;stroke:var(--c-warn);stroke-dasharray:4 3}
+
+/* INV-42: memory rails and rack power swings (/hardware) */
+svg.chart.rs{min-width:560px}svg.chart.rs .grid{stroke:var(--bg2);stroke-width:1}
+svg.chart.rs .bar.rs1{fill:var(--c-ok)}svg.chart.rs .bar.rs2{fill:var(--c-b)}svg.chart.rs .bar.rs3{fill:var(--c-warn)}
+.sw.rs1,.sw.rs2,.sw.rs3{display:inline-block;width:14px;height:12px}
+.sw.rs1{background:var(--c-ok)}.sw.rs2{background:var(--c-b)}.sw.rs3{background:var(--c-warn)}

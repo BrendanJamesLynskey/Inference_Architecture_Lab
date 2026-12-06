@@ -445,6 +445,33 @@ panels:
       says: "DDR5 16 Gb die spot $61.41 (2 Nov 2026, DRAMeXchange and TrendForce board, about $30.70 a GB); DDR5 RDIMM 64 GB contract quote $1,800 in November 2026 (CFM), with 4Q26 DDR5 RDIMM contract prices up 10% to 15%."
       lab: "These set the middle and high corners of the 2026 DDR5 range; the low corner is a PC DDR5 UDIMM contract average seen only in a search summary."
   # ----------------------------------------------------------------------------------------- /hardware: host CPU (INV-37)
+  # ----------------------------------------------------------------------------------------- /hardware: memory rails and rack swings (INV-42)
+  rq29:
+    - refs: [pwrstab]
+      verdict: partly
+      flags: [sim]
+      says: "Synchronous training alternates compute and communication, so a data centre's draw swings by tens of megawatts; an example critical range is 0.1 to 20 Hz (observed spectrum 0.2 to 3 Hz). GPU smoothing with a power floor at 90% of TDP costs 10.5% extra energy in simulation."
+      lab: "The training concern is the aligned case repeated every iteration. In the lab's simulated rack of agent sessions, sessions at their own times swing it 2.2% of its 44.4 kW in a second; every instance starting prefill together swings it 23.8% once, and the lab's own ramp limit at 2% of mean power a second costs 6.35% extra energy."
+    - refs: [gb300power, easyrider]
+      verdict: adds
+      flags: [vendor, abstract]
+      says: "NVIDIA's GB300 NVL72 power shelves hold 65 joules per GPU of storage and cut peak grid demand by up to 30% on a Megatron LLM training run (vendor-reported); a power cap and a burner mode shape the ramps. EasyRider describes a 10 kW, 400 V DC rack-scale storage prototype for swings 'from peak to idle within milliseconds' in training."
+      lab: "Holding the aligned 70B rack to a 10 s low-pass takes 1527 J a chip in the lab's model, about 23 times 65 J: the vendor figure is for training and for a smaller smoothing time."
+    - refs: [voltreg, llmtrans]
+      verdict: agrees
+      flags: [single]
+      says: "Measured Llama 3.1 70B inference on 8 x A100 shows ramps of 10% to 20% and sharp dips followed by up-ramps 'sometimes within a second'; the load was scaled to a 280 kW site and assigned to buses at random, with no correlation between sites modelled. A second paper calls inference swings sharp and unpredictable, from near idle to intense computation."
+      lab: "The lab's desynchronised rack swings 8.6% of its mean power in a second at 70B, inside that range for a whole rack, and the lab's single-chip steps (111 to 114 W at the end of prefill) are the near-idle-to-compute swings."
+    - refs: [srv2site]
+      verdict: adds
+      flags: [abstract]
+      says: "Inference power modelled as transitions between prefill, decode and idle states with configuration-specific power in each, aggregated from servers to rack, row and facility; median absolute energy error below 5% for most configurations."
+      lab: "The lab builds its rack the same way from simulator step traces, and adds the memory rail and sub-agent alignment; it has no measured rack to check against."
+    - refs: [lp5xvolt, hbm3syn]
+      verdict: adds
+      flags: [unchecked]
+      says: "LPDDR5X supply rails: VDD2H 1.05 V, VDD2L 0.90 V, VDDQ 0.50 V typical. HBM3: core voltage 1.1 V (HBM2E 1.2 V), IO signalling swing 400 mV."
+      lab: "The lab takes the HBM memory rail at 1.1 V; a 0.5 V LPDDR5X IO rail carries more current for the same power, 34.4 A against 21.1 A on the 1.05 V rail at full bandwidth of the 8-channel chip."
   rq28:
     - refs: [vllmperf, vllmv1]
       verdict: agrees

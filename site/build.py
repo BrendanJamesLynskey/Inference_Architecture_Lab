@@ -45,6 +45,7 @@ import proposals  # noqa: E402
 import editorial  # noqa: E402
 import hp  # noqa: E402
 import release  # noqa: E402
+import rackswing  # noqa: E402
 import levers_index  # noqa: E402
 from facts import FACTS  # noqa: E402
 
@@ -236,7 +237,7 @@ def build():
     bodies["questions.html"] = entrant.questions_entry()
     bodies["references.html"] = refs.entry()
     bodies["pitfalls.html"] = hp.pitfalls_entry()
-    sp = {"bottlenecks": entrant.bottlenecks_html(), "nohbm": entrant.nohbm_html(), "timedtrait": entrant.timed_trait(), "timeddrawers": entrant.timed_drawers(), "screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_line(), "roofline": hp.roofline_html(), "dependability": hp.dependability_html(), "amdahl": hp.amdahl_html(), "dram": dram.dram_html(), "hostcpu": hostcpu.host_html(), "release": release.release_html()}
+    sp = {"bottlenecks": entrant.bottlenecks_html(), "nohbm": entrant.nohbm_html(), "timedtrait": entrant.timed_trait(), "timeddrawers": entrant.timed_drawers(), "screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_line(), "roofline": hp.roofline_html(), "dependability": hp.dependability_html(), "amdahl": hp.amdahl_html(), "dram": dram.dram_html(), "hostcpu": hostcpu.host_html(), "release": release.release_html(), "rackswing": rackswing.rack_html()}
     for name, title, desc in (("what-pays", "The simulation study: what each improvement adds, and whether it holds: Inference Architecture Lab", "Twelve levers run alone and stacked in a system simulation driven by agent traces: what each adds, which gains hold in every cell, and the workload that drives it."),
                               ("gpu-check", "The GPU check: predictions against measurements: Inference Architecture Lab", "Predictions committed before the first GPU run, set beside what was measured, with whether the sign agreed, the method and the caveats."),
                               ("hardware", "Where the hardware design matters: Inference Architecture Lab", "Three candidates where the answer depends on the hardware design, what the simulation says about each and what the test engine can measure."),

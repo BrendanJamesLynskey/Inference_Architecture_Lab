@@ -44,7 +44,7 @@ SLOT_WHERE.update({"hardware": ("Hardware: bottlenecks", "/hardware#pw-hardware"
                    "prefix-reuse": ("Lever: prefix reuse", "/levers/prefix-reuse#pw-prefix-reuse"), "idle-power": ("Lever: idle power", "/levers/idle-power#pw-idle-power"),
                    "approaches": ("Approaches", "/approaches#pw-approaches"), "gaps": ("Disagreements and gaps", "/questions#gaps"), "pitfalls": ("Fallacies and pitfalls", "/pitfalls#pw-pitfalls"),
                    "ags": ("Scored the way agents are used", "/levers/speed-vs-capacity#pw-ags"),
-                   "dram": ("DRAM supply outlook", "/hardware#pw-dram"), "rq28": ("RQ-28: host CPU starvation", "/hardware#pw-rq28")})
+                   "dram": ("DRAM supply outlook", "/hardware#pw-dram"), "rq28": ("RQ-28: host CPU starvation", "/hardware#pw-rq28"), "rq29": ("RQ-29: rack power swings", "/hardware#pw-rq29")})
 LEVER_SLOTS = ("park-resume", "prefix-reuse", "idle-power")
 
 _CACHE = {}

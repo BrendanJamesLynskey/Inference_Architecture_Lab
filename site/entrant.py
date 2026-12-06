@@ -33,6 +33,7 @@ MDDRAM = f"{INV}/inv33_dram_supply_outlook.md"
 MDHOST = f"{INV}/inv37_host_cpu.md"
 MD32 = f"{INV}/inv32_load_release.md"
 J32 = f"{INV}/inv32_load_release.json"
+MDRS = f"{INV}/inv42_memory_rail_rack_swings.md"
 JD29 = f"{INV}/inv29_die_cost.json"
 MD29D = f"{INV}/inv29_die_cost.md"
 J28 = f"{INV}/inv28_agentic_scenario.json"
@@ -208,6 +209,8 @@ def cards():
     swaps = sum(1 for c in cvs if c["task_budget_share"]["host"] > 0.05)
     assert swaps == 5, "INV-25: the number of cells where swaps stall over 5% changed"
     r32 = {"C": J(J32)["headline"]["by_design"]["capacity"]}
+    import rackswing
+    RS = rackswing.card_facts()
     # INV-22c
     return [
         dict(rq=8, q="Does prompt-lookup speculation pay on real agent text?", status="part", status_t="Partly answered",
@@ -373,6 +376,17 @@ def cards():
              ran=["INV-37: INV-25's 26 capacity runs repeated with a shared pool of host cores (4 to 64 per 8 accelerators; tokenise, prefix hash, scheduler, detokenise, grammar masks), and in five stressed variants: every token masked, costs four times larger, no overlap, all three, and tools on the host."],
              limits=["Every unit cost is an input, several assumed (detokenise-and-stream, scheduler step, the share of a tool wait that uses a core); the x4 cases show the spread.", "One run per cell, core count and variant at INV-25's capacity count: a run that misses says capacity is lower, not by how much. Kernel-launch and tensor-parallel broadcast costs are not modelled."],
              dec=(9, 11), mdfile=MDHOST, inv="INV-37"),
+        dict(rq=29, q="Do memory supplies and whole racks swing like core power?", status="met", status_t="Answered in part: simulated, nothing measured on a rack",
+             exp="part", exp_t="Held in part",
+             big=f"{RS['all_k8'][0]['swing_1s_pct_rack']:.1f}% to {RS['all_k8'][1]['swing_1s_pct_rack']:.1f}%", big_l=f"of a 44.4 kW rack swings in a second when every instance starts together; {RS['desync'][0]['swing_1s_pct_rack']:.1f}% when not",
+             rung=tag("R4"),
+             ans="Sessions at their own times damp the rack's swing; starting them together is what makes it. On the memory supplies the pattern reverses: the tool-wait release is larger than the end of prefill, and steps are not more frequent.",
+             short=(f"Eight sub-agents on eight instances swing the 70B rack {RS['f8'][0]['swing_pct_rack']:.1f}% of its 44.4 kW, which is {RS['f8'][0]['swing_pct_mean']:.0f}% of the power the loaded rack carries: the 30% line is met on the second reading and not on the first. "
+                    f"Spreading starts over 20 seconds leaves {RS['sp20'][0]['swing_1s_pct_rack']:.1f}% and adds a mean {RS['sp20'][0]['added_first_token_s_mean']:.0f} seconds to the first token."),
+             ran=["INV-42: INV-32's step log and new simulator runs of the sub-agent preset on the capacity-first chip (70B and 8B), summed into a 71-chip rack with sessions at their own times and with sub-agent fan-out started together; memory-rail current from the cost model; ramp limits, start caps, staggered starts and rack storage costed.",
+                  quote(MDRS, "held in part")],
+             limits=["Simulated and first-order: the rack is a sum of copies of simulated instance traces and nothing was measured on a rack; the standing memory power, the IO-rail share and the HBM3 VDDQ value are assumptions.", "Capacity-first chip only; the speed-first chip and tile parking at rack level are not in the rack model."],
+             dec=(6, 9), mdfile=MDRS, inv="INV-42"),
     ]
 
 
