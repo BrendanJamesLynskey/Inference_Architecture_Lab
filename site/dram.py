@@ -144,6 +144,6 @@ def dram_html():
                f'<details class="drawer" id="dram-sources"><summary>The sources read, and how each was read</summary>{t4}'
                '<p class="src">Ids starting P are primary documents (a tracker\'s release, a maker\'s release, call remarks or slides, a filing); S are press, trackers and aggregators. Pages marked "search summary only" were seen as a search result summary and not opened; their figures are marked in the tables.</p></details>'
                + refs.panel_drawer("dram", "What published work says about the DRAM outlook", lead="market", note=refs.market_note()))
-    return (f'<section id="dram-outlook" data-name="DRAM supply outlook"><div class="wrap"><h2>The DRAM shortage is forecast to ease from 2028, and HBM for 2027 is almost all contracted</h2>'
+    return (f'<section id="dram-outlook" data-name="DRAM supply outlook"><div class="wrap"><h2>Analysts expect the first DRAM price falls between 2027 Q3 and 2028 Q3, and HBM for 2027 is almost all contracted</h2>'
             f'<p class="lead qline"><b>Question.</b> When do sourced forecasts say the DRAM shortage ends, by segment, and what does it change for a first chip shipping around 2027?</p>'
             f'{text}{fig}{drawers}</div></section>')

@@ -61,11 +61,11 @@ for _i, _s in enumerate(LEVER_ORDER[:-1]):
 SPEC = {
     "what-pays.html": dict(
         q="Which improvements pay for agent workloads, and which gains hold when the inputs move?",
-        a="Prefix caching is the one improvement that is large and holds in every simulated cell, and a GPU run agrees with its sign. "
-          "Two of the twelve single levers hold their sign in every cell and under every moved input. Tool waits outlast the model, "
-          "so most of a task's time is spent outside the chip.",
+        a="Prefix caching is large and holds in every simulated cell, and a GPU run agrees with its sign. "
+          "Two of the twelve single levers hold their sign in every cell and under every moved input: prefix caching and the adaptive KV policy. "
+          "In the author's traces tool waits are as long as the model's time or longer.",
         finds=[("Prefix caching alone cuts energy per task by 55%, geometric mean of twelve cells.", "55%", ("R4",)),
-               ("Tool waits are 7.1 times the model's time in unattended coding and 1.1 times in interactive coding.", "7.1 times", ("R1",)),
+               ("Tool waits are 7.1 times the model's time in unattended coding and 1.1 times in interactive coding in the author's traces.", "7.1 times", ("trace",)),
                ("Two of the twelve single levers hold their sign in every cell and under every moved input.", "2 of 12", ("R4",))],
         detail="The detail: the workload, the twelve levers, stacks and sensitivity", graphic=None),
     "gpu-check.html": dict(
@@ -80,7 +80,7 @@ SPEC = {
     "levers/speed-vs-capacity.html": dict(
         q="Should a chip be built for speed per user or for capacity per chip, and where does the answer change?",
         a="Capacity-first is cheaper per successful task in all 36 cells of the 70B map at 2026 middle memory prices (31 of 36 at HBM spot price), while speed-first finishes tasks sooner everywhere. "
-          "The exception is a short interactive turn of a large model, where a person waits for the first token and speed-first costs 0.8x, assuming 10 s for a first call.",
+          "The exception is a short interactive turn of a large model, where a person waits for the first token and speed-first costs 0.7x, assuming 10 s for a first call.",
         finds=[("Capacity-first is cheaper in 36 of 36 map cells at 2026 middle prices, 31 at HBM spot price.", "31 to 36 of 36", ("R4",)),
                ("Speed-first finishes a task sooner everywhere, by 3% to 39%, and the lead shrinks as tool time takes over.", "3% to 39%", ("R4",)),
                ("Speed-first has the lower total cost only for someone waiting at a developer's wage, and not for an unattended agent.", "$57 to $147 an hour", ("R4",)),
@@ -92,7 +92,7 @@ SPEC = {
         a="On a commodity GPU server, decode waits on HBM bandwidth first; the second limit depends on context length. Without HBM no design beat the best GPU on cost. "
           "The test engine is far too small to show a system gain; it measures what one mechanism costs in cycles and power.",
         finds=[("HBM bandwidth is the first limit in 9 of 12 cells; the second depends on context length.", "9 of 12", ("R4",)),
-               ("Without HBM, no capacity-first design beat the best GPU: the best costs 1.5x to 2.3x as much per successful task at 8B.", "1.5x to 2.3x", ("R4",)),
+               ("Without HBM, no capacity-first design beat the best GPU: the best is 4.6x to 12.3x dearer per successful task at 8B (2026 and 2027 prices).", "4.6x to 12.3x", ("R4",)),
                ("On a rented DGX Spark the committed prediction held for memory capacity in 16 of 16 cells.", "16 of 16", ("R1",)),
                ("The end of prefill is the largest drop in core current the workload makes: 148 to 153 A a chip.", "148 to 153 A", ("R4", "judg")),
                ("Starting every instance together swings a 71-chip rack 23.8% to 25.8% in a second; sessions at their own times, 2.2%.", "23.8% to 25.8%", ("R4", "judg")),
@@ -103,8 +103,8 @@ SPEC = {
         a="Four proposals, each naming what it optimises and the evidence under it: a capacity-first agent server, a split fleet, a small-model appliance on LPDDR "
           "and a prefix-reuse cluster. They are candidate designs, not results.",
         finds=[("A capacity-first agent server: cheaper per successful task in 36 of 36 cells of the 70B map (31 of 36 at the spot price of HBM).", "31 to 36 of 36", ("R4",)),
-               ("A split fleet: speed-first costs 0.8x on short interactive 70B turns; the two-pool fleet is not yet simulated.", "0.8x", ("R4", "judg")),
-               ("A small-model appliance on LPDDR: 1.5x to 2.3x the cost of the best GPU at 8B, so a niche for buyers without HBM.", "1.5x to 2.3x", ("R4", "judg")),
+               ("A split fleet: speed-first costs 0.7x on short interactive 70B turns; the two-pool fleet is not yet simulated.", "0.7x", ("R4", "judg")),
+               ("A small-model appliance on LPDDR: 4.6x to 12.3x the cost of the best GPU at 8B, so only for buyers without HBM.", "4.6x to 12.3x", ("R4", "judg")),
                ("A prefix-reuse cluster: prefix caching cut a measured GPU task's energy by 15% to 36%.", "15% to 36%", ("R1", "R4"))],
         detail="The detail: terms, the four proposals with their evidence, and the comparison", graphic=None),
     "approaches.html": dict(
@@ -187,7 +187,7 @@ def verdict(dt, txt):
     t = txt.lower()
     if dt.startswith("Does it pay"):
         if "not in the simulation study" in t:
-            return "The simulation study has no model of this lever."
+            return "The simulation study (INV-06) did not screen this lever as a lever of its own."
         if "not robust" in t:
             return "In simulation the effect is not robust: it does not hold in every cell and under every moved input."
         if t.rstrip(".").endswith("robust"):
@@ -195,6 +195,8 @@ def verdict(dt, txt):
         return "In simulation: " + txt
     if "not measured on a gpu" in t:
         return "It has not been measured on a GPU yet."
+    if t.startswith("chunked prefill only") and "sign agrees" in t:
+        return "A GPU run of chunked prefill agrees with the predicted sign; separating prefill from decode was not run on a GPU."
     if "sign agrees" in t:
         return "A GPU run agrees with the predicted sign."
     if "sign differs" in t:

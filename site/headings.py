@@ -133,7 +133,7 @@ def summary_map(slug):
                 "What to measure before choosing": "Four things decide the choice: tool share, the value of waiting time, sessions in flight and model size",
                 "Where does the time go?": "Decode and tool wait make up almost all of a task's time; the speed-first design shortens decode",
                 "What limits each design?": "The speed-first design is limited by how much fits on chip",
-                "How far the result moves": "The cost gap moves between seeds, and no seed of any cell favours the speed-first design",
+                "How far the result moves": "At the simulator's price rule the cost gap moves between seeds, and no seed of any cell favours the speed-first design",
                 "The same map for Llama-3-8B, and two cross-checks": "The 8B model gives the same answer: the speed-first design is cheaper in 0 of 9 cells",
                 "Assumptions and what is not done": "Every input is an assumption or a published figure, and what is not done is listed",
                 "The decisions this answers": "Decisions 1, 3, 4 and 12 draw on this map"}

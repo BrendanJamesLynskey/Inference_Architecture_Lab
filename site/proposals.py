@@ -327,7 +327,7 @@ def card1():
     ev = [f'INV-20 and INV-24 give the cost lead and the interactive exception; INV-25 names the first and second limit; INV-08 puts the cost of parking KV to host memory at {quote(MD25, "+3% median")}; {blob(MD24)} gives the waiting-session KV.',
           f'{wake} A 12 V buck falls 15 times slower than it rises, so tiles are ramped in turn: {FIRST}.',
           f'Published work {LIT}: InferCept chooses preserve, discard or swap per tool interception {cite("infercept")}; Continuum pins KV for a time-to-live learned from tool durations {cite("continuum")}; MORI keeps the least idle programs in HBM and offloads the rest {cite("mori")}; layer-by-layer overlapped loading from host memory cut time to first token by 87% on ShareGPT, a best case {cite("cachedattention", "pensieve")}; copy layout matters, 4 GB/s at 64 KB messages against 46 to 49 GB/s at 10 to 100 MB {cite("lmcache")}.']
-    nofix = ['Short interactive turns of a large model: there speed-first costs 0.8x (proposal 2).',
+    nofix = ['Short interactive turns of a large model: there speed-first costs 0.7x at 2026 middle memory prices, 0.8x at the simulator\'s rule (proposal 2).',
              'The tail of tool latency and the person\'s think time.',
              'Per-user speed: bandwidth binds first, so more KV capacity does not raise tokens per second for one user.']
     _l8 = [r for r in J(f"{INV}/inv27b_routing_and_power.json")["power"] if r["key"] == "lp8"][0]
@@ -354,14 +354,14 @@ def card2():
     r = f["ratios"]
     opt = (f'Cost per successful task across a mixed load: the turns a person waits on are served from a small {T("speed-first", "speed-first")} pool, everything else from a {T("capacity-first", "capacity-first")} pool, '
            f'with a router that assigns each call by class.')
-    why = (f'On short interactive turns of a 70B model speed-first costs {entrant.fx(f10["cost_ratio"])} what capacity-first does ({tag("R4")}, assuming {calc("10", J24)} s for a session\'s first call), '
+    why = (f'On short interactive turns of a 70B model speed-first costs {entrant.exc_mid()} what capacity-first does at 2026 middle memory prices ({tag("R4")}, assuming {calc("10", J24)} s for a session\'s first call), '
            f'while capacity-first wins the rest of the map.')
     bullets = [
-        f'<a href="/levers/speed-vs-capacity#exception">INV-24</a>: with 10 s allowed for a first call, capacity-first holds about {entrant.nm(f10["in_flight_capacity"])} sessions and speed-first is {entrant.fx(f10["cost_ratio"])} the cost ({entrant.fx(f["steady"][0])} to {entrant.fx(f["steady"][1])} at steady arrivals); at 8B capacity-first still wins by {entrant.fx(f["eight"]["cost_ratio"])}.',
+        f'<a href="/levers/speed-vs-capacity#exception">INV-24</a>: with 10 s allowed for a first call, capacity-first holds about {entrant.nm(f10["in_flight_capacity"])} sessions and speed-first is {entrant.fx(f10["cost_ratio"])} the cost at the simulator\'s price rule ({entrant.exc_mid()} at 2026 middle prices; {entrant.fx(f["steady"][0])} to {entrant.fx(f["steady"][1])} at steady arrivals); at 8B capacity-first still wins by {entrant.fx(f["eight"]["cost_ratio"])}.',
         f'INV-20 (correcting INV-17): {vtext.split(": ")[0].replace("The break-even value of time", "the break-even value of waiting time")}; speed-first has the lower total at wages of $57 to $147 an hour in 38 to 39 of 39 points, not for an unattended agent.',
         f'INV-24 mixes: the capacity lead narrows from {entrant.fx(r["mix-int80"])} to {entrant.fx(r["mix-unatt80"])} as work turns unattended, so pool sizes follow the mix; speed-first only pays while its pool is kept full.',
     ]
-    key = (entrant.fx(f10["cost_ratio"]), f'cost of speed-first against capacity-first on short interactive 70B turns (assumes 10 s for a first call); the two-pool fleet is not yet simulated', tag("R4") + " " + JT)
+    key = (entrant.exc_mid(), f'cost of speed-first against capacity-first on short interactive 70B turns at 2026 middle memory prices (assumes 10 s for a first call); the two-pool fleet is not yet simulated', tag("R4") + " " + JT)
     how = [f'A small speed-first pool: few chips with the weights in on-chip SRAM, sized for the turns a person waits on',
            'A capacity pool as in proposal 1, for agent sub-calls and unattended work',
            'A router that assigns each call by class (a person is waiting, or not), from a flag the harness sets or from the call\'s history',
@@ -387,6 +387,8 @@ def card3():
     r_gpu8 = [c["no_hbm_over_gpu"] for c in d26["verdict"]["cells"] if c["size"] == "8b" and c["no_hbm_over_gpu"] is not None]
     assert len(r_gpu8) == 2 and min(r_gpu8) > 1, "INV-26: a no-HBM design beats the best GPU at 8B; the text needs rewording"
     lo, hi = entrant.fx(min(r_gpu8), 1, J26), entrant.fx(max(r_gpu8), 1, J26)
+    r35 = entrant.repriced8()
+    lo35, hi35 = entrant.fx(r35["g8"][0], 1, entrant.J35), entrant.fx(r35["g8"][1], 1, entrant.J35)
     inv26 = quote(MD26, "At 8B the best no-HBM design costs 1.8x to 2.7x the four-HBM-stack chip and 1.5x to 2.3x the best GPU.")
     bw = quote(MD26, "In the 30 bracketed no-HBM cells (BF16 and FP8) the doubling test names memory bandwidth in 30.")
     n70 = quote(MD26, "At 70B no BF16 variant meets the latency target (0 of 20 cells)")
@@ -407,13 +409,13 @@ def card3():
     else:
         gb = f'A measurement on a 128 GB LPDDR5X workstation board (GB10) against a prediction committed on 5 Dec is {blob(INV + "/inv26_gb10_run_plan.md", "running")}; it is not in this page.'
     opt = (f'Buildability and cost per task for 8B-class tool-calling models without {T("hbm", "HBM")} or an interposer: eight {T("lpddr", "LPDDR5X")} packages on one die, FP8 weights and KV, and prompt lookup as a cheap extra.')
-    why = (f'A sub-agent spends {sub84} of its task waiting on tools, so cost is set by cheap memory, not speed; without HBM the best design still costs {lo} to {hi} the best GPU at 8B ({tag("R4")}): a niche.')
+    why = (f'A sub-agent spends {sub84} of its task waiting on tools, so cost is set by cheap memory, not speed; without HBM the best design still costs {lo35} to {hi35} the best GPU at 8B ({tag("R4")}): only for buyers without HBM.')
     bullets = [
-        f'<a href="/hardware#no-hbm">INV-26</a>: {inv26} {bw}',
+        f'<a href="/hardware#no-hbm">INV-26</a> (simulator\'s price rule): {inv26} {bw}',
         f'INV-27 ({FIRST}): the buildable form is the 4-channel chip, 8 packages, 128 GB, 0.61 TB/s, on one die; the 8-channel chip needs two dies, about 610 mm2 or a 70 mm board package at 8,533 MT/s (1.09 TB/s). On INV-26\'s own runs the 4-channel chip costs 1.31x to 3.20x the 8-channel chip per task at 8B.',
         f'<a href="/levers/speculative">INV-22c</a>: {lk} on {calc("71,786", MD22C)} recorded assistant turns, so lookup is a cheap block, not a reason to buy the chip. {gb}',
     ]
-    key = (f"{lo} to {hi}", 'dearer per successful task than the best GPU at 8B; at 70B no BF16 variant meets the latency target', tag("R4") + " " + JT)
+    key = (f"{lo35} to {hi35}", f'dearer per successful task than the best GPU at 8B at 2026 and 2027 memory prices; at 70B no BF16 variant meets the latency target', tag("R4") + " " + JT)
     how = ['One SoC with 8 LPDDR5X packages beside it on an organic package: 128 GB at 0.61 TB/s, the 4-channel form that fits one die',
            'An 8B-class model with FP8 weights and FP8 KV; a prompt-lookup block as a cheap extra for tool-call text',
            f'Board: the memory ring needs 17 to 23 layers at 2.35 to 3.28 mm for the 9-package ring at 55 mm, outside a PCIe CEM card ({FIRST})',
@@ -423,7 +425,7 @@ def card3():
           f'Published work {LIT}: an analytical model puts HBM 12% to 15% ahead of GDDR7 and 25% to 29% ahead of LPDDR5X on tokens per joule at matched bandwidth {cite("tokenjoule")}; community measurements on a 273 GB/s LPDDR5X workstation give about 43 tokens/s for a 120B mixture-of-experts model {cite("gb10llamacpp")}.']
     nofix = ['Bandwidth: it binds in 30 of 30 bracketed cells, so more LPDDR capacity adds nothing.',
              'Interactive 70B-class models, which no BF16 variant serves within the latency target.',
-             'Any case where a GPU is available: the best GPU is 1.5x to 2.3x cheaper at 8B.']
+             'Any case where a GPU is available: the best GPU is cheaper at 8B at every memory price tried (1.5x to 2.3x at the simulator\'s rule, 4.6x to 12.3x at 2026 and 2027 prices).']
     risks = [f'Heat: the 4-channel chip is at 98 W/cm2 at its 342 W limit on 350 mm2, above the shipped 50 to 90 W/cm2, with 62 W per device at the simulated load: a cold plate, or a vapour chamber if the limit is not held ({FIRST}, {rq(24)}).',
              f'Assembly: memory-on-package yield and handling of known-good memory is a partner question; no public per-unit substrate price was found ({FIRST}, {rq(25)}).',
              'Routing at 8,533 MT/s over 17 to 23 layers is the board\'s first test: the layer count is a first-order model, not a stack-up tool.']
@@ -507,10 +509,10 @@ def table(cards):
          f'Cheaper in {calc("36", MD20)} of {calc("36", MD20)} cells of the 70B map (INV-20)',
          "Long and unattended agent work on large models, with many waiting sessions", tag("R4") + " " + LIT, "HBM and interposer access; heat and staged power ramps (first estimate)", "Simulate keep, park or drop with a measured copy rate"),
         ("2. Split fleet", "Cost per successful task across a mix of people waiting and agents running",
-         f'Speed-first costs {entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} on short interactive 70B turns (INV-24)',
+         f'Speed-first costs {entrant.exc_mid()} on short interactive 70B turns (INV-24, INV-40)',
          "A service with people waiting and agents running together", tag("R4") + " " + JT, "Pools sized for a mix that moves; the fleet is not simulated", "Simulate a routed two-pool fleet"),
         ("3. LPDDR appliance", "Buildability and cost per task of small models without HBM",
-         f'Best no-HBM design costs {entrant.fx(min([c["no_hbm_over_gpu"] for c in J(J26)["verdict"]["cells"] if c["size"] == "8b" and c["no_hbm_over_gpu"]]), 1, J26)} to {entrant.fx(max([c["no_hbm_over_gpu"] for c in J(J26)["verdict"]["cells"] if c["size"] == "8b" and c["no_hbm_over_gpu"]]), 1, J26)} the best GPU at 8B (INV-26)',
+         f'Best no-HBM design costs {entrant.fx(entrant.repriced8()["g8"][0], 1, entrant.J35)} to {entrant.fx(entrant.repriced8()["g8"][1], 1, entrant.J35)} the best GPU at 8B (INV-35)',
          "Sub-agents and small tool-calling models, where no one waits on first-token speed", tag("R4") + " " + JT, "Bandwidth binds; 8 channels do not build on one die", "Simulate the 4-channel chip; the GB10 measurement"),
         ("4. Prefix-reuse cluster", "Cost and energy per task, through reused prefixes",
          "Energy per task 15% to 36% lower with prefix caching on an L4 (INV-04)",

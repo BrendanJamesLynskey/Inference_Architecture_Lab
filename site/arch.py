@@ -290,7 +290,7 @@ def tools_headlines():
           f'<p class="src"><b>Method.</b> {tag("R4")} critical-path decomposition, mean over 8 cells (Llama-3-8B and 70B on an H100 and on the illustrative SRAM chip, two workloads) and 2 seeds; '
           f'tool durations drawn from per-category lognormals fitted to {tag("R1")} measured tool waits in the author\'s interactive sessions. Nothing was run on hardware.</p>'
           f'<p class="caveat"><b>Caveat.</b> One author\'s sessions, shell-dominated: the mean is carried by a tail of long shell waits. On the bare baseline the same tool time is {secs(n["base_tool_s"])} s of {secs(n["base_total_s"])} s ({pc(n["base_share"])}), because the model side is far slower there.</p></div>')
-    h2 = (f'<div class="finding"><h3>The system-side tool levers add about {pc(med(lv, a, "latency_p50"))} and none is robust.</h3>'
+    h2 = (f'<div class="finding"><h3>The system-side tool levers add about {pc(med(lv, a, "latency_p50"))} and none is robust at the measured share of schema tokens.</h3>'
           f'<p>All of them together, on the best stack: task latency p50 {rng(lv, a, "latency_p50")}, p95 {sp(med(lv, a, "latency_p95"))}, energy {sp(med(lv, a, "energy_per_task"))}, cost {sp(med(lv, a, "cost_per_task"))}. '
           f'Alone, each is within a few percent: parallel calls {sp(med(lv, "all:parallel-calls", "latency_p50"))}, early dispatch {sp(med(lv, "all:early-dispatch", "latency_p50"))}, jump-forward of schema tokens {sp(med(lv, "all:jump-forward", "latency_p50"))}, '
           f'resume priority {sp(med(lv, "all:resume-priority", "latency_p50"))}, a per-category wait hint {sp(med(lv, "all:wait-hint", "latency_p50"))}; a host round trip of 1, 5 or 20 ms per call changes it by less than {calc("1%", T9)}.</p>'

@@ -65,6 +65,14 @@ def fx(v, nd=1, path=J24):
     return calc(f"{v:.{nd}f}x", "ratio of two costs, " + path)
 
 
+def exc_mid():
+    """INV-40: speed-first over capacity-first on short interactive 70B turns (10 s first call) at INV-33's 2026 middle memory prices."""
+    R = J(f"{INV}/inv40_inv20_repriced.json")["inv24"]
+    row = [x for x in R if x["size"] == "70b" and x["preset"] == "agent-timed-public-interactive-first10"]
+    assert len(row) == 1 and row[0]["at"]["2026|middle"]["ratio"] < 1, "INV-40: the interactive exception no longer holds at 2026 middle prices; the text needs rewording"
+    return fx(row[0]["at"]["2026|middle"]["ratio"], 1, f"{INV}/inv40_inv20_repriced.json")
+
+
 def pc(v, nd=0, path=J24):
     return calc(f"{v * 100:.{nd}f}%", "from " + path)
 
@@ -125,7 +133,7 @@ def exception_short():
     w = "cells of the 70B map, " + INV + "/inv20_crossover_map.json"
     r = repriced.facts()
     return (f'Capacity-first is cheaper in {calc("36", w)} of {calc("36", w)} cells at 2026 middle memory prices ({repriced.c(str(r["n_hi"]))} at HBM spot price), except short interactive turns of large models, '
-            f'where speed-first costs {fx(f["f10"]["cost_ratio"])} (assumes a {calc("10", J24)} s first call).')
+            f'where speed-first costs {exc_mid()} (assumes a {calc("10", J24)} s first call).')
 
 
 def exception_lead():
@@ -134,7 +142,7 @@ def exception_lead():
     w = "cells of the 70B map, " + INV + "/inv20_crossover_map.json"
     r = repriced.facts()
     return (f'Capacity-first is cheaper in {calc("36", w)} of {calc("36", w)} map cells at 2026 middle memory prices ({repriced.c(str(r["n_hi"]))} at HBM spot price), except short interactive turns of a large model, where a person waits for the first token and speed-first costs '
-            f'{fx(f["f10"]["cost_ratio"])} ({fx(f["steady"][0])} to {fx(f["steady"][1])} at steady arrivals, assuming {calc("10", J24)} s for a session\'s first call).')
+            f'{exc_mid()} ({fx(f["f10"]["cost_ratio"])} at the simulator\'s price rule, {fx(f["steady"][0])} to {fx(f["steady"][1])} at steady arrivals at that rule, assuming {calc("10", J24)} s for a session\'s first call).')
 
 
 def exception_note():
@@ -245,7 +253,7 @@ def cards():
              dec=(1, 12), mdfile=MD23, inv="INV-23"),
         dict(rq=15, q="If use moves from interactive to unattended agents, what changes for the chip?", status="met", status_t="Answered",
              exp="not", exp_t="Contradicted as stated",
-             big=fx(f["ratios"]["mix-today"]), big_l=f'capacity-first cost lead at today\'s session mix, down from {fx(f["ratios"]["mix-int80"])} at 80% interactive',
+             big=fx(f["ratios"]["mix-today"]), big_l=f'capacity-first cost lead at today\'s session mix, down from {fx(f["ratios"]["mix-int80"])} at 80% interactive (simulator\'s price rule)',
              rung=tag("R4"),
              ans="The capacity-first lead narrows, not widens, as use moves to unattended work; and for short interactive turns of a large model, speed-first is cheaper at an assumed 10 s first-call target.",
              short=f'Expected: the lead widens. Measured: it narrows from {fx(f["ratios"]["mix-int80"])} to {fx(f["ratios"]["mix-unatt80"])}. The KV held by waiting sessions does rise, as expected.',
@@ -267,7 +275,7 @@ def cards():
              exp="part", exp_t="Partly: host-link swaps exceed 5%",
              big=f"{first_bw} of {len(tested)}", big_l=f"cells where HBM bandwidth is the first limit in decode; KV capacity also regains the target in {kv_also}",
              rung=tag("R4"),
-             ans="HBM bandwidth first, KV capacity a close second. Scheduling, NVLink, board power and the host link bandwidth do not bind; serial KV swaps cost over 5% of task time in 5 of 16 cells, which an overlapped copy in software removes.",
+             ans="HBM bandwidth first; on these 12 cells KV capacity is a close second, but on the timed public and sub-agent presets (INV-30) it is not: bandwidth is first in 7 of 10 and compute is the closer second. Scheduling, NVLink, board power and the host link bandwidth do not bind; serial KV swaps cost over 5% of task time in 5 of 16 cells, which an overlapped copy in software removes.",
              short="For eight H100 or B200 with vLLM, the gap a new chip can sell into is decode bandwidth and KV capacity per session.",
              ran=["INV-25: 16 cells (Llama-3-70B, Llama-3-8B, Mixtral-8x7B on 8 x H100 and 8 x B200, three workloads), one seed. Capacity is INV-19's bracketing probe.",
                   "The binding limit is found by doubling one resource at the first missing burst and seeing which doubling regains the 90% target."],
@@ -351,7 +359,7 @@ def cards():
              big=f"{r32['C']['pd_capacity_p50'][0]:,.0f} to {r32['C']['pd_capacity_p50'][1]:,.0f} A", big_l=f"drop at the end of prefill, {r32['C']['pd_over_di'][0]:.1f} to {r32['C']['pd_over_di'][1]:.1f} times a tool-wait drop, {r32['C']['pd_share_of_envelope'][0] * 100:.0f}% of INV-27b's envelope",
              rung=tag("R4") + " " + JT,
              ans="Among the steps the workload makes, yes: the end of prefill is the largest drop and the most frequent. Against INV-27b's envelope, no: the simulated step is under a third of it on the capacity-first chip.",
-             short=f"A 12 V regulator takes {r32['C']['free_release_class_a']:,.0f} A of release unstaged, so the end of prefill needs a staged ramp (2 to 3 microseconds) and a tool wait does not. The largest single step is the wake into prefill after a wait. Chunked prefill puts nothing near the megahertz anti-resonance.",
+             short=f"A 12 V regulator takes {r32['C']['free_release_class_a']:,.0f} A of release unstaged, so the end of prefill needs a staged ramp (1.4 to 1.7 microseconds) and a tool wait does not. The largest single step is the wake into prefill after a wait. Chunked prefill puts nothing near the megahertz anti-resonance.",
              ran=["INV-32: the simulator's step log (capacity-first and speed-first chips, Llama-3-70B and 8B, measured interactive and TraceLab workloads, at the capacity count and at light load) turned into core-rail current by INV-27b's first-order model; release and wake events, rates, chunk rate against the anti-resonance, and three mitigations costed.",
                   quote(MD32, "Held in part.")],
              limits=["First estimate: no circuit simulation and nothing measured on a board; the simulator's compute runs at 55% of peak, and the share of memory energy on the core rail (0.3, assumed) moves the decode-to-idle step most.", "The pipelined speed-first instance is modelled as one step-averaged block."],
@@ -423,8 +431,9 @@ def blob_link(path):
 
 def questions_body():
     cs = cards()
-    n_ans = sum(1 for c in cs if c["status"] == "met")
-    n_part = sum(1 for c in cs if c["status"] == "part")
+    in_part = lambda c: c["status"] == "part" or (c["status"] == "met" and c["status_t"].startswith("Answered in part"))  # noqa: E731
+    n_ans = sum(1 for c in cs if c["status"] == "met" and not in_part(c))
+    n_part = sum(1 for c in cs if in_part(c))
     n_open = sum(1 for c in cs if c["status"] == "pend")
     held = sum(1 for c in cs if c["exp"] == "met")
     contr = sum(1 for c in cs if c["exp"] == "not")
@@ -437,9 +446,9 @@ def questions_body():
             f'held in part for {partly} and was contradicted for {contr}. A contradicted expectation stays visible.</p>'
             '<nav class="lnav" aria-label="On this page"><a href="#questions">The questions</a><a href="/architect">The 14 decisions →</a><a href="/proposals">Systems to build →</a></nav></div></section>')
     finds = editorial.findings([
-        ("Capacity-first stays cheaper as use moves to unattended work, but its lead narrows from 3.0x to 2.2x.", "2.2x", ("R4",)),
-        ("On a commodity GPU system HBM bandwidth binds first, in 9 of 12 cells, with KV capacity a close second.", "9 of 12", ("R4",)),
-        ("No design without HBM beat the best GPU: 1.5x to 2.3x dearer per successful task at 8B.", "1.5x to 2.3x", ("R4",)),
+        ("Capacity-first stays cheaper as use moves to unattended work, but its lead narrows from 3.0x to 2.2x at the simulator's price rule.", "2.2x", ("R4",)),
+        ("On a commodity GPU system HBM bandwidth binds first, in 9 of 12 cells; KV capacity is a close second there, but not on the timed presets (7 of 10 bandwidth first).", "9 of 12", ("R4",)),
+        ("No design without HBM beat the best GPU: 4.6x to 12.3x dearer per successful task at 8B at 2026 and 2027 memory prices (1.5x to 2.3x at the simulator's price rule).", "4.6x to 12.3x", ("R4",)),
         ("Prompt-lookup speculation accepts 2.79 tokens on recorded agent turns, against 3.80 on the L4's looping 1B model.", "2.79", ("trace",)),
         ("The long tool tail holds in public Claude Code sessions, but the tool share does not: 46% there against 53% for the author.", "46%", ("trace",))])
     hero += f'<section class="keyfind" id="key-findings"><div class="wrap">{finds}</div></section>'
@@ -586,7 +595,7 @@ def lists_html():
     c = calc
     w = INV + "/inv25_reference_bottlenecks.json"
     a = [f'<b>HBM bandwidth in decode.</b> Doubling it gives the largest gain at the first missing burst in {c("9", w)} of {c("12", w)} cells; decode is {c("52%", w)} to {c("98%", w)} of device time at capacity.',
-         f'<b>KV capacity per session.</b> First in {c("2", w)} cells and a close second in {c("6", w)}; one 70B interactive session holds {c("14.1", w)} to {c("14.8", w)} GB of FP8 KV at its median longest context.',
+         f'<b>KV capacity per session.</b> First in {c("2", w)} cells and a close second in {c("6", w)} (on the timed presets of INV-30 compute, not KV capacity, is the closer second); one 70B interactive session holds {c("14.1", w)} to {c("14.8", w)} GB of FP8 KV at its median longest context.',
          f'<b>Prefill compute on long interactive contexts.</b> First in {c("1", w)} of {c("4", w)} interactive cells; prefill is {c("16%", w)} to {c("48%", w)} of their device time.']
     b = [f'<b>Scheduling.</b> A host scheduler at a {c("200", w)} µs base exposes at most {c("2.2%", w)} of device time.',
          f'<b>Scale-up link and board power.</b> At most {c("25%", w)} of device time on NVLink and {c("81%", w)} of the board limit.',

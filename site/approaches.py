@@ -306,7 +306,7 @@ def classes():
     sram_h = row36("sram+hbm-kv")
     sram_l = row36("sram+lpddr-kv")
     b200, h100 = row36("b200"), row36("h100")
-    dram2 = [x["four_stack_to_baseline"] - 1 for x in J(M36)["sensitivity"] if x["case"] == "DRAM cost x2" and x["four_stack_to_baseline"]]
+    dram2 = arch.sens36("DRAM cost x2")  # mean of three seeds per cell, as on the memory hierarchy page
     r_sram, r_h100 = row02("sram-asic"), row02("h100")
     g_idle = gain_by_system("idle-gate")
     g_dis = gain_by_system("disagg")
@@ -323,7 +323,7 @@ def classes():
                f'({times(r_sram["tok_s_user_p50"] / r_h100["tok_s_user_p50"], 1, I2)}), yet a task costs {usd(r_sram["trace"]["usd_per_successful_task"], 3, I2)} against {usd(r_h100["trace"]["usd_per_successful_task"], 3, I2)} because '
                f'{n(r_sram["trace"]["tool_s"]["p50"], 0, I2)} s of its {n(r_sram["trace"]["latency_s"]["p50"], 0, I2)} s are tool waiting ({tag("R4")}, INV-02, {blob(I2)}). '
                f'At 70B with all weights and KV in SRAM over {n(sram_only["devices"], 0, M36)} chips the task cost {usd(sram_only["usd_per_task"], 2, M36)} against {usd(hbm4["usd_per_task"], 2, M36)} for the four-stack chip, {n(sram_only["lat"], 0, M36)} s against {n(hbm4["lat"], 0, M36)} s ({tag("R4")}, INV-36, mean of three seeds, measured capacity, latency of seed 1; the SRAM cost is a floor on what pipelining could save, because the simulator does not overlap pipeline stages).'),
-        need=(f'In the lab\'s map the faster design is dearer in every cell at the simulator\'s price rule and at 2026 middle memory prices ({repriced.c(str(repriced.facts()["n_hi"]))} of {repriced.c("36")} at HBM spot price), and for short interactive turns of a 70B model, where a person waits for the first token, it is cheaper ({entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} the cost, INV-24, an assumed 10 s for a first call); so it wins where someone is waiting: the break-even value of time is {crossover.dol(s20["v_star_min"])} to {crossover.dol(s20["v_star_max"])} an hour at 70B (INV-20). '
+        need=(f'In the lab\'s map the faster design is dearer in every cell at the simulator\'s price rule and at 2026 middle memory prices ({repriced.c(str(repriced.facts()["n_hi"]))} of {repriced.c("36")} at HBM spot price), and for short interactive turns of a 70B model, where a person waits for the first token, it is cheaper ({entrant.exc_mid()} the cost at 2026 middle prices, {entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} at the simulator\'s rule, INV-24, an assumed 10 s for a first call); so it wins where someone is waiting: the break-even value of time is {crossover.dol(s20["v_star_min"])} to {crossover.dol(s20["v_star_max"])} an hour at 70B (INV-20). '
               f'It needs its cluster kept full ({n(s20["in_progress_speed_min"], 0)} to {n(s20["in_progress_speed_max"], 0)} sessions in progress, against {n(s20["in_progress_capacity_min"], 0)} to {n(s20["in_progress_capacity_max"], 0)} for the capacity-first chip) and low static power through waits: idle gating saves '
               f'{pct(g_idle["sram-asic"])} of a task\'s energy on the SRAM chip and {pct(g_idle["h100"])} on an H100 (INV-06); the one GPU measured, an L4, idled at {quote(MD4, "28.8 to 32.9 W")} with the model loaded (INV-04b). {JT}'),
         no=("A wafer-scale part: the lab's family is many 1 GiB chips on a chip-to-chip link, so the on-wafer fabric, defect handling and power delivery are not modelled. Pipeline overlap is only partly tested (INV-10, INV-18). "
@@ -355,7 +355,7 @@ def classes():
         n=4, name="HBM capacity-first", status="R4", head="modelled; the reference",
         opt="Cost per task: weights and KV in HBM, many sessions per chip, the GPU as the baseline.",
         place=(f'In the lab\'s map the four-stack capacity-first design is the cheaper one in all {n(s20["cost_capacity_wins"])} of {n(s20["cells"])} 70B cells and all {n(s20_8["cost_capacity_wins"])} 8B cells run, by {times(s20["cost_ratio_min"], 1)} to {times(s20["cost_ratio_max"], 0)} (INV-20, {tag("R4")}). '
-               f'On the measured trace it costs {usd(p["usd_capacity"])} a task with {n(p["in_progress_capacity"], 0)} sessions in progress. Against an H100 and a B200 on the same trace the mean of three seeds gave {usd(hbm4["usd_per_task"], 3, M36)} for the four-stack chip against {usd(h100["usd_per_task"], 3, M36)} and {usd(b200["usd_per_task"], 3, M36)} '
+               f'On the measured trace it costs {usd(p["usd_capacity"])} a task with {n(p["in_progress_capacity"], 0)} sessions in progress (INV-20, two seeds; INV-36\'s three-seed mean for the same chip is higher, and a speed-first over capacity-first cost ratio moves by up to 28% between seeds, INV-19). Against an H100 and a B200 on the same trace the mean of three seeds gave {usd(hbm4["usd_per_task"], 3, M36)} for the four-stack chip against {usd(h100["usd_per_task"], 3, M36)} and {usd(b200["usd_per_task"], 3, M36)} '
                f'(INV-36): at 70B the B200 is the cheaper of the three; on the dense `agent` preset the bracketed probe gives the four-stack chip {quote(MD19, "$0.0554")} and the B200 {quote(MD19, "$0.0613")} a task, within seed noise (INV-19). The cost lead over the GPUs does not hold for short interactive turns of a 70B model, where capacity-first cannot meet a 2 s first token and speed-first costs {entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} (INV-24, {tag("R4")}).'),
         need=(f'Any cost lead over the GPUs rests on an assumed price rule: with DRAM cost doubled the four-stack chip is {pct(min(dram2), 0, M36)} to {pct(max(dram2), 0, M36)} dearer than the best GPU in every cell (INV-36); to hold a lead, a design needs the most sessions per chip that meet the latency target, '
               f'which is set by HBM capacity for KV. {JT}'),
@@ -374,7 +374,7 @@ def classes():
         n=6, name="Tiered KV outside the accelerator", status="R4", head="modelled to host memory and LPDDR; DPU-attached and storage tiers are not",
         opt="Parked context leaves the chip during a tool wait, so a chip serves more sessions than its memory holds.",
         place=(f'Parking the KV to host memory over PCIe Gen5 changed cost per task by a median {pct(host["median"] - 1, 1, M36)} ({n(host["pairs"], 0, M36)} matched pairs, range {pct(host["min"] - 1, 0, M36)} to {pct(host["max"] - 1, 0, M36)}; {tag("R4")}, INV-36). '
-               f'On the measured trace, pinning the KV across waits gave {quote(MD2, "pinning gives only -20% while swapping gives -51%")} in task latency (INV-02), and the swap lever is not robust across INV-06\'s cells.'),
+               f'On the measured trace, {quote(MD2, "pinning gives only -20% while swapping gives -51%")} in task latency (INV-02), and the swap lever is not robust across INV-06\'s cells.'),
         need=(f'The resume must be cheaper than recomputing the prefix: {quote(MD2, "171 of 289 kept contexts were dropped to make room")} on 70B with four H100s, so most resumes recomputed. A faster tier helps only if the wait is long and the context is large. {JT}'),
         no="A DPU-attached tier or storage; link contention (the lab gives each chip its own link and unlimited host memory); the tier's cost and power; park-and-resume measured on a board (REQ-INV not yet run)."))
     return cl
@@ -396,7 +396,7 @@ def questions():
         ("Sessions in flight behind the cost per task?",
          f'Speed-first cost holds at {n(s20["in_progress_speed_min"], 0)} to {n(s20["in_progress_speed_max"], 0)}; capacity-first held {n(s20["in_progress_capacity_min"], 0)} to {n(s20["in_progress_capacity_max"], 0)} (R4, INV-20).'),
         ("Which workload shape does the claim assume?",
-         f'The gap is {times(coding["cost_ratio_min"], 1)} to {times(coding["cost_ratio_max"], 1)} in the coding corner, {times(reason["cost_ratio_min"], 0)} to {times(reason["cost_ratio_max"], 0)} in the reasoning corner (R4, INV-20).'),
+         f'The gap is {times(coding["cost_ratio_min"], 1)} to {times(coding["cost_ratio_max"], 1)} in the coding corner on the map\'s instance model (2.1x to 6.5x on INV-21\'s per-stage model), {times(reason["cost_ratio_min"], 0)} to {times(reason["cost_ratio_max"], 0)} in the reasoning corner (R4, INV-20).'),
         ("Power during a 10 s tool wait?",
          f'{n(ten(sram), 1, I2)} kJ on {sram["devices"]} SRAM chips, {n(ten(h100), 1, I2)} kJ on {h100["devices"]} H100 (assumed idle watts); gating saves {pct(g["sram-asic"])} and {pct(g["h100"])} of task energy (R4: INV-02, INV-06).'),
         ("Where does parked KV live, and what does resume cost?",
