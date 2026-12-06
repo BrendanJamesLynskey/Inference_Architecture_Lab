@@ -1,0 +1,3057 @@
+{
+ "cells": [
+  {
+   "headline": {
+    "best_gpu": 0.007442839495577634,
+    "best_gpu_name": "b200",
+    "best_sram": "sram-cache+hbm",
+    "generic": {
+     "hbm-1": 0.019893741146873967,
+     "hbm-4": 0.008011566295693917,
+     "sram+hbm-kv": 0.03039817482081657,
+     "sram+lpddr-kv": 0.08155615836464017,
+     "sram-cache+hbm": 0.020687501401238824,
+     "sram-only": 0.2644697544913462
+    },
+    "gpu": {
+     "b200": 0.007442839495577634,
+     "h100": 0.013240371287840913
+    },
+    "sram_to_gpu": 2.779517335222782,
+    "winner": "hbm-4",
+    "winner_usd": 0.008011566295693917,
+    "winner_vs_best_gpu": 0.07641261113506581
+   },
+   "model": "llama3-8b",
+   "old_inv08": {
+    "best_gpu": 0.018408043246035052,
+    "best_sram": "sram-cache+hbm",
+    "sram_to_gpu": 1.0503938402061186,
+    "winner": "hbm-4",
+    "winner_usd": 0.011728427112888533,
+    "winner_vs_best_gpu": -0.36286399612763054
+   },
+   "preset": "agent",
+   "rule": {
+    "best_gpu": 0.007442839495577634,
+    "best_gpu_name": "b200",
+    "best_sram": "sram-cache+hbm",
+    "generic": {
+     "hbm-1": 0.013829704087943467,
+     "hbm-4": 0.00643698743569486,
+     "sram+hbm-kv": 0.028080237710896613,
+     "sram+lpddr-kv": 0.05108676742670585,
+     "sram-cache+hbm": 0.01593518505211831,
+     "sram-only": 0.2826850714611287
+    },
+    "gpu": {
+     "b200": 0.007442839495577634,
+     "h100": 0.013240371287840913
+    },
+    "sram_to_gpu": 2.1410088262129845,
+    "winner": "hbm-4",
+    "winner_usd": 0.00643698743569486,
+    "winner_vs_best_gpu": -0.13514359143179544
+   }
+  },
+  {
+   "headline": {
+    "best_gpu": 0.009143937940287169,
+    "best_gpu_name": "b200",
+    "best_sram": "sram-cache+hbm",
+    "generic": {
+     "hbm-1": 0.03141501184799056,
+     "hbm-4": 0.00972444039378951,
+     "sram+hbm-kv": 0.03791148383485297,
+     "sram+lpddr-kv": 0.09822840875470248,
+     "sram-cache+hbm": 0.03208827212537924,
+     "sram-only": 0.3112660226751511
+    },
+    "gpu": {
+     "b200": 0.009143937940287169,
+     "h100": 0.015500246540589669
+    },
+    "sram_to_gpu": 3.5092399286747016,
+    "winner": "hbm-4",
+    "winner_usd": 0.00972444039378951,
+    "winner_vs_best_gpu": 0.06348495115487518
+   },
+   "model": "llama3-8b",
+   "old_inv08": {
+    "best_gpu": 0.012302495908088785,
+    "best_sram": "sram-cache+hbm",
+    "sram_to_gpu": 2.9221408742766046,
+    "winner": "hbm-4",
+    "winner_usd": 0.020066540305294214,
+    "winner_vs_best_gpu": 0.6310950603202914
+   },
+   "preset": "agent-measured",
+   "rule": {
+    "best_gpu": 0.009143937940287169,
+    "best_gpu_name": "b200",
+    "best_sram": "sram-cache+hbm",
+    "generic": {
+     "hbm-1": 0.02181262512379774,
+     "hbm-4": 0.007804548362470524,
+     "sram+hbm-kv": 0.03501798465111999,
+     "sram+lpddr-kv": 0.061516684409976916,
+     "sram-cache+hbm": 0.02469886989461347,
+     "sram-only": 0.2948913757506021
+    },
+    "gpu": {
+     "b200": 0.009143937940287169,
+     "h100": 0.015500246540589669
+    },
+    "sram_to_gpu": 2.7011195893831483,
+    "winner": "hbm-4",
+    "winner_usd": 0.007804548362470524,
+    "winner_vs_best_gpu": -0.1464784195347001
+   }
+  },
+  {
+   "headline": {
+    "best_gpu": 0.05391066736536382,
+    "best_gpu_name": "b200",
+    "best_sram": "sram+hbm-kv",
+    "generic": {
+     "hbm-4": 0.06936180392047114,
+     "sram+hbm-kv": 0.2584372482073187,
+     "sram+lpddr-kv": 0.6450910215291187,
+     "sram-only": 1.0650441021858479
+    },
+    "gpu": {
+     "b200": 0.05391066736536382,
+     "h100": 0.11185235631526694
+    },
+    "sram_to_gpu": 4.793805397656009,
+    "winner": "hbm-4",
+    "winner_usd": 0.06936180392047114,
+    "winner_vs_best_gpu": 0.28660629352613576
+   },
+   "model": "llama3-70b",
+   "old_inv08": {
+    "best_gpu": 0.08675555133864106,
+    "best_sram": "sram+lpddr-kv",
+    "sram_to_gpu": 32.7008112596495,
+    "winner": "hbm-4",
+    "winner_usd": 0.06577386793971479,
+    "winner_vs_best_gpu": -0.24184830913040367
+   },
+   "preset": "agent",
+   "rule": {
+    "best_gpu": 0.05391066736536382,
+    "best_gpu_name": "b200",
+    "best_sram": "sram+hbm-kv",
+    "generic": {
+     "hbm-4": 0.055695113698410945,
+     "sram+hbm-kv": 0.23870412793841025,
+     "sram+lpddr-kv": 0.40396365111385546,
+     "sram-only": 1.1383662590121875
+    },
+    "gpu": {
+     "b200": 0.05391066736536382,
+     "h100": 0.11185235631526694
+    },
+    "sram_to_gpu": 4.427771712055847,
+    "winner": "hbm-4",
+    "winner_usd": 0.055695113698410945,
+    "winner_vs_best_gpu": 0.0331000601597744
+   }
+  },
+  {
+   "headline": {
+    "best_gpu": 0.05309306514419015,
+    "best_gpu_name": "b200",
+    "best_sram": "sram+hbm-kv",
+    "generic": {
+     "hbm-4": 0.11707251370718072,
+     "sram+hbm-kv": 0.3221528163615959,
+     "sram+lpddr-kv": 0.7598770575621056,
+     "sram-only": 0.8557582545768107
+    },
+    "gpu": {
+     "b200": 0.05309306514419015,
+     "h100": 0.1862849958012646
+    },
+    "sram_to_gpu": 6.067700470611242,
+    "winner": "hbm-4",
+    "winner_usd": 0.11707251370718072,
+    "winner_vs_best_gpu": 1.2050434155427867
+   },
+   "model": "llama3-70b",
+   "old_inv08": {
+    "best_gpu": 0.15563778730237446,
+    "best_sram": "sram+hbm-kv",
+    "sram_to_gpu": 7.468193341422731,
+    "winner": "hbm-4",
+    "winner_usd": 0.1218870957346139,
+    "winner_vs_best_gpu": -0.21685409535018263
+   },
+   "preset": "agent-measured",
+   "rule": {
+    "best_gpu": 0.05309306514419015,
+    "best_gpu_name": "b200",
+    "best_sram": "sram+hbm-kv",
+    "generic": {
+     "hbm-4": 0.09389299589599494,
+     "sram+hbm-kv": 0.2975411105368438,
+     "sram+lpddr-kv": 0.47577437730575484,
+     "sram-only": 0.9146873472351612
+    },
+    "gpu": {
+     "b200": 0.05309306514419015,
+     "h100": 0.1862849958012646
+    },
+    "sram_to_gpu": 5.604142645160562,
+    "winner": "hbm-4",
+    "winner_usd": 0.09389299589599494,
+    "winner_vs_best_gpu": 0.7684606387105424
+   }
+  },
+  {
+   "headline": {
+    "best_gpu": 0.017181307742633083,
+    "best_gpu_name": "b200",
+    "best_sram": "sram-cache+hbm",
+    "generic": {
+     "hbm-1": 0.03526275572121247,
+     "hbm-4": 0.017155255644131975,
+     "sram+hbm-kv": 0.05212154672607051,
+     "sram+lpddr-kv": 0.1020041615814099,
+     "sram-cache+hbm": 0.03617959254469234,
+     "sram-only": 0.40215437760219985
+    },
+    "gpu": {
+     "b200": 0.017181307742633083,
+     "h100": 0.0334400976477399
+    },
+    "sram_to_gpu": 2.1057531293102674,
+    "winner": "hbm-4",
+    "winner_usd": 0.017155255644131975,
+    "winner_vs_best_gpu": -0.0015163047476568492
+   },
+   "model": "mixtral-8x7b",
+   "old_inv08": {
+    "best_gpu": 0.03566449690607703,
+    "best_sram": "sram-cache+hbm",
+    "sram_to_gpu": 1.7795399728891605,
+    "winner": "hbm-4",
+    "winner_usd": 0.028781846633739422,
+    "winner_vs_best_gpu": -0.19298324298428116
+   },
+   "preset": "agent",
+   "rule": {
+    "best_gpu": 0.017181307742633083,
+    "best_gpu_name": "b200",
+    "best_sram": "sram-cache+hbm",
+    "generic": {
+     "hbm-1": 0.024511576205432404,
+     "hbm-4": 0.013779510953496514,
+     "sram+hbm-kv": 0.048144172709982044,
+     "sram+lpddr-kv": 0.06389529822159869,
+     "sram-cache+hbm": 0.027865918876981033,
+     "sram-only": 0.42984830659741163
+    },
+    "gpu": {
+     "b200": 0.017181307742633083,
+     "h100": 0.0334400976477399
+    },
+    "sram_to_gpu": 1.6218741491857187,
+    "winner": "hbm-4",
+    "winner_usd": 0.013779510953496514,
+    "winner_vs_best_gpu": -0.19799405494003652
+   }
+  },
+  {
+   "headline": {
+    "best_gpu": 0.01759886424255694,
+    "best_gpu_name": "b200",
+    "best_sram": "sram-cache+hbm",
+    "generic": {
+     "hbm-1": 0.03618389644862883,
+     "hbm-4": 0.016774467406444334,
+     "sram+hbm-kv": 0.051775950563712536,
+     "sram+lpddr-kv": 0.12393270445749471,
+     "sram-cache+hbm": 0.037389913583324684,
+     "sram-only": 0.24680661235213738
+    },
+    "gpu": {
+     "b200": 0.01759886424255694,
+     "h100": 0.03142214844966899
+    },
+    "sram_to_gpu": 2.124564009813187,
+    "winner": "hbm-4",
+    "winner_usd": 0.016774467406444334,
+    "winner_vs_best_gpu": -0.04684375223027615
+   },
+   "model": "mixtral-8x7b",
+   "old_inv08": {
+    "best_gpu": 0.053923283260220896,
+    "best_sram": "sram-cache+hbm",
+    "sram_to_gpu": 1.6807815625308447,
+    "winner": "hbm-4",
+    "winner_usd": 0.04243436926521385,
+    "winner_vs_best_gpu": -0.2130603572405687
+   },
+   "preset": "agent-measured",
+   "rule": {
+    "best_gpu": 0.01759886424255694,
+    "best_gpu_name": "b200",
+    "best_sram": "sram-cache+hbm",
+    "generic": {
+     "hbm-1": 0.025125336799430183,
+     "hbm-4": 0.013461145736945098,
+     "sram+hbm-kv": 0.04782331601214796,
+     "sram+lpddr-kv": 0.07761411174758621,
+     "sram-cache+hbm": 0.02878094639223215,
+     "sram-only": 0.2638035930646343
+    },
+    "gpu": {
+     "b200": 0.01759886424255694,
+     "h100": 0.03142214844966899
+    },
+    "sram_to_gpu": 1.6353865792449893,
+    "winner": "hbm-4",
+    "winner_usd": 0.013461145736945098,
+    "winner_vs_best_gpu": -0.23511281458755495
+   }
+  }
+ ],
+ "decision_figures": {
+  "mixtral_over_70b_agent": {
+   "b200": 0.31869959290601585,
+   "hbm-4": 0.24740969249317937
+  },
+  "sessions_per_chip_gpu": {
+   "llama3-70b|agent-measured|b200": 8.009633565785302,
+   "llama3-70b|agent-measured|h100": 1.948019733477257,
+   "llama3-70b|agent|b200": 13.498919047787162,
+   "llama3-70b|agent|h100": 3.8794484318609577,
+   "llama3-8b|agent-measured|b200": 38.61585866037625,
+   "llama3-8b|agent-measured|h100": 14.284956013860409,
+   "llama3-8b|agent|b200": 81.62048765981746,
+   "llama3-8b|agent|h100": 28.967343360908515,
+   "mixtral-8x7b|agent-measured|b200": 22.84098448698112,
+   "mixtral-8x7b|agent-measured|h100": 7.109766634683956,
+   "mixtral-8x7b|agent|b200": 41.6183284176428,
+   "mixtral-8x7b|agent|h100": 13.621458137817264
+  },
+  "sram_cache_hbm_vs_h100": {
+   "llama3-8b|agent": 1.203530075229245,
+   "llama3-8b|agent-measured": 1.5934501319018284,
+   "mixtral-8x7b|agent": 0.8333085378673944,
+   "mixtral-8x7b|agent-measured": 0.9159445745198666
+  }
+ },
+ "findings": [
+  {
+   "claim": "The four-stack HBM3e chip is the cheapest per successful task against the best of H100 and B200",
+   "decisions": "3, 12",
+   "id": "F1",
+   "new": "at the simulator's price rule: four-stack chip -24% to +77% against the best GPU over the six cells, cheaper in 4 of 6; at INV-33 2026 middle prices: -5% to +121%, cheaper in 2 of 6",
+   "note": "a difference under 28% is inside the seed noise INV-19 measured for a bracketed cost ratio; in the 70B cells the best GPU is cheaper than the four-stack chip",
+   "old": "5 of 6 cells, -36% to -19% (the sixth, 8B on the 65,000-token trace, B200 cheaper by 63%)",
+   "status": "moves"
+  },
+  {
+   "claim": "The lead reverses when DRAM cost doubles (simulator rule)",
+   "decisions": "12",
+   "id": "F1b",
+   "new": "four-stack chip +31% to +204% against the best GPU",
+   "note": "",
+   "old": "best generic placement +9% to +180% against the best GPU, dearer in every cell",
+   "status": "keeps its sign"
+  },
+  {
+   "claim": "No SRAM-based placement beats the best GPU as simulated (best placement with SRAM over the best GPU)",
+   "decisions": "3, 12",
+   "id": "F2",
+   "new": "1.62x to 5.6x at the rule, 2.11x to 6.1x at INV-33 prices",
+   "note": "the size of the gap moved most: the old probe's extrapolation overstated every all-SRAM cost",
+   "old": "1.05x to 32.7x",
+   "status": "keeps its sign"
+  },
+  {
+   "claim": "On the 65,000-token trace, SRAM placements hold the latency target at more sessions than the GPUs and the four-stack chip (70B)",
+   "decisions": "3",
+   "id": "F2b",
+   "new": "sessions in progress at the largest passing count: sram-only 75, sram+hbm-kv 269, sram+lpddr-kv 139, hbm-4 16, b200 32, h100 16",
+   "note": "the counts are the sessions in progress of the measured probe, not an extrapolation",
+   "old": "54 to 55 sessions against 15 to 16",
+   "status": "keeps its sign"
+  },
+  {
+   "claim": "An ideal pipeline (busy time divided by the stage count) would put SRAM placements at 0.21x to 0.97x of the best GPU",
+   "decisions": "3",
+   "id": "F2c",
+   "new": "not re-run: a measured capacity has no utilisation-law factor to divide",
+   "note": "INV-10 and INV-18 model the pipeline; the bound is untouched",
+   "old": "0.21x, 0.31x, 0.97x (a bound)",
+   "status": "not re-tested"
+  },
+  {
+   "claim": "Where the KV is parked during a tool wait barely changes the cost",
+   "decisions": "4",
+   "id": "F3",
+   "new": "park-host +2.6% (median of 18 pairs, -0% to +81%); park-lpddr +0.6% (median of 10 pairs, -2% to +16%)",
+   "note": "matched pairs exist where both configurations of a placement were run",
+   "old": "host DRAM +3.0% (median of 27 pairs), LPDDR5X pool +0.5%",
+   "status": "keeps its sign"
+  },
+  {
+   "claim": "A 0.25 GiB SRAM cache over one HBM stack is at parity with an H100 (8B, assumed trace: $0.0193 against $0.0198)",
+   "decisions": "3",
+   "id": "F3b",
+   "new": "over the cells with a result, Llama-3-8B agent 1.20x; Llama-3-8B agent-measured 1.59x; Mixtral-8x7B agent 0.83x; Mixtral-8x7B agent-measured 0.92x an H100 (simulator rule)",
+   "note": "8B `agent` is 1.20x, inside the 28% noise band; 8B on the 65,000-token trace is dearer",
+   "old": "0.97x an H100 (8B, `agent`)",
+   "status": "keeps its sign"
+  },
+  {
+   "claim": "Mixtral-8x7B costs well under the dense 70B per task (`agent`)",
+   "decisions": "10",
+   "id": "F4",
+   "new": "hbm-4 0.25x, b200 0.32x",
+   "note": "",
+   "old": "0.44x on the four-stack chip, 0.41x on B200",
+   "status": "keeps its sign"
+  },
+  {
+   "claim": "The four-stack chip's lead shrinks or reverses with a flat price per chip or a doubled logic allowance (simulator rule)",
+   "decisions": "12",
+   "id": "F5",
+   "new": "priced as an H100: +7% to +148%; logic area x2: -8% to +114% (four-stack chip against the best GPU)",
+   "note": "",
+   "old": "priced as an H100: -11% to +129%; logic area x2: -23% to +97%",
+   "status": "keeps its sign"
+  },
+  {
+   "claim": "Sessions per chip at the latency target (capacity estimate)",
+   "decisions": "4",
+   "id": "F6",
+   "new": "8B H100 29.0, 14.3; 70B H100 3.9, B200 13.5 (measured sessions in progress per chip)",
+   "note": "the old probe understated every GPU's capacity; the measured figures are 1.6x to 2.7x higher",
+   "old": "8B H100 14.8 (`agent`), 6.3 (`agent-measured`); 70B H100 1.4, B200 7.1 (`agent`)",
+   "status": "moves"
+  },
+  {
+   "claim": "Chips per model",
+   "decisions": "9",
+   "id": "F7",
+   "new": "unchanged: the same configurations are probed and the capacity rule does not depend on the probe",
+   "note": "",
+   "old": "tables of INV-08",
+   "status": "not affected"
+  }
+ ],
+ "gaps": [
+  "- One seed. Whether a session count meets the target flips near the threshold, so each bracket is a bracket of the noise (INV-19); INV-20's two-seed capacity-first point for the same design (70B, measured trace) is $0.0726 a task against this single seed's $0.0939.",
+  "- Only INV-08's shortlist is bracketed. The second configuration of a placement was run for every placement of Llama-3-8B and for every placement except the three with SRAM weights (hundreds of sessions a run) of Llama-3-70B and Mixtral-8x7B; for those three the cheaper of the two may be the one not run.",
+  "- The ideal-pipeline bound (INV-08 finding 2) is not re-run: a measured capacity has no utilisation-law factor to divide, and INV-10 and INV-18 model the pipeline directly.",
+  "- Speculative decoding, the tool-wait sensitivities and the Pareto load ladder of INV-08 are not repeated.",
+  "- H100 and B200 keep $3.00 and $5.00 an hour at every memory price; the generic chips are priced with INV-29's die-cost model and INV-33's memory table."
+ ],
+ "kv_placement_effect": {
+  "park-host": {
+   "max": 1.807348924893575,
+   "median": 1.0262500018190992,
+   "min": 0.9997735461170169,
+   "pairs": 18
+  },
+  "park-lpddr": {
+   "max": 1.157226924102473,
+   "median": 1.0062185351367305,
+   "min": 0.9797496436887347,
+   "pairs": 10
+  }
+ },
+ "map_points": {
+  "b200": {
+   "bracket": [
+    33,
+    37
+   ],
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 4,
+   "latency_p50_at_capacity_s": 277.902312545682,
+   "latency_p50_light_s": 251.46823756646359,
+   "sessions_in_progress": 32.03853426314121,
+   "status": "bracketed",
+   "usd_per_task_headline": 0.05309306514419015,
+   "usd_per_task_rule": 0.05309306514419015
+  },
+  "h100": {
+   "bracket": [
+    16,
+    18
+   ],
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 8,
+   "latency_p50_at_capacity_s": 460.0382679188441,
+   "latency_p50_light_s": 339.82191998499917,
+   "sessions_in_progress": 15.584157867818057,
+   "status": "bracketed",
+   "usd_per_task_headline": 0.1862849958012646,
+   "usd_per_task_rule": 0.1862849958012646
+  },
+  "hbm-4": {
+   "bracket": [
+    16,
+    18
+   ],
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 6,
+   "latency_p50_at_capacity_s": 434.41711030323745,
+   "latency_p50_light_s": 290.91991000194867,
+   "sessions_in_progress": 15.602970130458873,
+   "status": "bracketed",
+   "usd_per_task_headline": 0.11707251370718072,
+   "usd_per_task_rule": 0.09389299589599494
+  },
+  "sram+hbm-kv": {
+   "bracket": [
+    285,
+    300
+   ],
+   "config": {
+    "kv": "park-host",
+    "sram_gib": 1.0
+   },
+   "devices": 560,
+   "latency_p50_at_capacity_s": 275.4232997513237,
+   "latency_p50_light_s": 183.5444143783023,
+   "sessions_in_progress": 268.69645317722006,
+   "status": "bracketed",
+   "usd_per_task_headline": 0.3221528163615959,
+   "usd_per_task_rule": 0.2975411105368438
+  },
+  "sram+lpddr-kv": {
+   "bracket": [
+    150,
+    165
+   ],
+   "config": {
+    "kv": "park-host",
+    "sram_gib": 1.0
+   },
+   "devices": 560,
+   "latency_p50_at_capacity_s": 254.2049664673202,
+   "latency_p50_light_s": 208.45463355426824,
+   "sessions_in_progress": 139.14161340875617,
+   "status": "bracketed",
+   "usd_per_task_headline": 0.7598770575621056,
+   "usd_per_task_rule": 0.47577437730575484
+  },
+  "sram-only": {
+   "bracket": [
+    82,
+    90
+   ],
+   "config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "devices": 1120,
+   "latency_p50_at_capacity_s": 153.26493111858366,
+   "latency_p50_light_s": 168.59094901735233,
+   "sessions_in_progress": 74.6124543494579,
+   "status": "bracketed",
+   "usd_per_task_headline": 0.8557582545768107,
+   "usd_per_task_rule": 0.9146873472351612
+  }
+ },
+ "meta": {
+  "n_bracketed": 75,
+  "n_brackets": 95,
+  "n_no_pass": 20,
+  "n_unbracketed": 0,
+  "new_runs_by_stage": {
+   "1": 95,
+   "4": 0,
+   "5": 431
+  },
+  "new_runs_in_cache": 526,
+  "probe": "bracketing probe (capacity_bisect), tolerance 0.1, at most 16 runs per bracket",
+  "runs_used_per_bracket": {
+   "max": 10,
+   "median": 5
+  },
+  "seed": 1,
+  "slo_target": 0.9,
+  "stack": "prefix+adaptive+chunked+kv-fp8"
+ },
+ "per_placement": [
+  {
+   "bracket": [
+    30,
+    32
+   ],
+   "chips_per_model": 32,
+   "config": {
+    "kv": "park-lpddr",
+    "sram_gib": 1.0
+   },
+   "devices": 64,
+   "energy_kj_per_task": 41.11195467730066,
+   "latency_p50_at_capacity_s": 214.32286862884501,
+   "latency_p50_light_s": 217.68156388030266,
+   "model": "llama3-8b",
+   "old_capacity_limit": "KV",
+   "old_config": {
+    "kv": "park-lpddr",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.19052560936520366,
+   "old_usd_per_task": 0.621727557341548,
+   "placement": "sram-only",
+   "preset": "agent",
+   "sessions_in_progress": 24.728560094567353,
+   "sessions_per_chip": 0.3863837514776149,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.1047678337048945,
+   "usd_per_chip_hour_rule": 1.1812018112468763,
+   "usd_per_task_headline": 0.2644697544913462,
+   "usd_per_task_rule": 0.2826850714611287
+  },
+  {
+   "bracket": [
+    440,
+    480
+   ],
+   "chips_per_model": 24,
+   "config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "devices": 48,
+   "energy_kj_per_task": 6.51425011649981,
+   "latency_p50_at_capacity_s": 317.26321980680245,
+   "latency_p50_light_s": 192.95639667711936,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.6662282451500635,
+   "old_usd_per_task": 0.16477718261615804,
+   "placement": "sram+hbm-kv",
+   "preset": "agent",
+   "sessions_in_progress": 360.040488640077,
+   "sessions_per_chip": 7.500843513334938,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.6993528257785295,
+   "usd_per_chip_hour_rule": 1.568965706119776,
+   "usd_per_task_headline": 0.03039817482081657,
+   "usd_per_task_rule": 0.028080237710896613
+  },
+  {
+   "bracket": [
+    220,
+    240
+   ],
+   "chips_per_model": 24,
+   "config": {
+    "kv": "park-host",
+    "sram_gib": 1.0
+   },
+   "devices": 48,
+   "energy_kj_per_task": 9.761887380667613,
+   "latency_p50_at_capacity_s": 318.540818032817,
+   "latency_p50_light_s": 199.16671368871542,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.6470791975137807,
+   "old_usd_per_task": 0.16580791769032915,
+   "placement": "sram+lpddr-kv",
+   "preset": "agent",
+   "sessions_in_progress": 180.58346569581096,
+   "sessions_per_chip": 3.762155535329395,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 2.3031561898222983,
+   "usd_per_chip_hour_rule": 1.439711074495476,
+   "usd_per_task_headline": 0.08155615836464017,
+   "usd_per_task_rule": 0.05108676742670585
+  },
+  {
+   "bracket": [
+    42,
+    45
+   ],
+   "chips_per_model": 2,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.25
+   },
+   "devices": 4,
+   "energy_kj_per_task": 6.699278996236822,
+   "latency_p50_at_capacity_s": 315.5799307102382,
+   "latency_p50_light_s": 267.93357973548785,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.25
+   },
+   "old_sessions_per_chip": 6.81095956665282,
+   "old_usd_per_task": 0.019335695235883063,
+   "placement": "sram-cache+hbm",
+   "preset": "agent",
+   "sessions_in_progress": 34.36694544424356,
+   "sessions_per_chip": 8.59173636106089,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.4572087668870586,
+   "usd_per_chip_hour_rule": 1.1192987294166308,
+   "usd_per_task_headline": 0.020687501401238824,
+   "usd_per_task_rule": 0.01593518505211831
+  },
+  {
+   "bracket": [
+    42,
+    45
+   ],
+   "chips_per_model": 2,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 4,
+   "energy_kj_per_task": 6.546115058961223,
+   "latency_p50_at_capacity_s": 320.8922444144531,
+   "latency_p50_light_s": 272.24158063558923,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 7.120517904578388,
+   "old_usd_per_task": 0.016200675572710245,
+   "placement": "hbm-1",
+   "preset": "agent",
+   "sessions_in_progress": 34.36477260479442,
+   "sessions_per_chip": 8.591193151198604,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.400368721051048,
+   "usd_per_chip_hour_rule": 0.969409737182249,
+   "usd_per_task_headline": 0.019893741146873967,
+   "usd_per_task_rule": 0.013829704087943467
+  },
+  {
+   "bracket": [
+    100,
+    110
+   ],
+   "chips_per_model": 1,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 2,
+   "energy_kj_per_task": 4.68296855700046,
+   "latency_p50_at_capacity_s": 300.81005251396147,
+   "latency_p50_light_s": 200.76956721900115,
+   "model": "llama3-8b",
+   "old_capacity_limit": "KV",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 14.636411604686025,
+   "old_usd_per_task": 0.011728427112888533,
+   "placement": "hbm-4",
+   "preset": "agent",
+   "sessions_in_progress": 82.39295587992805,
+   "sessions_per_chip": 41.196477939964026,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 2.6655902739519224,
+   "usd_per_chip_hour_rule": 2.132701421800948,
+   "usd_per_task_headline": 0.008011566295693917,
+   "usd_per_task_rule": 0.00643698743569486
+  },
+  {
+   "bracket": [
+    70,
+    75
+   ],
+   "chips_per_model": 1,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 2,
+   "energy_kj_per_task": 11.678206864452383,
+   "latency_p50_at_capacity_s": 314.36160009615116,
+   "latency_p50_light_s": 229.73430647681644,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 14.784831827532352,
+   "old_usd_per_task": 0.01980760296318808,
+   "placement": "h100",
+   "preset": "agent",
+   "sessions_in_progress": 57.93468672181703,
+   "sessions_per_chip": 28.967343360908515,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 3.0,
+   "usd_per_chip_hour_rule": 3.0,
+   "usd_per_task_headline": 0.013240371287840913,
+   "usd_per_task_rule": 0.013240371287840913
+  },
+  {
+   "bracket": [
+    200,
+    220
+   ],
+   "chips_per_model": 1,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 2,
+   "energy_kj_per_task": 6.647752837025279,
+   "latency_p50_at_capacity_s": 276.67999553706557,
+   "latency_p50_light_s": 171.4923536200444,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 16.978389628217318,
+   "old_usd_per_task": 0.018408043246035052,
+   "placement": "b200",
+   "preset": "agent",
+   "sessions_in_progress": 163.2409753196349,
+   "sessions_per_chip": 81.62048765981746,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 5.0,
+   "usd_per_chip_hour_rule": 5.0,
+   "usd_per_task_headline": 0.007442839495577634,
+   "usd_per_task_rule": 0.007442839495577634
+  },
+  {
+   "bracket": [
+    22,
+    24
+   ],
+   "chips_per_model": 112,
+   "config": {
+    "kv": "park-lpddr",
+    "sram_gib": 0.5
+   },
+   "devices": 224,
+   "energy_kj_per_task": 40.42815431455426,
+   "latency_p50_at_capacity_s": 97.03856001022392,
+   "latency_p50_light_s": 92.8929601398215,
+   "model": "llama3-8b",
+   "old_capacity_limit": "KV",
+   "old_config": {
+    "kv": "park-lpddr",
+    "sram_gib": 0.5
+   },
+   "old_sessions_per_chip": 0.06063636116803805,
+   "old_usd_per_task": 0.5109314701569094,
+   "placement": "sram-only",
+   "preset": "agent-measured",
+   "sessions_in_progress": 20.81810324589561,
+   "sessions_per_chip": 0.09293796091917683,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 0.9305618982901398,
+   "usd_per_chip_hour_rule": 0.8814238267781128,
+   "usd_per_task_headline": 0.3112660226751511,
+   "usd_per_task_rule": 0.2948913757506021
+  },
+  {
+   "bracket": [
+    165,
+    180
+   ],
+   "chips_per_model": 24,
+   "config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "devices": 48,
+   "energy_kj_per_task": 6.92725587457019,
+   "latency_p50_at_capacity_s": 231.2290292413989,
+   "latency_p50_light_s": 106.74582881690438,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 1.0127052831177805,
+   "old_usd_per_task": 0.06781737516775216,
+   "placement": "sram+hbm-kv",
+   "preset": "agent-measured",
+   "sessions_in_progress": 150.9203683290601,
+   "sessions_per_chip": 3.144174340188752,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.6993528257785295,
+   "usd_per_chip_hour_rule": 1.568965706119776,
+   "usd_per_task_headline": 0.03791148383485297,
+   "usd_per_task_rule": 0.03501798465111999
+  },
+  {
+   "bracket": [
+    82,
+    90
+   ],
+   "chips_per_model": 24,
+   "config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "devices": 48,
+   "energy_kj_per_task": 10.50372342442678,
+   "latency_p50_at_capacity_s": 216.27049393723456,
+   "latency_p50_light_s": 122.93193693420457,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "park-host",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.9576187006179208,
+   "old_usd_per_task": 0.08928697170206902,
+   "placement": "sram+lpddr-kv",
+   "preset": "agent-measured",
+   "sessions_in_progress": 74.8995011804571,
+   "sessions_per_chip": 1.5604062745928562,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 2.3031561898222983,
+   "usd_per_chip_hour_rule": 1.439711074495476,
+   "usd_per_task_headline": 0.09822840875470248,
+   "usd_per_task_rule": 0.061516684409976916
+  },
+  {
+   "bracket": [
+    18,
+    20
+   ],
+   "chips_per_model": 2,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.25
+   },
+   "devices": 4,
+   "energy_kj_per_task": 7.68784174206856,
+   "latency_p50_at_capacity_s": 331.6611887645395,
+   "latency_p50_light_s": 255.03550940724486,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.25
+   },
+   "old_sessions_per_chip": 3.049041862598825,
+   "old_usd_per_task": 0.03594962614864691,
+   "placement": "sram-cache+hbm",
+   "preset": "agent-measured",
+   "sessions_in_progress": 17.185361415658754,
+   "sessions_per_chip": 4.2963403539146885,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.4572087668870586,
+   "usd_per_chip_hour_rule": 1.1192987294166308,
+   "usd_per_task_headline": 0.03208827212537924,
+   "usd_per_task_rule": 0.02469886989461347
+  },
+  {
+   "bracket": [
+    18,
+    20
+   ],
+   "chips_per_model": 2,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 4,
+   "energy_kj_per_task": 7.36547082793245,
+   "latency_p50_at_capacity_s": 339.98241760554674,
+   "latency_p50_light_s": 258.7937946692551,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "park-lpddr",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 3.1862659334062493,
+   "old_usd_per_task": 0.03055276967342571,
+   "placement": "hbm-1",
+   "preset": "agent-measured",
+   "sessions_in_progress": 17.198284057753337,
+   "sessions_per_chip": 4.299571014438334,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.400368721051048,
+   "usd_per_chip_hour_rule": 0.969409737182249,
+   "usd_per_task_headline": 0.03141501184799056,
+   "usd_per_task_rule": 0.02181262512379774
+  },
+  {
+   "bracket": [
+    45,
+    48
+   ],
+   "chips_per_model": 1,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 2,
+   "energy_kj_per_task": 4.183317023794892,
+   "latency_p50_at_capacity_s": 258.1517724164846,
+   "latency_p50_light_s": 141.4084909486183,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 6.517258164988269,
+   "old_usd_per_task": 0.020066540305294214,
+   "placement": "hbm-4",
+   "preset": "agent-measured",
+   "sessions_in_progress": 43.314350413947345,
+   "sessions_per_chip": 21.657175206973672,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 2.6655902739519224,
+   "usd_per_chip_hour_rule": 2.132701421800948,
+   "usd_per_task_headline": 0.00972444039378951,
+   "usd_per_task_rule": 0.007804548362470524
+  },
+  {
+   "bracket": [
+    30,
+    33
+   ],
+   "chips_per_model": 1,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 2,
+   "energy_kj_per_task": 9.601297805428802,
+   "latency_p50_at_capacity_s": 252.94009851051825,
+   "latency_p50_light_s": 188.4409605033394,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 6.268893616726125,
+   "old_usd_per_task": 0.03774376973458932,
+   "placement": "h100",
+   "preset": "agent-measured",
+   "sessions_in_progress": 28.569912027720818,
+   "sessions_per_chip": 14.284956013860409,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 3.0,
+   "usd_per_chip_hour_rule": 3.0,
+   "usd_per_task_headline": 0.015500246540589669,
+   "usd_per_task_rule": 0.015500246540589669
+  },
+  {
+   "bracket": [
+    82,
+    90
+   ],
+   "chips_per_model": 1,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 2,
+   "energy_kj_per_task": 5.806838257270957,
+   "latency_p50_at_capacity_s": 241.49632445771664,
+   "latency_p50_light_s": 93.40481018115273,
+   "model": "llama3-8b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 24.376942750617633,
+   "old_usd_per_task": 0.012302495908088785,
+   "placement": "b200",
+   "preset": "agent-measured",
+   "sessions_in_progress": 77.2317173207525,
+   "sessions_per_chip": 38.61585866037625,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 5.0,
+   "usd_per_chip_hour_rule": 5.0,
+   "usd_per_task_headline": 0.009143937940287169,
+   "usd_per_task_rule": 0.009143937940287169
+  },
+  {
+   "bracket": [
+    170,
+    180
+   ],
+   "chips_per_model": 560,
+   "config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "devices": 1120,
+   "energy_kj_per_task": 181.87489632932113,
+   "latency_p50_at_capacity_s": 319.9418882484764,
+   "latency_p50_light_s": 275.3879266410299,
+   "model": "llama3-70b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.02644983412110637,
+   "old_usd_per_task": 4.205375441469458,
+   "placement": "sram-only",
+   "preset": "agent",
+   "sessions_in_progress": 141.41323396346607,
+   "sessions_per_chip": 0.12626181603880898,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.1047678337048945,
+   "usd_per_chip_hour_rule": 1.1812018112468763,
+   "usd_per_task_headline": 1.0650441021858479,
+   "usd_per_task_rule": 1.1383662590121875
+  },
+  {
+   "bracket": [
+    720,
+    760
+   ],
+   "chips_per_model": 280,
+   "config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "devices": 560,
+   "energy_kj_per_task": 43.36767568797744,
+   "latency_p50_at_capacity_s": 416.81126465339514,
+   "latency_p50_light_s": 278.4512969036416,
+   "model": "llama3-70b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.052510267753531285,
+   "old_usd_per_task": 2.9546123361069343,
+   "placement": "sram+hbm-kv",
+   "preset": "agent",
+   "sessions_in_progress": 598.6081073886667,
+   "sessions_per_chip": 1.0689430489083334,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.6993528257785295,
+   "usd_per_chip_hour_rule": 1.568965706119776,
+   "usd_per_task_headline": 0.2584372482073187,
+   "usd_per_task_rule": 0.23870412793841025
+  },
+  {
+   "bracket": [
+    380,
+    400
+   ],
+   "chips_per_model": 280,
+   "config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "devices": 560,
+   "energy_kj_per_task": 66.01578550367951,
+   "latency_p50_at_capacity_s": 404.4562791933444,
+   "latency_p50_light_s": 286.360837675022,
+   "model": "llama3-70b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.05220120595372901,
+   "old_usd_per_task": 2.836976910051734,
+   "placement": "sram+lpddr-kv",
+   "preset": "agent",
+   "sessions_in_progress": 315.8286492481934,
+   "sessions_per_chip": 0.5639797308003454,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 2.3031561898222983,
+   "usd_per_chip_hour_rule": 1.439711074495476,
+   "usd_per_task_headline": 0.6450910215291187,
+   "usd_per_task_rule": 0.40396365111385546
+  },
+  {
+   "bracket": [
+    40,
+    42
+   ],
+   "chips_per_model": 3,
+   "config": {
+    "kv": "park-lpddr",
+    "sram_gib": 0.0
+   },
+   "devices": 6,
+   "energy_kj_per_task": 34.579442656548245,
+   "latency_p50_at_capacity_s": 389.56271435550786,
+   "latency_p50_light_s": 372.26228667236865,
+   "model": "llama3-70b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "park-lpddr",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 4.792381033556865,
+   "old_usd_per_task": 0.06577386793971479,
+   "placement": "hbm-4",
+   "preset": "agent",
+   "sessions_in_progress": 34.039381270822794,
+   "sessions_per_chip": 5.673230211803799,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 2.6655902739519224,
+   "usd_per_chip_hour_rule": 2.132701421800948,
+   "usd_per_task_headline": 0.06936180392047114,
+   "usd_per_task_rule": 0.055695113698410945
+  },
+  {
+   "bracket": [
+    37,
+    40
+   ],
+   "chips_per_model": 4,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 8,
+   "energy_kj_per_task": 78.40670715172915,
+   "latency_p50_at_capacity_s": 397.3179036475084,
+   "latency_p50_light_s": 408.53885658017776,
+   "model": "llama3-70b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 1.386560329053044,
+   "old_usd_per_task": 0.3921550587543392,
+   "placement": "h100",
+   "preset": "agent",
+   "sessions_in_progress": 31.03558745488766,
+   "sessions_per_chip": 3.8794484318609577,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 3.0,
+   "usd_per_chip_hour_rule": 3.0,
+   "usd_per_task_headline": 0.11185235631526694,
+   "usd_per_task_rule": 0.11185235631526694
+  },
+  {
+   "bracket": [
+    65,
+    70
+   ],
+   "chips_per_model": 2,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 4,
+   "energy_kj_per_task": 45.1421905604379,
+   "latency_p50_at_capacity_s": 363.2675578611521,
+   "latency_p50_light_s": 323.1157078421252,
+   "model": "llama3-70b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 7.057336064296462,
+   "old_usd_per_task": 0.08675555133864106,
+   "placement": "b200",
+   "preset": "agent",
+   "sessions_in_progress": 53.99567619114865,
+   "sessions_per_chip": 13.498919047787162,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 5.0,
+   "usd_per_chip_hour_rule": 5.0,
+   "usd_per_task_headline": 0.05391066736536382,
+   "usd_per_task_rule": 0.05391066736536382
+  },
+  {
+   "bracket": [
+    82,
+    90
+   ],
+   "chips_per_model": 560,
+   "config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "devices": 1120,
+   "energy_kj_per_task": 138.59978590148745,
+   "latency_p50_at_capacity_s": 153.26493111858366,
+   "latency_p50_light_s": 168.59094901735233,
+   "model": "llama3-70b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.041449775476354124,
+   "old_usd_per_task": 1.4250994496045988,
+   "placement": "sram-only",
+   "preset": "agent-measured",
+   "sessions_in_progress": 74.6124543494579,
+   "sessions_per_chip": 0.066618262812016,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.1047678337048945,
+   "usd_per_chip_hour_rule": 1.1812018112468763,
+   "usd_per_task_headline": 0.8557582545768107,
+   "usd_per_task_rule": 0.9146873472351612
+  },
+  {
+   "bracket": [
+    285,
+    300
+   ],
+   "chips_per_model": 280,
+   "config": {
+    "kv": "park-host",
+    "sram_gib": 1.0
+   },
+   "devices": 560,
+   "energy_kj_per_task": 47.9475679702605,
+   "latency_p50_at_capacity_s": 275.4232997513237,
+   "latency_p50_light_s": 183.5444143783023,
+   "model": "llama3-70b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "park-host",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.07966071350994408,
+   "old_usd_per_task": 1.1623330868053603,
+   "placement": "sram+hbm-kv",
+   "preset": "agent-measured",
+   "sessions_in_progress": 268.69645317722006,
+   "sessions_per_chip": 0.47981509495932156,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.6993528257785295,
+   "usd_per_chip_hour_rule": 1.568965706119776,
+   "usd_per_task_headline": 0.3221528163615959,
+   "usd_per_task_rule": 0.2975411105368438
+  },
+  {
+   "bracket": [
+    150,
+    165
+   ],
+   "chips_per_model": 280,
+   "config": {
+    "kv": "park-host",
+    "sram_gib": 1.0
+   },
+   "devices": 560,
+   "energy_kj_per_task": 71.3313487595803,
+   "latency_p50_at_capacity_s": 254.2049664673202,
+   "latency_p50_light_s": 208.45463355426824,
+   "model": "llama3-70b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "park-host",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.07787616706269972,
+   "old_usd_per_task": 1.225601610685524,
+   "placement": "sram+lpddr-kv",
+   "preset": "agent-measured",
+   "sessions_in_progress": 139.14161340875617,
+   "sessions_per_chip": 0.2484671668013503,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 2.3031561898222983,
+   "usd_per_chip_hour_rule": 1.439711074495476,
+   "usd_per_task_headline": 0.7598770575621056,
+   "usd_per_task_rule": 0.47577437730575484
+  },
+  {
+   "bracket": [
+    16,
+    18
+   ],
+   "chips_per_model": 3,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 6,
+   "energy_kj_per_task": 38.944922691947816,
+   "latency_p50_at_capacity_s": 434.41711030323745,
+   "latency_p50_light_s": 290.91991000194867,
+   "model": "llama3-70b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 1.9988407417549139,
+   "old_usd_per_task": 0.1218870957346139,
+   "placement": "hbm-4",
+   "preset": "agent-measured",
+   "sessions_in_progress": 15.602970130458873,
+   "sessions_per_chip": 2.6004950217431455,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 2.6655902739519224,
+   "usd_per_chip_hour_rule": 2.132701421800948,
+   "usd_per_task_headline": 0.11707251370718072,
+   "usd_per_task_rule": 0.09389299589599494
+  },
+  {
+   "bracket": [
+    16,
+    18
+   ],
+   "chips_per_model": 4,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 8,
+   "energy_kj_per_task": 87.75003291230196,
+   "latency_p50_at_capacity_s": 460.0382679188441,
+   "latency_p50_light_s": 339.82191998499917,
+   "model": "llama3-70b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 1.5154617340640015,
+   "old_usd_per_task": 0.23891454612895965,
+   "placement": "h100",
+   "preset": "agent-measured",
+   "sessions_in_progress": 15.584157867818057,
+   "sessions_per_chip": 1.948019733477257,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 3.0,
+   "usd_per_chip_hour_rule": 3.0,
+   "usd_per_task_headline": 0.1862849958012646,
+   "usd_per_task_rule": 0.1862849958012646
+  },
+  {
+   "bracket": [
+    33,
+    37
+   ],
+   "chips_per_model": 2,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 4,
+   "energy_kj_per_task": 33.26385615080806,
+   "latency_p50_at_capacity_s": 277.902312545682,
+   "latency_p50_light_s": 251.46823756646359,
+   "model": "llama3-70b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 3.0559391151496085,
+   "old_usd_per_task": 0.15563778730237446,
+   "placement": "b200",
+   "preset": "agent-measured",
+   "sessions_in_progress": 32.03853426314121,
+   "sessions_per_chip": 8.009633565785302,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 5.0,
+   "usd_per_chip_hour_rule": 5.0,
+   "usd_per_task_headline": 0.05309306514419015,
+   "usd_per_task_rule": 0.05309306514419015
+  },
+  {
+   "bracket": [
+    190,
+    200
+   ],
+   "chips_per_model": 192,
+   "config": {
+    "kv": "park-lpddr",
+    "sram_gib": 1.0
+   },
+   "devices": 384,
+   "energy_kj_per_task": 64.71500233615775,
+   "latency_p50_at_capacity_s": 196.6678640863237,
+   "latency_p50_light_s": 183.45966170382917,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "KV",
+   "old_config": {
+    "kv": "park-lpddr",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.07691437393728631,
+   "old_usd_per_task": 0.9575544414999716,
+   "placement": "sram-only",
+   "preset": "agent",
+   "sessions_in_progress": 157.0483850450093,
+   "sessions_per_chip": 0.40898016938804505,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.1047678337048945,
+   "usd_per_chip_hour_rule": 1.1812018112468763,
+   "usd_per_task_headline": 0.40215437760219985,
+   "usd_per_task_rule": 0.42984830659741163
+  },
+  {
+   "bracket": [
+    1040,
+    1120
+   ],
+   "chips_per_model": 112,
+   "config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "devices": 224,
+   "energy_kj_per_task": 9.82722090167145,
+   "latency_p50_at_capacity_s": 294.6895264176608,
+   "latency_p50_light_s": 193.1533530594823,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.1446822587203745,
+   "old_usd_per_task": 0.7394104871440913,
+   "placement": "sram+hbm-kv",
+   "preset": "agent",
+   "sessions_in_progress": 855.4424184247517,
+   "sessions_per_chip": 3.8189393679676416,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.6993528257785295,
+   "usd_per_chip_hour_rule": 1.568965706119776,
+   "usd_per_task_headline": 0.05212154672607051,
+   "usd_per_task_rule": 0.048144172709982044
+  },
+  {
+   "bracket": [
+    880,
+    960
+   ],
+   "chips_per_model": 112,
+   "config": {
+    "kv": "park-host",
+    "sram_gib": 1.0
+   },
+   "devices": 224,
+   "energy_kj_per_task": 12.200564956391466,
+   "latency_p50_at_capacity_s": 352.7940314900984,
+   "latency_p50_light_s": 196.33380933998362,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "park-host",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.14112102237903593,
+   "old_usd_per_task": 0.7127262405687185,
+   "placement": "sram+lpddr-kv",
+   "preset": "agent",
+   "sessions_in_progress": 721.8429005728385,
+   "sessions_per_chip": 3.2225129489858864,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 2.3031561898222983,
+   "usd_per_chip_hour_rule": 1.439711074495476,
+   "usd_per_task_headline": 0.1020041615814099,
+   "usd_per_task_rule": 0.06389529822159869
+  },
+  {
+   "bracket": [
+    100,
+    110
+   ],
+   "chips_per_model": 7,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.25
+   },
+   "devices": 14,
+   "energy_kj_per_task": 11.33897463440734,
+   "latency_p50_at_capacity_s": 386.48168987085995,
+   "latency_p50_light_s": 295.0403810005363,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.25
+   },
+   "old_sessions_per_chip": 2.1128427473402174,
+   "old_usd_per_task": 0.06346639785734587,
+   "placement": "sram-cache+hbm",
+   "preset": "agent",
+   "sessions_in_progress": 83.35102890990491,
+   "sessions_per_chip": 5.953644922136065,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.4572087668870586,
+   "usd_per_chip_hour_rule": 1.1192987294166308,
+   "usd_per_task_headline": 0.03617959254469234,
+   "usd_per_task_rule": 0.027865918876981033
+  },
+  {
+   "bracket": [
+    100,
+    110
+   ],
+   "chips_per_model": 7,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 14,
+   "energy_kj_per_task": 11.340297400062573,
+   "latency_p50_at_capacity_s": 389.5353596573316,
+   "latency_p50_light_s": 311.2754278485118,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 2.1161449810962476,
+   "old_usd_per_task": 0.055284847499569294,
+   "placement": "hbm-1",
+   "preset": "agent",
+   "sessions_in_progress": 83.37271581071792,
+   "sessions_per_chip": 5.955193986479851,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.400368721051048,
+   "usd_per_chip_hour_rule": 0.969409737182249,
+   "usd_per_task_headline": 0.03526275572121247,
+   "usd_per_task_rule": 0.024511576205432404
+  },
+  {
+   "bracket": [
+    110,
+    120
+   ],
+   "chips_per_model": 2,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 4,
+   "energy_kj_per_task": 9.320968582449895,
+   "latency_p50_at_capacity_s": 353.2973522364253,
+   "latency_p50_light_s": 237.79004081743875,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 7.472144606457546,
+   "old_usd_per_task": 0.028781846633739422,
+   "placement": "hbm-4",
+   "preset": "agent",
+   "sessions_in_progress": 91.26604480221187,
+   "sessions_per_chip": 22.816511200552966,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 2.6655902739519224,
+   "usd_per_chip_hour_rule": 2.132701421800948,
+   "usd_per_task_headline": 0.017155255644131975,
+   "usd_per_task_rule": 0.013779510953496514
+  },
+  {
+   "bracket": [
+    65,
+    70
+   ],
+   "chips_per_model": 2,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 4,
+   "energy_kj_per_task": 23.402018544111943,
+   "latency_p50_at_capacity_s": 395.6405953375307,
+   "latency_p50_light_s": 277.31392015040495,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 7.390735036419472,
+   "old_usd_per_task": 0.05166353156315753,
+   "placement": "h100",
+   "preset": "agent",
+   "sessions_in_progress": 54.485832551269056,
+   "sessions_per_chip": 13.621458137817264,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 3.0,
+   "usd_per_chip_hour_rule": 3.0,
+   "usd_per_task_headline": 0.0334400976477399,
+   "usd_per_task_rule": 0.0334400976477399
+  },
+  {
+   "bracket": [
+    100,
+    110
+   ],
+   "chips_per_model": 1,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 2,
+   "energy_kj_per_task": 13.488513862325687,
+   "latency_p50_at_capacity_s": 367.72294752996277,
+   "latency_p50_light_s": 251.59325269869714,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "KV",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 15.327403518452956,
+   "old_usd_per_task": 0.03566449690607703,
+   "placement": "b200",
+   "preset": "agent",
+   "sessions_in_progress": 83.2366568352856,
+   "sessions_per_chip": 41.6183284176428,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 5.0,
+   "usd_per_chip_hour_rule": 5.0,
+   "usd_per_task_headline": 0.017181307742633083,
+   "usd_per_task_rule": 0.017181307742633083
+  },
+  {
+   "bracket": [
+    63,
+    67
+   ],
+   "chips_per_model": 192,
+   "config": {
+    "kv": "park-lpddr",
+    "sram_gib": 1.0
+   },
+   "devices": 384,
+   "energy_kj_per_task": 39.261714453160025,
+   "latency_p50_at_capacity_s": 96.81724502826805,
+   "latency_p50_light_s": 85.0058260888824,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "KV",
+   "old_config": {
+    "kv": "park-lpddr",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.12118120180909923,
+   "old_usd_per_task": 0.27680815667365616,
+   "placement": "sram-only",
+   "preset": "agent-measured",
+   "sessions_in_progress": 55.10990628584015,
+   "sessions_per_chip": 0.14351538095270872,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.1047678337048945,
+   "usd_per_chip_hour_rule": 1.1812018112468763,
+   "usd_per_task_headline": 0.24680661235213738,
+   "usd_per_task_rule": 0.2638035930646343
+  },
+  {
+   "bracket": [
+    600,
+    660
+   ],
+   "chips_per_model": 112,
+   "config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "devices": 224,
+   "energy_kj_per_task": 9.025410843117808,
+   "latency_p50_at_capacity_s": 248.4747147372677,
+   "latency_p50_light_s": 99.74255432071931,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.21299496823222852,
+   "old_usd_per_task": 0.26159251978336867,
+   "placement": "sram+hbm-kv",
+   "preset": "agent-measured",
+   "sessions_in_progress": 561.8667405624018,
+   "sessions_per_chip": 2.508333663225008,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.6993528257785295,
+   "usd_per_chip_hour_rule": 1.568965706119776,
+   "usd_per_task_headline": 0.051775950563712536,
+   "usd_per_task_rule": 0.04782331601214796
+  },
+  {
+   "bracket": [
+    330,
+    360
+   ],
+   "chips_per_model": 112,
+   "config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "devices": 224,
+   "energy_kj_per_task": 13.23505397917335,
+   "latency_p50_at_capacity_s": 233.3262453432519,
+   "latency_p50_light_s": 111.32545070230623,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 1.0
+   },
+   "old_sessions_per_chip": 0.21509867945640088,
+   "old_usd_per_task": 0.2657560302842494,
+   "placement": "sram+lpddr-kv",
+   "preset": "agent-measured",
+   "sessions_in_progress": 303.398557199047,
+   "sessions_per_chip": 1.3544578446386026,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 2.3031561898222983,
+   "usd_per_chip_hour_rule": 1.439711074495476,
+   "usd_per_task_headline": 0.12393270445749471,
+   "usd_per_task_rule": 0.07761411174758621
+  },
+  {
+   "bracket": [
+    41,
+    45
+   ],
+   "chips_per_model": 7,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.25
+   },
+   "devices": 14,
+   "energy_kj_per_task": 9.154481599584159,
+   "latency_p50_at_capacity_s": 221.71662400432538,
+   "latency_p50_light_s": 204.2079811073041,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.25
+   },
+   "old_sessions_per_chip": 1.010812835816359,
+   "old_usd_per_task": 0.09063326029490741,
+   "placement": "sram-cache+hbm",
+   "preset": "agent-measured",
+   "sessions_in_progress": 38.26892798217698,
+   "sessions_per_chip": 2.7334948558697847,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.4572087668870586,
+   "usd_per_chip_hour_rule": 1.1192987294166308,
+   "usd_per_task_headline": 0.037389913583324684,
+   "usd_per_task_rule": 0.02878094639223215
+  },
+  {
+   "bracket": [
+    41,
+    45
+   ],
+   "chips_per_model": 7,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 14,
+   "energy_kj_per_task": 8.651795325038194,
+   "latency_p50_at_capacity_s": 223.0468010534906,
+   "latency_p50_light_s": 206.59751102162895,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 1.009883862556541,
+   "old_usd_per_task": 0.07932888140508566,
+   "placement": "hbm-1",
+   "preset": "agent-measured",
+   "sessions_in_progress": 38.265818773796596,
+   "sessions_per_chip": 2.7332727695569,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 1.400368721051048,
+   "usd_per_chip_hour_rule": 0.969409737182249,
+   "usd_per_task_headline": 0.03618389644862883,
+   "usd_per_task_rule": 0.025125336799430183
+  },
+  {
+   "bracket": [
+    52,
+    56
+   ],
+   "chips_per_model": 2,
+   "config": {
+    "kv": "park-lpddr",
+    "sram_gib": 0.0
+   },
+   "devices": 4,
+   "energy_kj_per_task": 6.948468643845255,
+   "latency_p50_at_capacity_s": 248.37572008443132,
+   "latency_p50_light_s": 152.6197594676558,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 3.351838877312202,
+   "old_usd_per_task": 0.04243436926521385,
+   "placement": "hbm-4",
+   "preset": "agent-measured",
+   "sessions_in_progress": 49.31765861744909,
+   "sessions_per_chip": 12.329414654362273,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 2.6655902739519224,
+   "usd_per_chip_hour_rule": 2.132701421800948,
+   "usd_per_task_headline": 0.016774467406444334,
+   "usd_per_task_rule": 0.013461145736945098
+  },
+  {
+   "bracket": [
+    30,
+    33
+   ],
+   "chips_per_model": 2,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 4,
+   "energy_kj_per_task": 17.098704701577972,
+   "latency_p50_at_capacity_s": 256.505887291377,
+   "latency_p50_light_s": 204.38651775054862,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 3.184102465604856,
+   "old_usd_per_task": 0.08144908812108025,
+   "placement": "h100",
+   "preset": "agent-measured",
+   "sessions_in_progress": 28.439066538735823,
+   "sessions_per_chip": 7.109766634683956,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 3.0,
+   "usd_per_chip_hour_rule": 3.0,
+   "usd_per_task_headline": 0.03142214844966899,
+   "usd_per_task_rule": 0.03142214844966899
+  },
+  {
+   "bracket": [
+    48,
+    52
+   ],
+   "chips_per_model": 1,
+   "config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "devices": 2,
+   "energy_kj_per_task": 10.663978526782659,
+   "latency_p50_at_capacity_s": 261.65124876201406,
+   "latency_p50_light_s": 169.43761764003358,
+   "model": "mixtral-8x7b",
+   "old_capacity_limit": "busy",
+   "old_config": {
+    "kv": "native",
+    "sram_gib": 0.0
+   },
+   "old_sessions_per_chip": 6.669623059894261,
+   "old_usd_per_task": 0.053923283260220896,
+   "placement": "b200",
+   "preset": "agent-measured",
+   "sessions_in_progress": 45.68196897396224,
+   "sessions_per_chip": 22.84098448698112,
+   "status": "bracketed",
+   "usd_per_chip_hour_headline": 5.0,
+   "usd_per_chip_hour_rule": 5.0,
+   "usd_per_task_headline": 0.01759886424255694,
+   "usd_per_task_rule": 0.01759886424255694
+  }
+ ],
+ "price_basis": {
+  "headline": "INV-33 2026 memory table, middle corner, die-cost model of INV-29 at 7 nm (middle for every other input), H100 anchored at $3.00 an hour; H100 $3.00 and B200 $5.00 unchanged",
+  "rule": "the simulator's relative-cost rule of INV-08 (HBM3e 3 units a 24 GB stack, LPDDR5X pool 2, die area, package 1), H100 $3.00"
+ },
+ "robustness": [
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "low",
+   "four_stack_vs_best_gpu": -0.2502140119929567,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_gpu": 1.9826043132861892,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": -0.2502140119929567,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "low",
+   "four_stack_vs_best_gpu": -0.26068246117726357,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 2.50063689114905,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": -0.26068246117726357,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram+hbm-kv",
+   "corner": "low",
+   "four_stack_vs_best_gpu": -0.10478797400988671,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_gpu": 3.6098599554959785,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": -0.10478797400988671,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram+hbm-kv",
+   "corner": "low",
+   "four_stack_vs_best_gpu": 0.5309929439310968,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 4.568310670680477,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 0.5309929439310968,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "low",
+   "four_stack_vs_best_gpu": -0.3048629487433392,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_gpu": 1.5018309342863423,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": -0.3048629487433392,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "low",
+   "four_stack_vs_best_gpu": -0.3375168089930639,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 1.514028897192944,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": -0.3375168089930639,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "middle",
+   "four_stack_vs_best_gpu": 0.07641261113506581,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_gpu": 2.779517335222782,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 0.07641261113506581,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "middle",
+   "four_stack_vs_best_gpu": 0.06348495115487518,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 3.5092399286747016,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 0.06348495115487518,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram+hbm-kv",
+   "corner": "middle",
+   "four_stack_vs_best_gpu": 0.28660629352613576,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_gpu": 4.793805397656009,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 0.28660629352613576,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram+hbm-kv",
+   "corner": "middle",
+   "four_stack_vs_best_gpu": 1.2050434155427867,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 6.067700470611242,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 1.2050434155427867,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "middle",
+   "four_stack_vs_best_gpu": -0.0015163047476568492,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_gpu": 2.1057531293102674,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": -0.0015163047476568492,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "middle",
+   "four_stack_vs_best_gpu": -0.04684375223027615,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 2.124564009813187,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": -0.04684375223027615,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "high",
+   "four_stack_vs_best_gpu": 3.1235553795604973,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_gpu": 8.242508515656974,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 3.1235553795604973,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "high",
+   "four_stack_vs_best_gpu": 3.0876854183038613,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 10.423406653133336,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 3.0876854183038613,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram+hbm-kv",
+   "corner": "high",
+   "four_stack_vs_best_gpu": 3.9379749434665356,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_gpu": 12.909977841315884,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 3.9379749434665356,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram+hbm-kv",
+   "corner": "high",
+   "four_stack_vs_best_gpu": 7.493349005746522,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 16.3463043176776,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 7.493349005746522,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "high",
+   "four_stack_vs_best_gpu": 2.8284444734809697,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_gpu": 6.245755280444228,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 2.8284444734809697,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "high",
+   "four_stack_vs_best_gpu": 2.6648834621911925,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 6.309898975835565,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 2.6648834621911925,
+   "year": 2026
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "low",
+   "four_stack_vs_best_gpu": -0.2502140119929567,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_gpu": 1.9826043132861892,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": -0.2502140119929567,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "low",
+   "four_stack_vs_best_gpu": -0.26068246117726357,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 2.50063689114905,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": -0.26068246117726357,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram+hbm-kv",
+   "corner": "low",
+   "four_stack_vs_best_gpu": -0.10478797400988671,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_gpu": 3.6098599554959785,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": -0.10478797400988671,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram+hbm-kv",
+   "corner": "low",
+   "four_stack_vs_best_gpu": 0.5309929439310968,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 4.568310670680477,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 0.5309929439310968,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "low",
+   "four_stack_vs_best_gpu": -0.3048629487433392,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_gpu": 1.5018309342863423,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": -0.3048629487433392,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "low",
+   "four_stack_vs_best_gpu": -0.3375168089930639,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 1.514028897192944,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": -0.3375168089930639,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "middle",
+   "four_stack_vs_best_gpu": 0.21035697423294408,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_gpu": 2.938899939610101,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 0.21035697423294408,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "middle",
+   "four_stack_vs_best_gpu": 0.1964208311700717,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 3.710960536179831,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 0.1964208311700717,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram+hbm-kv",
+   "corner": "middle",
+   "four_stack_vs_best_gpu": 0.44711083349048786,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_gpu": 5.030594486088013,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 0.44711083349048786,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram+hbm-kv",
+   "corner": "middle",
+   "four_stack_vs_best_gpu": 1.4814607518003542,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 6.367578430597393,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 1.4814607518003542,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "middle",
+   "four_stack_vs_best_gpu": 0.12288131060519425,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_gpu": 2.2265375683150523,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 0.12288131060519425,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "middle",
+   "four_stack_vs_best_gpu": 0.07235662734975801,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 2.246671032337235,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 0.07235662734975801,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "high",
+   "four_stack_vs_best_gpu": 3.1235553795604973,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_gpu": 8.242508515656974,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 3.1235553795604973,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "high",
+   "four_stack_vs_best_gpu": 3.0876854183038613,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 10.423406653133336,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 3.0876854183038613,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram+hbm-kv",
+   "corner": "high",
+   "four_stack_vs_best_gpu": 3.9379749434665356,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_gpu": 12.909977841315884,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 3.9379749434665356,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram+hbm-kv",
+   "corner": "high",
+   "four_stack_vs_best_gpu": 7.493349005746522,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 16.3463043176776,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 7.493349005746522,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "high",
+   "four_stack_vs_best_gpu": 2.8284444734809697,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_gpu": 6.245755280444228,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 2.8284444734809697,
+   "year": 2027
+  },
+  {
+   "best_sram": "sram-cache+hbm",
+   "corner": "high",
+   "four_stack_vs_best_gpu": 2.6648834621911925,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_gpu": 6.309898975835565,
+   "winner": "hbm-4",
+   "winner_vs_best_gpu": 2.6648834621911925,
+   "year": 2027
+  }
+ ],
+ "rung": "R4 (system-level simulation; nothing measured on hardware)",
+ "schema": "inv36_inv08_bracketed_v1",
+ "sensitivity": [
+  {
+   "case": "5 nm cost and area",
+   "four_stack_to_baseline": 0.8612644337606683,
+   "generic_to_baseline": 0.8612644337606683,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_baseline": 2.1490879992005376,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "5 nm cost and area",
+   "four_stack_to_baseline": 0.8499566500644342,
+   "generic_to_baseline": 0.8499566500644342,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 2.7113448940169453,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "5 nm cost and area",
+   "four_stack_to_baseline": 1.0287958233056576,
+   "generic_to_baseline": 1.0287958233056576,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_baseline": 4.551982915002948,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "5 nm cost and area",
+   "four_stack_to_baseline": 1.7610479780711554,
+   "generic_to_baseline": 1.7610479780711554,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 5.7614480446359195,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "5 nm cost and area",
+   "four_stack_to_baseline": 0.7986699845900295,
+   "generic_to_baseline": 0.7986699845900295,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_baseline": 1.6279967645155122,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "5 nm cost and area",
+   "four_stack_to_baseline": 0.7616905987805211,
+   "generic_to_baseline": 0.7616905987805211,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 1.641576236904049,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "DRAM cost x2",
+   "four_stack_to_baseline": 1.4806235184315195,
+   "generic_to_baseline": 1.4806235184315195,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_baseline": 2.873720255019816,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "DRAM cost x2",
+   "four_stack_to_baseline": 1.464652506327985,
+   "generic_to_baseline": 1.464652506327985,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 3.6284666804476613,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "DRAM cost x2",
+   "four_stack_to_baseline": 1.7709692351512503,
+   "generic_to_baseline": 1.7709692351512503,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_baseline": 5.516335121957605,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "DRAM cost x2",
+   "four_stack_to_baseline": 3.039202462605441,
+   "generic_to_baseline": 3.039202462605441,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 6.982737312839454,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "DRAM cost x2",
+   "four_stack_to_baseline": 1.3738848827629193,
+   "generic_to_baseline": 1.3738848827629193,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_baseline": 2.1771426442704263,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "DRAM cost x2",
+   "four_stack_to_baseline": 1.3128734651707934,
+   "generic_to_baseline": 1.3128734651707934,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 2.1967352363639487,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x0.5",
+   "four_stack_to_baseline": 0.8648564085682046,
+   "generic_to_baseline": 0.8648564085682046,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_baseline": 1.9993951031270998,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x0.5",
+   "four_stack_to_baseline": 0.8535215804652999,
+   "generic_to_baseline": 0.8535215804652999,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 2.5218879451158216,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x0.5",
+   "four_stack_to_baseline": 1.0331000601597744,
+   "generic_to_baseline": 1.0331000601597744,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_baseline": 3.586209747928795,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x0.5",
+   "four_stack_to_baseline": 1.7684606387105424,
+   "generic_to_baseline": 1.7684606387105424,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 4.538359222978812,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x0.5",
+   "four_stack_to_baseline": 0.8020059450599635,
+   "generic_to_baseline": 0.8020059450599635,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_baseline": 1.514555447975761,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x0.5",
+   "four_stack_to_baseline": 0.764887185412445,
+   "generic_to_baseline": 0.764887185412445,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 1.5268927436659145,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x2",
+   "four_stack_to_baseline": 0.8648564085682046,
+   "generic_to_baseline": 0.8648564085682046,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_baseline": 2.4242362723847535,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x2",
+   "four_stack_to_baseline": 0.8535215804652999,
+   "generic_to_baseline": 0.8535215804652999,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 3.0595828779178014,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x2",
+   "four_stack_to_baseline": 1.0331000601597744,
+   "generic_to_baseline": 1.0331000601597744,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_baseline": 6.110895640309948,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x2",
+   "four_stack_to_baseline": 1.7684606387105424,
+   "generic_to_baseline": 1.7684606387105424,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 7.735709489524057,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x2",
+   "four_stack_to_baseline": 0.8020059450599635,
+   "generic_to_baseline": 0.8020059450599635,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_baseline": 1.8365115516056345,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x2",
+   "four_stack_to_baseline": 0.764887185412445,
+   "generic_to_baseline": 0.764887185412445,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 1.8523742504031393,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x4",
+   "four_stack_to_baseline": 0.8648564085682046,
+   "generic_to_baseline": 0.8648564085682046,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_baseline": 2.9906911647282937,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x4",
+   "four_stack_to_baseline": 0.8535215804652999,
+   "generic_to_baseline": 0.8535215804652999,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 3.7765094549871088,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x4",
+   "four_stack_to_baseline": 1.0331000601597744,
+   "generic_to_baseline": 1.0331000601597744,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_baseline": 9.477143496818156,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x4",
+   "four_stack_to_baseline": 1.7684606387105424,
+   "generic_to_baseline": 1.7684606387105424,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 11.998843178251057,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x4",
+   "four_stack_to_baseline": 0.8020059450599635,
+   "generic_to_baseline": 0.8020059450599635,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_baseline": 2.265786356445466,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM cost x4",
+   "four_stack_to_baseline": 0.764887185412445,
+   "generic_to_baseline": 0.764887185412445,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 2.2863495927194397,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM free",
+   "four_stack_to_baseline": 0.8648564085682046,
+   "generic_to_baseline": 0.8648564085682046,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_baseline": 1.8577813800412144,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM free",
+   "four_stack_to_baseline": 0.8535215804652999,
+   "generic_to_baseline": 0.8535215804652999,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 2.342656300848495,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM free",
+   "four_stack_to_baseline": 1.0331000601597744,
+   "generic_to_baseline": 1.0331000601597744,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_baseline": 2.744647783801744,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM free",
+   "four_stack_to_baseline": 1.7684606387105424,
+   "generic_to_baseline": 1.7684606387105424,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 3.4725758007970633,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM free",
+   "four_stack_to_baseline": 0.8020059450599635,
+   "generic_to_baseline": 0.8020059450599635,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_baseline": 1.4072367467658027,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "SRAM free",
+   "four_stack_to_baseline": 0.764887185412445,
+   "generic_to_baseline": 0.764887185412445,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 1.418398908086839,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "electricity $0.15/kWh",
+   "four_stack_to_baseline": 0.8613146637247953,
+   "generic_to_baseline": 0.8613146637247953,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_baseline": 2.1159876543507177,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "electricity $0.15/kWh",
+   "four_stack_to_baseline": 0.8514185872162976,
+   "generic_to_baseline": 0.8514185872162976,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 2.679361377728647,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "electricity $0.15/kWh",
+   "four_stack_to_baseline": 1.027563941533753,
+   "generic_to_baseline": 1.027563941533753,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_baseline": 4.355907228419327,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "electricity $0.15/kWh",
+   "four_stack_to_baseline": 1.759142846050135,
+   "generic_to_baseline": 1.759142846050135,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 5.539245449555592,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "electricity $0.15/kWh",
+   "four_stack_to_baseline": 0.7998465042896888,
+   "generic_to_baseline": 0.7998465042896888,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_baseline": 1.6066723739343753,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "electricity $0.15/kWh",
+   "four_stack_to_baseline": 0.763177889466045,
+   "generic_to_baseline": 0.763177889466045,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 1.6236657593930879,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "generic chips priced as an H100 ($3.00/h)",
+   "four_stack_to_baseline": 1.2091728508334416,
+   "generic_to_baseline": 1.2091728508334416,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_baseline": 5.694746895559659,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "generic chips priced as an H100 ($3.00/h)",
+   "four_stack_to_baseline": 1.1952456231768513,
+   "generic_to_baseline": 1.1952456231768513,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 7.198863901056331,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "generic chips priced as an H100 ($3.00/h)",
+   "four_stack_to_baseline": 1.4456919071758412,
+   "generic_to_baseline": 1.4456919071758412,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_baseline": 8.445091506987275,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "generic chips priced as an H100 ($3.00/h)",
+   "four_stack_to_baseline": 2.479017108571773,
+   "generic_to_baseline": 2.479017108571773,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 10.691816543875529,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "generic chips priced as an H100 ($3.00/h)",
+   "four_stack_to_baseline": 1.1217815843921997,
+   "generic_to_baseline": 1.1217815843921997,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_baseline": 4.314992766026053,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "generic chips priced as an H100 ($3.00/h)",
+   "four_stack_to_baseline": 1.0713028468439882,
+   "generic_to_baseline": 1.0713028468439882,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 4.357994709199788,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "logic area x2 (700 mm2)",
+   "four_stack_to_baseline": 1.0444551489450047,
+   "generic_to_baseline": 1.0444551489450047,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_baseline": 2.9958388264876215,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "logic area x2 (700 mm2)",
+   "four_stack_to_baseline": 1.031768100508583,
+   "generic_to_baseline": 1.031768100508583,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 3.783024528958414,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "logic area x2 (700 mm2)",
+   "four_stack_to_baseline": 1.2483119028656215,
+   "generic_to_baseline": 1.2483119028656215,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_baseline": 5.6977623569412295,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "logic area x2 (700 mm2)",
+   "four_stack_to_baseline": 2.1390936706798875,
+   "generic_to_baseline": 2.1390936706798875,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 7.212503090785935,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "logic area x2 (700 mm2)",
+   "four_stack_to_baseline": 0.9688039685566588,
+   "generic_to_baseline": 0.9688039685566588,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_baseline": 2.2696873934512105,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "logic area x2 (700 mm2)",
+   "four_stack_to_baseline": 0.9247165170086299,
+   "generic_to_baseline": 0.9247165170086299,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 2.2902933458837746,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "reference",
+   "four_stack_to_baseline": 0.8648564085682046,
+   "generic_to_baseline": 0.8648564085682046,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_baseline": 2.141008826212984,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "reference",
+   "four_stack_to_baseline": 0.8535215804652999,
+   "generic_to_baseline": 0.8535215804652999,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 2.7011195893831483,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "reference",
+   "four_stack_to_baseline": 1.0331000601597744,
+   "generic_to_baseline": 1.0331000601597744,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_baseline": 4.427771712055847,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "reference",
+   "four_stack_to_baseline": 1.7684606387105424,
+   "generic_to_baseline": 1.7684606387105424,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 5.604142645160562,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "reference",
+   "four_stack_to_baseline": 0.8020059450599635,
+   "generic_to_baseline": 0.8020059450599635,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_baseline": 1.6218741491857187,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "reference",
+   "four_stack_to_baseline": 0.764887185412445,
+   "generic_to_baseline": 0.764887185412445,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 1.6353865792449893,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "static power x0.25",
+   "four_stack_to_baseline": 0.8650867806781045,
+   "generic_to_baseline": 0.8650867806781045,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_baseline": 2.1405150693349433,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "static power x0.25",
+   "four_stack_to_baseline": 0.8537538680152356,
+   "generic_to_baseline": 0.8537538680152356,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 2.7005203640053717,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "static power x0.25",
+   "four_stack_to_baseline": 1.0333728290027164,
+   "generic_to_baseline": 1.0333728290027164,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_baseline": 4.425598095746439,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "static power x0.25",
+   "four_stack_to_baseline": 1.768931078318241,
+   "generic_to_baseline": 1.768931078318241,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 5.601457434568526,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "static power x0.25",
+   "four_stack_to_baseline": 0.8022228038513974,
+   "generic_to_baseline": 0.8022228038513974,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_baseline": 1.621509685482665,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "static power x0.25",
+   "four_stack_to_baseline": 0.7650959238956127,
+   "generic_to_baseline": 0.7650959238956127,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 1.6350275578334008,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "static power x4",
+   "four_stack_to_baseline": 0.8639446404122787,
+   "generic_to_baseline": 0.8639446404122787,
+   "model": "llama3-8b",
+   "preset": "agent",
+   "sram_to_baseline": 2.1429630202270182,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "static power x4",
+   "four_stack_to_baseline": 0.8526023057535755,
+   "generic_to_baseline": 0.8526023057535755,
+   "model": "llama3-8b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 2.703491015387542,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "static power x4",
+   "four_stack_to_baseline": 1.0320205128434274,
+   "generic_to_baseline": 1.0320205128434274,
+   "model": "llama3-70b",
+   "preset": "agent",
+   "sram_to_baseline": 4.436374313541708,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "static power x4",
+   "four_stack_to_baseline": 1.7665988855566492,
+   "generic_to_baseline": 1.7665988855566492,
+   "model": "llama3-70b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 5.614769299903858,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "static power x4",
+   "four_stack_to_baseline": 0.8011476890838038,
+   "generic_to_baseline": 0.8011476890838038,
+   "model": "mixtral-8x7b",
+   "preset": "agent",
+   "sram_to_baseline": 1.6233165769940208,
+   "winner": "hbm-4"
+  },
+  {
+   "case": "static power x4",
+   "four_stack_to_baseline": 0.764061113336561,
+   "generic_to_baseline": 0.764061113336561,
+   "model": "mixtral-8x7b",
+   "preset": "agent-measured",
+   "sram_to_baseline": 1.636807388471238,
+   "winner": "hbm-4"
+  }
+ ],
+ "source": "Disaggregated_Inference_Sim examples/inv08_bracketed.json (copied to inv36_raw.json)"
+}

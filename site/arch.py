@@ -355,6 +355,21 @@ def x(v, nd=2):
     return calc(f"{v:.{nd}f}x", "ratio, " + M8)
 
 
+def h1_update():
+    """INV-36's re-measurement of these design points with the bracketing probe, one sentence from its JSON (empty when the file is not there)."""
+    p36 = "results/investigation/inv36_inv08_bracketed.json"
+    if not os.path.exists(os.path.join(ROOT, p36)):
+        return ""
+    cells36 = J(p36)["cells"]
+    four = [c["rule"]["generic"]["hbm-4"] / c["rule"]["best_gpu"] - 1 for c in cells36]
+    return (f'INV-36 measured these design points again with a bracketed capacity (INV-19\'s bracketing probe): the four-stack chip is then cheaper than the best GPU in {calc(str(sum(1 for v in four if v < 0)), p36)} of {calc(str(len(four)), p36)} cells '
+            f'({srange2(min(four), max(four), p36)}) and dearer in both 70B cells, so this lead is not robust.')
+
+
+def srange2(a, b, why):
+    return calc(f"{a * 100:+.0f}% to {b * 100:+.0f}%", "from " + why)
+
+
 def memory_headlines():
     n = memory_numbers()
     m = J(M8)
@@ -367,7 +382,8 @@ def memory_headlines():
           f'The price of each chip is a rule worked out from die area and memory (an assumption with no source, not a quote). When DRAM cost doubles, the same chip is {srange(n["dram_lo"], n["dram_hi"])} dearer in each of the {n["wins"]} cells it led; '
           f'priced as an H100 ($3.00 per hour) it is cheaper in {n["h100_wins"]} of those {n["wins"]} cells and up to {calc(f"{round(n['h100_hi'] * 100)}%", M8)} dearer in the rest; with the logic allowance doubled its lead in the 70B and Mixtral cells on the assumed trace falls to {srange(*sorted([lead(cs, "logic area x2 (700 mm2)", k) for k in [("llama3-70b", "agent"), ("mixtral-8x7b", "agent")]]))}. This is not a basis for a build decision.</p>'
           f'<p class="src"><b>Method.</b> {tag("R4")} {m["meta"]["runs"]["stage1"]} configuration runs, then the best configuration of each of seven placements per cell scored for capacity ({m["meta"]["runs"]["stage4_and_5"]} probe runs, an extrapolation by the utilisation law), against H100 and B200 on the same software stack; cost is capital (the price rule) over sustained tasks per second plus electricity. Nothing was measured on a chip.</p>'
-          f'<p class="caveat"><b>Caveat.</b> One seed per point; the price rule, die areas and static power are assumptions; the chip is a generic illustrative family, not a product.</p></div>')
+          f'<p class="caveat"><b>Caveat.</b> One seed per point; the price rule, die areas and static power are assumptions; the chip is a generic illustrative family, not a product. '
+          f'{h1_update()}</p></div>')
     h2 = (f'<div class="finding"><h3>The all-SRAM result is a floor, not a verdict: the simulator does not overlap pipeline stages, and the ideal-pipeline figures are a bound, not a model.</h3>'
           f'<p>As simulated, the best placement that holds weights in on-chip SRAM costs {x(cs[("llama3-70b", "agent-measured")]["sram_to_best_gpu"], 1)} (Llama-3-70B), {x(cs[("mixtral-8x7b", "agent-measured")]["sram_to_best_gpu"], 1)} (Mixtral-8x7B) and {x(cs[("llama3-70b", "agent")]["sram_to_best_gpu"], 1)} (Llama-3-70B on the assumed trace) of the best GPU. '
           f'Re-scored with busy time divided by the stage count, as if successive steps overlapped in an ideal pipeline, the same placements cost {x(cs[("llama3-70b", "agent-measured")]["ideal_pipeline_sram_to_best_gpu"])}, {x(cs[("mixtral-8x7b", "agent-measured")]["ideal_pipeline_sram_to_best_gpu"])} and {x(cs[("llama3-70b", "agent")]["ideal_pipeline_sram_to_best_gpu"])}. '
