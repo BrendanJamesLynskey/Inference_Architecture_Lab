@@ -77,8 +77,9 @@ def _panel(d, meas, ox, oy, left, bottom):
     for lvl, v in d["levels"].items():
         bw = v["bandwidth_tb_s"]
         ridge = peak / bw
-        pts = [(10 ** XLO, bw * 10 ** XLO), (ridge, peak), (10 ** XHI, peak)]
-        s.append('<polyline class="roof" points="' + " ".join(f"{_x(a, ox):.1f},{_y(b, oy):.1f}" for a, b in pts if b >= 10 ** YLO) + '"/>')
+        x_start = max(10 ** XLO, 10 ** YLO / bw)        # the slanted roof enters the plot where it crosses the lowest tick
+        pts = [(x_start, bw * x_start), (ridge, peak), (10 ** XHI, peak)]
+        s.append('<polyline class="roof" points="' + " ".join(f"{_x(a, ox):.1f},{_y(b, oy):.1f}" for a, b in pts) + '"/>')
     sh = {"prefill": ("sq", "pf"), "decode_1": ("ci", "d1"), "decode_fit": ("tr", "df")}
     for key, (shape, cls) in sh.items():
         p = d["phases"].get(key)
@@ -408,7 +409,7 @@ def pitfalls_figure():
         y += 52
     s.append(f'<line class="tgt" x1="{left + bw / vmax:.1f}" x2="{left + bw / vmax:.1f}" y1="4" y2="116"/><text x="{left + bw / vmax:.1f}" y="134" text-anchor="middle" class="lab">one session = 1.0x</text></svg>')
     return ('<figure class="fig"><figcaption><b>One run, two answers: throughput up, each user slower</b></figcaption>' + wrap("".join(s), "Measured DGX Spark throughput and per-user speed at 16 sessions against 1")
-            + f'<p class="src">{tag("R1")} Llama-3-8B, BF16, no prefix cache, on a rented DGX Spark, 16 sessions against 1 (INV-26b). Source: {blob(INV + "/inv26b_gb10_score.json")}.</p></figure>')
+            + f'<p class="src"><span class="mtag r1">R1 GPU measured</span> Llama-3-8B, BF16, no prefix cache, on a rented DGX Spark, 16 sessions against 1 (INV-26b). Source: {blob(INV + "/inv26b_gb10_score.json")}.</p></figure>')
 
 
 def pitfalls_body():
