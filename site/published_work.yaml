@@ -442,3 +442,37 @@ panels:
       flags: [secondary]
       says: "TrendForce public price page, read 6 Dec 2026: DDR5 16 Gb die spot $57.833 (week to 4 Dec); module spot DDR5 UDIMM 16 GB $244.333 and RDIMM 32 GB $1,645.00 (23 Nov); the contract series for DDR5 UDIMM and LPDDR5X are not public. An aggregator copied the die spot as $61.41 on 2 Nov; CFM quoted DDR5 RDIMM 64 GB at $1,800 in November."
       lab: "The 2 Nov die spot sets the 2026 DDR5 high corner; the primary board now reads 5.8% lower. The RDIMM module spot, 51.41 a GB, is above that corner. The low corner is a PC DDR5 UDIMM contract average whose series is not public; the module spot of 15.27 a GB is within 1.1% of it."
+      says: "DDR5 16 Gb die spot $61.41 (2 Nov 2026, DRAMeXchange and TrendForce board, about $30.70 a GB); DDR5 RDIMM 64 GB contract quote $1,800 in November 2026 (CFM), with 4Q26 DDR5 RDIMM contract prices up 10% to 15%."
+      lab: "These set the middle and high corners of the 2026 DDR5 range; the low corner is a PC DDR5 UDIMM contract average seen only in a search summary."
+  # ----------------------------------------------------------------------------------------- /hardware: host CPU (INV-37)
+  rq28:
+    - refs: [vllmperf, vllmv1]
+      verdict: agrees
+      flags: [vendor]
+      says: "vLLM V0, Llama 3 8B on one H100: the HTTP API server took 33% of execution time and scheduling 29%, leaving 38% for GPU execution; V1 moves the API server, detokenisation and the scheduler loop to separate processes because CPU overhead grows as GPUs get faster, and the GPU step of Llama-8B on an H100 can be about 5 ms."
+      lab: "The simulator's no-overlap case is the V0 behaviour: every step waits for its host work, and no core count rescues it. The overlapped case, which V1 approximates, is the one a normal node runs."
+    - refs: [sglang04]
+      verdict: agrees
+      flags: [vendor]
+      says: "SGLang v0.4: an unoptimised engine can spend as much as half of its time on CPU overhead; overlapping CPU scheduling with GPU work gave 1.1x throughput, most on small models and large tensor parallelism."
+      lab: "The simulator also finds the small model the one that needs more cores, because its steps are short."
+    - refs: [cpuslow]
+      verdict: partly
+      flags: [abstract]
+      says: "On multi-GPU serving, performance often degrades because CPUs fail to keep GPUs busy: delayed kernel launch, stalled communication and slower tokenisation under tight CPU limits; adequate CPU resources reduce time to first token 1.47x to 7.11x across configurations."
+      lab: "Same direction, starved cores stall the device. The simulator has no kernel-launch or tensor-parallel broadcast cost, so it reproduces the scheduling, tokenising and mask part of the effect only."
+    - refs: [cpuagent]
+      verdict: agrees
+      flags: []
+      says: "In agentic workloads the tools on the CPU take up to 88% of end-to-end latency, and throughput saturates at batch 128 from core over-subscription on a 64-core and a 72-core host."
+      lab: "The tools-on-host case is where the simulator finds the host binding: the demand for cores is set by how many tools run at once, not by serving."
+    - refs: [xgrammar, llguidance]
+      verdict: adds
+      flags: [vendor]
+      says: "XGrammar: under 40 µs per token for JSON Schema and JSON CFG and under 200 µs for XML and a Python DSL, overlapped with GPU inference; llguidance: about 50 µs of single-core CPU time per token at a 128k vocabulary."
+      lab: "These set the mask cost of 40 µs a token; the four-times case covers the 160 µs of a slower grammar."
+    - refs: [tokbench, vllmprefix]
+      verdict: adds
+      flags: [community]
+      says: "Single-thread encode on an Apple M3 Max: 8 MB/s (Hugging Face tokenizers) and 27 MB/s (tiktoken); decode 78 ns and 16.9 ns a token. vLLM hashes each prompt block with SHA-256 by default and gives no cost."
+      lab: "The lab prices tokenising at 1.0 µs a token and measured the block hash itself; the detokenise-and-stream path has no published time and is an assumption."

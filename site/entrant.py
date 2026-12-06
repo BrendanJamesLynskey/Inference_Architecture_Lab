@@ -29,6 +29,7 @@ MD26 = f"{INV}/inv26_memory_without_hbm.md"
 MD27 = f"{INV}/inv27_physical_feasibility.md"
 MD27B = f"{INV}/inv27b_routing_and_power.md"
 MDDRAM = f"{INV}/inv33_dram_supply_outlook.md"
+MDHOST = f"{INV}/inv37_host_cpu.md"
 MD32 = f"{INV}/inv32_load_release.md"
 J32 = f"{INV}/inv32_load_release.json"
 JD29 = f"{INV}/inv29_die_cost.json"
@@ -188,6 +189,8 @@ def cards():
     d29 = J(JD29)["verdict"]
     import dram
     DR = dram.card_facts()
+    import hostcpu
+    HC = hostcpu.card_facts()
     g28 = J(J28)["finding"]
     d25 = J(J25)
     f = facts24()
@@ -357,6 +360,16 @@ def cards():
              ran=["INV-33: dated analyst forecasts and company guidance by segment, capacity ramps and price anchors, read from the web on 6 Dec 2026; the memory term of the INV-29 die-cost model repriced for 2026 to 2028."],
              limits=["Forecasts are analysts' and companies' claims; the primary document was read where public, and Goldman Sachs, UBS, IDC and Counterpoint's talk stay secondary.", "No LPDDR5X end date, no lead-time figure and no small-buyer allocation terms were found."],
              dec=(3, 4, 12), mdfile=MDDRAM, inv="INV-33"),
+        dict(rq=28, q="When does the host CPU limit agent serving?", status="met", status_t="Answered",
+             exp="part", exp_t="Held in part",
+             big=calc(f"{HC['need8']} cores", MDHOST), big_l="host cores per 8 accelerators serve every cell; tools on the host need more",
+             rung=tag("R4"),
+             ans="Serving work is light and never reaches 10% of task time; the host binds when its work is not overlapped with the device step, and when tools run on the same host.",
+             short=(f'Host work is at most {calc(f"{HC["cp_max"] * 100:.2f}%", MDHOST)} of task time on a normal node. Grammar masks are {calc(f"{HC["mask_share"] * 100:.0f}%", MDHOST)} of it and tokenising and hashing long prompts {calc(f"{HC["call_share"] * 100:.0f}%", MDHOST)}, '
+                    'so structured output is not the cause; the small model needs more cores because its steps are short.'),
+             ran=["INV-37: INV-25's 26 capacity runs repeated with a shared pool of host cores (4 to 64 per 8 accelerators; tokenise, prefix hash, scheduler, detokenise, grammar masks), and in five stressed variants: every token masked, costs four times larger, no overlap, all three, and tools on the host."],
+             limits=["Every unit cost is an input, several assumed (detokenise-and-stream, scheduler step, the share of a tool wait that uses a core); the x4 cases show the spread.", "One run per cell, core count and variant at INV-25's capacity count: a run that misses says capacity is lower, not by how much. Kernel-launch and tensor-parallel broadcast costs are not modelled."],
+             dec=(9, 11), mdfile=MDHOST, inv="INV-37"),
     ]
 
 

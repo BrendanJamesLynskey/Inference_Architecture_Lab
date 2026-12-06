@@ -974,3 +974,6 @@ svg.chart.rl .bar.env{fill:var(--c-warn)}
 svg.chart.rl .unst{stroke:var(--fg);stroke-width:2;stroke-dasharray:none}svg.chart.rl .unst.dash{stroke-dasharray:6 4}
 .sw.rl1,.sw.rl2,.sw.rl3,.sw.rl4,.sw.rl5{display:inline-block;width:14px;height:12px}
 .sw.rl1{background:var(--c-b)}.sw.rl2{background:var(--c-c)}.sw.rl3{background:var(--c-ok)}.sw.rl4{background:var(--c-warn)}.sw.rl5{background:var(--fg);height:3px;vertical-align:middle}
+.seg.hco{fill:var(--c-ok)}.seg.hcb{fill:var(--c-warn)}.sw.seg.hco{background:var(--c-ok)}.sw.seg.hcb{background:var(--c-warn)}
+svg.hcsvg .grid{stroke:var(--bg2);stroke-width:1}svg.hcsvg{min-width:560px}
+svg.hcsvg .seg.stat{fill:var(--c-warn);opacity:.5;stroke:var(--c-warn);stroke-dasharray:4 3}

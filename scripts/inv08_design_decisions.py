@@ -513,6 +513,32 @@ def _inv36():
 
 
 K36 = _inv36()
+def _inv37():
+    """Figures of INV-37 (host-CPU starvation, RQ-28) for rows 9 and 11, read from `inv37_host_cpu.json`. Empty when the file is not there."""
+    path = os.path.join(ROOT, "results", "investigation", "inv37_host_cpu.json")
+    if not os.path.exists(path):
+        return {}
+    S = json.load(open(path))["summary"]
+    A = S["answer"]
+    m, ak, nb, sp = A["main64"], A["all_keep_at"], A["need_by_size"], A["main_split"]
+    n = A["n_cells"]
+    top = lambda v: max(S["by_variant"][v], key=int)                                            # noqa: E731
+    keep = lambda v: S["by_variant"][v][top(v)]["keep"]                                         # noqa: E731
+    base = ("INV-37 (RQ-28, R4: INV-25's capacity runs repeated with a shared pool of host cores for tokenising, prefix hashing, the scheduler, detokenising and grammar masks; "
+            "the unit costs are inputs, several assumed): ")
+    K = {}
+    K["r9"] = (" " + base + f"serving work needs {ak['main']} host cores per 8 accelerators to keep every one of {n} cells at INV-25's capacity ({ak['main'] / 8:g} per accelerator; "
+               f"Llama-3-70B {nb['main']['70b']['max']}, Mixtral-8x7B {nb['main']['mixtral']['max']}, Llama-3-8B {nb['main']['8b']['max']}), against a busy {m['per_accel_p99_max']:.2f} cores per accelerator at most in the busiest second. "
+               f"Tools on the same host change the answer: with each tool call holding a core for half its wait (assumed), {keep('tools')} of {n} cells keep capacity at {top('tools')} cores per 8 accelerators. "
+               f"The host core count belongs in the system specification, with the tool placement it assumes.")
+    K["r11"] = (" " + base + f"host work is at most {m['cp_share_max'] * 100:.2f}% of task time at {top('main')} cores per 8 accelerators, so the contradiction line of 10% is not reached in any of {n} cells. "
+                f"What matters is overlap: issued one step ahead the work is hidden, but when each step waits for it, {keep('sync')} of {n} cells keep capacity at {top('sync')} cores per 8 accelerators and more cores do not help. "
+                f"Moving grammar masks or detokenising onto the accelerator would remove at most {sp.get('mask', 0) * 100:.0f}% of the host work (tokenising and hashing prompts is {sp.get('call', 0) * 100:.0f}%), "
+                f"which is not a reason for it; the interface should let the host queue the next step while one runs.")
+    return K
+
+
+K37 = _inv37()
 
 
 def _inv26():
@@ -763,10 +789,10 @@ ROWS = [
          current_answer="Chips per model from the rule: Llama-3-8B 1 (H100, B200, four-stack chip), 2 (one HBM stack), 24 (1 GiB SRAM per chip, KV in HBM), 32 (SRAM only); 70B 4 H100, 2 B200, 3 four-stack chips, 280 or 560 SRAM chips; Mixtral-8x7B 2, 1, 2, 112 or 192. "
                         "The embedding table (first stage) and LM head (last) set the split, which can double an SRAM placement's chips. The chip-to-chip link is the NVLink 5 preset (900 GB/s one way) and the host link PCIe Gen5 x16 per chip, both illustrative and not varied; link time is not broken out. INV-10 (R4) models the activation hop between stages (tokens per micro-batch x hidden x 2 bytes over the chip-to-chip link) and shows that, with pipelining modelled, the stage count of an all-SRAM instance (4 to 80) sets how many sequences must be in flight to keep its chips busy: the stage busy fraction is 2% to 33% across the runs. R4, INV-08 and INV-10. "
                         + K["r9"]
-                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", ""),
-         sources=["results/investigation/inv32_load_release.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
+                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", "") + K37.get("r9", ""),
+         sources=["results/investigation/inv37_host_cpu.md", "results/investigation/inv32_load_release.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
          confidence="assumed", next_step="Vary link bandwidth and latency; report the share of step time in communication (INV-10 charges one activation hop per stage boundary and per-stage busy time, but does not vary the link).",
-         rqs=["RQ-17", "RQ-26"]),
+         rqs=["RQ-17", "RQ-26", "RQ-28"]),
     dict(id=10, decision="Model mix: dense or mixture-of-experts",
          answers_with="INV-08 sweep on Mixtral-8x7B (8 experts, top-2, 46.7B parameters, 12.9B active; arXiv:2401.04088) next to Llama-3-8B and 70B; expert parallelism over the tensor group",
          rungs=["R4"],
@@ -785,11 +811,11 @@ ROWS = [
                         "The prefix-cache hit check and the KV-policy choice fit inside a tool wait (at most about 2 ms against a 0.04 to 0.9 s median wait, trace INV-03) and can stay on the host; the per-step sampled-token and stop handling, and batch formation if steps fall below that rule, belong on the chip. "
                         "INV-13 (R4) repeated the 200 µs host-base cells on the public-trace workload: the exposed share is 1.1% to 4.3% (median 2.5%) against 1.0% to 3.4% and 0.8% to 3.3% on the other two, still under 5%; one step ahead and on-chip stay under 0.02%. "
                         "Caveat: step times are the simulator's cost model, host scheduler times and the linear decision-time form are assumptions, one seed, nothing measured on hardware; a decode step under 1 ms moves the answer to on-chip or overlapped."
-                        + (" " + K25["r11"] if K25 else ""),
-         sources=["results/investigation/inv12_who_schedules.md", "results/investigation/inv12_who_schedules.json", "results/investigation/inv12_sched_placement_raw.json",
+                        + (" " + K25["r11"] if K25 else "") + K37.get("r11", ""),
+         sources=["results/investigation/inv37_host_cpu.md", "results/investigation/inv12_who_schedules.md", "results/investigation/inv12_who_schedules.json", "results/investigation/inv12_sched_placement_raw.json",
                   "results/investigation/inv02_system_levers.md", "results/investigation/inv03_real_traces.md"],
          confidence="partial", next_step="Time the host-API round trip on the board (REQ-INV-11) to place the 2 to 50 µs range; measure a decode step under 1 ms on the engine; second seed; check on a GPU server that a one-step-ahead scheduler hides the decision at the batch sizes of agent sessions.",
-         rqs=["RQ-17"]),
+         rqs=["RQ-17", "RQ-28"]),
     dict(id=12, decision="Is it worth building: cost per successful task against a GPU baseline",
          answers_with="INV-36 cost per successful task at a bracketed capacity (the design points of INV-08) for the generic chip family against H100 and B200; capital cost by a stated rule (die area, DRAM, package; an H100 set to $3.00 per hour) and by INV-33's memory prices",
          rungs=["R4"],
