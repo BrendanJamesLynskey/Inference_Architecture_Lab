@@ -747,8 +747,8 @@ def _inv43():
     sp = o["speed"]["cases"]
     al = [v["swing_1s_pct_rack"] for s in sp.values() for v in s["aligned"].values()]
     K = {}
-    K["r6"] = (f" INV-43 (R4): the memory rail's tool-wait release ({one['step_a']:.0f} A on one 1.1 V supply) needs a staged ramp of {one['staged_us']:.1f} us at a 12 V regulator and none at a faster one; "
-               f"a separate 0.4 V IO supply ({io['step_a']:.0f} A) needs {io['staged_us']:.1f} us. The HBM supply voltages and tolerance are partly assumed.")
+    K["r6"] = (f" INV-43 (R4): the memory rail's tool-wait release ({one['step_a']:.0f} A on one 1.1 V supply) needs a staged ramp of {one['staged_us']:.1f} microseconds at a 12 V regulator and none at a faster one; "
+               f"a separate 0.4 V IO supply ({io['step_a']:.0f} A) needs {io['staged_us']:.1f} microseconds. The HBM supply voltages and tolerance are partly assumed.")
     K["r9"] = (f" INV-43: with a session draw per instance the aligned rack's swing after two minutes falls to {min(v['new']['swing_after_2min_pct_rack'] for s in o['all_hit'].values() for v in s.values()):.1f}% to "
                f"{max(v['new']['swing_after_2min_pct_rack'] for s in o['all_hit'].values() for v in s.values()):.1f}% of 44.4 kW. A speed-first rack is one instance in step: {min(al):.0f}% to {max(al):.0f}% of its {o['speed']['rack_kw']:.1f} kW.")
     return K

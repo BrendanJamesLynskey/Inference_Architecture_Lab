@@ -451,7 +451,7 @@ panels:
       verdict: partly
       flags: [sim]
       says: "Synchronous training alternates compute and communication, so a data centre's draw swings by tens of megawatts; an example critical range is 0.1 to 20 Hz (observed spectrum 0.2 to 3 Hz). GPU smoothing with a power floor at 90% of TDP costs 10.5% extra energy in simulation."
-      lab: "The training concern is the aligned case repeated every iteration. In the lab's simulated rack of agent sessions, sessions at their own times swing it 2.2% of its 44.4 kW in a second; every instance starting prefill together swings it 23.8% once, and the lab's own ramp limit at 2% of mean power a second costs 6.35% extra energy."
+      lab: "The training concern is the aligned case repeated every iteration. In the lab's simulated rack of agent sessions, sessions at their own times swing it 2.2% of its 44.4 kW in a second; every instance starting prefill together swings it 23.8% once, and the lab's own ramp limit at 2% of mean power a second costs 2.15% extra energy (per-instance session draws, INV-43)."
     - refs: [gb300power, easyrider]
       verdict: adds
       flags: [vendor, abstract]
@@ -466,7 +466,7 @@ panels:
       verdict: adds
       flags: [abstract]
       says: "Inference power modelled as transitions between prefill, decode and idle states with configuration-specific power in each, aggregated from servers to rack, row and facility; median absolute energy error below 5% for most configurations."
-      lab: "The lab builds its rack the same way from simulator step traces, and adds the memory rail and sub-agent alignment; it has no measured rack to check against."
+      lab: "The lab builds its rack the same way from simulator step traces, with a session draw per instance, and adds the memory rail and sub-agent alignment; it has no measured rack to check against."
     - refs: [lp5xvolt, hbm3syn]
       verdict: adds
       flags: [unchecked]

@@ -392,9 +392,10 @@ def cards():
              short=(f"Eight sub-agents on eight instances swing the 70B rack {RS['f8'][0]['swing_pct_rack']:.1f}% of its 44.4 kW, which is {RS['f8'][0]['swing_pct_mean']:.0f}% of the power the loaded rack carries: the 30% line is met on the second reading and not on the first. "
                     f"Spreading starts over 20 seconds leaves {RS['sp20'][0]['swing_1s_pct_rack']:.1f}% and adds a mean {RS['sp20'][0]['added_first_token_s_mean']:.0f} seconds to the first token."),
              ran=["INV-42: INV-32's step log and new simulator runs of the sub-agent preset on the capacity-first chip (70B and 8B), summed into a 71-chip rack with sessions at their own times and with sub-agent fan-out started together; memory-rail current from the cost model; ramp limits, start caps, staggered starts and rack storage costed.",
+                  f"INV-43: 148 more runs with a session draw for every instance of the rack, the speed-first chip added to the rack model, and the memory-rail release staged against three regulator classes (a tool-wait release of {RS['stg']['a1']['step_a']:.0f} A needs {RS['stg']['a1']['staged_us']:.1f} microseconds at a 12 V regulator and none at a faster one).",
                   quote(MDRS, "held in part")],
-             limits=["Simulated and first-order: the rack is a sum of copies of simulated instance traces and nothing was measured on a rack; the standing memory power, the IO-rail share and the HBM3 VDDQ value are assumptions.", "Capacity-first chip only; the speed-first chip and tile parking at rack level are not in the rack model."],
-             dec=(6, 9), mdfile=MDRS, inv="INV-42"),
+             limits=["Simulated and first-order: the rack is a sum of copies of simulated instance traces and nothing was measured on a rack; the standing memory power, the IO-rail share, the IO supply voltage, the HBM tolerance and the decoupling allowance are assumptions.", "Tile parking at rack level is not in the rack model; the speed-first chip is step-averaged, with its per-chip pulses added by arithmetic."],
+             dec=(6, 9), mdfile=MDRS, inv="INV-42 and INV-43"),
     ]
 
 
