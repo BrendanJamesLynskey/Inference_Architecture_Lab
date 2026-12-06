@@ -67,7 +67,7 @@ def timeline_svg(D):
             lo, hi = min(f["easing_year"] for f in co), max(f["easing_year"] for f in co)
             s.append(f'<line class="drco" x1="{px(lo):.1f}" x2="{px(hi):.1f}" y1="{y + 50}" y2="{y + 50}"/>')
         for f in D["forecasts"]:
-            if f["segment"] == seg and f["easing_year"] is not None:
+            if f["segment"] == seg and f["easing_year"] is not None and f["type"] != "model":
                 xx = px(f["easing_year"])
                 if f["type"] == "company guidance":
                     s.append(f'<rect class="drcom" x="{xx - 4.5:.1f}" y="{y + 45.5}" width="9" height="9"><title>{escape(f["who"])}: {escape(f["claim"])}</title></rect>')

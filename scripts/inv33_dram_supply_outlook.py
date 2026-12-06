@@ -378,7 +378,7 @@ def timeline_svg(D):
         if sp["analyst_first_relief_min"]:
             s.append(f'<rect x="{px(sp["analyst_first_relief_min"]):.1f}" y="{y + 8}" width="{px(sp["analyst_first_relief_max"]) - px(sp["analyst_first_relief_min"]):.1f}" height="18" fill="#e8a838" opacity="0.8"/>')
         for f in D["forecasts"]:
-            if f["segment"] == seg and f["easing_year"] is not None:
+            if f["segment"] == seg and f["easing_year"] is not None and f["type"] != "model":
                 shape = "circle" if f["type"] != "company guidance" else "rect"
                 xx = px(f["easing_year"])
                 col = "#1f4e79" if f["type"] != "company guidance" else "#555"
