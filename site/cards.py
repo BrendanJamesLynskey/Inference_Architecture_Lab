@@ -74,13 +74,13 @@ def spark_tools():
 
 
 def spark_memory():
-    cs = arch.J(arch.M8)["cells"]
+    cs = arch.J(arch.M36)["cells"]
     out = []
     for i, c in enumerate(cs):
-        win = c["winner"] not in ("h100", "b200")
+        win = arch.four36(c, "rule") < 0
         out.append(f'<circle cx="{12 + i * 34}" cy="20" r="11" class="{"dot-on" if win else "dot-off"}"/>')
-    out.append('<text x="1" y="43" class="st">filled: the four-stack HBM chip is cheapest</text>')
-    return svg("Six cells: the four-stack HBM chip is cheapest in five and a GPU is cheapest in one", "".join(out))
+    out.append('<text x="1" y="43" class="st">filled: the four-stack HBM chip is cheaper</text>')
+    return svg("Six cells: the four-stack HBM chip is cheaper than the best GPU in four at the simulator's price rule and a GPU is cheaper in two", "".join(out))
 
 
 def spark_speed():

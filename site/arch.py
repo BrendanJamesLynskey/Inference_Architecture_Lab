@@ -31,13 +31,14 @@ from mdlite import ROOT, blob_url, blocks, inline, read, sections, table_html, t
 INV = "results/investigation"
 DD = f"{INV}/design_decisions.json"
 M8 = f"{INV}/inv08_memory_hierarchy.json"
+M36 = f"{INV}/inv36_inv08_bracketed.json"
 T9 = f"{INV}/inv09_tool_calling.json"
 S9 = f"{INV}/inv09_tool_call_stats.json"
 M9MD = f"{INV}/inv09_tool_calling.md"
 M15 = f"{INV}/inv15_speed_vs_capacity.json"
 M20 = f"{INV}/inv20_crossover_map.json"
 M21 = f"{INV}/inv21_coding_corner.json"
-JSONS = [DD, M8, T9, S9, M15, M20, M21]
+JSONS = [DD, M8, M36, T9, S9, M15, M20, M21]
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 CALC = {}          # number text -> how it is computed from the four files
 LIFTED = []        # (name, html, md source) blocks that are the write-up's own text
@@ -329,41 +330,47 @@ def cells():
     return {(c["model"], c["preset"]): c for c in m["cells"]}
 
 
+def cells36():
+    return {(c["model"], c["preset"]): c for c in J(M36)["cells"]}
+
+
+def four36(c, k):
+    """The four-stack chip's cost per successful task over the best GPU's, minus 1, at price set k ("rule" or "headline")."""
+    return c[k]["generic"]["hbm-4"] / c[k]["best_gpu"] - 1
+
+
+def sens36(case):
+    return [s["four_stack_to_baseline"] - 1 for s in J(M36)["sensitivity"] if s["case"] == case]
+
+
 def memory_numbers():
-    m = J(M8)
-    cs = m["cells"]
-    n = {"cells": len(cs), "wins": sum(1 for c in cs if c["winner"] != "b200" and c["winner"] != "h100")}
-    chip = [c for c in cs if c["winner"] not in ("b200", "h100")]
-    n["lo"] = min(-c["winner_vs_best_gpu"] for c in chip)
-    n["hi"] = max(-c["winner_vs_best_gpu"] for c in chip)
-    won = {(c["model"], c["preset"]) for c in chip}   # the cells where the chip leads at the reference
-    dram = [s for s in m["sensitivity"] if s["case"] == "DRAM cost x2" and (s["model"], s["preset"]) in won]
-    n["dram_lo"] = min(s["generic_to_baseline"] for s in dram) - 1
-    n["dram_hi"] = max(s["generic_to_baseline"] for s in dram) - 1
-    h100 = [s for s in m["sensitivity"] if s["case"].startswith("generic chips priced as an H100") and (s["model"], s["preset"]) in won]
-    n["h100_lo"] = min(s["generic_to_baseline"] for s in h100) - 1
-    n["h100_hi"] = max(s["generic_to_baseline"] for s in h100) - 1
-    n["h100_wins"] = sum(1 for s in h100 if s["generic_to_baseline"] < 1)
+    """The four-stack chip against the best GPU, from INV-36's bracketed capacities (INV-08's design points)."""
+    cs = J(M36)["cells"]
+    rule = [four36(c, "rule") for c in cs]
+    head = [four36(c, "headline") for c in cs]
+    n = {"cells": len(cs), "wins": sum(1 for v in rule if v < 0), "wins_head": sum(1 for v in head if v < 0)}
+    cheap = [-v for v in rule if v < 0]
+    n["lo"], n["hi"] = min(cheap), max(cheap)
+    n["rule_lo"], n["rule_hi"] = min(rule), max(rule)
+    n["head_hi"] = max(-v for v in head if v < 0)
+    dear = [v for v in head if v >= 0]
+    n["head_dear_lo"], n["head_dear_hi"] = min(dear), max(dear)
+    d70 = [c for c in cs if c["model"] == "llama3-70b"]
+    assert all(c["rule"]["best_gpu_name"] == "b200" and four36(c, "rule") > 0 for c in d70), "INV-36: a 70B cell is no longer dearer on the four-stack chip than on B200"
+    n["d70"] = sorted(four36(c, "rule") for c in d70)
+    n["noise"] = 0.28
+    for key, case in (("dram", "DRAM cost x2"), ("h100", "generic chips priced as an H100 ($3.00/h)"), ("logic", "logic area x2 (700 mm2)")):
+        v = sens36(case)
+        n[key + "_lo"], n[key + "_hi"] = min(v), max(v)
     return n
 
 
-def srange(a, b):
-    return calc(f"{abs(round(a * 100)):d}% to {abs(round(b * 100)):d}%", "from " + M8)
+def srange(a, b, why=M36):
+    return calc(f"{abs(round(a * 100)):d}% to {abs(round(b * 100)):d}%", "from " + why)
 
 
-def x(v, nd=2):
-    return calc(f"{v:.{nd}f}x", "ratio, " + M8)
-
-
-def h1_update():
-    """INV-36's re-measurement of these design points with the bracketing probe, one sentence from its JSON (empty when the file is not there)."""
-    p36 = "results/investigation/inv36_inv08_bracketed.json"
-    if not os.path.exists(os.path.join(ROOT, p36)):
-        return ""
-    cells36 = J(p36)["cells"]
-    four = [c["rule"]["generic"]["hbm-4"] / c["rule"]["best_gpu"] - 1 for c in cells36]
-    return (f'INV-36 measured these design points again with a bracketed capacity (INV-19\'s bracketing probe): the four-stack chip is then cheaper than the best GPU in {calc(str(sum(1 for v in four if v < 0)), p36)} of {calc(str(len(four)), p36)} cells '
-            f'({srange2(min(four), max(four), p36)}) and dearer in both 70B cells, so this lead is not robust.')
+def x(v, nd=2, why=M8):
+    return calc(f"{v:.{nd}f}x", "ratio, " + why)
 
 
 def srange2(a, b, why):
@@ -373,43 +380,51 @@ def srange2(a, b, why):
 def memory_headlines():
     n = memory_numbers()
     m = J(M8)
-    cs = cells()
-    assert n["wins"] == 5 and n["cells"] == 6, "INV-08: the four-stack chip no longer wins 5 of 6 cells; the headline needs rewording"
-    assert n["dram_lo"] > 0, "INV-08: the lead no longer reverses when DRAM cost doubles"
+    m36 = J(M36)
+    c36 = cells36()
+    assert n["wins"] == 4 and n["cells"] == 6 and n["wins_head"] == 2, "INV-36: the count of cells the four-stack chip wins changed; the headline needs rewording"
+    assert n["lo"] < n["noise"] and n["hi"] < n["noise"] and n["head_hi"] < 0.1, "INV-36: a four-stack lead is outside the seed noise; the headline needs rewording"
+    assert n["dram_lo"] > 0, "INV-36: the four-stack chip is cheaper than the best GPU in a cell when DRAM cost doubles"
     assert all(c["ideal_pipeline_sram_to_best_gpu"] < c["sram_to_best_gpu"] + 1e-9 for c in m["cells"])
-    h1 = (f'<div class="finding"><h3>The four-stack HBM chip\'s lead rests on an assumed price rule and reverses under stated changes.</h3>'
-          f'<p>On cost per successful task, a chip with four HBM3e stacks and no SRAM was cheapest in {n["wins"]} of {n["cells"]} cells, {srange(n["lo"], n["hi"])} cheaper than the best of an H100 and a B200 (the exception is Llama-3-8B on the measured trace, where a B200 is cheaper). '
-          f'The price of each chip is a rule worked out from die area and memory (an assumption with no source, not a quote). When DRAM cost doubles, the same chip is {srange(n["dram_lo"], n["dram_hi"])} dearer in each of the {n["wins"]} cells it led; '
-          f'priced as an H100 ($3.00 per hour) it is cheaper in {n["h100_wins"]} of those {n["wins"]} cells and up to {calc(f"{round(n['h100_hi'] * 100)}%", M8)} dearer in the rest; with the logic allowance doubled its lead in the 70B and Mixtral cells on the assumed trace falls to {srange(*sorted([lead(cs, "logic area x2 (700 mm2)", k) for k in [("llama3-70b", "agent"), ("mixtral-8x7b", "agent")]]))}. This is not a basis for a build decision.</p>'
-          f'<p class="src"><b>Method.</b> {tag("R4")} {m["meta"]["runs"]["stage1"]} configuration runs, then the best configuration of each of seven placements per cell scored for capacity ({m["meta"]["runs"]["stage4_and_5"]} probe runs, an extrapolation by the utilisation law), against H100 and B200 on the same software stack; cost is capital (the price rule) over sustained tasks per second plus electricity. Nothing was measured on a chip.</p>'
-          f'<p class="caveat"><b>Caveat.</b> One seed per point; the price rule, die areas and static power are assumptions; the chip is a generic illustrative family, not a product. '
-          f'{h1_update()}</p></div>')
-    h2 = (f'<div class="finding"><h3>The all-SRAM result is a floor, not a verdict: the simulator does not overlap pipeline stages, and the ideal-pipeline figures are a bound, not a model.</h3>'
-          f'<p>As simulated, the best placement that holds weights in on-chip SRAM costs {x(cs[("llama3-70b", "agent-measured")]["sram_to_best_gpu"], 1)} (Llama-3-70B), {x(cs[("mixtral-8x7b", "agent-measured")]["sram_to_best_gpu"], 1)} (Mixtral-8x7B) and {x(cs[("llama3-70b", "agent")]["sram_to_best_gpu"], 1)} (Llama-3-70B on the assumed trace) of the best GPU. '
-          f'Re-scored with busy time divided by the stage count, as if successive steps overlapped in an ideal pipeline, the same placements cost {x(cs[("llama3-70b", "agent-measured")]["ideal_pipeline_sram_to_best_gpu"])}, {x(cs[("mixtral-8x7b", "agent-measured")]["ideal_pipeline_sram_to_best_gpu"])} and {x(cs[("llama3-70b", "agent")]["ideal_pipeline_sram_to_best_gpu"])}. '
-          f'Neither number says what a real pipelined SRAM system would cost; the truth lies between them.</p>'
-          f'<p class="src"><b>Method.</b> {tag("R4")} the same runs, scored twice; the second divides busy device-seconds by the pipeline depth. That removes every cost of an unoverlapped pipeline at once, so it is an upper limit on the gain.</p>'
+    pl = {(r["model"], r["preset"], r["placement"]): r for r in m36["per_placement"]}
+    held = {k: pl[("llama3-70b", "agent-measured", k)]["sessions_in_progress"] for k in ("sram+hbm-kv", "sram+lpddr-kv", "sram-only", "hbm-4", "b200", "h100")}
+    sram_r = [c["rule"]["sram_to_gpu"] for c in m36["cells"]]
+    sram_h = [c["headline"]["sram_to_gpu"] for c in m36["cells"]]
+    head_dear = srange2(n["head_dear_lo"], n["head_dear_hi"], M36)
+    h1 = (f'<div class="finding"><h3>The four-stack HBM chip\'s cost lead is not robust: inside seed noise, mostly gone at 2026 memory prices.</h3>'
+          f'<p>On cost per successful task, at the simulator\'s price rule, a chip with four HBM3e stacks and no SRAM is cheaper than the best of an H100 and a B200 in {calc(str(n["wins"]), M36)} of {calc(str(n["cells"]), M36)} cells ({srange(n["lo"], n["hi"])} cheaper; Llama-3-8B and Mixtral-8x7B on both workloads) '
+          f'and dearer in both Llama-3-70B cells ({sp(n["d70"][0], 0, M36)} on the assumed trace and {sp(n["d70"][1], 0, M36)} on the measured trace; a B200 is the cheapest there). '
+          f'A difference under {pc(n["noise"], 0, M36)} is inside the seed noise of a bracketed cost ratio, so none of the four leads is established. At INV-33\'s 2026 middle memory prices the chip is cheaper in {calc(str(n["wins_head"]), M36)} of {calc(str(n["cells"]), M36)} cells, by {pc(n["head_hi"], 0, M36)} at most, and {srange(n["head_dear_lo"], n["head_dear_hi"])} dearer in the rest. '
+          f'The price of each chip at the rule is worked out from die area and memory (an assumption with no source, not a quote). When DRAM cost doubles, the same chip is {srange2(n["dram_lo"], n["dram_hi"], M36)} against the best GPU in every cell; priced as an H100 ($3.00 per hour) it is {srange2(n["h100_lo"], n["h100_hi"], M36)}; '
+          f'with the logic allowance doubled, {srange2(n["logic_lo"], n["logic_hi"], M36)}. This is not a basis for a build decision.</p>'
+          f'<p class="src"><b>Method.</b> {tag("R4")} INV-36 measured the design points of INV-08 with INV-19\'s bracketing capacity probe (the largest session count that meets the latency target, a measured run on each side; {calc(str(m36["meta"]["n_brackets"]), M36)} brackets, {calc(f"{m36["meta"]["new_runs_in_cache"]:,}", M36)} simulator runs, one seed), '
+          f'against H100 and B200 on the same software stack; cost is capital over sustained tasks per second plus electricity, with capital from the simulator\'s price rule (INV-08) or from INV-33\'s 2026 middle memory prices through INV-29\'s die-cost model. Nothing was measured on a chip.</p>'
+          f'<p class="caveat"><b>Caveat.</b> One seed per point; the price rule, die areas and static power are assumptions; the chip is a generic illustrative family, not a product. The second shortlisted configuration of the three placements with SRAM weights was not run at 70B and Mixtral-8x7B, so their cost may be lower than shown.</p></div>')
+    h2 = (f'<div class="finding"><h3>No placement with SRAM beats the best GPU as simulated; the ideal-pipeline figures are a bound, not a model.</h3>'
+          f'<p>The best placement that has on-chip SRAM costs {x(min(sram_r), 1, M36)} to {x(max(sram_r), 1, M36)} the best GPU at the simulator\'s rule and {x(min(sram_h), 1, M36)} to {x(max(sram_h), 1, M36)} at INV-33\'s 2026 middle prices (INV-36). '
+          f'On the 65,000-token trace at 70B the SRAM placements hold the latency target at more sessions in progress than the GPUs: {calc(f"{held["sram+hbm-kv"]:.0f}", M36)} (SRAM weights, KV in HBM), {calc(f"{held["sram+lpddr-kv"]:.0f}", M36)} (SRAM weights, KV in LPDDR5X) and {calc(f"{held["sram-only"]:.0f}", M36)} (all SRAM), against {calc(f"{held["hbm-4"]:.0f}", M36)}, {calc(f"{held["b200"]:.0f}", M36)} and {calc(f"{held["h100"]:.0f}", M36)} for the four-stack chip, B200 and H100, but they cost more per task. '
+          f'INV-08\'s ideal-pipeline bound, with busy time divided by the stage count as if successive steps overlapped, puts the same SRAM placements at {x(c08("llama3-70b", "agent-measured")["ideal_pipeline_sram_to_best_gpu"])} (Llama-3-70B), {x(c08("mixtral-8x7b", "agent-measured")["ideal_pipeline_sram_to_best_gpu"])} (Mixtral-8x7B) and {x(c08("llama3-70b", "agent")["ideal_pipeline_sram_to_best_gpu"])} (Llama-3-70B on the assumed trace) of the best GPU. '
+          f'That bound uses the capacity INV-08 estimated by the utilisation law and was not measured with the bracketing probe; it says how much pipeline overlap could give, not what a real pipelined SRAM system would cost.</p>'
+          f'<p class="src"><b>Method.</b> {tag("R4")} the SRAM cost ratios and session counts are INV-36\'s bracketed runs ({blob(M36)}); the ideal-pipeline column is INV-08\'s extrapolated-capacity run ({blob(M8)}), whose second score divides busy device-seconds by the pipeline depth. That removes every cost of an unoverlapped pipeline at once, so it is an upper limit on the gain.</p>'
           f'<p class="caveat"><b>Caveat.</b> The simulator runs one step at a time per instance, so a deep pipeline keeps one stage busy. The embedding in the first stage and the LM head in the last can double the chips an SRAM placement needs; the bound removes both costs at once.</p></div>')
-    kv = m["kv_placement_effect"]
-    ph, pl = kv["park-host"], kv["park-lpddr"]
+    kv = m36["kv_placement_effect"]
+    ph, pl_ = kv["park-host"], kv["park-lpddr"]
     h3 = (f'<div class="finding"><h3>The KV parking tier barely matters.</h3>'
-          f'<p>Parking a session\'s KV to host DRAM during a tool wait changes cost per task by a median {sp(ph["median"] - 1, 1)} ({ph["pairs"]} matched pairs, range {srange(ph["min"] - 1, ph["max"] - 1)}); '
-          f'parking to a local LPDDR5X pool changes it by {sp(pl["median"] - 1, 1)} ({pl["pairs"]} pairs, range {sp(pl["min"] - 1)} to {sp(pl["max"] - 1)}). KV in SRAM is what limits the all-SRAM placements, not where it parks.</p>'
-          f'<p class="src"><b>Method.</b> {tag("R4")} matched pairs of the same weight placement, size, model and workload, with and without the parking tier.</p>'
-          f'<p class="caveat"><b>Caveat.</b> Prefix caching and the adaptive policy are on, probes hold 4 to 60 sessions, host memory is unlimited and every chip has its own link.</p></div>')
+          f'<p>Parking a session\'s KV to host DRAM during a tool wait changes cost per task by a median {sp(ph["median"] - 1, 1, M36)} ({calc(str(ph["pairs"]), M36)} matched pairs, range {sp(ph["min"] - 1, 0, M36)} to {sp(ph["max"] - 1, 0, M36)}); '
+          f'parking to a local LPDDR5X pool changes it by {sp(pl_["median"] - 1, 1, M36)} ({calc(str(pl_["pairs"]), M36)} pairs, range {sp(pl_["min"] - 1, 0, M36)} to {sp(pl_["max"] - 1, 0, M36)}). KV in SRAM is what limits the all-SRAM placements, not where it parks.</p>'
+          f'<p class="src"><b>Method.</b> {tag("R4")} matched pairs of the same weight placement, size, model and workload, with and without the parking tier, from INV-36\'s bracketed runs; pairs exist where both configurations of a placement were run.</p>'
+          f'<p class="caveat"><b>Caveat.</b> Prefix caching and the adaptive policy are on, host memory is unlimited and every chip has its own link.</p></div>')
     return h1, h2, h3
 
 
-def lead(cs, case, key):
-    s = [r for r in J(M8)["sensitivity"] if r["case"] == case and (r["model"], r["preset"]) == key][0]
-    return 1 - s["generic_to_baseline"]
+def c08(model, preset):
+    return cells()[(model, preset)]
 
 
 def cost_chart():
-    m = J(M8)
     per = {}
-    for r in m["best_per_placement"]:
-        per[(r["preset"], r["model"], r["placement"])] = r["usd_per_task"]
+    for r in J(M36)["per_placement"]:
+        per[(r["preset"], r["model"], r["placement"])] = r["usd_per_task_rule"]
     panels = []
     allv = [v for v in per.values()]
     lo, hi = math.floor(math.log10(min(allv))), math.ceil(math.log10(max(allv)))
@@ -456,45 +471,64 @@ def cost_chart():
             s.append(f'<text x="{L + iw + 17:.1f}" y="{yv + 4:.1f}" class="lab endl {cls}">{escape(pn)}</text>')
         s.append("</svg>")
         panels.append(f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="Cost per successful task, {PRESET[preset]}, scrolls sideways on a narrow screen">{"".join(s)}</div>')
-    note = ("A placement with no point at a model has no configuration that meets the latency target within 640 chips per instance. "
+    note = ("A placement with no point at a model has no shortlisted configuration that meets the latency target within 640 chips per instance. "
             "H100 and B200 are dashed; every other line is a generic illustrative chip whose price follows an assumed rule.")
     return f'<div class="grid2">{panels[0]}{panels[1]}</div><p class="src">{note}</p>'
 
 
 def memory_table():
-    cs = J(M8)["cells"]
+    cs = J(M36)["cells"]
     mn = dict(MODELS)
     rows = []
     for c in cs:
-        diff = "a GPU is cheapest" if c["winner"] in ("h100", "b200") else sp(c["winner_vs_best_gpu"])
-        rows.append([mn[c["model"]].split(" (")[0], PRESET[c["preset"]], c["winner"], usd(c["winner_usd"]), usd(c["best_gpu_usd"]), diff,
-                     f'{x(c["sram_to_best_gpu"])} ({c["best_sram_placement"]})', x(c["ideal_pipeline_sram_to_best_gpu"])])
-    hdr = ["Model", "Workload", "Cheapest placement", "Cost per successful task", "Best of H100, B200", "Difference", "Best SRAM placement over best GPU", "Same, ideal pipeline (bound)"]
-    return table_html(hdr, rows, "Cost per successful task, cheapest placement against the best GPU")
+        r, h = c["rule"], c["headline"]
+        gpu = r["best_gpu_name"].upper()
+        c8 = cells()[(c["model"], c["preset"])]
+        rows.append([mn[c["model"]].split(" (")[0], PRESET[c["preset"]], calc(f'${r["generic"]["hbm-4"]:.4f}', "cost per successful task, " + M36), f'{calc(f"${r["best_gpu"]:.4f}", "cost per successful task, " + M36)} ({gpu})',
+                     sp(four36(c, "rule"), 0, M36), sp(four36(c, "headline"), 0, M36),
+                     f'{x(r["sram_to_gpu"], 2, M36)} ({r["best_sram"]})', x(c8["ideal_pipeline_sram_to_best_gpu"])])
+    hdr = ["Model", "Workload", "Four-stack chip, cost per successful task", "Best of H100, B200", "Four-stack chip against it, simulator's price rule", "Same, INV-33 2026 middle memory prices",
+           "Best SRAM placement over best GPU, price rule", "Ideal-pipeline bound (INV-08's run)"]
+    return table_html(hdr, rows, "Cost per successful task, the four-stack chip against the best GPU")
 
 
-ROBUST_CASES = ["reference", "DRAM cost x2", "generic chips priced as an H100 ($3.00/h)", "logic area x2 (700 mm2)", "SRAM free", "ideal pipeline overlap (bound)", "tool waits x4"]
+ROBUST_CASES = ["reference", "DRAM cost x2", "generic chips priced as an H100 ($3.00/h)", "logic area x2 (700 mm2)", "SRAM free", "5 nm cost and area", "electricity $0.15/kWh"]
 
 
 def robustness_table():
-    sens = J(M8)["sensitivity"]
+    sens = J(M36)["sensitivity"]
     keys = [(mk, p) for mk, _ in MODELS for p in ("agent", "agent-measured")]
     hdr = ["Case"] + [f"{dict(MODELS)[mk].split(' (')[0]}, {PRESET[p]}" for mk, p in keys]
     rows = []
     for case in ROBUST_CASES:
         r = [case]
         for k in keys:
-            s = [q for q in sens if q["case"] == case and (q["model"], q["preset"]) == k]
-            r.append(f'{calc(f"{s[0]["generic_to_baseline"]:.2f}", M8)} ({s[0]["best_generic"]})' if s else "n/a")
+            s_ = [q for q in sens if q["case"] == case and (q["model"], q["preset"]) == k]
+            r.append(f'{calc(f"{s_[0]["generic_to_baseline"]:.2f}", M36)} ({s_[0]["best_generic"] if "best_generic" in s_[0] else s_[0]["winner"]})' if s_ else "n/a")
         rows.append(r)
     return table_html(hdr, rows, "Best generic chip over the best GPU, per case")
+
+
+def memory_prices_table():
+    rob = J(M36)["robustness"]
+    keys = [(mk, p) for mk, _ in MODELS for p in ("agent", "agent-measured")]
+    hdr = ["INV-33 memory prices"] + [f"{dict(MODELS)[mk].split(' (')[0]}, {PRESET[p]}" for mk, p in keys]
+    rows = []
+    for year in (2026, 2027):
+        for corner in ("low", "middle", "high"):
+            r = [f"{year}, {corner}"]
+            for k in keys:
+                q = [z for z in rob if z["year"] == year and z["corner"] == corner and (z["model"], z["preset"]) == k]
+                r.append(sp(q[0]["four_stack_vs_best_gpu"], 0, M36) if q else "n/a")
+            rows.append(r)
+    return table_html(hdr, rows, "The four-stack chip against the best GPU at INV-33's memory prices")
 
 
 def memory_section():
     h1, h2, h3 = memory_headlines()
     fig = (f'<figure class="fig"><figcaption><b>Cost per successful task against model size, per weight placement</b> (best configuration of each placement, log scale)</figcaption>{cost_chart()}'
-           f'<p class="src">{tag("R4")} INV-08, capital cost from an assumed price rule, at the estimated capacity of each placement. Rebuilt from {blob(M8)}; the simulator\'s own chart is <a href="{blob_url(INV + "/inv08_cost_vs_size.png")}"><code>inv08_cost_vs_size.png</code></a>.</p></figure>')
-    html = (f'<p class="lead">Where should the weights and the KV cache live, and is a chip built for this worth building against a GPU? INV-08 swept one generic accelerator family across seven weight placements, three models and two workloads in the system simulator ({tag("R4")}); nothing here was measured on a chip.</p>'
+           f'<p class="src">{tag("R4")} INV-36, capital cost from an assumed price rule, at the measured capacity of each placement (a bracketed session count, one seed). Drawn from {blob(M36)}.</p></figure>')
+    html = (f'<p class="lead">Where should the weights and the KV cache live, and is a chip built for this worth building against a GPU? INV-08 swept one generic accelerator family across seven weight placements, three models and two workloads in the system simulator ({tag("R4")}), and INV-36 measured those design points with a bracketing capacity probe; nothing here was measured on a chip.</p>'
             f'{h1}{fig}{h2}{h3}'
             f'<p>The per-cell table, the sensitivity of the winner, every assumption and the answers to decisions 3, 4, 9, 10 and 12 are on <a href="/levers/memory-hierarchy">the memory hierarchy page</a>.</p>')
     PARTS.append(("memory section", html))
@@ -550,7 +584,8 @@ def tools_page():
 def memory_page():
     m = J(M8)
     h1, h2, h3 = memory_headlines()
-    assum = "".join(f'<tr><th scope="row">{escape(a["name"])}</th><td>{escape(re.sub(r"(\d) us\b", "\\1 \u00b5s", a["value"]))}</td><td>{escape(a["label"])}</td></tr>' for a in m["meta"]["assumptions"])
+    capacity36 = {"name": "capacity (INV-36)", "value": "the largest number of concurrent sessions at which 90% of model calls meet the latency target, found by a bracketing probe (a measured run on each side, tolerance 10%); tasks per second follow from Little\'s law; one seed", "label": "measured by simulation; a count near the threshold changes between seeds (largest seed-to-seed spread of a cost ratio 28%)"}
+    assum = "".join(f'<tr><th scope="row">{escape(a["name"])}</th><td>{escape(re.sub(r"(\d) us\b", "\\1 \u00b5s", a["value"]))}</td><td>{escape(a["label"])}</td></tr>' for a in [capacity36 if q["name"] == "capacity estimate" else q for q in m["meta"]["assumptions"]])
     assum_t = ('<div class="tw" tabindex="0" role="region" aria-label="Assumptions of INV-08, scrolls sideways"><table><thead><tr><th scope="col">Input</th><th scope="col">Value</th><th scope="col">Label</th></tr></thead><tbody>'
                + assum + "</tbody></table></div>")
     area = [r for r in m["area_cost"] if r["node_nm"] == 7]
@@ -559,16 +594,17 @@ def memory_page():
     run = m["meta"]["runs"]
     html = (f'<section id="what"><div class="wrap"><h2>1. What the question is</h2><p>Where should the weights and the KV cache live, how many chips does a model need, does a mixture-of-experts model change the answer, and is a chip built for this worth building against a GPU? '
             f'INV-08 answers with one generic accelerator family, one software stack, three models and two workloads, in the system simulator ({tag("R4")}); it covers design decisions 3, 4, 9, 10 and 12. '
-            f'{calc(f"{run["stage1"] + run["stage2"] + run["stage4_and_5"] + run["stage3"]:,}", M8)} simulated runs in all; nothing was measured on a chip or a GPU.</p></div></section>'
+            f'{calc(f"{run["stage1"] + run["stage2"] + run["stage4_and_5"] + run["stage3"]:,}", M8)} simulated runs sweep the placements and fix the ideal-pipeline bound and the chips per model; INV-36 then measures the design points with INV-19\'s bracketing capacity probe ({calc(f"{J(M36)["meta"]["new_runs_in_cache"]:,}", M36)} further runs), and the costs, sessions per chip and robustness below are INV-36\'s. Nothing was measured on a chip or a GPU.</p></div></section>'
             f'<section id="findings"><div class="wrap"><h2>2. What it found</h2>{h1}{cost_chart().join(["<figure class=\"fig\"><figcaption><b>Cost per successful task against model size, per weight placement</b> (best configuration of each, log scale)</figcaption>", "</figure>"])}{h2}{h3}</div></section>'
-            f'<section id="cells" class="keysec"><div class="wrap"><h2>3. Cheapest placement against the best GPU, per cell</h2>{memory_table()}'
-            f'<p class="src">{tag("R4")} cost per successful task at the estimated capacity; the SRAM column is the best placement that has on-chip SRAM, which may be a small cache over HBM.</p></div></section>'
-            f'<section id="robust"><div class="wrap"><h2>4. How robust the winner is</h2><p>Each cell is the cheapest generic-chip configuration over the cheapest of H100 and B200 (below 1 the generic chip design, a simulated option and not a product, is cheaper), with its placement. All cases but the tool waits are exact re-scorings of the same runs.</p>{robustness_table()}'
-            f'<p class="src">The full set of {len({s["case"] for s in m["sensitivity"]})} cases is in {blob(M8)}.</p></div></section>'
+            f'<section id="cells" class="keysec"><div class="wrap"><h2>3. The four-stack chip against the best GPU, per cell</h2>{memory_table()}'
+            f'<p class="src">{tag("R4")} cost per successful task at the bracketed capacity (INV-36, {blob(M36)}); the SRAM column is the best placement that has on-chip SRAM, which may be a small cache over HBM. The ideal-pipeline column is INV-08\'s bound at its extrapolated capacity ({blob(M8)}).</p></div></section>'
+            f'<section id="robust"><div class="wrap"><h2>4. How robust the four-stack lead is</h2><p>Each cell is the cheapest generic-chip configuration over the cheapest of H100 and B200 at the simulator\'s price rule (below 1 the generic chip design, a simulated option and not a product, is cheaper), with its placement. Every case re-prices the bracketed runs.</p>{robustness_table()}'
+            f'<p class="src">The full set of {len({s["case"] for s in J(M36)["sensitivity"]})} cases is in {blob(M36)}.</p>'
+            f'<h3>At INV-33\'s memory prices</h3><p>The four-stack chip against the best GPU per task, with the memory of every chip priced from INV-33\'s tables and the die from INV-29\'s cost model (H100 $3.00 and B200 $5.00 an hour unchanged); negative is cheaper.</p>{memory_prices_table()}</div></section>'
             f'<section id="assume" class="keysec"><div class="wrap"><h2>5. Assumptions</h2><p>Every input below is an assumption, an illustrative preset or a published figure, as its label says. The price rule is the weakest: it has no source.</p>{assum_t}<h3>Area and cost proxy (assumed rule)</h3>{at}</div></section>'
             f'<section id="decision"><div class="wrap"><h2>6. The decisions this answers</h2>{speed_note()}<div class="dlist">{decision_rows_for({3, 4, 9, 10, 12})}</div>'
-            f'<p class="src">Evidence files: {blob(M8)}, {blob(INV + "/inv08_memory_hierarchy.md")}.</p></div></section>')
-    PARTS.append(("memory page (authored parts)", h1 + h2 + h3 + cost_chart() + memory_table() + robustness_table() + assum_t + at))
+            f'<p class="src">Evidence files: {blob(M36)}, {blob(INV + "/inv36_inv08_bracketed.md")}, {blob(M8)}, {blob(INV + "/inv08_memory_hierarchy.md")}.</p></div></section>')
+    PARTS.append(("memory page (authored parts)", h1 + h2 + h3 + cost_chart() + memory_table() + robustness_table() + memory_prices_table() + assum_t + at))
     return html
 
 
@@ -611,10 +647,10 @@ def method_parts():
              f'<p><b>Device family.</b> One generic accelerator on a logic die with on-chip SRAM, and no DRAM, one HBM3e stack, four stacks or an LPDDR5X pool, in seven weight placements (all weights in SRAM over several chips, SRAM as a cache over DRAM, DRAM only). '
              f'It is illustrative: its energies come from INV-05 and its bandwidths from INV-02\'s rules. H100 and B200 run the same software stack as comparisons. {tag("R4")}</p>'
              f'<p><b>Price rule.</b> Each chip\'s price per hour follows from its die area and memory through a stated rule, scaled so an H100 is $3.00 per hour. The rule has no source: it is an assumption, and the result that depends on it most (the four-stack chip\'s lead) reverses when it changes.</p>'
-             f'<p><b>Capacity probe.</b> Each placement is run once at a fixed load of {calc(f"{cap["probe_rate"]:g}", M8)} sessions per second; the concurrent sessions are scaled by the utilisation law (busy time under {pc(cap["busy_limit"])}, KV pool under {pc(cap["kv_limit"])}, at most {calc(f"{cap["scale_cap"]:g}", M8)}x) and the highest concurrency that meets the latency target is scored. '
-             f'This is an extrapolation from one run, not a simulated saturation, and the target is not re-checked at the extrapolated load.</p>'
+             f'<p><b>Capacity.</b> The sweep ran each placement once at a fixed load of {calc(f"{cap["probe_rate"]:g}", M8)} sessions per second and scaled the concurrent sessions by the utilisation law (busy time under {pc(cap["busy_limit"])}, KV pool under {pc(cap["kv_limit"])}, at most {calc(f"{cap["scale_cap"]:g}", M8)}x); that estimate fixes the chips per model and the ideal-pipeline bound. '
+             f'The costs, sessions per chip and robustness on the memory hierarchy page are INV-36\'s: the same design points with INV-19\'s bracketing probe, which finds the largest session count that meets the latency target with a measured run on each side (tolerance 10%, one seed). {tag("R4")}</p>'
              f'<p><b>Limits.</b> The simulator does not overlap successive steps across pipeline stages, so every all-SRAM figure is a floor; the ideal-pipeline re-scoring is a bound, not a model. One seed per point. Weights are in BF16; the link is one illustrative preset and was not varied; one mixture-of-experts model with an assumed expert imbalance. '
-             f'The design is a screen, not a factorial: {calc(f"{run["stage1"]:,}", M8)} configuration runs, then {calc(f"{run["stage2"]:,}", M8)} runs of the best of each placement across five loads, {calc(f"{run["stage4_and_5"]:,}", M8)} capacity probes and {calc(f"{run["stage3"]:,}", M8)} probes with tool waits changed. Write-up: {blob(INV + "/inv08_memory_hierarchy.md")}; page: <a href="/levers/memory-hierarchy">memory hierarchy</a>.</p>')
+             f'The design is a screen, not a factorial: {calc(f"{run["stage1"]:,}", M8)} configuration runs, then {calc(f"{run["stage2"]:,}", M8)} runs of the best of each placement across five loads, {calc(f"{run["stage4_and_5"]:,}", M8)} capacity probes and {calc(f"{run["stage3"]:,}", M8)} probes with tool waits changed. Write-ups: {blob(INV + "/inv08_memory_hierarchy.md")} and {blob(INV + "/inv36_inv08_bracketed.md")}; page: <a href="/levers/memory-hierarchy">memory hierarchy</a>.</p>')
     inv09 = (f'<h3>Tool calls (INV-09)</h3>'
              f'<p><b>Trace statistics method.</b> A script (<code>model/tool_call_stats.py</code>) reads the author\'s own agent sessions and writes aggregates only: tool calls per step, the character classes of each call (argument values, keys, punctuation, tool name), the new input tokens appended on resume, and the duration of each tool call by coarse category. '
              f'Tokens are estimated from characters with a least-squares fit ({calc(f"{s["method"]["rho_tokens_per_char"]:.3f}", S9)} tokens per character, {calc(f"{s["method"]["fixed_tokens_per_step"]:.0f}", S9)} fixed tokens per step, fitted on {calc(f"{s["method"]["rho_calibration_steps"]:,}", S9)} steps); character shares are exact. {tag("R1")} for the measurements, one author on one provider; the estimate is labelled wherever it is used.</p>'

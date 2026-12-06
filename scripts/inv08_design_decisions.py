@@ -428,7 +428,7 @@ def _inv35():
     K = {}
     K["r3"] = (" " + base + f"at 8B the best no-HBM chip costs {ra(h8)} the four-stack chip and {ra(g8)} the best GPU; at 70B in FP8, {ra(f7)} the best GPU. "
                f"No no-HBM design beats the best GPU at any price in the tables ({S['cells_with_both']} cells; lowest ratio {S['min_no_hbm_over_gpu']:.1f}x).")
-    K["r12"] = (" " + base + f"with sourced memory prices the case for a chip without HBM is weaker than at INV-08's price rule: the cheapest no-HBM design stays {S['min_no_hbm_over_gpu']:.1f}x or more above the best GPU, and the four-stack chip stays cheaper "
+    K["r12"] = (" " + base + f"with sourced memory prices the case for a chip without HBM is weaker than at the simulator's price rule: the cheapest no-HBM design stays {S['min_no_hbm_over_gpu']:.1f}x or more above the best GPU, and the four-stack chip stays cheaper than the no-HBM design "
                 f"{'in every cell' if S['memory_choice_holds'] else 'in most cells'}.")
     return K
 
@@ -457,20 +457,27 @@ def _inv36():
     sg = R["decision_figures"]["sessions_per_chip_gpu"]
     mix = R["decision_figures"]["mixtral_over_70b_agent"]
     m = R["meta"]
-    base = (f"INV-36 (R4, INV-08's design points measured again with INV-19's bracketing capacity probe: the largest session count that meets the latency target, a measured run on each side; {m['n_brackets']} brackets, one seed; "
+    base = (f"INV-36 (R4, INV-08's design points with INV-19's bracketing capacity probe: the largest session count that meets the latency target, a measured run on each side; {m['n_brackets']} brackets, one seed; "
             "cost at the simulator's price rule and at INV-33's 2026 middle memory prices): ")
     K = {}
     K["r3"] = (base + f"the four-stack HBM3e chip is not the cheapest per successful task in every cell. At the simulator's rule it is {pc(min(four(c, 'rule') for c in cells))} cheaper to {pc(max(four(c, 'rule') for c in cells))} dearer than the best GPU, cheaper in {len(cheap_r)} of 6 cells "
                f"({', '.join(sorted({NAMES36[c['model']] for c in cheap_r}))}, by {pc(max(four(c, 'rule') for c in cheap_r))} to {pc(min(four(c, 'rule') for c in cheap_r))}, inside the 28% seed noise of INV-19) and dearer in both 70B cells, where a B200 costs {pc(1 - 1 / (1 + four(d70[0], 'rule')))} and {pc(1 - 1 / (1 + four(d70[1], 'rule')))} less; at INV-33's 2026 middle prices it is cheaper in {len(cheap_h)} of 6 cells, by {pc(min(four(c, 'headline') for c in cheap_h))} at most. "
-               f"The best placement with on-chip SRAM costs {min(srm_r):.1f}x to {max(srm_r):.1f}x the best GPU at the rule ({min(srm_h):.1f}x to {max(srm_h):.1f}x at INV-33 prices), against 1.05x to 33x with the extrapolated capacity, so no SRAM placement beats the GPUs; most of INV-08's spread came from the extrapolated capacity. "
+               f"With DRAM cost doubled it is {F['F1b']['new'].replace('four-stack chip ', '')}, so the lead rests on an assumed price rule. "
+               f"The best placement with on-chip SRAM costs {min(srm_r):.1f}x to {max(srm_r):.1f}x the best GPU at the rule ({min(srm_h):.1f}x to {max(srm_h):.1f}x at INV-33 prices), so no SRAM placement beats the GPUs. "
+               f"A 0.25 GiB SRAM cache in front of one HBM stack costs, as a multiple of an H100's cost per task at the simulator's rule, {F['F3b']['new'].replace('over the cells with a result, ', '').replace(' an H100 (simulator rule)', '')}. "
                f"On the 65,000-token trace at 70B the measured sessions in progress at the latency target are {held['sram+hbm-kv']:.0f} (SRAM weights, KV in HBM), {held['sram-only']:.0f} (all SRAM) and {held['hbm-4']:.0f}, {held['b200']:.0f} and {held['h100']:.0f} for the four-stack chip, B200 and H100. "
-               "The ideal-pipeline bound was not measured again. ")
-    K["r4"] = (base + f"sessions per chip at the latency target are higher than INV-08's estimates: Llama-3-8B {sg['llama3-8b|agent|h100']:.1f} per H100 on the assumed trace and {sg['llama3-8b|agent-measured|h100']:.1f} on the 65,000-token trace; 70B {sg['llama3-70b|agent|h100']:.1f} per H100 and {sg['llama3-70b|agent|b200']:.1f} per B200 on the assumed trace. "
-               + (f"Parking the KV to host DRAM changed cost by a median {(kv['park-host']['median'] - 1) * 100:+.1f}% ({kv['park-host']['pairs']} matched pairs, {(kv['park-host']['min'] - 1) * 100:+.0f}% to {(kv['park-host']['max'] - 1) * 100:+.0f}%) and to an LPDDR5X pool {(kv['park-lpddr']['median'] - 1) * 100:+.1f}% ({kv['park-lpddr']['pairs']} pairs): the parking tier still barely matters (8B pairs only for the second configuration of each placement). " if kv else ""))
-    K["r10"] = (base + "Mixtral-8x7B costs " + " and ".join(f"{v:.2f}x of the dense 70B per task on {'the four-stack chip' if k == 'hbm-4' else 'B200'}" for k, v in mix.items()) + " (`agent`): the mixture-of-experts advantage is larger than INV-08's 0.44x and 0.41x.")
+               "INV-08's ideal-pipeline bound (R4, extrapolated capacity, not measured with the probe) puts the SRAM systems at 0.21x (70B, long context) and 0.31x (Mixtral) of the best GPU's cost and at 0.97x for 70B on the shorter trace, so the all-SRAM result is a floor, not a verdict. "
+               "With micro-batch pipelining across stages (INV-10, extrapolated capacity) the best all-SRAM placement per cell closes 1% to 35% of the gap to that bound and no cell's cheapest placement differs from the unpipelined case. The bound needs several times the sequences in flight (a pipeline re-reads each stage's weights per micro-batch) and the all-SRAM systems are limited by the KV that fits in SRAM. If extra sessions could fill the pipeline bubbles (assumed, an upper estimate) SRAM plus attached HBM would win two long-context cells. ")
+    K["r4"] = (base + f"sessions per chip at the latency target: Llama-3-8B {sg['llama3-8b|agent|h100']:.1f} per H100 on the assumed trace and {sg['llama3-8b|agent-measured|h100']:.1f} on the 65,000-token trace; 70B {sg['llama3-70b|agent|h100']:.1f} per H100 and {sg['llama3-70b|agent|b200']:.1f} per B200 on the assumed trace. "
+               + (f"Parking the KV to host DRAM changed cost by a median {(kv['park-host']['median'] - 1) * 100:+.1f}% ({kv['park-host']['pairs']} matched pairs, {round((kv['park-host']['min'] - 1) * 100) + 0:+d}% to {(kv['park-host']['max'] - 1) * 100:+.0f}%) and to an LPDDR5X pool {(kv['park-lpddr']['median'] - 1) * 100:+.1f}% ({kv['park-lpddr']['pairs']} pairs): the parking tier barely matters (8B pairs only for the second configuration of each placement). " if kv else ""))
+    kvs = pp[("llama3-8b", "agent", "sram-only")]["usd_per_task_rule"]
+    kvh = pp[("llama3-8b", "agent", "sram+hbm-kv")]["usd_per_task_rule"]
+    K["kv_sram"] = f"KV in SRAM limits the all-SRAM placements: Llama-3-8B costs ${kvs:.2f} per task at the simulator's rule with KV in SRAM against ${kvh:.4f} with KV in attached HBM (INV-36, assumed trace). "
+    K["r10"] = (base + "Mixtral-8x7B costs " + " and ".join(f"{v:.2f}x of the dense 70B per task on {'the four-stack chip' if k == 'hbm-4' else 'B200'}" for k, v in mix.items()) + " (`agent`).")
     flat = F["F5"]["new"]
-    K["r12"] = (base + f"the four-stack chip's cost lead over the best of H100 and B200 does not survive the measured capacity: {F['F1']['new']}. With DRAM cost doubled it is {F['F1b']['new'].replace('four-stack chip ', '')}; {flat}. "
-                "A B200 serves both 70B cells more cheaply than the four-stack chip at both price sets.")
+    K["r12"] = (base + f"the four-stack chip's cost lead over the best of H100 and B200 is not robust: {F['F1']['new']}. With DRAM cost doubled it is {F['F1b']['new'].replace('four-stack chip ', '')}; {flat}. "
+                "A B200 serves both 70B cells more cheaply than the four-stack chip at both price sets. Not a basis for a build decision. No placement with SRAM beats the GPUs (best SRAM placement over the best GPU "
+                f"{min(srm_r):.1f}x to {max(srm_r):.1f}x at the rule); INV-10's pipeline-overlap model did not change that, and only under an assumed bubble-filling upper estimate does SRAM plus attached HBM undercut the GPUs, in two long-context cells (extrapolated capacity, not measured with the probe). ")
     return K
 
 
@@ -494,11 +501,11 @@ def _inv26():
     bwn = len([r for r in bw if r["binding"].get("named") == "memory bandwidth"])
     base = "INV-26 (R4, 70B and 8B, two workloads, one seed): "
     K = {}
-    K["r3"] = (" " + base + f"weights in LPDDR5X or DDR5 instead of HBM do not pay. At INV-08's price rule, at 8B the best no-HBM chip costs {rg([c['no_hbm_over_hbm'] for c in c8])} the four-stack chip and {rg([c['no_hbm_over_gpu'] for c in c8])} the best GPU. "
+    K["r3"] = (" " + base + f"weights in LPDDR5X or DDR5 instead of HBM do not pay. At the simulator's price rule, at 8B the best no-HBM chip costs {rg([c['no_hbm_over_hbm'] for c in c8])} the four-stack chip and {rg([c['no_hbm_over_gpu'] for c in c8])} the best GPU. "
                f"At 70B no BF16 design meets the 30 ms target; in FP8 only eight 8-channel LPDDR5X chips per instance do, at {rg([f['no_hbm_over_gpu'] for f in f8])} the best GPU at that rule.")
     K["r4"] = (" " + base + f"KV capacity does not limit a chip without HBM (64 to 512 GB per chip beside the weights); doubling memory bandwidth is the doubling that regains the latency target in {bwn} of {len(bw)} bracketed cells.")
     K["r12"] = (" " + base + f"without HBM the build case fails: no cell beats the best GPU, and the design loses to the speed-first design on the interactive workload at both sizes. "
-                f"What this implies for a design without HBM: not an interactive 70B-class chip on LPDDR5X or DDR5; an 8B-class chip, at {rg([c['no_hbm_over_gpu'] for c in c8])} the best GPU at INV-08's price rule, or secure HBM first.")
+                f"What this implies for a design without HBM: not an interactive 70B-class chip on LPDDR5X or DDR5; an 8B-class chip, at {rg([c['no_hbm_over_gpu'] for c in c8])} the best GPU at the simulator's price rule, or secure HBM first.")
     return K
 
 
@@ -656,12 +663,7 @@ ROWS = [
     dict(id=3, decision="Where the weights live",
          answers_with="INV-08 memory-hierarchy sweep: seven weight placements of one generic chip family (all weights in SRAM over N chips, SRAM as a cache over HBM3e or LPDDR5X, HBM3e only) on three models and two workloads, against H100 and B200 on the same software stack; INV-05 node table for energies",
          rungs=["R4"],
-         current_answer=K36.get("r3", "") + "INV-08's reading (capacity extrapolated from one run, one seed; INV-36 above differs where stated): weights in DRAM at high bandwidth won on cost per successful task: a chip with four HBM3e stacks and no SRAM was cheapest in 5 of 6 cells (Llama-3-8B, `agent`: $0.0117 against $0.0184 for B200; 70B $0.0658 against $0.0868; Mixtral-8x7B $0.0288 against $0.0357; R4, INV-08). "
-                        "A 0.25 GiB SRAM cache in front of one HBM stack is at parity with an H100 (8B $0.0193 against $0.0198). All weights in SRAM over 24 to 560 chips cost 5 to 34 times the best GPU as modelled, yet held the latency target at 54 to 55 sessions for 70B at 65,000-token contexts where the GPUs and the four-stack chip hold 15 to 16. "
-                        "With micro-batch pipelining across stages (INV-10) the best all-SRAM placement per cell costs 3.7 to 31 times the best GPU (9.0 to 7.0, 5.5 to 3.7, 32.7 to 31.1, 7.5 to 5.9, 20.0 to 17.8 and 4.9 to 3.8 times, floor to modelled; R4), closing 1% to 35% of the gap to an ideal-pipeline bound, and no cell's cheapest placement differs from the unpipelined case. The bound needs several times the sequences in flight (a pipeline re-reads each stage's weights per micro-batch) and the all-SRAM systems are limited by the KV that fits in SRAM. If extra sessions could fill the pipeline bubbles (assumed, an upper estimate) SRAM plus attached HBM would win two long-context cells. Before INV-10: an ideal-pipeline bound puts the SRAM systems at 0.21x (70B, long context) and 0.31x (Mixtral) of the best GPU's cost and at 0.97x for 70B on the shorter trace, so the SRAM result is a floor, not a verdict. "
-                        "The generic chip's lead rests on an assumed price rule and reverses when DRAM cost doubles. "
-                        "INV-13 (R4) repeats the screen on a third workload, the public-trace preset: the four-stack chip is cheapest in all three models (8B $0.0047 against $0.0081 for B200, 70B $0.0317 against $0.0405), the best SRAM placement costs 1.1 to 37 times the best GPU, and the lead reverses at DRAM cost x2 as before; "
-                        "on the measured workload the 8B winner is B200, so the 8B answer depends on the workload while 70B and Mixtral do not."
+         current_answer=K36.get("r3", "")
                         + " " + K["r3"] + K24.get("r3", "") + K26.get("r3", "") + K26B.get("r3", "") + K27.get("r3", "") + K27B.get("r3", "") + K33.get("r3", "") + K35.get("r3", ""),
          sources=["results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27b_routing_and_power.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md", "results/investigation/inv10_pipeline_overlap.json",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv16_model_churn.md"],
@@ -670,12 +672,11 @@ ROWS = [
     dict(id=4, decision="Where the KV lives, and how much per session",
          answers_with="INV-08 memory-hierarchy sweep (KV in SRAM, in the DRAM tier of the weights, parked to host DRAM or a local LPDDR5X pool for tool waits); INV-02 and INV-06 KV policies",
          rungs=["R4"],
-         current_answer="KV per token at FP8 is 65.5 kB (Llama-3-8B, Mixtral-8x7B) and 164 kB (Llama-3-70B): a 65,000-token context is 4.3 GB and 10.7 GB. Sessions per chip at the latency target (INV-08, capacity estimate from one run; INV-36 above is measured): Llama-3-8B 14.8 per H100 on the assumed trace and 6.3 on the 65,000-token trace; 70B 1.4 per H100 (4 H100 per instance) and 7.1 per B200 (2 B200 per instance) on the assumed trace. "
-                        "Where KV is parked during a tool wait barely changes cost: host DRAM over PCIe Gen5 +3% (median) and a local LPDDR5X pool +0.5% against keeping it in device memory (41 matched pairs; range -64% to +18%). "
-                        "KV in SRAM limits the all-SRAM placements: Llama-3-8B costs $0.62 per task with KV in SRAM against $0.165 with KV in attached HBM. Host memory for parking is assumed unlimited and each chip has its own link. "
+         current_answer="KV per token at FP8 is 65.5 kB (Llama-3-8B, Mixtral-8x7B) and 164 kB (Llama-3-70B): a 65,000-token context is 4.3 GB and 10.7 GB. "
+                        + K36.get("kv_sram", "") + "Host memory for parking is assumed unlimited and each chip has its own link. "
                         + K36.get("r4", "") + K["r4"] + K24.get("r4", "") + K26.get("r4", "") + K33.get("r4", ""),
          sources=["results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv06_screening.md", "results/investigation/inv16_model_churn.md"],
-         confidence="partial", next_step="Saturation runs with more than 60 sessions in place of the utilisation-law extrapolation; a finite parking tier with eviction.",
+         confidence="partial", next_step="A finite parking tier with eviction; a second seed for the cells where the parking tier changes the cost by more than 10%.",
          rqs=["RQ-2", "RQ-5", "RQ-6", "RQ-15", "RQ-19", "RQ-27"]),
     dict(id=5, decision="Which levers go in silicon and which stay in software",
          answers_with="INV-06 screening: every simulator lever ranked, sensitivity to the uncertain inputs, routed to the rung that verifies it",
@@ -738,8 +739,8 @@ ROWS = [
     dict(id=10, decision="Model mix: dense or mixture-of-experts",
          answers_with="INV-08 sweep on Mixtral-8x7B (8 experts, top-2, 46.7B parameters, 12.9B active; arXiv:2401.04088) next to Llama-3-8B and 70B; expert parallelism over the tensor group",
          rungs=["R4"],
-         current_answer="Mixtral-8x7B cost 0.44x of the dense 70B per task on the four-stack chip ($0.0288 against $0.0658, `agent`) and 0.41x on B200, and needed 0.4x the SRAM chips (112 against 280). By the simulator's expert-touch rule a batch of 16 or more touches 7.9 of 8 experts per layer, so decode reads nearly all 46.7B weights: the saving is in compute and KV, not weight traffic. "
-                        "Expert imbalance 1.2 (busiest chip over the mean) is an assumption, range 1.0 to 1.6, not varied. R4, INV-08; one MoE model. "
+         current_answer="Mixtral-8x7B needs 0.4x the SRAM chips of the dense 70B (112 against 280, INV-08). By the simulator's expert-touch rule a batch of 16 or more touches 7.9 of 8 experts per layer, so decode reads nearly all 46.7B weights: the saving is in compute and KV, not weight traffic. "
+                        "Expert imbalance 1.2 (busiest chip over the mean) is an assumption, range 1.0 to 1.6, not varied. R4; one MoE model. "
                         + " " + K36.get("r10", "") + " " + K["r10"],
          sources=["results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv16_model_churn.md"],
          confidence="partial", next_step="Vary the imbalance; add a finer-grained MoE (many small experts); measure the router on a GPU.",
@@ -759,10 +760,9 @@ ROWS = [
          confidence="partial", next_step="Time the host-API round trip on the board (REQ-INV-11) to place the 2 to 50 µs range; measure a decode step under 1 ms on the engine; second seed; check on a GPU server that a one-step-ahead scheduler hides the decision at the batch sizes of agent sessions.",
          rqs=["RQ-17"]),
     dict(id=12, decision="Is it worth building: cost per successful task against a GPU baseline",
-         answers_with="INV-08 cost per successful task at the capacity estimate for the generic chip family against H100 and B200; capital cost by a stated rule (die area, DRAM, package; an H100 set to $3.00 per hour)",
+         answers_with="INV-36 cost per successful task at a bracketed capacity (the design points of INV-08) for the generic chip family against H100 and B200; capital cost by a stated rule (die area, DRAM, package; an H100 set to $3.00 per hour) and by INV-33's memory prices",
          rungs=["R4"],
-         current_answer=K36.get("r12", "") + " INV-08's reading (extrapolated capacity; INV-36 above differs where stated): as modelled, a four-HBM3e-stack chip with a 350 mm2 logic allowance is 19% to 36% cheaper per successful task than the best of H100 and B200 in 5 of 6 cells and 63% dearer in the sixth (8B, 65,000-token trace); no SRAM-based placement beats the GPUs as simulated, and INV-10's pipeline-overlap model did not change that (the best SRAM placement per cell is still 3.7 to 31 times the best GPU; R4; only under an assumed bubble-filling upper estimate does SRAM plus attached HBM undercut the GPUs in two long-context cells, and the four-stack chip still wins at M = pp). "
-                        "The margin is smaller than the assumptions' range: with DRAM cost x2 the chip is 9% to 39% dearer, priced as an H100 it wins 11% for 8B and loses 6% and 13% for 70B and Mixtral, and with the logic allowance doubled its lead falls to 2% to 8% for 70B and Mixtral. Not a basis for a build decision. R4, INV-08. "
+         current_answer=K36.get("r12", "")
                         + K["r12a"]
                         + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", "") + K28.get("r12", "") + K29.get("r12", "") + K33.get("r12", "") + K35.get("r12", ""),
          sources=["results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md",

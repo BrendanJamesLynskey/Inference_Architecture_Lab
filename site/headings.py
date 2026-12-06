@@ -120,8 +120,8 @@ def summary_map(slug):
         n = arch.memory_numbers()
         h1 = arch.memory_headlines()[0]
         return {"What the question is": "Everything here is simulated: no chip and no GPU was measured", "What it found": h3_of(h1),
-                "Cheapest placement against the best GPU, per cell": f"The four-stack HBM chip is cheapest in {n['wins']} of {n['cells']} cells; a GPU is cheapest in the rest",
-                "How robust the winner is": "The winner's lead reverses when DRAM cost doubles or the price rule changes",
+                "The four-stack chip against the best GPU, per cell": f"The four-stack HBM chip is cheaper than the best GPU in {n['wins']} of {n['cells']} cells at the simulator's price rule and in {n['wins_head']} of {n['cells']} at 2026 memory prices",
+                "How robust the four-stack lead is": "The four-stack lead is not robust: it is inside seed noise at the price rule and reverses when DRAM cost doubles",
                 "Assumptions": "Every input is an assumption, a preset or a published figure, and the price rule is the weakest",
                 "The decisions this answers": "Decisions 3, 4, 9, 10 and 12 draw on these results"}
     if slug == "speed-vs-capacity":
