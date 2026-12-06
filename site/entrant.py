@@ -29,6 +29,8 @@ MD26 = f"{INV}/inv26_memory_without_hbm.md"
 MD27 = f"{INV}/inv27_physical_feasibility.md"
 MD27B = f"{INV}/inv27b_routing_and_power.md"
 MDDRAM = f"{INV}/inv33_dram_supply_outlook.md"
+MD32 = f"{INV}/inv32_load_release.md"
+J32 = f"{INV}/inv32_load_release.json"
 JD29 = f"{INV}/inv29_die_cost.json"
 MD29D = f"{INV}/inv29_die_cost.md"
 J28 = f"{INV}/inv28_agentic_scenario.json"
@@ -197,6 +199,7 @@ def cards():
     assert len(r_gpu8) == 2 and min(r_gpu8) > 1, "INV-26: a no-HBM design beats the best GPU at 8B; the card text needs rewording"
     swaps = sum(1 for c in cvs if c["task_budget_share"]["host"] > 0.05)
     assert swaps == 5, "INV-25: the number of cells where swaps stall over 5% changed"
+    r32 = {"C": J(J32)["headline"]["by_design"]["capacity"]}
     # INV-22c
     return [
         dict(rq=8, q="Does prompt-lookup speculation pay on real agent text?", status="part", status_t="Partly answered",
@@ -332,6 +335,16 @@ def cards():
              ran=[quote(MD27, "A reasoned first estimate for the owner's board review, not a measurement and not a simulation") + ": public statements and prices, one packaging route per design."],
              limits=["No public per-unit substrate price was found for the LPDDR5X routes.", "Access for a small buyer rests on public statements only; the contradiction condition is not shown."],
              dec=(3, 9, 12), mdfile=MD27, inv="INV-27"),
+        dict(rq=26, q="Is the end of prefill the worst load release?", status="met", status_t="Answered in part: first estimate, pending board review",
+             exp="part", exp_t="Held in part",
+             big=f"{r32['C']['pd_capacity_p50'][0]:,.0f} to {r32['C']['pd_capacity_p50'][1]:,.0f} A", big_l=f"drop at the end of prefill, {r32['C']['pd_over_di'][0]:.1f} to {r32['C']['pd_over_di'][1]:.1f} times a tool-wait drop, {r32['C']['pd_share_of_envelope'][0] * 100:.0f}% of INV-27b's envelope",
+             rung=tag("R4") + " " + JT,
+             ans="Among the steps the workload makes, yes: the end of prefill is the largest drop and the most frequent. Against INV-27b's envelope, no: the simulated step is under a third of it on the capacity-first chip.",
+             short=f"A 12 V regulator takes {r32['C']['free_release_class_a']:,.0f} A of release unstaged, so the end of prefill needs a staged ramp (2 to 3 microseconds) and a tool wait does not. The largest single step is the wake into prefill after a wait. Chunked prefill puts nothing near the megahertz anti-resonance.",
+             ran=["INV-32: the simulator's step log (capacity-first and speed-first chips, Llama-3-70B and 8B, measured interactive and TraceLab workloads, at the capacity count and at light load) turned into core-rail current by INV-27b's first-order model; release and wake events, rates, chunk rate against the anti-resonance, and three mitigations costed.",
+                  quote(MD32, "Held in part.")],
+             limits=["First estimate: no circuit simulation and nothing measured on a board; the simulator's compute runs at 55% of peak, and the share of memory energy on the core rail (0.3, assumed) moves the decode-to-idle step most.", "The pipelined speed-first instance is modelled as one step-averaged block."],
+             dec=(6, 9), mdfile=MD32, inv="INV-32"),
         dict(rq=27, q="When does the DRAM shortage end?", status="met", status_t="Answered: forecasts, not measured",
              exp="part", exp_t="Held in part",
              big=calc(f"{DR['first']} to {DR['last']}", MDDRAM), big_l="analysts' first fall in DDR5 contract prices; HBM sold out for 2027",

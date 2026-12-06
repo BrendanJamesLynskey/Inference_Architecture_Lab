@@ -64,6 +64,8 @@ Per chip, from the simulator's roofline cost model (INV-29's arithmetic with the
 | idle, clocked |  |  | n/a | 71 | 13% |
 | idle, tiles parked |  |  | n/a | 28 | 5% |
 
+The speed-first rows assume a full pipeline (every stage busy for the whole step), so their prefill current is the busy-chip value; the simulated step log below treats the instance as one step-averaged block and gives lower currents (C3). The mitigation tables use these busy-chip steps for the speed-first chip, which is the conservative side.
+
 Sensitivity of the step from a 2,048-token prefill chunk to decode at the batch that fits (A): capacity|70b|F=0.0 186.1; capacity|70b|F=0.3 138.4; capacity|70b|F=1.0 27.0; capacity|70b|util=1.0 307.6 (capacity-first, 70B). Utilisation 1.0 is compute at the chip's whole peak rate (C4).
 
 ## Release events in the simulated step stream (task 2)

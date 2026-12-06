@@ -572,6 +572,7 @@ def write(R):
             for k, p in P["phases"].items():
                 rows.append([k, p["batch"] if p["batch"] else "", "" if p["time_ms"] is None else x(p["time_ms"], 1), p["bound"], x(p["current_a"], 0), x(100 * p["current_a"] / P["limit_a"], 0) + "%"])
             a(md_table(["phase", "decode rows", "step ms", "bound", "core current A", "of the limit current"], rows) + "\n")
+    a("The speed-first rows assume a full pipeline (every stage busy for the whole step), so their prefill current is the busy-chip value; the simulated step log below treats the instance as one step-averaged block and gives lower currents (C3). The mitigation tables use these busy-chip steps for the speed-first chip, which is the conservative side.\n")
     a("Sensitivity of the step from a 2,048-token prefill chunk to decode at the batch that fits (A): "
       + "; ".join(f"{k} {v['step_a']}" for k, v in R["phase_sensitivity"].items() if k.startswith("capacity|70b")) + " (capacity-first, 70B). Utilisation 1.0 is compute at the chip's whole peak rate (C4).\n")
     a("## Release events in the simulated step stream (task 2)\n")

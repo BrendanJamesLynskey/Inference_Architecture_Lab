@@ -969,3 +969,8 @@ svg.chart.dram .drshort.inferred,svg.chart.dram .drspread.inferred{opacity:.3;st
 svg.chart.dram .drco{stroke:var(--mut);stroke-width:2}svg.chart.dram .drcom{fill:var(--mut)}svg.chart.dram .dran{fill:var(--c-c);stroke:var(--bg);stroke-width:1.5}
 .sw.drs{background:var(--c-warn);opacity:.5}.sw.drp{background:var(--c-a)}.sw.drc{background:var(--mut)}
 
+/* INV-32: the end of prefill as a load release (/hardware) */
+svg.chart.rl .bar.env{fill:var(--c-warn)}
+svg.chart.rl .unst{stroke:var(--fg);stroke-width:2;stroke-dasharray:none}svg.chart.rl .unst.dash{stroke-dasharray:6 4}
+.sw.rl1,.sw.rl2,.sw.rl3,.sw.rl4,.sw.rl5{display:inline-block;width:14px;height:12px}
+.sw.rl1{background:var(--c-b)}.sw.rl2{background:var(--c-c)}.sw.rl3{background:var(--c-ok)}.sw.rl4{background:var(--c-warn)}.sw.rl5{background:var(--fg);height:3px;vertical-align:middle}

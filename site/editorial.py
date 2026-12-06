@@ -94,8 +94,9 @@ SPEC = {
         finds=[("HBM bandwidth is the first limit in 9 of 12 cells, with KV capacity close behind.", "9 of 12", ("R4",)),
                ("Without HBM, no capacity-first design beat the best GPU: the best costs 1.5x to 2.3x as much per successful task at 8B.", "1.5x to 2.3x", ("R4",)),
                ("On a rented DGX Spark the committed prediction held for memory capacity in 16 of 16 cells.", "16 of 16", ("R1",)),
+               ("The end of prefill is the largest drop in core current the workload makes: 148 to 153 A a chip.", "148 to 153 A", ("R4", "judg")),
                ("A mask of 5 allowed tokens makes a generated token 27% cheaper on the test engine, bit-exact in RTL simulation.", "27%", ("R2",))],
-        detail="The detail: the three candidates, bottlenecks, what to build for, memory without HBM and the DGX Spark run"),
+        detail="The detail: the three candidates, bottlenecks, what to build for, memory without HBM, the DGX Spark run and the end of prefill as a load release"),
     "proposals.html": dict(
         q="What would a system built from these findings look like, and what is each design for?",
         a="Four proposals, each naming what it optimises and the evidence under it: a capacity-first agent server, a split fleet, a small-model appliance on LPDDR "
