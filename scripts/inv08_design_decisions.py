@@ -716,10 +716,14 @@ def _inv42():
     rows = o["verdict"]["rows"]
     cap = [r for r in rows if r["cell"].endswith("|capacity")]
     d2i = [r for r in rows if r["d2i_core_w"] is not None]
-    rk = o["rack"]
+    rk, mit = o["rack"], o["mitigations"]
+    p43 = os.path.join(ROOT, "results", "investigation", "inv43_memory_staging_speed_rack_draws.json")
+    if os.path.exists(p43):                                   # INV-43 redoes the rack and the mitigations with a session draw per instance
+        o3 = json.load(open(p43))
+        rk, mit = o3["rack"], o3["mitigations"]
     des = [rk[s]["desync"]["8"]["swing_1s_pct_rack"] for s in ("70b", "8b")]
     al = [rk[s]["aligned"][f"k8_M{rk[s]['instances']}"]["swing_1s_pct_rack"] for s in ("70b", "8b")]
-    sp = [o["mitigations"][s]["staggered_starts"][3] for s in ("70b", "8b")]
+    sp = [mit[s]["staggered_starts"][3] for s in ("70b", "8b")]
     K = {}
     K["r6"] = (f" INV-42 (R4): on the memory rail the tool-wait release is the larger one, {min(r['d2i_mem_w'] for r in d2i):.0f} to {max(r['d2i_mem_w'] for r in d2i):.0f} W against {min(r['d2i_core_w'] for r in d2i):.0f} to {max(r['d2i_core_w'] for r in d2i):.0f} W on the core rail; "
                f"the end of prefill is the smaller ({min(r['pd_mem_w'] for r in cap):.0f} to {max(r['pd_mem_w'] for r in cap):.0f} W against {min(r['pd_core_w'] for r in cap):.0f} to {max(r['pd_core_w'] for r in cap):.0f} W). Memory steps are no more frequent.")
@@ -729,6 +733,28 @@ def _inv42():
 
 
 K42 = _inv42()
+
+
+def _inv43():
+    """Figures of INV-43 (memory-rail regulator staging, the speed-first rack) for rows 6 and 9, read from `inv43_memory_staging_speed_rack_draws.json`. Empty when the file is not there.
+    Each block stays at 60 words or fewer."""
+    path = os.path.join(ROOT, "results", "investigation", "inv43_memory_staging_speed_rack_draws.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    st = {(r["event"], r["stat"], r["rail"], r["cls"]): r for r in o["staging"]["rows"]}
+    one, io = st[("decode_to_idle_wait", "largest seen", "single 1.1 V supply", "A")], st[("decode_to_idle_wait", "largest seen", "VDDQ 0.4 V", "A")]
+    sp = o["speed"]["cases"]
+    al = [v["swing_1s_pct_rack"] for s in sp.values() for v in s["aligned"].values()]
+    K = {}
+    K["r6"] = (f" INV-43 (R4): the memory rail's tool-wait release ({one['step_a']:.0f} A on one 1.1 V supply) needs a staged ramp of {one['staged_us']:.1f} us at a 12 V regulator and none at a faster one; "
+               f"a separate 0.4 V IO supply ({io['step_a']:.0f} A) needs {io['staged_us']:.1f} us. The HBM supply voltages and tolerance are partly assumed.")
+    K["r9"] = (f" INV-43: with a session draw per instance the aligned rack's swing after two minutes falls to {min(v['new']['swing_after_2min_pct_rack'] for s in o['all_hit'].values() for v in s.values()):.1f}% to "
+               f"{max(v['new']['swing_after_2min_pct_rack'] for s in o['all_hit'].values() for v in s.values()):.1f}% of 44.4 kW. A speed-first rack is one instance in step: {min(al):.0f}% to {max(al):.0f}% of its {o['speed']['rack_kw']:.1f} kW.")
+    return K
+
+
+K43 = _inv43()
 
 
 ROWS = [
@@ -817,8 +843,8 @@ ROWS = [
                         "50% of static power while idle (range 25% to 75%, no source); wake latency is not modelled. "
                         "On the public-trace workload (INV-13, R4, tool waits borrowed from the measured author) the saving is larger: " + SC["ig_pub"] + " of energy per task (geometric mean over 6 cells), " + SC["ig_sram"] + " on the SRAM chip, " + SC["ig_h100"] + " on H100 and " + SC["ig_b200"] + " on B200, because tool waits are a larger share of the task there."
                         " INV-04b (R1-GPU): First measurement (R1-GPU, L4, one repeat, tool waits capped at 5 s): the GPU idles at 28.8 to 32.9 W with the model loaded (40% to 46% of its 72 W limit, 60 s with no request in flight), and idle power is 45% to 73% of the energy of a task (energy of the window minus active energy, active meaning the measured idle power subtracted over the window): 45% to 51% for the baseline at concurrency 8 and 2, 65% to 73% with all levers on. The pool that gating could draw on is large on a real GPU too, as the simulator found for the SRAM chip (89%). The 50% saving of that pool when gated is still an assumption: no gating was applied, and idle power was not measured between the steps of a busy session."
-                        + K24.get("r6", "") + K27B.get("r6", "") + K32.get("r6", "") + K42.get("r6", ""),
-         sources=["results/investigation/inv32_load_release.md", "results/investigation/inv42_memory_rail_rack_swings.md", "results/investigation/inv27b_routing_and_power.md", "results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv24_usage_mix.md"],
+                        + K24.get("r6", "") + K27B.get("r6", "") + K32.get("r6", "") + K42.get("r6", "") + K43.get("r6", ""),
+         sources=["results/investigation/inv32_load_release.md", "results/investigation/inv42_memory_rail_rack_swings.md", "results/investigation/inv43_memory_staging_speed_rack_draws.md", "results/investigation/inv27b_routing_and_power.md", "results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv24_usage_mix.md"],
          confidence="assumed", next_step="Measure the engine's idle power with and without clock and block-RAM enables on the board (R1), including the wake cost; sweep static power in INV-08's cost chart. Next: measure idle power in the gaps between a session's steps while other sessions run (the 20 Hz power log against request timestamps).",
          rqs=["RQ-9", "RQ-15", "RQ-26", "RQ-29"]),
     dict(id=7, decision="Number formats and accuracy",
@@ -852,8 +878,8 @@ ROWS = [
          current_answer="Chips per model from the rule: Llama-3-8B 1 (H100, B200, four-stack chip), 2 (one HBM stack), 24 (1 GiB SRAM per chip, KV in HBM), 32 (SRAM only); 70B 4 H100, 2 B200, 3 four-stack chips, 280 or 560 SRAM chips; Mixtral-8x7B 2, 1, 2, 112 or 192. "
                         "The embedding table (first stage) and LM head (last) set the split, which can double an SRAM placement's chips. The chip-to-chip link is the NVLink 5 preset (900 GB/s one way) and the host link PCIe Gen5 x16 per chip, both illustrative and not varied; link time is not broken out. INV-10 (R4) models the activation hop between stages (tokens per micro-batch x hidden x 2 bytes over the chip-to-chip link) and shows that, with pipelining modelled, the stage count of an all-SRAM instance (4 to 80) sets how many sequences must be in flight to keep its chips busy: the stage busy fraction is 2% to 33% across the runs. R4, INV-08 and INV-10. "
                         + K["r9"]
-                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", "") + K37.get("r9", "") + K42.get("r9", ""),
-         sources=["results/investigation/inv37_host_cpu.md", "results/investigation/inv32_load_release.md", "results/investigation/inv42_memory_rail_rack_swings.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
+                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", "") + K37.get("r9", "") + K42.get("r9", "") + K43.get("r9", ""),
+         sources=["results/investigation/inv37_host_cpu.md", "results/investigation/inv32_load_release.md", "results/investigation/inv42_memory_rail_rack_swings.md", "results/investigation/inv43_memory_staging_speed_rack_draws.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
          confidence="assumed", next_step="Vary link bandwidth and latency; report the share of step time in communication (INV-10 charges one activation hop per stage boundary and per-stage busy time, but does not vary the link).",
          rqs=["RQ-17", "RQ-26", "RQ-28", "RQ-29"]),
     dict(id=10, decision="Model mix: dense or mixture-of-experts",
