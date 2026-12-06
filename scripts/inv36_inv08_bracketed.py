@@ -3,6 +3,10 @@
 
     python3 scripts/inv36_inv08_bracketed.py [path/to/inv08_bracketed.json]     # the simulator's `examples/inv08_bracketed.json`
 
+INV-38 adds seeds 2 and 3 (`inv38_raw_seed2.json`, `inv38_raw_seed3.json`, the simulator's `examples/inv08_bracketed_seed{2,3}.json`):
+
+    python3 scripts/inv36_inv08_bracketed.py [seed1.json [seed2.json seed3.json]]
+
 The first run with a path copies the simulator's JSON to `results/investigation/inv36_raw.json`; every later run reads that copy, so the
 write-up reproduces without the simulator repository. Writes `inv36_inv08_bracketed.json` and the `.md` (generated from the JSON).
 
@@ -29,6 +33,7 @@ import inv33_dram_supply_outlook as g33  # noqa: E402
 RES = os.path.join(HERE, "..", "results", "investigation")
 RAW = os.path.join(RES, "inv36_raw.json")
 OLD = os.path.join(RES, "inv08_memory_hierarchy.json")
+RAW_SEEDS = {2: os.path.join(RES, "inv38_raw_seed2.json"), 3: os.path.join(RES, "inv38_raw_seed3.json")}
 OUT_JSON = os.path.join(RES, "inv36_inv08_bracketed.json")
 OUT_MD = os.path.join(RES, "inv36_inv08_bracketed.md")
 NAMES = {"llama3-8b": "Llama-3-8B", "llama3-70b": "Llama-3-70B", "mixtral-8x7b": "Mixtral-8x7B"}
@@ -49,10 +54,17 @@ def gm(xs):
     return math.exp(sum(math.log(x) for x in xs) / len(xs))
 
 
-def load_raw(path=None):
+def load_raw(path=None, seed_paths=None):
     if path:
         shutil.copyfile(path, RAW)
+    for sd, sp in zip(RAW_SEEDS, seed_paths or []):
+        shutil.copyfile(sp, RAW_SEEDS[sd])
     return json.load(open(RAW, encoding="utf-8"))
+
+
+def load_seed_raws():
+    """{seed: raw JSON} of the extra seeds that are present (INV-38)."""
+    return {sd: json.load(open(f, encoding="utf-8")) for sd, f in RAW_SEEDS.items() if os.path.exists(f)}
 
 
 # ---------------------------------------------------------------------------------------------------- prices
@@ -121,8 +133,87 @@ def cell_view(best, model, preset):
             "best_sram": min(sram, key=sram.get) if sram else None, "sram_to_gpu": min(sram.values()) / g if sram and g else None}
 
 
-def build(raw_path=None):
-    raw = load_raw(raw_path)
+def cfg_of(r):
+    return (r["model"], r["preset"], r["placement"], r["sram_gib"], r["kv"])
+
+
+def seed_cost(rows, price_fn, cfgs):
+    """(model, preset, placement) -> (cost per task, row) of the cheapest configuration in `cfgs` that met the target at this seed."""
+    out = {}
+    for r in usable(rows):
+        if cfg_of(r) not in cfgs:
+            continue
+        p = price_fn(r)
+        if p is None:
+            continue
+        c = repriced(r, p)
+        k = (r["model"], r["preset"], r["placement"])
+        if k not in out or c < out[k][0]:
+            out[k] = (c, r)
+    return out
+
+
+def width(r):
+    """Relative width of a bracket: the capacity is known to lie between the count that met the target and the one that missed."""
+    return (r["hi"] - r["lo"]) / r["lo"] if r.get("hi") and r.get("lo") else None
+
+
+def stats(xs):
+    n = len(xs)
+    m = sum(xs) / n
+    sd = math.sqrt(sum((x - m) ** 2 for x in xs) / (n - 1)) if n > 1 else 0.0
+    return {"mean": m, "min": min(xs), "max": max(xs), "sd": sd, "cv": sd / m if m else None}
+
+
+def seeds_block(raws, head_fn):
+    """INV-38: the four-stack chip, H100, B200 and the cell's best SRAM placement at every seed, same configurations at every seed
+    (the ones the extra seeds ran), cost per task at the simulator's rule and at INV-33's headline prices. Per cell: the four-stack
+    chip's cost over the best GPU's at each seed, mean and spread, and whether the sign is settled (every seed agrees)."""
+    sds = sorted(raws)
+    cfgs = set.intersection(*[{cfg_of(r) for r in raws[sd]["rows"]} for sd in sds])
+    fns = {"rule": lambda r: r["usd_per_chip_hour"], "headline": head_fn}
+    sram_pl = {}
+    for sd in sds[1:]:                      # the SRAM placement each extra seed ran (seed 1 ran all of them)
+        for r in raws[sd]["rows"]:
+            if r["placement"].startswith("sram"):
+                sram_pl.setdefault((r["model"], r["preset"]), r["placement"])
+    cells = []
+    for m in NAMES:
+        for p in PRESETS:
+            cell = {"model": m, "preset": p, "sram_placement": sram_pl.get((m, p)), "basis": {}}
+            for basis, fn in fns.items():
+                per = {sd: seed_cost(raws[sd]["rows"], fn, cfgs) for sd in sds}
+                recs = []
+                for sd in sds:
+                    c = per[sd]
+                    g = {b: c[(m, p, b)][0] for b in BASELINES if (m, p, b) in c}
+                    f4r = c.get((m, p, "hbm-4"))
+                    srr = c.get((m, p, cell["sram_placement"])) if cell["sram_placement"] else None
+                    if not g or f4r is None:
+                        continue
+                    f4, sr = f4r[0], srr[0] if srr else None
+                    bg = min(g, key=g.get)
+                    recs.append({"seed": sd, "four_stack": f4, "h100": g.get("h100"), "b200": g.get("b200"), "best_gpu": g[bg], "best_gpu_name": bg,
+                                 "four_stack_vs_best_gpu": f4 / g[bg] - 1, "sram": sr, "sram_to_best_gpu": sr / g[bg] if sr else None,
+                                 "four_stack_bracket": [f4r[1]["lo"], f4r[1]["hi"]], "best_gpu_bracket": [c[(m, p, bg)][1]["lo"], c[(m, p, bg)][1]["hi"]],
+                                 "bracket_width": max(width(f4r[1]) or 0, width(c[(m, p, bg)][1]) or 0)})
+                if len(recs) < 2:
+                    continue
+                ratio = [1 + r["four_stack_vs_best_gpu"] for r in recs]
+                signs = {r["four_stack_vs_best_gpu"] < 0 for r in recs}
+                cell["basis"][basis] = {
+                    "per_seed": recs,
+                    "four_stack_vs_best_gpu": {k: v - 1 if k in ("mean", "min", "max") else v for k, v in stats(ratio).items()},
+                    "four_stack_cost": stats([r["four_stack"] for r in recs]), "best_gpu_cost": stats([r["best_gpu"] for r in recs]),
+                    "bracket_width_max": max(r["bracket_width"] for r in recs),
+                    "sign_settled": len(signs) == 1, "verdict": ("cheaper" if signs == {True} else "dearer" if signs == {False} else "not settled"),
+                    "sram_to_best_gpu": stats([r["sram_to_best_gpu"] for r in recs if r["sram_to_best_gpu"]]) if all(r["sram_to_best_gpu"] for r in recs) else None}
+            cells.append(cell)
+    return {"seeds": sds, "configurations_compared": len(cfgs), "cells": cells}
+
+
+def build(raw_path=None, seed_paths=None):
+    raw = load_raw(raw_path, seed_paths)
     old = json.load(open(OLD, encoding="utf-8"))
     rows = raw["rows"]
     tabs = tables()
@@ -232,6 +323,11 @@ def build(raw_path=None):
                                    and pp[("mixtral-8x7b", "agent", pl)]["usd_per_task_rule"] and pp[("llama3-70b", "agent", pl)]["usd_per_task_rule"]}
     res["decision_figures"] = d
     res["map_points"] = map_points(pp)
+    extra = load_seed_raws()
+    if extra:
+        res["seeds"] = seeds_block({1: raw, **extra}, head_fn)
+        res["seeds"]["runs"] = {str(sd): {"brackets": r["meta"]["n_brackets"], "new_runs": r["meta"]["new_runs_in_cache"],
+                                          "new_runs_by_stage": r["meta"]["new_runs_by_stage"]} for sd, r in extra.items()}
     res["findings"] = findings(res, old)
     return res
 
@@ -251,6 +347,20 @@ def map_points(pp):
 
 # ---------------------------------------------------------------------------------------------------- findings
 NOISE = 0.28      # INV-19: the largest seed-to-seed coefficient of variation of a bracketed cost ratio (six cells, five seeds)
+
+
+def seed_summary(res, basis):
+    """Over the six cells at one price basis: the cells whose four-stack-over-best-GPU sign is the same at every seed, by direction (None without seeds)."""
+    sd = res.get("seeds")
+    if not sd:
+        return None
+    bs = [(c, c["basis"][basis]) for c in sd["cells"] if basis in c["basis"]]
+    mean = [b["four_stack_vs_best_gpu"]["mean"] for _, b in bs]
+    return {"seeds": sd["seeds"], "cheaper": [c for c, b in bs if b["verdict"] == "cheaper"], "dearer": [c for c, b in bs if b["verdict"] == "dearer"],
+            "unsettled": [c for c, b in bs if b["verdict"] == "not settled"], "mean_lo": min(mean), "mean_hi": max(mean),
+            "cv_max": max(b["four_stack_vs_best_gpu"]["cv"] for _, b in bs), "width_max": max(b["bracket_width_max"] for _, b in bs),
+            "sram_lo": min((b["sram_to_best_gpu"]["mean"] for _, b in bs if b["sram_to_best_gpu"]), default=None),
+            "sram_hi": max((b["sram_to_best_gpu"]["mean"] for _, b in bs if b["sram_to_best_gpu"]), default=None)}
 
 
 def sign(x):
@@ -276,12 +386,24 @@ def findings(res, old=None):
     o_c = [c for c in cells if c["old_inv08"]["winner"] == "hbm-4" and c["old_inv08"]["winner_vs_best_gpu"] < 0]
     n_r, n_h = cheaper("rule"), cheaper("headline")
     four = lambda c, k: c[k]["generic"].get("hbm-4") / c[k]["best_gpu"] - 1  # noqa: E731
+    sr_, sh_ = seed_summary(res, "rule"), seed_summary(res, "headline")
+    if sr_:
+        ns = len(sr_["seeds"])
+        sign_txt = lambda s_: (f"cheaper at every seed in {len(s_['cheaper'])} of 6 cells, dearer at every seed in {len(s_['dearer'])}"  # noqa: E731
+                               + (f", sign not settled in {len(s_['unsettled'])}" if s_["unsettled"] else ", sign settled in all 6"))
+        f1_new = (f"mean of {ns} seeds at the simulator's price rule: four-stack chip {fmt([sr_['mean_lo'], sr_['mean_hi']])} against the best GPU over the six cells, {sign_txt(sr_)}; "
+                  f"at INV-33 2026 middle prices: {fmt([sh_['mean_lo'], sh_['mean_hi']])}, {sign_txt(sh_)}")
+        cn = lambda cs: "; ".join(f"{NAMES[c['model']]} {c['preset']}" for c in cs) or "none"  # noqa: E731
+        f1_note = (f"the seed-to-seed coefficient of variation of the ratio is at most {sr_['cv_max']:.1%} at the rule (INV-19 found up to {NOISE:.0%} for another set of cells); "
+                   f"a bracket is up to {sr_['width_max']:.0%} wide, so a gap below that is not resolved by more seeds. Sign not settled at the rule: {cn(sr_['unsettled'])}; at INV-33 prices: {cn(sh_['unsettled'])}. "
+                   f"Dearer at every seed at the rule: {cn(sr_['dearer'])}")
+    else:
+        f1_new = (f"at the simulator's price rule: four-stack chip {fmt([four(c, 'rule') for c in cells])} against the best GPU over the six cells, cheaper in {sum(1 for c in cells if four(c, 'rule') < 0)} of 6; "
+                  f"at INV-33 2026 middle prices: {fmt([four(c, 'headline') for c in cells])}, cheaper in {sum(1 for c in cells if four(c, 'headline') < 0)} of 6")
+        f1_note = f"a difference under {NOISE:.0%} is inside the seed noise INV-19 measured for a bracketed cost ratio; in the 70B cells the best GPU is cheaper than the four-stack chip"
     add("F1", "3, 12", "The four-stack HBM3e chip is the cheapest per successful task against the best of H100 and B200",
         f"{len(o_c)} of 6 cells, {fmt([c['old_inv08']['winner_vs_best_gpu'] for c in o_c])} (the sixth, 8B on the 65,000-token trace, B200 cheaper by 63%)",
-        f"at the simulator's price rule: four-stack chip {fmt([four(c, 'rule') for c in cells])} against the best GPU over the six cells, cheaper in {sum(1 for c in cells if four(c, 'rule') < 0)} of 6; "
-        f"at INV-33 2026 middle prices: {fmt([four(c, 'headline') for c in cells])}, cheaper in {sum(1 for c in cells if four(c, 'headline') < 0)} of 6",
-        "keeps its sign" if all(four(c, "rule") < 0 for c in cells) else "moves",
-        f"a difference under {NOISE:.0%} is inside the seed noise INV-19 measured for a bracketed cost ratio; in the 70B cells the best GPU is cheaper than the four-stack chip")
+        f1_new, "keeps its sign" if all(four(c, "rule") < 0 for c in cells) else "moves", f1_note)
     ds = old_sens(old, "DRAM cost x2")
     dn = {(s["model"], s["preset"]): s for s in res["sensitivity"] if s["case"] == "DRAM cost x2"}
     add("F1b", "12", "The lead reverses when DRAM cost doubles (simulator rule)",
@@ -291,7 +413,8 @@ def findings(res, old=None):
     srm_new = [c["rule"]["sram_to_gpu"] for c in cells if c["rule"]["sram_to_gpu"]]
     srm_old = [c["old_inv08"]["sram_to_gpu"] for c in cells if c["old_inv08"]["sram_to_gpu"]]
     add("F2", "3, 12", "No SRAM-based placement beats the best GPU as simulated (best placement with SRAM over the best GPU)",
-        f"{min(srm_old):.2f}x to {max(srm_old):.1f}x", f"{min(srm_new):.2f}x to {max(srm_new):.1f}x at the rule, {min(c['headline']['sram_to_gpu'] for c in cells):.2f}x to {max(c['headline']['sram_to_gpu'] for c in cells):.1f}x at INV-33 prices",
+        f"{min(srm_old):.2f}x to {max(srm_old):.1f}x", f"{min(srm_new):.2f}x to {max(srm_new):.1f}x at the rule, {min(c['headline']['sram_to_gpu'] for c in cells):.2f}x to {max(c['headline']['sram_to_gpu'] for c in cells):.1f}x at INV-33 prices"
+        + (f"; mean of {len(sr_['seeds'])} seeds {sr_['sram_lo']:.1f}x to {sr_['sram_hi']:.1f}x at the rule" if sr_ and sr_["sram_lo"] else ""),
         "keeps its sign" if min(srm_new) > 1 else "moves", "the size of the gap moved most: the old probe's extrapolation overstated every all-SRAM cost")
     w = {pl: pp.get(("llama3-70b", "agent-measured", pl)) for pl in ("sram-only", "sram+hbm-kv", "sram+lpddr-kv", "hbm-4", "b200", "h100")}
     held = lambda pl: w[pl]["sessions_in_progress"] if w[pl] else None  # noqa: E731
@@ -346,13 +469,52 @@ def usd(v, nd=4):
     return "n/a" if v is None else f"${v:.{nd}f}"
 
 
+def render_seeds(R):
+    sd = R["seeds"]
+    ns = len(sd["seeds"])
+    runs = sd["runs"]
+    L = ["## Seeds (INV-38)\n"]
+    L.append(f"Seeds 2 and 3 (`agentic` seed key: a different draw of tasks and arrival times) repeat the configurations that decide the four-stack chip against the best GPU: both shortlisted configurations of the four-stack chip, the configuration INV-08 reported for H100 and B200, "
+             f"and the configuration of the cell's cheapest SRAM placement in the seed-1 table. {sd['configurations_compared']} configurations are compared at every seed; seed 1 is restricted to the same set, and each seed takes the cheapest configuration per placement. "
+             f"Extra seeds ran {sum(r['brackets'] for r in runs.values())} brackets and {sum(r['new_runs'] for r in runs.values())} simulator runs ({', '.join(f'seed {k}: {v['brackets']} brackets, {v['new_runs']} runs' for k, v in sorted(runs.items()))}; no light-load runs). "
+             "A cell's sign is settled when every seed puts the four-stack chip on the same side of the best GPU; the bracket width is the relative gap between the largest passing and the smallest failing session count, the resolution of one measurement.\n")
+    for basis, name in (("rule", "the simulator's price rule"), ("headline", "INV-33's 2026 middle memory prices")):
+        L.append(f"**Four-stack chip against the best of H100 and B200, at {name}** (negative: cheaper)\n")
+        L.append("| Model | Workload | " + " | ".join(f"Seed {k}" for k in sd["seeds"]) + " | Mean | Min to max | CV | Best GPU | Bracket width (largest) | Sign |")
+        L.append("|---|---|" + "---|" * (ns + 6))
+        for c in sd["cells"]:
+            b = c["basis"].get(basis)
+            if not b:
+                continue
+            v = b["four_stack_vs_best_gpu"]
+            names = sorted({r["best_gpu_name"] for r in b["per_seed"]})
+            L.append(f"| {NAMES[c['model']]} | {c['preset']} | " + " | ".join(f"{r['four_stack_vs_best_gpu'] * 100:+.1f}%" for r in b["per_seed"])
+                     + f" | {v['mean'] * 100:+.1f}% | {v['min'] * 100:+.1f}% to {v['max'] * 100:+.1f}% | {v['cv'] * 100:.1f}% | {', '.join(names)} | {b['bracket_width_max'] * 100:.0f}% | "
+                     + (f"settled, {b['verdict']}" if b["sign_settled"] else "not settled") + " |")
+        L.append("")
+    L.append("**Cost per successful task at the simulator's rule, mean over seeds (min to max)**\n")
+    L.append("| Model | Workload | Four-stack chip | H100 | B200 | Best SRAM placement | SRAM placement over best GPU (mean, min to max) |")
+    L.append("|---|---|---|---|---|---|---|")
+    for c in sd["cells"]:
+        b = c["basis"].get("rule")
+        if not b:
+            continue
+        pr = lambda key: (lambda xs: f"${sum(xs) / len(xs):.4f} (${min(xs):.4f} to ${max(xs):.4f})")([r[key] for r in b["per_seed"] if r[key]])  # noqa: E731
+        sr = b["sram_to_best_gpu"]
+        L.append(f"| {NAMES[c['model']]} | {c['preset']} | {pr('four_stack')} | {pr('h100')} | {pr('b200')} | {c['sram_placement']} | "
+                 + (f"{sr['mean']:.2f}x ({sr['min']:.2f}x to {sr['max']:.2f}x)" if sr else "n/a") + " |")
+    L.append("")
+    return L
+
+
 def render(R):
     cells, pp, F = R["cells"], R["per_placement"], R["findings"]
     M = R["meta"]
     L = ["# INV-36: INV-08's seven weight placements re-run with the bracketing capacity probe\n",
          "Generated by `scripts/inv36_inv08_bracketed.py` from `inv36_raw.json` (the simulator's `examples/inv08_bracketed.json`, written by `examples/inv08_bracketed.py`) into "
-         "`inv36_inv08_bracketed.json`. Rung R4 (system-level simulator; nothing measured on a chip or a GPU). One seed (seed "
-         f"{M['seed']}), {M['n_brackets']} brackets ({M['n_bracketed']} closed, {M['n_unbracketed']} open at the top, {M['n_no_pass']} meet the target at no count of 4 sessions or more), "
+         "`inv36_inv08_bracketed.json`. Rung R4 (system-level simulator; nothing measured on a chip or a GPU). "
+         + ("Seed 1 for the placement tables, with seeds 2 and 3 for the cells that decide the four-stack chip against the best GPU (INV-38, section Seeds). " if R.get("seeds") else "One seed (seed 1). ") +
+         f"Seed 1: {M['n_brackets']} brackets ({M['n_bracketed']} closed, {M['n_unbracketed']} open at the top, {M['n_no_pass']} meet the target at no count of 4 sessions or more), "
          f"{M['new_runs_in_cache']} new simulator runs ({M['new_runs_by_stage']['5'] + M['new_runs_by_stage']['4']} capacity probes and {M['new_runs_by_stage']['1']} light-load runs); INV-08's own probe runs are reused where the session count coincides.\n",
          "## Question and answer\n",
          "**Question.** INV-08 found each placement's capacity with one run extrapolated by the utilisation law. INV-19 showed that probe could misplace a design by a large factor. "
@@ -366,7 +528,14 @@ def render(R):
     L.append(f"- **Probe.** INV-19's bracketing probe (tolerance {M['probe'].split('tolerance ')[1].split(',')[0]}, at most 16 runs per bracket): a burst of n sessions at 3 per second (scaled above INV-08's own count), the largest n at which 90% of model calls meet the preset's TTFT and TPOT targets, a measured run on each side, no utilisation-law factor. "
              "It starts at INV-08's session count (40, or 60 for `agent-measured`) so INV-08's cached run answers.")
     L.append(f"- **Cost.** Capital over measured tasks per second plus electricity. Headline price: {R['price_basis']['headline']}. The simulator's own price rule is shown beside it so each INV-08 finding is compared like for like: {R['price_basis']['rule']}.")
-    L.append(f"- **Noise.** Whether a count meets the target is noisy near the threshold, so a single-seed bracket is a bracket of the noise: INV-19's largest seed-to-seed coefficient of variation of a bracketed cost ratio is {NOISE:.0%}; differences under that are not findings.\n")
+    if R.get("seeds"):
+        L.append(f"- **Noise.** Whether a count meets the target is noisy near the threshold. Seeds 1, 2 and 3 measure the four-stack chip, H100, B200 and the best SRAM placement of each cell (section Seeds); the placement tables below are seed 1. "
+                 f"INV-19's largest seed-to-seed coefficient of variation of a bracketed cost ratio is {NOISE:.0%}; the largest here is {max(b['four_stack_vs_best_gpu']['cv'] for c in R['seeds']['cells'] for b in c['basis'].values()):.1%}. "
+                 "A bracket is up to 12% wide: the largest passing and the smallest failing session count of a seed often coincide at every seed, so a gap smaller than the bracket is not resolved by more seeds.\n")
+    else:
+        L.append(f"- **Noise.** Whether a count meets the target is noisy near the threshold, so a single-seed bracket is a bracket of the noise: INV-19's largest seed-to-seed coefficient of variation of a bracketed cost ratio is {NOISE:.0%}; differences under that are not findings.\n")
+    if R.get("seeds"):
+        L.extend(render_seeds(R))
     L.append("## Findings, each against INV-08\n")
     L.append("| Id | Decisions | Claim | INV-08 | Now | Status |")
     L.append("|---|---|---|---|---|---|")
@@ -427,7 +596,7 @@ def main():
 
 
 GAPS = [
-    "- One seed. Whether a session count meets the target flips near the threshold, so each bracket is a bracket of the noise (INV-19); INV-20's two-seed capacity-first point for the same design (70B, measured trace) is ${inv20:.4f} a task against this single seed's ${inv36:.4f}.",
+    "- Seed 1 only for the placement tables, the sensitivities and the robustness table; seeds 2 and 3 cover the four-stack chip, H100, B200 and the best SRAM placement of each cell. Whether a session count meets the target flips near the threshold and a bracket is up to 12% wide, so a gap below that width is not resolved by more seeds. INV-20's two-seed capacity-first point for the same design (70B, measured trace) is ${inv20:.4f} a task against seed 1's ${inv36:.4f}.",
     "- Only INV-08's shortlist is bracketed. The second configuration of a placement was run for every placement of Llama-3-8B and for every placement except the three with SRAM weights (hundreds of sessions a run) of Llama-3-70B and Mixtral-8x7B; for those three the cheaper of the two may be the one not run.",
     "- The ideal-pipeline bound (INV-08 finding 2) is not re-run: a measured capacity has no utilisation-law factor to divide, and INV-10 and INV-18 model the pipeline directly.",
     "- Speculative decoding, the tool-wait sensitivities and the Pareto load ladder of INV-08 are not repeated.",

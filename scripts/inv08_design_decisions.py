@@ -457,15 +457,45 @@ def _inv36():
     sg = R["decision_figures"]["sessions_per_chip_gpu"]
     mix = R["decision_figures"]["mixtral_over_70b_agent"]
     m = R["meta"]
+    S = R.get("seeds")
+
+    def seeds_of(basis):
+        bs = [(c, c["basis"][basis]) for c in S["cells"] if basis in c["basis"]]
+        mean = {(c["model"], c["preset"]): b["four_stack_vs_best_gpu"]["mean"] for c, b in bs}
+        return {"cheaper": [c for c, b in bs if b["verdict"] == "cheaper"], "dearer": [c for c, b in bs if b["verdict"] == "dearer"],
+                "unsettled": [c for c, b in bs if b["verdict"] == "not settled"], "lo": min(mean.values()), "hi": max(mean.values()), "mean": mean,
+                "cv": max(b["four_stack_vs_best_gpu"]["cv"] for _, b in bs), "width": max(b["bracket_width_max"] for _, b in bs),
+                "sram": [b["sram_to_best_gpu"]["mean"] for _, b in bs if b["sram_to_best_gpu"]]}
+    rngp = lambda xs: pc(min(xs)) if pc(min(xs)) == pc(max(xs)) else f"{pc(min(xs))} to {pc(max(xs))}"    # noqa: E731
+    names = lambda cs: ", ".join(sorted({NAMES36[c["model"]] for c in cs})) or "none"                  # noqa: E731
     base = (f"INV-36 (R4, INV-08's design points with INV-19's bracketing capacity probe: the largest session count that meets the latency target, a measured run on each side; {m['n_brackets']} brackets, one seed; "
             "cost at the simulator's price rule and at INV-33's 2026 middle memory prices): ")
+    if S:
+        sr, sh = seeds_of("rule"), seeds_of("headline")
+        ns = len(S["seeds"])
+        base3 = (f"INV-36 with INV-38's seeds (R4, INV-08's design points with INV-19's bracketing capacity probe: the largest session count that meets the latency target, a measured run on each side; {m['n_brackets']} brackets at seed 1, "
+                f"then seeds 2 and 3 for the four-stack chip, H100, B200 and the best SRAM placement of each cell; cost at the simulator's price rule and at INV-33's 2026 middle memory prices; means are over {ns} seeds): ")
+    else:
+        base3 = base
     K = {}
-    K["r3"] = (base + f"the four-stack HBM3e chip is not the cheapest per successful task in every cell. At the simulator's rule it is {pc(min(four(c, 'rule') for c in cells))} cheaper to {pc(max(four(c, 'rule') for c in cells))} dearer than the best GPU, cheaper in {len(cheap_r)} of 6 cells "
-               f"({', '.join(sorted({NAMES36[c['model']] for c in cheap_r}))}, by {pc(max(four(c, 'rule') for c in cheap_r))} to {pc(min(four(c, 'rule') for c in cheap_r))}, inside the 28% seed noise of INV-19) and dearer in both 70B cells, where a B200 costs {pc(1 - 1 / (1 + four(d70[0], 'rule')))} and {pc(1 - 1 / (1 + four(d70[1], 'rule')))} less; at INV-33's 2026 middle prices it is cheaper in {len(cheap_h)} of 6 cells, by {pc(min(four(c, 'headline') for c in cheap_h))} at most. "
-               f"With DRAM cost doubled it is {F['F1b']['new'].replace('four-stack chip ', '')}, so the lead rests on an assumed price rule. "
-               f"The best placement with on-chip SRAM costs {min(srm_r):.1f}x to {max(srm_r):.1f}x the best GPU at the rule ({min(srm_h):.1f}x to {max(srm_h):.1f}x at INV-33 prices), so no SRAM placement beats the GPUs. "
-               f"A 0.25 GiB SRAM cache in front of one HBM stack costs, as a multiple of an H100's cost per task at the simulator's rule, {F['F3b']['new'].replace('over the cells with a result, ', '').replace(' an H100 (simulator rule)', '')}. "
-               f"On the 65,000-token trace at 70B the measured sessions in progress at the latency target are {held['sram+hbm-kv']:.0f} (SRAM weights, KV in HBM), {held['sram-only']:.0f} (all SRAM) and {held['hbm-4']:.0f}, {held['b200']:.0f} and {held['h100']:.0f} for the four-stack chip, B200 and H100. "
+    if S:
+        mr = sr["mean"]
+        lead = (f"the four-stack HBM3e chip is not the cheapest per successful task in every cell, and which cells it wins depends on the price basis more than on the seed. At the simulator's rule it is {pc(min(sr['lo'], 0))} cheaper to {pc(sr['hi'])} dearer than the best GPU: "
+                f"cheaper at every seed in {len(sr['cheaper'])} of 6 cells ({names(sr['cheaper'])}, by {pc(max(mr[(c['model'], c['preset'])] for c in sr['cheaper']))} to {pc(min(mr[(c['model'], c['preset'])] for c in sr['cheaper']))}) and dearer at every seed in {len(sr['dearer'])} ({names(sr['dearer'])}), "
+                f"where a B200 costs {rngp([1 - 1 / (1 + mr[(c['model'], c['preset'])]) for c in sr['dearer']])} less"
+                + (f"; the sign is not settled in {len(sr['unsettled'])} ({'; '.join(NAMES36[c['model']] + ' ' + c['preset'] for c in sr['unsettled'])})" if sr["unsettled"] else "; the sign is settled in all 6 cells")
+                + f". The seed-to-seed coefficient of variation of the ratio is at most {sr['cv'] * 100:.1f}%, but one bracket is up to {sr['width'] * 100:.0f}% wide, so a gap under that is not resolved by more seeds (Llama-3-70B `agent`: a mean of {mr[('llama3-70b', 'agent')] * 100:+.0f}%). "
+                f"At INV-33's 2026 middle prices it is cheaper at every seed in {len(sh['cheaper'])} of 6 cells ({names(sh['cheaper'])}, by {pc(max((-sh['mean'][(c['model'], c['preset'])] for c in sh['cheaper']), default=0))} at most), dearer at every seed in {len(sh['dearer'])} and not settled in {len(sh['unsettled'])}. ")
+        srm_note = f"; mean of {ns} seeds {min(sr['sram']):.1f}x to {max(sr['sram']):.1f}x at the rule" if sr["sram"] else ""
+    else:
+        lead = (f"the four-stack HBM3e chip is not the cheapest per successful task in every cell. At the simulator's rule it is {pc(min(four(c, 'rule') for c in cells))} cheaper to {pc(max(four(c, 'rule') for c in cells))} dearer than the best GPU, cheaper in {len(cheap_r)} of 6 cells "
+                f"({', '.join(sorted({NAMES36[c['model']] for c in cheap_r}))}, by {pc(max(four(c, 'rule') for c in cheap_r))} to {pc(min(four(c, 'rule') for c in cheap_r))}, inside the 28% seed noise of INV-19) and dearer in both 70B cells, where a B200 costs {pc(1 - 1 / (1 + four(d70[0], 'rule')))} and {pc(1 - 1 / (1 + four(d70[1], 'rule')))} less; at INV-33's 2026 middle prices it is cheaper in {len(cheap_h)} of 6 cells, by {pc(min(four(c, 'headline') for c in cheap_h))} at most. ")
+        srm_note = ""
+    K["r3"] = (base3 + lead +
+               f"With DRAM cost doubled it is {F['F1b']['new'].replace('four-stack chip ', '')} (seed 1), so the lead rests on an assumed price rule. "
+               f"The best placement with on-chip SRAM costs {min(srm_r):.1f}x to {max(srm_r):.1f}x the best GPU at the rule ({min(srm_h):.1f}x to {max(srm_h):.1f}x at INV-33 prices{srm_note}), so no SRAM placement beats the GPUs. "
+               f"A 0.25 GiB SRAM cache in front of one HBM stack costs, as a multiple of an H100's cost per task at the simulator's rule (seed 1), {F['F3b']['new'].replace('over the cells with a result, ', '').replace(' an H100 (simulator rule)', '')}. "
+               f"On the 65,000-token trace at 70B the measured sessions in progress at the latency target (seed 1) are {held['sram+hbm-kv']:.0f} (SRAM weights, KV in HBM), {held['sram-only']:.0f} (all SRAM) and {held['hbm-4']:.0f}, {held['b200']:.0f} and {held['h100']:.0f} for the four-stack chip, B200 and H100. "
                "INV-08's ideal-pipeline bound (R4, extrapolated capacity, not measured with the probe) puts the SRAM systems at 0.21x (70B, long context) and 0.31x (Mixtral) of the best GPU's cost and at 0.97x for 70B on the shorter trace, so the all-SRAM result is a floor, not a verdict. "
                "With micro-batch pipelining across stages (INV-10, extrapolated capacity) the best all-SRAM placement per cell closes 1% to 35% of the gap to that bound and no cell's cheapest placement differs from the unpipelined case. The bound needs several times the sequences in flight (a pipeline re-reads each stage's weights per micro-batch) and the all-SRAM systems are limited by the KV that fits in SRAM. If extra sessions could fill the pipeline bubbles (assumed, an upper estimate) SRAM plus attached HBM would win two long-context cells. ")
     K["r4"] = (base + f"sessions per chip at the latency target: Llama-3-8B {sg['llama3-8b|agent|h100']:.1f} per H100 on the assumed trace and {sg['llama3-8b|agent-measured|h100']:.1f} on the 65,000-token trace; 70B {sg['llama3-70b|agent|h100']:.1f} per H100 and {sg['llama3-70b|agent|b200']:.1f} per B200 on the assumed trace. "
@@ -475,8 +505,9 @@ def _inv36():
     K["kv_sram"] = f"KV in SRAM limits the all-SRAM placements: Llama-3-8B costs ${kvs:.2f} per task at the simulator's rule with KV in SRAM against ${kvh:.4f} with KV in attached HBM (INV-36, assumed trace). "
     K["r10"] = (base + "Mixtral-8x7B costs " + " and ".join(f"{v:.2f}x of the dense 70B per task on {'the four-stack chip' if k == 'hbm-4' else 'B200'}" for k, v in mix.items()) + " (`agent`).")
     flat = F["F5"]["new"]
-    K["r12"] = (base + f"the four-stack chip's cost lead over the best of H100 and B200 is not robust: {F['F1']['new']}. With DRAM cost doubled it is {F['F1b']['new'].replace('four-stack chip ', '')}; {flat}. "
-                "A B200 serves both 70B cells more cheaply than the four-stack chip at both price sets. Not a basis for a build decision. No placement with SRAM beats the GPUs (best SRAM placement over the best GPU "
+    K["r12"] = (base3 + f"the four-stack chip's cost lead over the best of H100 and B200 is not robust: {F['F1']['new']}. With DRAM cost doubled it is {F['F1b']['new'].replace('four-stack chip ', '')}; {flat} (seed 1). "
+                + (f"A B200 costs less than the four-stack chip at every seed in {len(sh['dearer'])} of 6 cells at INV-33's prices and in {len(sr['dearer'])} at the simulator's rule. " if S else "A B200 serves both 70B cells more cheaply than the four-stack chip at both price sets. ") +
+                "Not a basis for a build decision. No placement with SRAM beats the GPUs (best SRAM placement over the best GPU "
                 f"{min(srm_r):.1f}x to {max(srm_r):.1f}x at the rule); INV-10's pipeline-overlap model did not change that, and only under an assumed bubble-filling upper estimate does SRAM plus attached HBM undercut the GPUs, in two long-context cells (extrapolated capacity, not measured with the probe). ")
     return K
 

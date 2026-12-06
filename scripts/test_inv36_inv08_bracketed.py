@@ -49,3 +49,33 @@ def test_findings_cover_the_decisions():
 def test_no_sram_placement_beats_the_best_gpu():
     R = m.build()
     assert all(c["rule"]["sram_to_gpu"] > 1 and c["headline"]["sram_to_gpu"] > 1 for c in R["cells"])
+
+
+def test_seeds_block_carries_three_seeds_per_cell():
+    R = m.build()
+    S = R["seeds"]
+    assert S["seeds"] == [1, 2, 3] and len(S["cells"]) == 6
+    for c in S["cells"]:
+        for basis in ("rule", "headline"):
+            b = c["basis"][basis]
+            assert [r["seed"] for r in b["per_seed"]] == [1, 2, 3]
+            ratios = [r["four_stack_vs_best_gpu"] for r in b["per_seed"]]
+            assert b["sign_settled"] == (all(v < 0 for v in ratios) or all(v >= 0 for v in ratios))
+            assert min(ratios) - 1e-9 <= b["four_stack_vs_best_gpu"]["mean"] <= max(ratios) + 1e-9
+            assert b["bracket_width_max"] > 0
+
+
+def test_seed_one_of_the_seeds_block_matches_the_cell_view():
+    """Seed 1 restricted to the configurations the extra seeds ran gives the cell table's cheapest cost for the four-stack chip and the best GPU."""
+    R = m.build()
+    cells = {(c["model"], c["preset"]): c for c in R["cells"]}
+    for c in R["seeds"]["cells"]:
+        s1 = c["basis"]["rule"]["per_seed"][0]
+        cv = cells[(c["model"], c["preset"])]["rule"]
+        assert abs(s1["best_gpu"] - cv["best_gpu"]) < 1e-12
+        assert s1["four_stack"] >= cv["generic"]["hbm-4"] - 1e-12
+
+
+def test_stats_of_equal_values_have_no_spread():
+    s = m.stats([2.0, 2.0, 2.0])
+    assert s["mean"] == 2.0 and s["sd"] == 0.0 and s["cv"] == 0.0

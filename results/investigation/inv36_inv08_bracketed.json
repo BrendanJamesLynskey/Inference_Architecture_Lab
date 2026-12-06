@@ -348,8 +348,8 @@
    "claim": "The four-stack HBM3e chip is the cheapest per successful task against the best of H100 and B200",
    "decisions": "3, 12",
    "id": "F1",
-   "new": "at the simulator's price rule: four-stack chip -24% to +77% against the best GPU over the six cells, cheaper in 4 of 6; at INV-33 2026 middle prices: -5% to +121%, cheaper in 2 of 6",
-   "note": "a difference under 28% is inside the seed noise INV-19 measured for a bracketed cost ratio; in the 70B cells the best GPU is cheaper than the four-stack chip",
+   "new": "mean of 3 seeds at the simulator's price rule: four-stack chip -25% to +76% against the best GPU over the six cells, cheaper at every seed in 4 of 6 cells, dearer at every seed in 1, sign not settled in 1; at INV-33 2026 middle prices: -6% to +120%, cheaper at every seed in 1 of 6 cells, dearer at every seed in 4, sign not settled in 1",
+   "note": "the seed-to-seed coefficient of variation of the ratio is at most 2.3% at the rule (INV-19 found up to 28% for another set of cells); a bracket is up to 12% wide, so a gap below that is not resolved by more seeds. Sign not settled at the rule: Llama-3-70B agent; at INV-33 prices: Mixtral-8x7B agent. Dearer at every seed at the rule: Llama-3-70B agent-measured",
    "old": "5 of 6 cells, -36% to -19% (the sixth, 8B on the 65,000-token trace, B200 cheaper by 63%)",
    "status": "moves"
   },
@@ -366,7 +366,7 @@
    "claim": "No SRAM-based placement beats the best GPU as simulated (best placement with SRAM over the best GPU)",
    "decisions": "3, 12",
    "id": "F2",
-   "new": "1.62x to 5.6x at the rule, 2.11x to 6.1x at INV-33 prices",
+   "new": "1.62x to 5.6x at the rule, 2.11x to 6.1x at INV-33 prices; mean of 3 seeds 1.6x to 5.5x at the rule",
    "note": "the size of the gap moved most: the old probe's extrapolation overstated every all-SRAM cost",
    "old": "1.05x to 32.7x",
    "status": "keeps its sign"
@@ -445,7 +445,7 @@
   }
  ],
  "gaps": [
-  "- One seed. Whether a session count meets the target flips near the threshold, so each bracket is a bracket of the noise (INV-19); INV-20's two-seed capacity-first point for the same design (70B, measured trace) is $0.0726 a task against this single seed's $0.0939.",
+  "- Seed 1 only for the placement tables, the sensitivities and the robustness table; seeds 2 and 3 cover the four-stack chip, H100, B200 and the best SRAM placement of each cell. Whether a session count meets the target flips near the threshold and a bracket is up to 12% wide, so a gap below that width is not resolved by more seeds. INV-20's two-seed capacity-first point for the same design (70B, measured trace) is $0.0726 a task against seed 1's $0.0939.",
   "- Only INV-08's shortlist is bracketed. The second configuration of a placement was run for every placement of Llama-3-8B and for every placement except the three with SRAM weights (hundreds of sessions a run) of Llama-3-70B and Mixtral-8x7B; for those three the cheaper of the two may be the one not run.",
   "- The ideal-pipeline bound (INV-08 finding 2) is not re-run: a measured capacity has no utilisation-law factor to divide, and INV-10 and INV-18 model the pipeline directly.",
   "- Speculative decoding, the tool-wait sensitivities and the Pareto load ladder of INV-08 are not repeated.",
@@ -2403,6 +2403,1218 @@
  ],
  "rung": "R4 (system-level simulation; nothing measured on hardware)",
  "schema": "inv36_inv08_bracketed_v1",
+ "seeds": {
+  "cells": [
+   {
+    "basis": {
+     "headline": {
+      "best_gpu_cost": {
+       "cv": 0.0068584352610271525,
+       "max": 0.00754473708977246,
+       "mean": 0.007489999546664729,
+       "min": 0.007442839495577634,
+       "sd": 5.1369676995922764e-05
+      },
+      "bracket_width_max": 0.1,
+      "four_stack_cost": {
+       "cv": 0.0034184411135029765,
+       "max": 0.008028429215182226,
+       "mean": 0.008004967487171416,
+       "min": 0.007974906950638105,
+       "sd": 2.7364509970401378e-05
+      },
+      "four_stack_vs_best_gpu": {
+       "cv": 0.009683250813952708,
+       "max": 0.07641261113506581,
+       "mean": 0.06880015900689584,
+       "min": 0.05701588481443287,
+       "sd": 0.010349460009656308
+      },
+      "per_seed": [
+       {
+        "b200": 0.007442839495577634,
+        "best_gpu": 0.007442839495577634,
+        "best_gpu_bracket": [
+         200,
+         220
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.1,
+        "four_stack": 0.008011566295693917,
+        "four_stack_bracket": [
+         100,
+         110
+        ],
+        "four_stack_vs_best_gpu": 0.07641261113506581,
+        "h100": 0.013240371287840913,
+        "seed": 1,
+        "sram": 0.020687501401238824,
+        "sram_to_best_gpu": 2.779517335222782
+       },
+       {
+        "b200": 0.007482422054644092,
+        "best_gpu": 0.007482422054644092,
+        "best_gpu_bracket": [
+         200,
+         220
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.1,
+        "four_stack": 0.008028429215182226,
+        "four_stack_bracket": [
+         100,
+         110
+        ],
+        "four_stack_vs_best_gpu": 0.07297198107118885,
+        "h100": 0.013590620937419272,
+        "seed": 2,
+        "sram": 0.02102755493003077,
+        "sram_to_best_gpu": 2.8102604713375747
+       },
+       {
+        "b200": 0.00754473708977246,
+        "best_gpu": 0.00754473708977246,
+        "best_gpu_bracket": [
+         200,
+         220
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.1,
+        "four_stack": 0.007974906950638105,
+        "four_stack_bracket": [
+         100,
+         110
+        ],
+        "four_stack_vs_best_gpu": 0.05701588481443287,
+        "h100": 0.013186540736921739,
+        "seed": 3,
+        "sram": 0.020303417457421955,
+        "sram_to_best_gpu": 2.6910702408629965
+       }
+      ],
+      "sign_settled": true,
+      "sram_to_best_gpu": {
+       "cv": 0.022417766208398474,
+       "max": 2.8102604713375747,
+       "mean": 2.760282682474451,
+       "min": 2.6910702408629965,
+       "sd": 0.061879371844803244
+      },
+      "verdict": "dearer"
+     },
+     "rule": {
+      "best_gpu_cost": {
+       "cv": 0.0068584352610271525,
+       "max": 0.00754473708977246,
+       "mean": 0.007489999546664729,
+       "min": 0.007442839495577634,
+       "sd": 5.1369676995922764e-05
+      },
+      "bracket_width_max": 0.1,
+      "four_stack_cost": {
+       "cv": 0.003411512742519401,
+       "max": 0.00645066846014897,
+       "mean": 0.0064317909941863415,
+       "min": 0.006407717086715194,
+       "sd": 2.194213693388823e-05
+      },
+      "four_stack_vs_best_gpu": {
+       "cv": 0.009671075385803607,
+       "max": -0.13514359143179544,
+       "mean": -0.14124588069622546,
+       "min": -0.1507037275823161,
+       "sd": 0.008305075825656188
+      },
+      "per_seed": [
+       {
+        "b200": 0.007442839495577634,
+        "best_gpu": 0.007442839495577634,
+        "best_gpu_bracket": [
+         200,
+         220
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.1,
+        "four_stack": 0.00643698743569486,
+        "four_stack_bracket": [
+         100,
+         110
+        ],
+        "four_stack_vs_best_gpu": -0.13514359143179544,
+        "h100": 0.013240371287840913,
+        "seed": 1,
+        "sram": 0.01593518505211831,
+        "sram_to_best_gpu": 2.1410088262129845
+       },
+       {
+        "b200": 0.007482422054644092,
+        "best_gpu": 0.007482422054644092,
+        "best_gpu_bracket": [
+         200,
+         220
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.1,
+        "four_stack": 0.00645066846014897,
+        "four_stack_bracket": [
+         100,
+         110
+        ],
+        "four_stack_vs_best_gpu": -0.13789032307456472,
+        "h100": 0.013590620937419272,
+        "seed": 2,
+        "sram": 0.016197262449577945,
+        "sram_to_best_gpu": 2.164708476919561
+       },
+       {
+        "b200": 0.00754473708977246,
+        "best_gpu": 0.00754473708977246,
+        "best_gpu_bracket": [
+         200,
+         220
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.1,
+        "four_stack": 0.006407717086715194,
+        "four_stack_bracket": [
+         100,
+         110
+        ],
+        "four_stack_vs_best_gpu": -0.1507037275823161,
+        "h100": 0.013186540736921739,
+        "seed": 3,
+        "sram": 0.015641089352054948,
+        "sram_to_best_gpu": 2.073112577144377
+       }
+      ],
+      "sign_settled": true,
+      "sram_to_best_gpu": {
+       "cv": 0.022359217435367524,
+       "max": 2.164708476919561,
+       "mean": 2.126276626758974,
+       "min": 2.073112577144377,
+       "sd": 0.047541881425443695
+      },
+      "verdict": "cheaper"
+     }
+    },
+    "model": "llama3-8b",
+    "preset": "agent",
+    "sram_placement": "sram-cache+hbm"
+   },
+   {
+    "basis": {
+     "headline": {
+      "best_gpu_cost": {
+       "cv": 0.01095900542697373,
+       "max": 0.009236595298054989,
+       "mean": 0.009139000811082655,
+       "min": 0.009036469194905812,
+       "sd": 0.00010015435948577214
+      },
+      "bracket_width_max": 0.0975609756097561,
+      "four_stack_cost": {
+       "cv": 0.017515227519738438,
+       "max": 0.009957804600146891,
+       "mean": 0.009768868659785879,
+       "min": 0.009624360985421234,
+       "sd": 0.00017110395718659196
+      },
+      "four_stack_vs_best_gpu": {
+       "cv": 0.007495850133352911,
+       "max": 0.07808172587617568,
+       "mean": 0.06887478823344995,
+       "min": 0.06348495115487518,
+       "sd": 0.00801212522391727
+      },
+      "per_seed": [
+       {
+        "b200": 0.009143937940287169,
+        "best_gpu": 0.009143937940287169,
+        "best_gpu_bracket": [
+         82,
+         90
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.0975609756097561,
+        "four_stack": 0.00972444039378951,
+        "four_stack_bracket": [
+         45,
+         48
+        ],
+        "four_stack_vs_best_gpu": 0.06348495115487518,
+        "h100": 0.015500246540589669,
+        "seed": 1,
+        "sram": 0.03208827212537924,
+        "sram_to_best_gpu": 3.5092399286747016
+       },
+       {
+        "b200": 0.009036469194905812,
+        "best_gpu": 0.009036469194905812,
+        "best_gpu_bracket": [
+         82,
+         90
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.0975609756097561,
+        "four_stack": 0.009624360985421234,
+        "four_stack_bracket": [
+         45,
+         48
+        ],
+        "four_stack_vs_best_gpu": 0.06505768766929876,
+        "h100": 0.015311837722158028,
+        "seed": 2,
+        "sram": 0.032570711208629644,
+        "sram_to_best_gpu": 3.6043625564496966
+       },
+       {
+        "b200": 0.009236595298054989,
+        "best_gpu": 0.009236595298054989,
+        "best_gpu_bracket": [
+         82,
+         90
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.0975609756097561,
+        "four_stack": 0.009957804600146891,
+        "four_stack_bracket": [
+         45,
+         48
+        ],
+        "four_stack_vs_best_gpu": 0.07808172587617568,
+        "h100": 0.016863271635518762,
+        "seed": 3,
+        "sram": 0.0333221514374485,
+        "sram_to_best_gpu": 3.607622761653893
+       }
+      ],
+      "sign_settled": true,
+      "sram_to_best_gpu": {
+       "cv": 0.01563739029596942,
+       "max": 3.607622761653893,
+       "mean": 3.5737417489260968,
+       "min": 3.5092399286747016,
+       "sd": 0.05588399454495773
+      },
+      "verdict": "dearer"
+     },
+     "rule": {
+      "best_gpu_cost": {
+       "cv": 0.01095900542697373,
+       "max": 0.009236595298054989,
+       "mean": 0.009139000811082655,
+       "min": 0.009036469194905812,
+       "sd": 0.00010015435948577214
+      },
+      "bracket_width_max": 0.0975609756097561,
+      "four_stack_cost": {
+       "cv": 0.017509685544914694,
+       "max": 0.007991915337423173,
+       "mean": 0.00784029650712105,
+       "min": 0.007724425821469455,
+       "sd": 0.0001372811264185826
+      },
+      "four_stack_vs_best_gpu": {
+       "cv": 0.007495175715333402,
+       "max": -0.13475527729291292,
+       "mean": -0.14214264916511377,
+       "min": -0.1464784195347001,
+       "sd": 0.006429791583197886
+      },
+      "per_seed": [
+       {
+        "b200": 0.009143937940287169,
+        "best_gpu": 0.009143937940287169,
+        "best_gpu_bracket": [
+         82,
+         90
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.0975609756097561,
+        "four_stack": 0.007804548362470524,
+        "four_stack_bracket": [
+         45,
+         48
+        ],
+        "four_stack_vs_best_gpu": -0.1464784195347001,
+        "h100": 0.015500246540589669,
+        "seed": 1,
+        "sram": 0.02469886989461347,
+        "sram_to_best_gpu": 2.7011195893831483
+       },
+       {
+        "b200": 0.009036469194905812,
+        "best_gpu": 0.009036469194905812,
+        "best_gpu_bracket": [
+         82,
+         90
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.0975609756097561,
+        "four_stack": 0.007724425821469455,
+        "four_stack_bracket": [
+         45,
+         48
+        ],
+        "four_stack_vs_best_gpu": -0.14519425066772806,
+        "h100": 0.015311837722158028,
+        "seed": 2,
+        "sram": 0.02506850504576484,
+        "sram_to_best_gpu": 2.7741482325748286
+       },
+       {
+        "b200": 0.009236595298054989,
+        "best_gpu": 0.009236595298054989,
+        "best_gpu_bracket": [
+         82,
+         90
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.0975609756097561,
+        "four_stack": 0.007991915337423173,
+        "four_stack_bracket": [
+         45,
+         48
+        ],
+        "four_stack_vs_best_gpu": -0.13475527729291292,
+        "h100": 0.016863271635518762,
+        "seed": 3,
+        "sram": 0.02564711787710257,
+        "sram_to_best_gpu": 2.7766852448870694
+       }
+      ],
+      "sign_settled": true,
+      "sram_to_best_gpu": {
+       "cv": 0.01560148156819762,
+       "max": 2.7766852448870694,
+       "mean": 2.7506510222816822,
+       "min": 2.7011195893831483,
+       "sd": 0.042914231224671605
+      },
+      "verdict": "cheaper"
+     }
+    },
+    "model": "llama3-8b",
+    "preset": "agent-measured",
+    "sram_placement": "sram-cache+hbm"
+   },
+   {
+    "basis": {
+     "headline": {
+      "best_gpu_cost": {
+       "cv": 0.0037345893950946974,
+       "max": 0.05423872030900695,
+       "mean": 0.05400693035405491,
+       "min": 0.053871403387793976,
+       "sd": 0.00020169370936187138
+      },
+      "bracket_width_max": 0.07692307692307693,
+      "four_stack_cost": {
+       "cv": 0.01972613835957023,
+       "max": 0.06989185045488155,
+       "mean": 0.06885768667542205,
+       "min": 0.06731940565091346,
+       "sd": 0.0013582962544793108
+      },
+      "four_stack_vs_best_gpu": {
+       "cv": 0.023399035274121197,
+       "max": 0.2973831394694544,
+       "mean": 0.27505273358583593,
+       "min": 0.24116876776191787,
+       "sd": 0.029835003889539632
+      },
+      "per_seed": [
+       {
+        "b200": 0.05391066736536382,
+        "best_gpu": 0.05391066736536382,
+        "best_gpu_bracket": [
+         65,
+         70
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.07692307692307693,
+        "four_stack": 0.06936180392047114,
+        "four_stack_bracket": [
+         40,
+         42
+        ],
+        "four_stack_vs_best_gpu": 0.28660629352613576,
+        "h100": 0.11185235631526694,
+        "seed": 1,
+        "sram": 0.2584372482073187,
+        "sram_to_best_gpu": 4.793805397656009
+       },
+       {
+        "b200": 0.053871403387793976,
+        "best_gpu": 0.053871403387793976,
+        "best_gpu_bracket": [
+         65,
+         70
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.07692307692307693,
+        "four_stack": 0.06989185045488155,
+        "four_stack_bracket": [
+         40,
+         42
+        ],
+        "four_stack_vs_best_gpu": 0.2973831394694544,
+        "h100": 0.11485300148618639,
+        "seed": 2,
+        "sram": 0.2585963289720297,
+        "sram_to_best_gpu": 4.800252317737498
+       },
+       {
+        "b200": 0.05423872030900695,
+        "best_gpu": 0.05423872030900695,
+        "best_gpu_bracket": [
+         65,
+         70
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.07692307692307693,
+        "four_stack": 0.06731940565091346,
+        "four_stack_bracket": [
+         40,
+         42
+        ],
+        "four_stack_vs_best_gpu": 0.24116876776191787,
+        "h100": 0.10834444763307802,
+        "seed": 3,
+        "sram": 0.25771680234997496,
+        "sram_to_best_gpu": 4.751528075915504
+       }
+      ],
+      "sign_settled": true,
+      "sram_to_best_gpu": {
+       "cv": 0.005534856143400349,
+       "max": 4.800252317737498,
+       "mean": 4.781861930436337,
+       "min": 4.751528075915504,
+       "sd": 0.026466917882567813
+      },
+      "verdict": "dearer"
+     },
+     "rule": {
+      "best_gpu_cost": {
+       "cv": 0.0037345893950946974,
+       "max": 0.05423872030900695,
+       "mean": 0.05400693035405491,
+       "min": 0.053871403387793976,
+       "sd": 0.00020169370936187138
+      },
+      "bracket_width_max": 0.07692307692307693,
+      "four_stack_cost": {
+       "cv": 0.019617697601579526,
+       "max": 0.05611354057045493,
+       "mean": 0.05528985813854304,
+       "min": 0.05406092014676325,
+       "sd": 0.001084659717396168
+      },
+      "four_stack_vs_best_gpu": {
+       "cv": 0.023291435392001215,
+       "max": 0.04162017400068274,
+       "mean": 0.023814043409903007,
+       "min": -0.003278103930748011,
+       "sd": 0.023846098645505284
+      },
+      "per_seed": [
+       {
+        "b200": 0.05391066736536382,
+        "best_gpu": 0.05391066736536382,
+        "best_gpu_bracket": [
+         65,
+         70
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.07692307692307693,
+        "four_stack": 0.055695113698410945,
+        "four_stack_bracket": [
+         40,
+         42
+        ],
+        "four_stack_vs_best_gpu": 0.0331000601597744,
+        "h100": 0.11185235631526694,
+        "seed": 1,
+        "sram": 0.23870412793841025,
+        "sram_to_best_gpu": 4.427771712055847
+       },
+       {
+        "b200": 0.053871403387793976,
+        "best_gpu": 0.053871403387793976,
+        "best_gpu_bracket": [
+         65,
+         70
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.07692307692307693,
+        "four_stack": 0.05611354057045493,
+        "four_stack_bracket": [
+         40,
+         42
+        ],
+        "four_stack_vs_best_gpu": 0.04162017400068274,
+        "h100": 0.11485300148618639,
+        "seed": 2,
+        "sram": 0.23885110803522458,
+        "sram_to_best_gpu": 4.433727228449051
+       },
+       {
+        "b200": 0.05423872030900695,
+        "best_gpu": 0.05423872030900695,
+        "best_gpu_bracket": [
+         65,
+         70
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.07692307692307693,
+        "four_stack": 0.05406092014676325,
+        "four_stack_bracket": [
+         40,
+         42
+        ],
+        "four_stack_vs_best_gpu": -0.003278103930748011,
+        "h100": 0.10834444763307802,
+        "seed": 3,
+        "sram": 0.23803893609141294,
+        "sram_to_best_gpu": 4.388726996788748
+       }
+      ],
+      "sign_settled": false,
+      "sram_to_best_gpu": {
+       "cv": 0.005534337531200632,
+       "max": 4.433727228449051,
+       "mean": 4.416741979097882,
+       "min": 4.388726996788748,
+       "sd": 0.024443740900550768
+      },
+      "verdict": "not settled"
+     }
+    },
+    "model": "llama3-70b",
+    "preset": "agent",
+    "sram_placement": "sram+hbm-kv"
+   },
+   {
+    "basis": {
+     "headline": {
+      "best_gpu_cost": {
+       "cv": 0.014960568130158893,
+       "max": 0.05463436480169926,
+       "mean": 0.05373169917840356,
+       "min": 0.05309306514419015,
+       "sd": 0.000803856746307709
+      },
+      "bracket_width_max": 0.125,
+      "four_stack_cost": {
+       "cv": 0.018058384994947545,
+       "max": 0.12043665202311306,
+       "mean": 0.11799931679106435,
+       "min": 0.11648878464289925,
+       "sd": 0.0021308770917538183
+      },
+      "four_stack_vs_best_gpu": {
+       "cv": 0.006850332924214693,
+       "max": 1.2050434155427867,
+       "mean": 1.1960441984124732,
+       "min": 1.1786771313391786,
+       "sd": 0.01504363387541563
+      },
+      "per_seed": [
+       {
+        "b200": 0.05309306514419015,
+        "best_gpu": 0.05309306514419015,
+        "best_gpu_bracket": [
+         33,
+         37
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.125,
+        "four_stack": 0.11707251370718072,
+        "four_stack_bracket": [
+         16,
+         18
+        ],
+        "four_stack_vs_best_gpu": 1.2050434155427867,
+        "h100": 0.1862849958012646,
+        "seed": 1,
+        "sram": 0.3221528163615959,
+        "sram_to_best_gpu": 6.067700470611242
+       },
+       {
+        "b200": 0.05346766758932127,
+        "best_gpu": 0.05346766758932127,
+        "best_gpu_bracket": [
+         33,
+         37
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.125,
+        "four_stack": 0.11648878464289925,
+        "four_stack_bracket": [
+         16,
+         18
+        ],
+        "four_stack_vs_best_gpu": 1.1786771313391786,
+        "h100": 0.18541663131218794,
+        "seed": 2,
+        "sram": 0.3217930351412911,
+        "sram_to_best_gpu": 6.018460307880732
+       },
+       {
+        "b200": 0.05463436480169926,
+        "best_gpu": 0.05463436480169926,
+        "best_gpu_bracket": [
+         33,
+         37
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.125,
+        "four_stack": 0.12043665202311306,
+        "four_stack_bracket": [
+         16,
+         18
+        ],
+        "four_stack_vs_best_gpu": 1.2044120483554552,
+        "h100": 0.19112190020280112,
+        "seed": 3,
+        "sram": 0.3216949511035727,
+        "sram_to_best_gpu": 5.888142971391647
+       }
+      ],
+      "sign_settled": true,
+      "sram_to_best_gpu": {
+       "cv": 0.015485338974990286,
+       "max": 6.067700470611242,
+       "mean": 5.991434583294541,
+       "min": 5.888142971391647,
+       "sd": 0.09277939546879563
+      },
+      "verdict": "dearer"
+     },
+     "rule": {
+      "best_gpu_cost": {
+       "cv": 0.014960568130158893,
+       "max": 0.05463436480169926,
+       "mean": 0.05373169917840356,
+       "min": 0.05309306514419015,
+       "sd": 0.000803856746307709
+      },
+      "bracket_width_max": 0.125,
+      "four_stack_cost": {
+       "cv": 0.01805539343439808,
+       "max": 0.09659079594395312,
+       "mean": 0.09463633512006135,
+       "min": 0.093425213520236,
+       "sd": 0.0017086962637822521
+      },
+      "four_stack_vs_best_gpu": {
+       "cv": 0.006847286668044774,
+       "max": 0.7684606387105424,
+       "mean": 0.7612439197130041,
+       "min": 0.7473216568529573,
+       "sd": 0.012059742010625773
+      },
+      "per_seed": [
+       {
+        "b200": 0.05309306514419015,
+        "best_gpu": 0.05309306514419015,
+        "best_gpu_bracket": [
+         33,
+         37
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.125,
+        "four_stack": 0.09389299589599494,
+        "four_stack_bracket": [
+         16,
+         18
+        ],
+        "four_stack_vs_best_gpu": 0.7684606387105424,
+        "h100": 0.1862849958012646,
+        "seed": 1,
+        "sram": 0.2975411105368438,
+        "sram_to_best_gpu": 5.604142645160562
+       },
+       {
+        "b200": 0.05346766758932127,
+        "best_gpu": 0.05346766758932127,
+        "best_gpu_bracket": [
+         33,
+         37
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.125,
+        "four_stack": 0.093425213520236,
+        "four_stack_bracket": [
+         16,
+         18
+        ],
+        "four_stack_vs_best_gpu": 0.7473216568529573,
+        "h100": 0.18541663131218794,
+        "seed": 2,
+        "sram": 0.29720888140999097,
+        "sram_to_best_gpu": 5.55866554144117
+       },
+       {
+        "b200": 0.05463436480169926,
+        "best_gpu": 0.05463436480169926,
+        "best_gpu_bracket": [
+         33,
+         37
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.125,
+        "four_stack": 0.09659079594395312,
+        "four_stack_bracket": [
+         16,
+         18
+        ],
+        "four_stack_vs_best_gpu": 0.7679494635755133,
+        "h100": 0.19112190020280112,
+        "seed": 3,
+        "sram": 0.29711831247881504,
+        "sram_to_best_gpu": 5.43830450957442
+       }
+      ],
+      "sign_settled": true,
+      "sram_to_best_gpu": {
+       "cv": 0.015485207764034508,
+       "max": 5.604142645160562,
+       "mean": 5.533704232058717,
+       "min": 5.43830450957442,
+       "sd": 0.08569055973814627
+      },
+      "verdict": "dearer"
+     }
+    },
+    "model": "llama3-70b",
+    "preset": "agent-measured",
+    "sram_placement": "sram+hbm-kv"
+   },
+   {
+    "basis": {
+     "headline": {
+      "best_gpu_cost": {
+       "cv": 0.0034476501228475846,
+       "max": 0.017181307742633083,
+       "mean": 0.017143821903422757,
+       "min": 0.01707568651199896,
+       "sd": 5.910589969141258e-05
+      },
+      "bracket_width_max": 0.1,
+      "four_stack_cost": {
+       "cv": 0.0064169419308992785,
+       "max": 0.01737678999375452,
+       "mean": 0.017267714478075537,
+       "min": 0.017155255644131975,
+       "sd": 0.00011080592108515946
+      },
+      "four_stack_vs_best_gpu": {
+       "cv": 0.0075270372361588254,
+       "max": 0.011780190071112528,
+       "mean": 0.007235905708371293,
+       "min": -0.0015163047476568492,
+       "sd": 0.00758150216786307
+      },
+      "per_seed": [
+       {
+        "b200": 0.017181307742633083,
+        "best_gpu": 0.017181307742633083,
+        "best_gpu_bracket": [
+         100,
+         110
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.1,
+        "four_stack": 0.017155255644131975,
+        "four_stack_bracket": [
+         110,
+         120
+        ],
+        "four_stack_vs_best_gpu": -0.0015163047476568492,
+        "h100": 0.0334400976477399,
+        "seed": 1,
+        "sram": 0.03617959254469234,
+        "sram_to_best_gpu": 2.1057531293102674
+       },
+       {
+        "b200": 0.01707568651199896,
+        "best_gpu": 0.01707568651199896,
+        "best_gpu_bracket": [
+         100,
+         110
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.1,
+        "four_stack": 0.017271097796340115,
+        "four_stack_bracket": [
+         100,
+         110
+        ],
+        "four_stack_vs_best_gpu": 0.011443831801657867,
+        "h100": 0.03325671630458767,
+        "seed": 2,
+        "sram": 0.036009521919369014,
+        "sram_to_best_gpu": 2.1088184005993194
+       },
+       {
+        "b200": 0.017174471455636227,
+        "best_gpu": 0.017174471455636227,
+        "best_gpu_bracket": [
+         100,
+         110
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.1,
+        "four_stack": 0.01737678999375452,
+        "four_stack_bracket": [
+         100,
+         110
+        ],
+        "four_stack_vs_best_gpu": 0.011780190071112528,
+        "h100": 0.03341280038270025,
+        "seed": 3,
+        "sram": 0.03648205359049114,
+        "sram_to_best_gpu": 2.124202406154319
+       }
+      ],
+      "sign_settled": false,
+      "sram_to_best_gpu": {
+       "cv": 0.004678987778918714,
+       "max": 2.124202406154319,
+       "mean": 2.112924645354635,
+       "min": 2.1057531293102674,
+       "sd": 0.009886348593390496
+      },
+      "verdict": "not settled"
+     },
+     "rule": {
+      "best_gpu_cost": {
+       "cv": 0.0034476501228475846,
+       "max": 0.017181307742633083,
+       "mean": 0.017143821903422757,
+       "min": 0.01707568651199896,
+       "sd": 5.910589969141258e-05
+      },
+      "bracket_width_max": 0.1,
+      "four_stack_cost": {
+       "cv": 0.006379292235054068,
+       "max": 0.013956419177945482,
+       "mean": 0.013869071194074137,
+       "min": 0.013779510953496514,
+       "sd": 8.84748581757692e-05
+      },
+      "four_stack_vs_best_gpu": {
+       "cv": 0.007479562990775029,
+       "max": -0.18737416671036244,
+       "mean": -0.1910090115348423,
+       "min": -0.19799405494003652,
+       "sd": 0.006050899057194502
+      },
+      "per_seed": [
+       {
+        "b200": 0.017181307742633083,
+        "best_gpu": 0.017181307742633083,
+        "best_gpu_bracket": [
+         100,
+         110
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.1,
+        "four_stack": 0.013779510953496514,
+        "four_stack_bracket": [
+         110,
+         120
+        ],
+        "four_stack_vs_best_gpu": -0.19799405494003652,
+        "h100": 0.0334400976477399,
+        "seed": 1,
+        "sram": 0.027865918876981033,
+        "sram_to_best_gpu": 1.6218741491857187
+       },
+       {
+        "b200": 0.01707568651199896,
+        "best_gpu": 0.01707568651199896,
+        "best_gpu_bracket": [
+         100,
+         110
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.1,
+        "four_stack": 0.01387128345078042,
+        "four_stack_bracket": [
+         100,
+         110
+        ],
+        "four_stack_vs_best_gpu": -0.18765881295412812,
+        "h100": 0.03325671630458767,
+        "seed": 2,
+        "sram": 0.027736041941124823,
+        "sram_to_best_gpu": 1.624300254144096
+       },
+       {
+        "b200": 0.017174471455636227,
+        "best_gpu": 0.017174471455636227,
+        "best_gpu_bracket": [
+         100,
+         110
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.1,
+        "four_stack": 0.013956419177945482,
+        "four_stack_bracket": [
+         100,
+         110
+        ],
+        "four_stack_vs_best_gpu": -0.18737416671036244,
+        "h100": 0.03341280038270025,
+        "seed": 3,
+        "sram": 0.0281000152384534,
+        "sram_to_best_gpu": 1.63615021929724
+       }
+      ],
+      "sign_settled": true,
+      "sram_to_best_gpu": {
+       "cv": 0.0046937895656554195,
+       "max": 1.63615021929724,
+       "mean": 1.6274415408756848,
+       "min": 1.6218741491857187,
+       "sd": 0.007638868123276467
+      },
+      "verdict": "cheaper"
+     }
+    },
+    "model": "mixtral-8x7b",
+    "preset": "agent",
+    "sram_placement": "sram-cache+hbm"
+   },
+   {
+    "basis": {
+     "headline": {
+      "best_gpu_cost": {
+       "cv": 0.026365150962422926,
+       "max": 0.018552096880123457,
+       "mean": 0.018078939907918118,
+       "min": 0.01759886424255694,
+       "sd": 0.0004766539799128336
+      },
+      "bracket_width_max": 0.08333333333333333,
+      "four_stack_cost": {
+       "cv": 0.019785101001539105,
+       "max": 0.01734868097308016,
+       "mean": 0.016961268154353393,
+       "min": 0.016760656083535684,
+       "sd": 0.00033558040354807065
+      },
+      "four_stack_vs_best_gpu": {
+       "cv": 0.014390352164031317,
+       "max": -0.04684375223027615,
+       "mean": -0.06166114962211644,
+       "min": -0.07327285625574786,
+       "sd": 0.013503026506130035
+      },
+      "per_seed": [
+       {
+        "b200": 0.01759886424255694,
+        "best_gpu": 0.01759886424255694,
+        "best_gpu_bracket": [
+         48,
+         52
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.08333333333333333,
+        "four_stack": 0.016774467406444334,
+        "four_stack_bracket": [
+         52,
+         56
+        ],
+        "four_stack_vs_best_gpu": -0.04684375223027615,
+        "h100": 0.03142214844966899,
+        "seed": 1,
+        "sram": 0.037389913583324684,
+        "sram_to_best_gpu": 2.124564009813187
+       },
+       {
+        "b200": 0.018085858601073958,
+        "best_gpu": 0.018085858601073958,
+        "best_gpu_bracket": [
+         45,
+         48
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.07142857142857142,
+        "four_stack": 0.016760656083535684,
+        "four_stack_bracket": [
+         56,
+         60
+        ],
+        "four_stack_vs_best_gpu": -0.07327285625574786,
+        "h100": 0.031230863883811837,
+        "seed": 2,
+        "sram": 0.03737962127539863,
+        "sram_to_best_gpu": 2.066787212036424
+       },
+       {
+        "b200": 0.018552096880123457,
+        "best_gpu": 0.018552096880123457,
+        "best_gpu_bracket": [
+         45,
+         48
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.07142857142857142,
+        "four_stack": 0.01734868097308016,
+        "four_stack_bracket": [
+         56,
+         60
+        ],
+        "four_stack_vs_best_gpu": -0.0648668403803252,
+        "h100": 0.03198213376645799,
+        "seed": 3,
+        "sram": 0.038353136611413735,
+        "sram_to_best_gpu": 2.0673208456832137
+       }
+      ],
+      "sign_settled": true,
+      "sram_to_best_gpu": {
+       "cv": 0.015916063977754785,
+       "max": 2.124564009813187,
+       "mean": 2.0862240225109416,
+       "min": 2.066787212036424,
+       "sd": 0.033204475014213086
+      },
+      "verdict": "cheaper"
+     },
+     "rule": {
+      "best_gpu_cost": {
+       "cv": 0.026365150962422926,
+       "max": 0.018552096880123457,
+       "mean": 0.018078939907918118,
+       "min": 0.01759886424255694,
+       "sd": 0.0004766539799128336
+      },
+      "bracket_width_max": 0.08333333333333333,
+      "four_stack_cost": {
+       "cv": 0.019769541217801726,
+       "max": 0.01392162577988294,
+       "mean": 0.013610980316335593,
+       "min": 0.013450169432178742,
+       "sd": 0.0002690828363784845
+      },
+      "four_stack_vs_best_gpu": {
+       "cv": 0.014389720228916271,
+       "max": -0.23511281458755495,
+       "mean": -0.2470071218739266,
+       "min": -0.2563156812815037,
+       "sd": 0.010835356850600643
+      },
+      "per_seed": [
+       {
+        "b200": 0.01759886424255694,
+        "best_gpu": 0.01759886424255694,
+        "best_gpu_bracket": [
+         48,
+         52
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.08333333333333333,
+        "four_stack": 0.013461145736945098,
+        "four_stack_bracket": [
+         52,
+         56
+        ],
+        "four_stack_vs_best_gpu": -0.23511281458755495,
+        "h100": 0.03142214844966899,
+        "seed": 1,
+        "sram": 0.02878094639223215,
+        "sram_to_best_gpu": 1.6353865792449893
+       },
+       {
+        "b200": 0.018085858601073958,
+        "best_gpu": 0.018085858601073958,
+        "best_gpu_bracket": [
+         45,
+         48
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.07142857142857142,
+        "four_stack": 0.013450169432178742,
+        "four_stack_bracket": [
+         56,
+         60
+        ],
+        "four_stack_vs_best_gpu": -0.2563156812815037,
+        "h100": 0.031230863883811837,
+        "seed": 2,
+        "sram": 0.028773234421612164,
+        "sram_to_best_gpu": 1.5909244374996705
+       },
+       {
+        "b200": 0.018552096880123457,
+        "best_gpu": 0.018552096880123457,
+        "best_gpu_bracket": [
+         45,
+         48
+        ],
+        "best_gpu_name": "b200",
+        "bracket_width": 0.07142857142857142,
+        "four_stack": 0.01392162577988294,
+        "four_stack_bracket": [
+         56,
+         60
+        ],
+        "four_stack_vs_best_gpu": -0.2495928697527211,
+        "h100": 0.03198213376645799,
+        "seed": 3,
+        "sram": 0.029521361408006527,
+        "sram_to_best_gpu": 1.5912681784038891
+       }
+      ],
+      "sign_settled": true,
+      "sram_to_best_gpu": {
+       "cv": 0.015923917350178507,
+       "max": 1.6353865792449893,
+       "mean": 1.6058597317161831,
+       "min": 1.5909244374996705,
+       "sd": 0.025571577643828333
+      },
+      "verdict": "cheaper"
+     }
+    },
+    "model": "mixtral-8x7b",
+    "preset": "agent-measured",
+    "sram_placement": "sram-cache+hbm"
+   }
+  ],
+  "configurations_compared": 30,
+  "runs": {
+   "2": {
+    "brackets": 30,
+    "new_runs": 173,
+    "new_runs_by_stage": {
+     "1": 0,
+     "4": 30,
+     "5": 143
+    }
+   },
+   "3": {
+    "brackets": 30,
+    "new_runs": 174,
+    "new_runs_by_stage": {
+     "1": 0,
+     "4": 30,
+     "5": 144
+    }
+   }
+  },
+  "seeds": [
+   1,
+   2,
+   3
+  ]
+ },
  "sensitivity": [
   {
    "case": "5 nm cost and area",
