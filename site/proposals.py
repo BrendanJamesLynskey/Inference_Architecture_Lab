@@ -287,13 +287,14 @@ def f_cap():
     w20 = "cells of the 70B map, " + MD20
     mx = f["mx"]
     kv = [mx[k]["capacity"]["kv_waiting_gb_per_100_sessions"] for k in ("mix-int80", "mix-unatt80")]
+    kv_peak = max(mx[k]["capacity"]["kv_waiting_gb_per_100_sessions"] for k in ("mix-int80", "mix-today", "mix-unatt80"))
     d25 = J(J25)
     tested = [c for c in d25["cells"] if c["binding_measured"] != "n/a"]
     first_bw = sum(1 for c in tested if c["binding_measured"] == "HBM bandwidth")
     kv_also = sum(1 for c in tested if c["cf_verdict"]["recovers"]["kvcap"])
     swaps = sum(1 for c in d25["cells"] if c["task_budget_share"]["host"] > 0.05)
     assert (len(tested), first_bw, kv_also, swaps) == (12, 9, 6, 5), "INV-25: the binding counts changed; the proposal text needs rewording"
-    return dict(f=f, w20=w20, kv=kv, nt=len(tested), bw=first_bw, kv_also=kv_also, swaps=swaps, ncells=len(d25["cells"]))
+    return dict(f=f, w20=w20, kv=kv, kv_peak=kv_peak, nt=len(tested), bw=first_bw, kv_also=kv_also, swaps=swaps, ncells=len(d25["cells"]))
 
 
 def card1():
@@ -313,7 +314,7 @@ def card1():
     opt = (f'Cost per successful agent task, by holding many {T("session", "sessions")}\' {T("kv-cache", "KV")} cheaply: a large {T("hbm", "HBM")} memory, a cheap host tier for '
            f'{T("parked-kv", "parked KV")} and a runtime that decides per session whether to keep, park or drop.')
     why = (f'{T("capacity-first", "Capacity-first")} is cheaper per successful task in {n36} of {n36} cells of the 70B map at 2026 middle memory prices, by {rp["mid_lo"]} to {rp["mid_hi"]} ({rp["rule_lo"]} to {rp["rule_hi"]} at the simulator\'s price rule), and in {rp["n_hi"]} of {n36} at the spot price of HBM ({tag("R4")}, INV-40); '
-           f'the KV of waiting sessions grows from {entrant.nm(c["kv"][0])} to {entrant.nm(c["kv"][1])} GB per 100 sessions in flight as use turns unattended.')
+           f'the KV of waiting sessions grows from {entrant.nm(c["kv"][0])} GB per 100 sessions in flight at 80% interactive to {entrant.nm(c["kv"][1])} to {entrant.nm(c["kv_peak"])} GB once most sessions are unattended.')
     bullets = [
         f'<a href="/levers/speed-vs-capacity">INV-20 and INV-24</a>: capacity-first is cheaper in every one of the {rp["seeds"]} cell-seeds at the simulator\'s price rule; the lead narrows from {entrant.fx(r["mix-int80"])} to {entrant.fx(r["mix-unatt80"])} as sessions move from 80% interactive to 80% unattended.',
         f'<a href="/hardware#bottlenecks">INV-25</a>: HBM bandwidth binds first in {c["bw"]} of {c["nt"]} tested cells and KV capacity also regains the target in {c["kv_also"]}; serial KV swaps cost over 5% of task time in {c["swaps"]} of {c["ncells"]} cells, which an overlapped copy removes.',
