@@ -152,7 +152,7 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
       await page.goto(base + "/proposals", { waitUntil: "load" });
       await page.evaluate(() => document.querySelectorAll("details.detail").forEach((d) => { d.open = true; }));   // the diagrams sit in the closed detail drawer
       const ids = await page.$$eval(".pdiag", (a) => a.map((e) => e.id));
-      if (ids.length !== 4) bad(`${tag}: ${ids.length} diagrams, expected 4`);
+      if (ids.length !== 5) bad(`${tag}: ${ids.length} diagrams, expected 5`);
       for (const id of ids) {
         await page.$eval("#" + id, (e) => e.scrollIntoView({ block: "center" })); await wait(900);
         const st = await page.$eval("#" + id, (e) => ({ run: e.classList.contains("pa-run"), btn: !e.querySelector(".preplay").hidden && getComputedStyle(e.querySelector(".preplay")).display !== "none", anim: e.getAnimations({ subtree: true }).length }));

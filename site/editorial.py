@@ -104,13 +104,14 @@ SPEC = {
         detail="The detail: the three candidates, bottlenecks, what to build for, memory without HBM, the DGX Spark run, the end of prefill as a load release, rack power swings and chip-to-chip links"),
     "proposals.html": dict(
         q="What would a system built from these findings look like, and what is each design for?",
-        a="Four proposals, each naming what it optimises and the evidence under it: a capacity-first agent server, a split fleet, a small-model appliance on LPDDR "
-          "and a prefix-reuse cluster. They are candidate designs, not results.",
+        a="Five proposals, each naming what it optimises and the evidence under it: a capacity-first agent server, a split fleet, a small-model appliance on LPDDR, "
+          "a prefix-reuse cluster and speed-first chips resized to the model with a larger memory tier for waiting sessions. They are candidate designs, not results.",
         finds=[("A capacity-first agent server: cheaper per successful task in 36 of 36 cells of the 70B map (31 of 36 at the spot price of HBM).", "31 to 36 of 36", ("R4",)),
                ("A split fleet: speed-first costs 0.7x on short interactive 70B turns; the two-pool fleet is not yet simulated.", "0.7x", ("R4", "judg")),
                ("A small-model appliance on LPDDR: 4.6x to 12.3x the cost of the best GPU at 8B, so only for buyers without HBM.", "4.6x to 12.3x", ("R4", "judg")),
-               ("A prefix-reuse cluster: prefix caching cut a measured GPU task's energy by 15% to 36%.", "15% to 36%", ("R1", "R4"))],
-        detail="The detail: terms, the four proposals with their evidence, and the comparison", graphic=None),
+               ("A prefix-reuse cluster: prefix caching cut a measured GPU task's energy by 15% to 36%.", "15% to 36%", ("R1", "R4")),
+               ("SRAM-weights chips sized to the model: level with capacity-first at 2% tool share on 70B coding (0.93x), 0.73x with two HBM stacks at 90% tool share on two seeds, dearer on reasoning and 8B.", "0.73x", ("R4", "judg"))],
+        detail="The detail: terms, the five proposals with their evidence, and the comparison", graphic=None),
     "approaches.html": dict(
         q="How do the classes of design bet in the field compare on this lab's results?",
         a="Six classes of design bet are placed on the lab's simulated results: classes, not companies. HBM capacity-first is the reference at $0.073 a task and 292 s; "
