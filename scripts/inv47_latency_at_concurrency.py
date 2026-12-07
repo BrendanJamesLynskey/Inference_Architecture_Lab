@@ -53,6 +53,22 @@ def ld(p):
         return json.load(f)
 
 
+def trace():
+    """INV-47b's decomposition of one session's step (None before it exists): the reason the per-user speed alone comes out as it does."""
+    p = os.path.join(RES, "inv47b_step_trace.json")
+    return ld(p) if os.path.exists(p) else None
+
+
+def trace_reason(T):
+    """One plain sentence (70B, speed-first) from INV-47b: which term sets the speed alone, and where the order flips."""
+    if not T:
+        return ""
+    sp, cp = T["terms"]["70b/speed"], T["terms"]["70b/capacity"]
+    return (f"The reason is one term of the model, not the SRAM weights: {100 * sp['allreduce_latency_ms'] / sp['step_mixed_ms']:.0f}% of the speed-first chip's {sp['step_mixed_ms']:.1f} ms a token is the waiting in the "
+            f"{sp['allreduces_per_token']} all-reduces a token needs between the {sp['tp']} chips that share a layer (the simulator charges 5 microseconds a ring step), while its own work is {sp['roofline_ms']:.1f} ms against "
+            f"{cp['roofline_ms']:.1f} ms on capacity-first; the order against B200 flips at about {T['crossover_us']['70b|b200']:.1f} microseconds a step (INV-47b).")
+
+
 def mean(xs):
     xs = [x for x in xs if x is not None]
     return sum(xs) / len(xs) if xs else None
@@ -502,7 +518,7 @@ def findings_text(D):
     al = {size: {d: cell(D, size, "AGS-1I", d)["alone"]["tok_s_user"] for d in ORDER} for size in MODEL}
     f70, f8 = F["70b|AGS-1I"]["fastest_per_user_at_one"], F["8b|AGS-1I"]["fastest_per_user_at_one"]
     A(f"- **Where per-user speed matters.** One session alone decodes at {lo_hi_text([al['70b'][d] for d in CHART], 0)} tokens per second at 70B and {lo_hi_text([al['8b'][d] for d in CHART], 0)} at 8B across the five designs; the fastest is {SHORT[f70]} at 70B ({al['70b'][f70]:.0f}) and {SHORT[f8]} at 8B ({al['8b'][f8]:.0f}), "
-      f"and speed-first alone ({al['70b']['speed']:.0f} at 70B) is no faster than capacity-first ({al['70b']['capacity']:.0f}). Speed-first's advantage is that its per-user speed and first token hold as the burst grows (interactive turns at 70B, 128 offered: {c128('70b', 'speed', 'tok_s_user'):.0f} tokens per second against {c128('70b', 'capacity', 'tok_s_user'):.0f} to {c128('70b', 'b200', 'tok_s_user'):.0f}), "
+      f"and speed-first alone ({al['70b']['speed']:.0f} at 70B) is no faster than capacity-first ({al['70b']['capacity']:.0f}). {trace_reason(trace())} Speed-first's advantage is that its per-user speed and first token hold as the burst grows (interactive turns at 70B, 128 offered: {c128('70b', 'speed', 'tok_s_user'):.0f} tokens per second against {c128('70b', 'capacity', 'tok_s_user'):.0f} to {c128('70b', 'b200', 'tok_s_user'):.0f}), "
       "so it matters on interactive turns at a load the other designs cannot meet at that cluster size, and not for one user on an empty system.")
     A(f"- **Task time.** At the knee an interactive turn takes {lo_hi_text([kn(D, '70b', 'AGS-1I', d)['task_p50_s'] / cell(D, '70b', 'AGS-1I', d)['light']['task_p50_s'] for d in CHART], 1, 'x')} its light-load time at 70B and {lo_hi_text([kn(D, '8b', 'AGS-1I', d)['task_p50_s'] / cell(D, '8b', 'AGS-1I', d)['light']['task_p50_s'] for d in CHART], 1, 'x')} at 8B: the per-call target does not bound the turn. "
       "An unattended session is held by the 1.25x task deadline.")
@@ -518,7 +534,7 @@ def check_text(D):
     A(f"- **E1 (per-user speed alone, speed-first fastest by 2x to 4x): not held.** One session alone decodes at {al('70b', 'speed'):.0f} tokens per second on the speed-first chip at 70B (median {cell(D, '70b', 'AGS-1I', 'speed')['alone']['tpot_ms_p50']:.1f} ms a token), "
              f"against {al('70b', 'capacity'):.0f} on capacity-first, {al('70b', 'h100'):.0f} on H100, {al('70b', 'b200'):.0f} on B200 and {al('70b', 'lp8'):.0f} on LPDDR5X; at 8B {al('8b', 'speed'):.0f} against {al('8b', 'capacity'):.0f}, {al('8b', 'h100'):.0f}, {al('8b', 'b200'):.0f} and {al('8b', 'lp8'):.0f}. "
              f"B200 is the fastest at both sizes; speed-first is {100 * (1 - al('70b', 'speed') / al('70b', 'capacity')):.0f}% slower than capacity-first at 70B, and its BF16 form ({al('70b', 'speed-bf16'):.0f}) is no faster, so the chip count is not the cause. "
-             "Which term of the pipelined step sets this was not traced here; the per-token time of the speed-first chip includes the hops between its stages (INV-10, INV-18), and the lead the prediction assumed is not in the simulator's step time. Under load the picture changes (E6).")
+             f"INV-47b traced it. {trace_reason(trace())} The hops between stages are not the cause ({(trace() or {'terms': {'70b/speed': {'hops_ms': 0}}})['terms']['70b/speed']['hops_ms']:.2f} ms). Under load the picture changes (E6).")
     n_abs = sum(1 for z in MODEL for sc in SCEN if F[f"{z}|{sc}"]["most_sessions"] == "speed")
     A(f"- **E2 (speed-first's knee far above the single-instance designs; per dollar, B200 at 70B and the four-stack chip at 8B): partly held.** Speed-first holds the most sessions in flight in {n_abs} of 4 cells (the fourth, 8B unattended, goes to {SHORT[F['8b|AGS-1U']['most_sessions']]}). "
              f"Per dollar the leaders are {', '.join(f'{SHORT[F[f'{z}|{sc}']['most_per_dollar']]} ({MODEL[z]}, {SCEN[sc]})' for z in ('70b', '8b') for sc in SCEN)}: B200 at 70B on interactive turns as predicted, capacity-first on 70B unattended sessions (not B200), capacity-first at 8B. Speed-first is the last per dollar at 70B and not first at 8B.")

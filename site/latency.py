@@ -14,6 +14,7 @@ from charts import wrap
 
 INV = "results/investigation"
 JG, MG = f"{INV}/inv47_latency_at_concurrency.json", f"{INV}/inv47_latency_at_concurrency.md"
+JT, MT = f"{INV}/inv47b_step_trace.json", f"{INV}/inv47b_step_trace.md"
 MODEL = {"8b": "Llama-3-8B", "70b": "Llama-3-70B"}
 SCEN = {"AGS-1I": "interactive turns", "AGS-1U": "unattended sessions"}
 ORDER = ["capacity", "speed", "h100", "b200", "lp8"]
@@ -110,8 +111,39 @@ def table(D):
             '<th scope="col">Cost per successful task</th><th scope="col">Energy per task (kJ)</th><th scope="col">Sessions per dollar-hour and per kW</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>')
 
 
+def trace_table(T):
+    rows = []
+    for d in ("capacity", "speed", "b200"):
+        t = T["terms"][f"70b/{d}"]
+        rows.append(f'<tr><th scope="row">{FULL[d] if d != "b200" else "B200 node"}</th><td>{c(f"{t["chips"]}")} ({c(str(t["tp"]))} x {c(str(t["pp"]))})</td><td>{c(f"{t["roofline_ms"]:.2f}")}</td>'
+                    f'<td>{c(f"{t["allreduce_latency_ms"]:.2f}")}</td><td>{c(f"{t["hops_ms"]:.2f}")}</td><td>{c(f"{t["step_overhead_ms"]:.1f}")}</td><td>{c(f"{t["step_mixed_ms"]:.1f}")}</td><td>{c(f"{t["tok_s_user_p50"]:.0f}")}</td></tr>')
+    t1 = ('<div class="tw" tabindex="0" role="region" aria-label="Where one session\'s time goes, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Design, Llama-3-70B</th><th scope="col">Chips (tensor x pipeline)</th>'
+          '<th scope="col">Chip\'s own work (ms)</th><th scope="col">All-reduce waiting (ms)</th><th scope="col">Stage hops (ms)</th><th scope="col">Scheduler and launch (ms)</th><th scope="col">Time per token (ms)</th><th scope="col">Tokens per second</th></tr></thead><tbody>'
+          + "".join(rows) + '</tbody></table></div>')
+    lats = (5.0, 2.0, 1.0, 0.5, 0.2)
+    rows = []
+    for z in ("70b", "8b"):
+        for d in ("capacity", "speed", "b200"):
+            rows.append(f'<tr><th scope="row">{MODEL[z]}, {SHORT[d]}</th>' + "".join(f'<td>{c(f"{T["alone_tok_s"][f"{z}|{d}|{us:g}"]:.0f}")}</td>' for us in lats) + '</tr>')
+    t2 = ('<div class="tw" tabindex="0" role="region" aria-label="One session alone against link latency, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Tokens per second, one session alone, with the link latency per step at</th>'
+          + "".join(f'<th scope="col">{c(f"{us:g}")} microseconds</th>' for us in lats) + '</tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>')
+    return t1, t2
+
+
+def trace_text(T):
+    sp, cp, bp = T["terms"]["70b/speed"], T["terms"]["70b/capacity"], T["terms"]["70b/b200"]
+    ar = T["meta"]["measured_all_reduce_us"]
+    a1 = T["alone_tok_s"]
+    return (f'<p>The reason is one assumed number, not the SRAM. {c(f"{100 * sp["allreduce_latency_ms"] / sp["step_mixed_ms"]:.0f}")}% of the speed-first chip\'s {c(f"{sp["step_mixed_ms"]:.1f}")} ms a token is waiting: each token needs {c(str(sp["allreduces_per_token"]))} all-reduces between the {c(str(sp["tp"]))} chips that share a layer, '
+            f'and the model charges {c(f"{sp["allreduce_us_each"]:.0f}")} microseconds for each, from an assumed {c("5")} microseconds a link step. Its own work, reading the weights from SRAM and the arithmetic, is {c(f"{sp["roofline_ms"]:.1f}")} ms, against {c(f"{cp["roofline_ms"]:.1f}")} ms on capacity-first and {c(f"{bp["roofline_ms"]:.1f}")} ms on B200. '
+            f'A reported best-case measurement of an all-reduce between eight GPUs is {c(f"{ar[0]}")} to {c(f"{ar[1]}")} microseconds in all. At {c("1")} microsecond a step speed-first would decode alone at {c(f"{a1["70b|speed|1"]:.0f}")} tokens per second at 70B against {c(f"{a1["70b|b200|1"]:.0f}")} on B200 and {c(f"{a1["70b|capacity|1"]:.0f}")} on capacity-first; the order flips at about {c(f"{T["crossover_us"]["70b|b200"]:.0f}")} microseconds. '
+            f'With the link at {c("1")} microsecond a step the speed-first design\'s cost per successful task is {c(f"{min(T["burst_1us_speed_cost_ratio"].values()):.1f}")}x to {c(f"{max(T["burst_1us_speed_cost_ratio"].values()):.1f}")}x the cheapest design\'s, not the {c(f"{min(T["burst_default_speed_cost_ratio"].values()):.1f}")}x to {c(f"{max(T["burst_default_speed_cost_ratio"].values()):.1f}")}x above, and capacity-first is still the cheapest per task in every cell. '
+            f'So the lab cannot yet say whether one user is served faster: it depends on the chip-to-chip latency of a chip that does not exist, and the number of chips that share a layer.</p>')
+
+
 def section(n):
     D = J(JG)
+    T = J(JT)
     F = D["findings"]
     cells = D["cells"]
 
@@ -128,7 +160,7 @@ def section(n):
     lead = (f'<p class="lead">Per dollar and per watt, capacity-first holds the most sessions inside the latency target in {c(str(n_cap))} of {c("4")} cells; B200 leads it by {c(f"{100 * (b_d[2] - 1):.0f}")}% at 70B interactive turns, within the width of a knee. '
             f'Speed-first holds the most sessions in total and keeps its speed as load rises, at {c(f"{min(sp_cost):.1f}")}x to {c(f"{max(sp_cost):.1f}")}x the cost per task.</p>')
     text = (f'<p>Each design is run from {c("1")} to {c("1,024")} sessions at once, three seeds, at FP8 weights. The knee is the largest count at which 90% of calls still meet {c("2")} s to the first token and {c("30")} ms a token; for unattended sessions the task must also stay within {c("1.25")} times its light-load time. '
-            f'One session alone decodes at {c(f"{min(al["70b"][d] for d in ORDER):.0f}")} to {c(f"{max(al["70b"][d] for d in ORDER):.0f}")} tokens per second at 70B: B200 is fastest ({c(f"{al["70b"]["b200"]:.0f}")}) and speed-first ({c(f"{al["70b"]["speed"]:.0f}")}) is no faster than capacity-first ({c(f"{al["70b"]["capacity"]:.0f}")}). '
+            f'One session alone decodes at {c(f"{min(al["70b"][d] for d in ORDER):.0f}")} to {c(f"{max(al["70b"][d] for d in ORDER):.0f}")} tokens per second at 70B: B200 is fastest ({c(f"{al["70b"]["b200"]:.0f}")}) and speed-first ({c(f"{al["70b"]["speed"]:.0f}")}) is no faster than capacity-first ({c(f"{al["70b"]["capacity"]:.0f}")}) in this model. That is all-reduce waiting ({c(f"{100 * T["terms"]["70b/speed"]["allreduce_latency_ms"] / T["terms"]["70b/speed"]["step_mixed_ms"]:.0f}")}% of its token time) from an assumed link latency, not the SRAM weights, and the order flips at about {c(f"{T["crossover_us"]["70b|b200"]:.0f}")} microseconds a step (drawer below). '
             f'Its advantage is under load: at a burst of {c("128")} interactive turns it still gives {c(f"{c128("speed", "tok_s_user"):.0f}")} tokens per second and a {c(f"{c128("speed", "ttft_later_p90_s"):.2f}")} s first token, where the other four designs are past their knees. '
             f'At the knee an interactive turn takes {c(f"{min(kn(D, "70b", "AGS-1I", d)["task_p50_s"] / cells[f"70b|AGS-1I|{d}"]["light"]["task_p50_s"] for d in ORDER):.1f}")}x to {c(f"{max(kn(D, "8b", "AGS-1I", d)["task_p50_s"] / cells[f"8b|AGS-1I|{d}"]["light"]["task_p50_s"] for d in ORDER):.1f}")}x its light-load time: the per-call target does not bound the turn.</p>')
     figs = "".join(f'<figure class="fig" id="lat-fig-{z}"><figcaption><b>{MODEL[z]} (FP8): median time per token and 90th-percentile first token against the sessions in the burst; the triangle is the knee</b></figcaption>'
@@ -136,5 +168,8 @@ def section(n):
                    f'<p class="src">{tag("R4")} AGS-1 interactive turns and unattended sessions, mean of three seeds; the dashed line is the target. Source: {blob(MG)}.</p></figure>' for z in ("70b", "8b"))
     drawer = (f'<details class="drawer" id="lat-table"><summary>The table: sessions, latency, cost and energy at the knee, per design and cell</summary>{table(D)}'
               f'<p class="src">Sessions in flight are the measured average, which can be below the burst size for short turns. A knee is bracketed to within {c("12.5")}% of its count; the clusters differ in size, so sessions per dollar-hour and per kW are the comparison. Full method and every count: {blob(MG)}.</p></details>')
+    t1, t2 = trace_table(T)
+    drawer2 = (f'<details class="drawer" id="lat-trace"><summary>Why one session is not faster on the speed-first chip: where its time per token goes</summary>{trace_text(T)}{t1}{t2}'
+               f'<p class="src">{tag("R4")} One session alone on interactive turns; the terms are the simulator\'s own step arithmetic, checked to add up to its step. Only the link latency changes in the second table. Source: {blob(MT)}.</p></details>')
     nextq = ('<p class="nextinline"><b>Next question.</b> What is the first token and the stream per user worth to a person who waits for them, so that the speed-first design\'s flat latency can be priced against its cost per task?</p>')
-    return (f'<section id="latency-concurrency" data-name="latency as sessions rise"><div class="wrap"><h2>{n}. Latency as sessions rise</h2>{lead}{text}{figs}{drawer}{nextq}</div></section>')
+    return (f'<section id="latency-concurrency" data-name="latency as sessions rise"><div class="wrap"><h2>{n}. Latency as sessions rise</h2>{lead}{text}{figs}{drawer}{drawer2}{nextq}</div></section>')
