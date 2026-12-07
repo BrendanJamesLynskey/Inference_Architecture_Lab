@@ -52,6 +52,8 @@ NEXT = {
     "proposals.html": ("/approaches", "How do the classes of design bet in the field compare?"),
     "approaches.html": ("/techniques", "How is each answer obtained, and what can it not show?"),
     "techniques.html": ("/method", "How is each figure read, and what are its limits?"),
+    "power.html": ("/before-tape-out", "Which parts of a chip should be fixed in silicon, and what should be settled before tape-out?"),
+    "before-tape-out.html": ("/proposals", "What would a system built from these findings look like?"),
     "method.html": ("/pitfalls", "Which numbers mislead when a chip is judged for agent work?"),
 }
 for _i, _s in enumerate(LEVER_ORDER[:-1]):
@@ -116,6 +118,26 @@ SPEC = {
                ("Waiting is 66% to 89% of the 8B task and 15% to 25% of the 70B measured-trace task, so faster model work shortens only the rest.", "66% to 89%", ("R4",))],
         detail="The detail: the map, the six classes, questions to put to a vendor and method"),
 }
+
+SPEC["power.html"] = dict(
+    q="How should a chip's power supply be sized for agent loads, and what stops a step the supply cannot take?",
+    a="Size the supply for the sustained current plus a defined, time-limited excursion rather than the absolute peak, and enforce that excursion on the die in layers: a firmware cap in milliseconds, a regulator alert in microseconds, a droop detector in nanoseconds. "
+      "Prevent the worst steps by staging the wake and the release; the largest step the workload makes is the end of prefill.",
+    finds=[("The limit current is 1.1x to 5.5x the average on the five design points, and the short-term peak is a further 30% above it.", "1.1x to 5.5x", ("R4", "judg")),
+           ("The end of prefill is 147.7 to 152.7 A a chip, 3.0 to 3.7 times the release at a tool wait and 1.17 to 1.21 times what an unstaged 12 V regulator takes.", "1.17x to 1.21x", ("R4",)),
+           ("Staging the wake and release costs 0.037% to 0.039% of a 30 ms token.", "0.039%", ("R4", "judg")),
+           ("A 2026 GPU study measured droops above 100 mV near a network resonance, 2.2 times the 45 mV window used here; it is a GPU, so the figure does not transfer.", "2.2 times", ("judg",))],
+    detail="The detail: provisioning, the layers, what is special about agent loads, twelve hazards, rail noise and DC drop", graphic=None)
+
+SPEC["before-tape-out.html"] = dict(
+    q="Which parts of an inference chip are stable enough to fix in silicon, and what should be settled before tape-out?",
+    a="Fix what has stopped changing: data movement, memory structure, low-precision multiply-accumulate and power states. Keep attention, expert routing, KV layout, speculation and every policy programmable. "
+      "Each fixed block needs its own verification plan, and several power, memory and bring-up questions are cheaper to settle before tape-out than after.",
+    finds=[("Five blocks are worth fixing, in order: the KV copy and park/resume engine, the low-precision multiply-accumulate array, the power-state controller, paged KV addressing and the vocabulary mask.", "5 blocks", ("judg",)),
+           ("Four model releases in about fifteen months changed the attention form, the expert count or the KV size.", "4 releases", ("judg",)),
+           ("Capacity-first memory stayed cheapest in all 9 cells of each of four KV shapes, so a layout-agnostic mover is robust to the changes.", "9 of 9 cells", ("R4",)),
+           ("A bit-exact reference model found 12 defects in inherited RTL; fixing the arithmetic faults moved agreement with the float model from 59.9% to 93.2%.", "12 defects", ("R2",))],
+    detail="The detail: the split, the five blocks, what has changed, verification and a checklist", graphic=None)
 
 SPEC["techniques.html"] = dict(
     q="How is each answer on this site obtained, and what can each technique not show?",

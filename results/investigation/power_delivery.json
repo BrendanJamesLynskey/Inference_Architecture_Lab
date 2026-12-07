@@ -1,0 +1,161 @@
+{
+ "schema": "power_delivery/1",
+ "rung": "judgement on R4 inputs (INV-27b design points, INV-32 simulated steps); nothing measured on hardware",
+ "sources": [
+  "results/investigation/inv27b_routing_and_power.json",
+  "results/investigation/inv32_load_release.json"
+ ],
+ "designs": [
+  {
+   "key": "hbm-4",
+   "name": "HBM capacity-first (4 HBM3e stacks)",
+   "avg_a": 288,
+   "limit_a": 426,
+   "peak_a": 554,
+   "limit_over_avg": 1.5,
+   "peak_over_avg": 1.9,
+   "peak_over_limit": 1.3,
+   "excursion_a": 128,
+   "wake_step_a": 533,
+   "staged_wake_us": 3.1,
+   "staged_release_us": 8.2,
+   "staging_cost_pct_of_token": 0.038
+  },
+  {
+   "key": "lp4",
+   "name": "LPDDR5X, 4 channels (32 x16 units)",
+   "avg_a": 77,
+   "limit_a": 423,
+   "peak_a": 550,
+   "limit_over_avg": 5.5,
+   "peak_over_avg": 7.1,
+   "peak_over_limit": 1.3,
+   "excursion_a": 127,
+   "wake_step_a": 529,
+   "staged_wake_us": 3.1,
+   "staged_release_us": 8.1,
+   "staging_cost_pct_of_token": 0.037
+  },
+  {
+   "key": "lp8",
+   "name": "LPDDR5X, 8 channels (64 x16 units)",
+   "avg_a": 131,
+   "limit_a": 419,
+   "peak_a": 545,
+   "limit_over_avg": 3.2,
+   "peak_over_avg": 4.2,
+   "peak_over_limit": 1.3,
+   "excursion_a": 126,
+   "wake_step_a": 524,
+   "staged_wake_us": 3.1,
+   "staged_release_us": 8.7,
+   "staging_cost_pct_of_token": 0.039
+  },
+  {
+   "key": "speed",
+   "name": "speed-first (1 GiB SRAM + 1 HBM3e stack)",
+   "avg_a": 147,
+   "limit_a": 557,
+   "peak_a": 724,
+   "limit_over_avg": 3.8,
+   "peak_over_avg": 4.9,
+   "peak_over_limit": 1.3,
+   "excursion_a": 167,
+   "wake_step_a": 696,
+   "staged_wake_us": 3.1,
+   "staged_release_us": 8.7,
+   "staging_cost_pct_of_token": 0.039
+  },
+  {
+   "key": "b200",
+   "name": "B200 (reference GPU)",
+   "avg_a": 998,
+   "limit_a": 1133,
+   "peak_a": 1473,
+   "limit_over_avg": 1.1,
+   "peak_over_avg": 1.5,
+   "peak_over_limit": 1.3,
+   "excursion_a": 340,
+   "wake_step_a": 1416,
+   "staged_wake_us": 3.1,
+   "staged_release_us": 8.6,
+   "staging_cost_pct_of_token": 0.039
+  }
+ ],
+ "prefill": {
+  "envelope_a": 533,
+  "end_of_prefill_a": [
+   147.7,
+   152.7
+  ],
+  "tool_wait_release_a": [
+   41.4,
+   51.0
+  ],
+  "wake_into_prefill_a": [
+   245.9,
+   254.7
+  ],
+  "unstaged_release_a": 125.9,
+  "unstaged_wake_a": 171.1,
+  "end_of_prefill_over_unstaged": [
+   1.17,
+   1.21
+  ],
+  "end_of_prefill_over_tool_wait": [
+   3.0,
+   3.7
+  ],
+  "end_of_prefill_share_of_envelope": [
+   0.277,
+   0.286
+  ]
+ },
+ "window_mv": 45.0,
+ "paper": {
+  "title": "Exploration of LLM Workload Reliability based on di/dt Effects and Voltage Droops",
+  "venue": "2026 IEEE International Symposium on High-Performance Computer Architecture (HPCA)",
+  "url": "https://utw10244.utweb.utexas.edu/pubs/jiang_hpca26.pdf",
+  "read": "2026-12-07",
+  "quotes": [
+   "many workloads generate oscillatory patterns in the MHz range",
+   "operating at a resonant frequency induces voltage droops up to 2\u00d7 larger than conventional workloads",
+   "real LLM workloads operating even near these frequencies generate significant voltage droops greater than 100mV",
+   "we propose a kernel staggering technique that mitigates this threat by shifting power oscillation frequencies away from resonance frequency"
+  ],
+  "scope": "A GPU study: its figures describe a GPU's power delivery network, not this lab's chips. The lab's own window is the 45 mV tolerance band of INV-27b."
+ },
+ "layers": [
+  {
+   "layer": "firmware power cap",
+   "acts_in": "milliseconds",
+   "catches": "energy and heat over many steps",
+   "limit": "cannot see a microsecond over-current"
+  },
+  {
+   "layer": "scheduler pre-emption",
+   "acts_in": "before the event",
+   "catches": "a large prefill or a wake the scheduler already knows is coming",
+   "limit": "a wrong prediction wastes headroom only"
+  },
+  {
+   "layer": "regulator telemetry and fast over-current alert",
+   "acts_in": "microseconds",
+   "catches": "rail current over the limit",
+   "limit": "coarse: the whole chip slows"
+  },
+  {
+   "layer": "on-die current estimate and dispatch throttling",
+   "acts_in": "tens to hundreds of cycles",
+   "catches": "the current a burst of activity will draw",
+   "limit": "model error"
+  },
+  {
+   "layer": "on-die droop detector with adaptive clocking",
+   "acts_in": "nanoseconds",
+   "catches": "the voltage droop itself",
+   "limit": "needs per-die calibration"
+  }
+ ],
+ "paper_droop_over_window": 2.2
+}
