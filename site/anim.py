@@ -48,7 +48,7 @@ def e(s):
 
 
 def T(x, y, s, cls="ink", anchor="start", size=None):
-    st = f' style="font-size:{size}px"' if size else ""
+    st = f' style="font-size:{round(size * (1.1 if size < 13 else 1) * 2) / 2:g}px"' if size else ""
     return f'<text x="{x:g}" y="{y:g}" class="{cls}" text-anchor="{anchor}"{st}>{e(s)}</text>'
 
 
@@ -142,7 +142,7 @@ def anim1():
         else:
             cur = ctx[-1] + S["out_tok"]
         cur_gb = kv_gb(cur)
-        o.append(T(20, 172, "This session's KV cache (its working memory), Llama-3-70B", "mut", "start", 12))
+        o.append(T(20, 172, "This session's KV cache (working memory), Llama-3-70B", "mut", "start", 12))
         o.append(R(20, 180, 380, 22, "box"))
         o.append(R(20, 180, 380 * cur_gb / kv_max, 22, "kvfill", 2))
         o.append(T(20, 220, f"{cur_gb:.1f} GB held" + (" while it waits: the memory does not go away" if phase == "wait" else ""), "ink", "start", 13))
@@ -182,7 +182,7 @@ def anim2():
     xmax = max(xs)
     totals = [r["sessions"] * r["tok_s_user"] for r in curve]
     tmax = max(totals)
-    gx0, gx1, gy0, gy1 = 52, 400, 222, 60
+    gx0, gx1, gy0, gy1 = 52, 400, 226, 96
     kx = [r["sessions"] for r in curve if r["n"] == knee][0]
 
     def sx(v):
@@ -196,7 +196,7 @@ def anim2():
         n, s, u = r["n"], r["sessions"], r["tok_s_user"]
         o = [T(20, 16, "Each new token needs every weight read from memory", "mut", "start", 12),
              R(20, 22, 380, 18, "weights"), T(210, 35, "70 GB of weights (Llama-3-70B, FP8), read once per step", "onacc", "middle", 12),
-             T(20, 58, f"{s:.0f} session{'' if round(s) == 1 else 's'} in flight: at most {wt_gb / max(s, 1.0):.1f} GB of each read per session", "ink", "start", 12)]
+             T(20, 58, f"{s:.0f} session{'' if round(s) == 1 else 's'}: at most {wt_gb / max(s, 1.0):.1f} GB of each read per session", "ink", "start", 12)]
         o.append(L(gx0, gy0, gx1, gy0, "axis"))
         o.append(L(gx0, gy0, gx0, gy1 - 6, "axis"))
         for yv in (0, 50, 100):
@@ -253,10 +253,10 @@ def anim3():
         else:
             o += [R(x + 8 + i * 8.7, 84, 7, 16, "weights", 1) for i in range(20)]
             o.append(T(x + 95, 114, f"70 GB over {chips_spd} SRAM chips", "mut", "middle", 10))
-        o.append(T(x + 8, 136, f"KV cache: {sess:.0f} sessions x {kv_s:.0f} GB", "mut", "start", 11))
+        o.append(T(x + 8, 136, f"KV: {sess:.0f} sessions x {kv_s:.0f} GB", "mut", "start", 11))
         o += [R(x + 8, 142, 174, 16, "box"), R(x + 8, 142, 174 * min(sess / full, 1), 16, "kvfill", 1)]
         o.append(T(x + 95, 176, f"{sess * kv_s / 1000:.2f} TB in HBM" if sess else "empty", "ink", "middle", 13))
-        o.append(T(x + 8, 198, f"{ds if spread else dc} chips", "mut", "start", 11))
+        o.append(T(x + 8, 198, f"{ds if spread else dc} chips" + (" (a square is 8)" if spread else ""), "mut", "start", 11))
         for i in range(nchips):
             cx, cy = x + 8 + (i % ncols) * (174 / ncols), 204 + (i // ncols) * 12
             o.append(R(cx, cy, 174 / ncols - 2, 9, "chip waitfill" if (wait and sess) else ("chip busy" if sess else "chip"), 1))
@@ -399,15 +399,16 @@ def anim5():
         for i in range(tp - 1):
             o.append(L(110 + i * 140, 48, 170 + i * 140, 48, "link on" if k else "link"))
         o.append(T(210, 86, f"layer {k} of {layers}: {2 * k} all-reduces, {num(2 * k * ring(tp) / 1024)} KiB sent per chip", "ink", "middle", 11))
-        o.append(T(20, 120, f"{stages} stages of {per_stage} chips: the token moves on every two layers", "mut", "start", 11))
+        o.append(T(20, 120, f"{stages} stages of {per_stage} chips; the token moves on every 2 layers", "mut", "start", 11))
         for s in range(stages):
             row, col = divmod(s, 20)
             o.append(R(20 + col * 19, 130 + row * 24, 16, 18, "stg cur" if s + 1 == cur else ("stg done" if s + 1 < cur else "stg"), 1))
         o.append(T(210, 194, f"{max(cur - 1, 0)} stage hops, {num(max(cur - 1, 0) * msg / 1024)} KiB across them", "ink", "middle", 11))
-        o.append(T(20, 222, f"One message is {msg:,} bytes ({hidden} values x {bytes_el} bytes) at one token.", "mut", "start", 11))
-        o.append(T(20, 242, f"Per token: {n_ar} all-reduces (split layers) or {stages - 1} stage hops (pipeline).", "ink", "start", 11))
-        o.append(T(20, 264, f"Links held to 10% of a {target_ms:.0f} ms token: an all-reduce may take", "mut", "start", 11))
-        o.append(T(20, 280, f"at most {budget_us:.1f} us, a stage hop {hop_us:.0f} us.", "mut", "start", 11))
+        o.append(T(20, 220, f"A message: {msg:,} bytes ({hidden} values x {bytes_el} bytes).", "mut", "start", 11))
+        o.append(T(20, 238, f"Per token: {n_ar} all-reduces on split layers,", "ink", "start", 11))
+        o.append(T(20, 254, f"or {stages - 1} stage hops in a pipeline.", "ink", "start", 11))
+        o.append(T(20, 274, f"Links held to 10% of a {target_ms:.0f} ms token: an all-reduce", "mut", "start", 11))
+        o.append(T(20, 290, f"may take {budget_us:.1f} us at most, a stage hop {hop_us:.0f} us.", "mut", "start", 11))
         if k == 0:
             cap = f"One token of a 70B model must pass all {layers} layers. Split over {tp} chips, each layer ends with two all-reduces; split into {stages} stages, the token hops from stage to stage."
         elif k == layers:

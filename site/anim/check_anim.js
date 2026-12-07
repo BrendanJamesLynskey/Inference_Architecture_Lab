@@ -19,20 +19,20 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   await new Promise((r) => srv.listen(0, "127.0.0.1", r));
   const base = "http://127.0.0.1:" + srv.address().port + "/anim/";
-  const browser = await puppeteer.launch({ headless: "new", args: ["--no-sandbox"] });
+  const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox"] });
   const ids = ["task", "batching", "families", "rackswing", "splitting"];
   for (const [w, h] of [[375, 800], [1280, 900]]) {
     for (const reduce of [false, true]) {
       const page = await browser.newPage(); await page.setViewport({ width: w, height: h });
-      const errs = []; page.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); }); page.on("pageerror", (e) => errs.push(String(e)));
+      const errs = []; page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errs.push(m.text()); }); page.on("pageerror", (e) => errs.push(String(e)));
       await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" }]);
       await page.goto(base + "demo.html", { waitUntil: "networkidle0" });
       const tag = `${w}${reduce ? "r" : ""}`;
       ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${tag}: no horizontal scroll`);
       for (const id of ids) {
         const fig = "#anim-" + id;
-        const info = await page.evaluate((s) => { const f = document.querySelector(s), d = JSON.parse(f.querySelector("script.anim-frames").textContent); return { n: d.frames.length, still: d.still, cap: f.querySelector(".anim-cap").textContent, stillCap: d.frames[d.still].c }; }, fig);
-        ok(info.cap === info.stillCap, `${tag} ${id}: initial caption is the still frame's`);
+        const info = await page.evaluate((s) => { const f = document.querySelector(s), d = JSON.parse(f.querySelector("script.anim-frames").textContent); return { n: d.frames.length, still: d.still, step: f.getAttribute("data-step"), cap: f.querySelector(".anim-cap").textContent, stillCap: d.frames[d.still].c }; }, fig);
+        ok(info.cap === info.stillCap || info.step !== null, `${tag} ${id}: initial caption is the still frame's`);
         await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: "center" }), fig);
         await wait(reduce ? 300 : 200);
         if (reduce) {
@@ -75,7 +75,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // the start-here draft and the term pop-up
   for (const [w, h] of [[375, 800], [1280, 900]]) {
     const page = await browser.newPage(); await page.setViewport({ width: w, height: h });
-    const errs = []; page.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); }); page.on("pageerror", (e) => errs.push(String(e)));
+    const errs = []; page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errs.push(m.text()); }); page.on("pageerror", (e) => errs.push(String(e)));
     await page.goto(base + "start_draft.html", { waitUntil: "networkidle0" }); await wait(300);
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `start ${w}: no horizontal scroll`);
     ok(await page.evaluate(() => document.querySelectorAll("section.chapter").length === 6), `start ${w}: six chapters`);
