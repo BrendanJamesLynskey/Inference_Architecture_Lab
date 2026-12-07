@@ -10,7 +10,7 @@
   },
   {
    "id": "M2",
-   "text": "The IO rail (VDDQ) carries 40% of the memory-rail dynamic power; the DRAM core rail (VDDC) the other 60%",
+   "text": "The IO supplies (VDDQ 1.1 V, with the transmit drivers on VDDQL 0.4 V; JESD238A) carry 40% of the memory-rail dynamic power; the DRAM core supply (VDDC 1.1 V) the other 60%",
    "basis": "judgement, no source",
    "if_wrong": "Splits the same total differently; the memory-rail total and the rack figures do not change"
   },

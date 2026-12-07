@@ -36,7 +36,7 @@ IDLE_W = DES["idle_w"]
 PJ_HBM = i32.PJ_HBM
 BW_HBM4 = i32.BW_HBM4
 V_MEM = 1.1                      # HBM3 core voltage (Synopsys HBM3 bulletin); the memory rail is taken at this voltage (M1)
-IO_SHARE = 0.4                   # share of the memory-rail dynamic power on the IO rail (VDDQ) (M2)
+IO_SHARE = 0.4                   # share of the memory-rail dynamic power on the IO supplies (VDDQ 1.1 V; JESD238A) (M2)
 BG_FRAC = 0.25                   # memory standing power as a share of full-bandwidth memory-rail power (M3)
 STEP_FRAC = 0.05                 # a "step" counts when it is at least this share of the rail's full-scale current (M5)
 DT = 0.01                        # rack series bin, s (Nyquist 50 Hz: the 0.1 to 20 Hz band is covered)
@@ -62,7 +62,7 @@ MEM_FULL_A = (MEM_BG_W + MEM_FULL_W) / V_MEM
 
 ASSUMPTIONS = [
     ("M1", "Memory rails of the capacity-first chip: the DRAM-side share (1 - F = 0.7, INV-32 C2) of the simulator's 33.6 pJ per HBM3e byte, over one memory supply at 1.1 V (HBM3 core voltage: Synopsys HBM3 bulletin). The JEDEC HBM3 rail table (VDDC, VDDQ, VPP) was not read; a different VDDQ changes the IO-rail current in proportion", "simulator, Synopsys", "A 0.4 V IO supply would make the IO rail's current 2.75 times the figure shown"),
-    ("M2", "The IO rail (VDDQ) carries 40% of the memory-rail dynamic power; the DRAM core rail (VDDC) the other 60%", "judgement, no source", "Splits the same total differently; the memory-rail total and the rack figures do not change"),
+    ("M2", "The IO supplies (VDDQ 1.1 V, with the transmit drivers on VDDQL 0.4 V; JESD238A) carry 40% of the memory-rail dynamic power; the DRAM core supply (VDDC 1.1 V) the other 60%", "judgement, no source", "Splits the same total differently; the memory-rail total and the rack figures do not change"),
     ("M3", "Standing power of the DRAM (refresh, standby, PHY clocking) is 25% of the memory-rail power at full bandwidth, always on (the KV cache is held through tool waits, so the memory rail does not park); in a rack total it is carved out of the chip's idle power (it is not added)", "judgement, no source", "A standing share of 10% makes every memory-rail release larger by the same watts and the chip idle unchanged; 40% shrinks the memory rail's relative step"),
     ("M4", "The memory rail follows bandwidth: its power in a step is the standing power plus the DRAM-side memory energy of the step over the chip's busy seconds; in gaps over 100 µs it is the standing power", "simulator, INV-32 C5", "A DRAM that power-downs between bursts would have a lower floor and larger steps"),
     ("M5", "A step is counted when it is at least 5% of the rail's full-scale current (core: the board-limit current, 426 A; memory: standing plus full-bandwidth current), so both rails are counted against their own size", "judgement", "Another threshold moves both counts; the comparison at 2% and 10% is in the json"),
@@ -572,7 +572,7 @@ def write(R):
     a("\n## Limits\n")
     a("- First-order and simulated: the rack is a sum of copies of one logged instance (R2); no rack was simulated, and nothing was measured on a board or a rack. Instances that share a load balancer correlate in ways this does not model.")
     a("- Capacity-first chip only (HBM, 3 chips per instance at 70B, 1 at 8B). The speed-first pipelined instance is step-averaged in the simulator (INV-32 C3) and is not in the rack model. LPDDR5X rails are analytic (full-bandwidth current), not simulated.")
-    a("- Standing memory power, the IO-rail share and the memory rail voltage are assumptions (M1 to M3); the HBM3 VDDQ and VPP values were not found. Memory-rail current is a model value, not a measurement.")
+    a("- Standing memory power, the IO-rail share and the memory rail voltage are assumptions (M1 to M3); the HBM3 VPP value and the HBM rail tolerances were not found (VDDC and VDDQ 1.1 V and VDDQL 0.4 V are cited from JESD238A in INV-43). Memory-rail current is a model value, not a measurement.")
     a("- Sub-agent sessions in the simulator last tens of minutes (the INV-03 class's tool waits); the rack window is 600 s. Seeds 1 to 3 per cell; rack placements are random draws (seed fixed).")
     a("- The rack percentages are of chip power only (R1), so they overstate the share of a whole rack that includes host, fans and network.")
     a("- Tile parking at rack level (R4) and the speed-first design are not run; both would raise the swings.")
