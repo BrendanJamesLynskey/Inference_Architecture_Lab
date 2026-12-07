@@ -187,7 +187,7 @@ def verdict(dt, txt):
     t = txt.lower()
     if dt.startswith("Does it pay"):
         if "not in the simulation study" in t:
-            return "The simulation study (INV-06) did not screen this lever as a lever of its own."
+            return "The simulation study (INV-06) did not simulate this lever as a lever of its own."
         if "not robust" in t:
             return "In simulation the effect is not robust: it does not hold in every cell and under every moved input."
         if t.rstrip(".").endswith("robust"):

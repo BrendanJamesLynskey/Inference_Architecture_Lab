@@ -57,7 +57,8 @@ def sim_heading(slug):
     gpu = plain(str(screen._gpu_line(slug)[1])).rstrip(".")
     gpu = ("on a GPU, " + gpu[0].lower() + gpu[1:]) if gpu.startswith("Energy per task measured") else gpu[0].lower() + gpu[1:]
     if not rows:
-        return "Not in the simulation study; " + gpu
+        extra = " as a lever of its own (INV-26 runs FP8 weights in its 70B cells)" if slug == "precision" else ""
+        return "Not in the simulation study" + extra + "; " + gpu
     r = rows[0]
     verdict = "robust" if r[5] == "yes" else "not robust"
     return f"In simulation, energy per task {screen.minus(r[3].split(' [')[0])} ({verdict}); {gpu}"

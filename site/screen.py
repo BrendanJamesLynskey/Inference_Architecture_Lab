@@ -48,12 +48,12 @@ WHERE = [("GPU (R1-GPU, INV-04 harness on vLLM)", "GPU (INV-04 harness on vLLM)"
 ASSUME_NOTE = "idle gating's saving is an assumption with no source"
 
 
-# Levers INV-06 did not screen as a switch of their own, with where the simulator touches them (checked 6 Dec 2026, site audit).
+# Levers INV-06 did not simulate as a switch of their own, with where the simulator touches them (checked 6 Dec 2026, site audit).
 DEFAULT_SIM_NOTE = "the simulator has no model of this lever"
 SIM_NOTE = {
-    "weights-placement": "weight placement is simulated on the memory hierarchy page (INV-08, INV-36), but INV-06 did not screen it as a switch",
-    "concurrency": "every simulator run serves many sessions per instance, and their number is the capacity measure of the speed-first or capacity-first page, but INV-06 did not screen it as a switch",
-    "precision": "INV-06 did not screen weight and activation precision; FP8 weights appear only in INV-26's 70B runs without HBM",
+    "weights-placement": "weight placement is simulated on the memory hierarchy page (INV-08, INV-36), but INV-06 did not simulate it as a switch",
+    "concurrency": "every simulator run serves many sessions per instance, and their number is the capacity measure of the speed-first or capacity-first page, but INV-06 did not simulate it as a switch",
+    "precision": "INV-06 did not simulate weight and activation precision as a switch; INV-26 runs FP8 weights in its six 70B cells (HBM chip, GPUs, LPDDR5X chip) without a BF16 run of the same cell",
 }
 
 
@@ -615,7 +615,7 @@ def lever_summary(slug, lv, doc):
                          + ("robust." if rob == "yes" else "not robust."))
         rows.append(("Does it pay in simulation?", lab.mtag("R4"), "<br>".join(lines)))
     else:
-        rows.append(("Does it pay in simulation?", lab.mtag("R4"), f"Not in the screen as a lever of its own: {SIM_NOTE.get(slug, DEFAULT_SIM_NOTE)}."))
+        rows.append(("Does it pay in simulation?", lab.mtag("R4"), f"Not in the simulation study as a lever of its own: {SIM_NOTE.get(slug, DEFAULT_SIM_NOTE)}."))
     tg, tx = _gpu_line(slug)
     rows.append(("Does it hold on a real GPU?", tg, escape(tx) if "<" not in tx else tx))
     eng = []
@@ -667,7 +667,7 @@ def lever_screen(slug):
             out.append('<p class="callout"><b>The saving behind this row is an assumption with no source.</b> The screen assumes 50% of static power is saved while a device is not executing a step (25% to 75% tried). '
                        'Wake-up latency and gating entry thresholds are not modelled. The test engine is where the saving and the wake cost can be measured.</p>')
     elif slug != "concurrency":
-        out.append(f'<p class="nym">Not in the INV-06 screen as a lever of its own: {SIM_NOTE.get(slug, DEFAULT_SIM_NOTE)}.</p>')
+        out.append(f'<p class="nym">Not a lever of its own in the INV-06 simulation study: {SIM_NOTE.get(slug, DEFAULT_SIM_NOTE)}.</p>')
     cfgs = LEVER_GPU.get(slug)
     if cfgs:
         out.append(gpu_vs_block(cfgs))

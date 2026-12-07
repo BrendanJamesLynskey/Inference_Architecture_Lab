@@ -315,7 +315,14 @@ def fold_to_budget(body, path):
 RUNG = {"r1": "R1: measured on real hardware (a GPU)", "r2": "R2: measured in RTL simulation of the test engine",
         "r3": "R3: from the model of the test engine, calibrated on R2", "r4": "R4: from the system simulation, driven by agent traces",
         "rn": "Not a measured rung: a check of a prediction or a state"}
-SUBS = [(r"\b[Tt]he screen\b", lambda m: m.group(0)[0] + "he simulation study"), (r"\bScreen\b(?! figures)", "Simulation"), (r"\bScreen figures\b", "Simulation figures")]
+SUBS = [(r"\b(INV-\d+) screen\b", r"\1 simulation study"), (r"\bA screen, not a full factorial", "One-at-a-time and stacked runs, not a full factorial"),
+        (r"\bThe design is a screen, not", "The design is one-at-a-time and stacked runs, not"), (r"\bIt is a screen: one-at-a-time", "It is a set of runs: one-at-a-time"),
+        (r"\bscreen cells\b", "simulated cells"), (r"\b(not settled by|see) this screen\b", r"\1 this study"), (r"\bthe screen (above|marks)\b", r"the simulation study \1"),
+        (r"\b([Nn])ot screened\b", r"\1ot simulated as a lever"), (r"\b([Nn])ot screen\b", r"\1ot simulate"), (r"\bdid not screen\b", "did not simulate"),
+        (r"\bwere not screened\b", "were not simulated as levers"), (r"\bis screened\b", "is tested"), (r"\bIn the screen\b", "In the simulation study"),
+        (r"\bscreen on the home page\b", "ranking on the home page"), (r"\bhome page's screen\b", "home page's ranking"), (r"\bnot varied in this screen\b", "not varied in this study"),
+        (r"\bin the screen\b", "in the simulation study"), (r"\bone-at-a-time and stacked screen\b", "one-at-a-time and stacked runs"),
+        (r"\b[Tt]he screen\b", lambda m: m.group(0)[0] + "he simulation study"), (r"\bScreen\b(?! figures)", "Simulation"), (r"\bScreen figures\b", "Simulation figures")]
 
 
 def plain_labels(page):
