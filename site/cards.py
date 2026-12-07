@@ -105,7 +105,7 @@ def spark_gpu():
         cls = {"agrees": "dot-on", "differs": "dot-bad"}.get(r["sign"], "dot-off")
         out.append(f'<circle cx="{10 + i * 18}" cy="18" r="7" class="{cls}"/>')
     out.append('<text x="1" y="42" class="st">one dot per row; hollow: not compared</text>')
-    return svg("The twelve measured rows: the sign agreed in seven, differed in two, and three were not compared", "".join(out))
+    return svg("The twelve measured rows: the GPU moved the way the simulation predicted in seven, the other way in two, and three were not compared", "".join(out))
 
 
 def spark_hw():

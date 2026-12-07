@@ -22,16 +22,16 @@ PRED_WHEN = "4 December 2026 at 08:41 UTC"
 
 # the simulator's code name -> (plain name, lever page slug)
 CODE = {
-    "prefix": ("Prefix caching", "prefix-reuse"),
-    "keep": ("Keep KV pinned over tool waits", "park-resume"),
-    "swap": ("Swap KV to host over tool waits", "park-resume"),
-    "adaptive": ("Adaptive KV policy over tool waits", "park-resume"),
+    "prefix": ("Prefix reuse (prefix caching)", "prefix-reuse"),
+    "keep": ("Park and resume: keep KV pinned", "park-resume"),
+    "swap": ("Park and resume: swap KV to host", "park-resume"),
+    "adaptive": ("Park and resume: adaptive KV policy", "park-resume"),
     "chunked": ("Chunked prefill", "disaggregation"),
     "spec": ("Speculative decoding", "speculative"),
     "kv-fp8": ("FP8 KV cache", "kv-precision"),
     "kv-int4": ("INT4 KV cache", "kv-precision"),
     "disagg": ("Disaggregated prefill and decode", "disaggregation"),
-    "idle-gate": ("Idle gating (saving assumed)", "idle-power"),
+    "idle-gate": ("Idle gating", "idle-power"),
     "lm-head-last": ("LM head only where a token is sampled", "prefill-mode"),
     "structured": ("Structured output (token mask)", "token-mask"),
     "all": ("All levers", None),
@@ -245,12 +245,12 @@ def readings():
     byc = {r[0].strip("`"): r for r in _tbl("Energy-per-task gain by system")[1]}
     en = lambda c: gs(s[c][3], "en")
     items = [
-        ("Prefix caching and the tool-wait KV policies are one saving, not two.",
+        ("Prefix reuse and park and resume are one saving, not two.",
          f'Keeping a session\'s memory (KV) across a tool wait and reusing a stored prompt prefix both avoid recomputing the same text, so their gains overlap rather than add. Against the bare baseline prefix caching {en("prefix")} and the adaptive KV policy {en("adaptive")}. '
          f'Once a prefix cache exists the adaptive policy {gs(mg[("adaptive", "prefix")][3], "en", further=True)} '
          f'and keeping the KV pinned {gs(mg[("keep", "prefix")][3], "en", further=True)}; swapping to host memory {gs(mg[("swap", "prefix")][2], "lat")}, a loss. '
          f'Of the three, only the adaptive policy is robust.'),
-        ("Prefix caching is large and robust, and a GPU can check it.",
+        ("Prefix reuse is large and robust, and a GPU can check it.",
          f'It {en("prefix")}, {gs(s["prefix"][2], "lat")} and {gs(s["prefix"][4], "cost")}, in every cell and under every moved input. '
          f'The input it is most sensitive to is the shared-prefix length. It is the first lever checked on GPUs (below).'),
         ("Speculative decoding adds the most after the cache levers, and rests on an assumed acceptance rate.",
@@ -280,7 +280,7 @@ def preds():
 
 
 GPUS = [("t4", "T4"), ("l4", "L4"), ("a100-40g", "A100 40 GB"), ("h100", "H100")]
-CONF = [("prefix_cache", "Prefix caching"), ("kv_fp8", "FP8 KV cache"), ("chunked_prefill", "Chunked prefill"), ("spec_ngram", "Speculative decoding (n-gram)"),
+CONF = [("prefix_cache", "Prefix reuse"), ("kv_fp8", "FP8 KV cache"), ("chunked_prefill", "Chunked prefill"), ("spec_ngram", "Speculative decoding (n-gram)"),
         ("structured", "Structured output"), ("all_on", "All levers together")]
 
 
@@ -415,7 +415,7 @@ def gpu_vs_read():
     s = d["summary"]
     rows = {(r["config"], r["concurrency"]): r for r in d["rows"]}
     pc2, pc8 = rows[("prefix_cache", 2)], rows[("prefix_cache", 8)]
-    return (f'<p>Prefix caching is the one lever the run confirms: measured {_p(pc2["j_per_task_measured_pct"])} and {_p(pc8["j_per_task_measured_pct"])} against {_p(pc2["j_per_task_predicted_pct"])} and {_p(pc8["j_per_task_predicted_pct"])} predicted, '
+    return (f'<p>Prefix reuse is the one lever the run confirms: measured {_p(pc2["j_per_task_measured_pct"])} and {_p(pc8["j_per_task_measured_pct"])} against {_p(pc2["j_per_task_predicted_pct"])} and {_p(pc8["j_per_task_predicted_pct"])} predicted, '
             f'with the same output as the baseline. FP8 KV cache and chunked prefill agree in direction at changes too small for one repeat to separate from noise. Structured output and the all-levers row changed the task itself, so they are not a clean test. '
             f'Median error of the prediction: {lab.fnum(s["median_abs_error_pp_clean_rows"], 1, VS_WHY)} percentage points over the {s["clean_rows"]} prefix-cache, FP8 and chunked-prefill rows, '
             f'{lab.fnum(s["median_abs_error_pp_all_rows"], 1, VS_WHY)} over all {s["rows"]} rows.</p>')
@@ -653,8 +653,7 @@ def _gpu_line(slug):
             pr = ("no change predicted" if not (rs[0]["j_per_task_predicted_pct"] or rs[1]["j_per_task_predicted_pct"])
                   else f'{_pp(rs[0]["j_per_task_predicted_pct"])} and {_pp(rs[1]["j_per_task_predicted_pct"])} predicted')
             if any(r["reading"] in ("workload changed", "contaminated") for r in rs):   # the task itself changed: say so on the card, not two drawers down
-                out.append(f'Energy per task measured {_p(rs[0]["j_per_task_measured_pct"])} at 2 concurrent sessions and {_p(rs[1]["j_per_task_measured_pct"])} at 8 on one L4, but the model stopped early and wrote about half as many output tokens, '
-                           f'so the task changed and this is not a measured saving from the mask; the simulation predicted {"no change" if pr.startswith("no change") else pr}. Harness artefact suspected; a repeat is pending.')
+                out.append(f'Energy per task fell {_p(rs[0]["j_per_task_measured_pct"]).replace(" less", "")} at 2 sessions and {_p(rs[1]["j_per_task_measured_pct"]).replace(" less", "")} at 8 on one L4, but only because the model stopped early and wrote about half as many tokens: not a measured saving from the mask. A repeat is pending.')
                 continue
             out.append(f'Energy per task measured {_p(rs[0]["j_per_task_measured_pct"])} at 2 concurrent sessions and {_p(rs[1]["j_per_task_measured_pct"])} at 8 on one L4, against {pr}; {sg}.')
         if slug == "disaggregation":
@@ -665,7 +664,7 @@ def _gpu_line(slug):
         f = lambda v, nd=1: lab.fnum(v, nd, VS_WHY)
         return TAG_MEAS, f'Idle power measured ({f(sm["idle_power_w_min"])} to {f(sm["idle_power_w_max"])} W on the L4); the gating saving was not.'
     if slug == "concurrency":
-        return TAG_MEAS, "Measured at 2 and 8 concurrent sessions on one L4; every row of the GPU section is for one of them."
+        return TAG_MEAS, "Run at 2 and 8 sessions on one L4 as the setting for every GPU figure on this site; there is no result for this lever on its own."
     return '<span class="mtag rn">R1-GPU</span>', "Not measured on a GPU yet."
 
 
@@ -693,7 +692,8 @@ def lever_summary(slug, lv, doc):
         for rank, lever, lat, en, cost, rob, dep, lim, rung in sr:
             lines.append(f'{name_cell(lever, False)}: {escape(gs(en, "en", rng=True))}, {escape(gs(lat, "lat"))}, {escape(gs(cost, "cost"))}; '
                          + ("helps in every case and under every moved input (robust)." if rob == "yes" else "helps in some cases and hurts in others, or depends on an input (not robust)."))
-            META.setdefault(slug, {}).update(robust=(rob == "yes"), sim_cost=gain(cost, "cost", rng=False), sim_cost_pct=_parse_gain(cost)[0][1] + "%", sim_cost_up=_parse_gain(cost)[0][0] > 0)
+            if "robust" not in META.get(slug, {}):   # the lever's own (first) row sets its verdict
+                META.setdefault(slug, {}).update(robust=(rob == "yes"), sim_cost=gain(cost, "cost", rng=False))
         rows.append(("Does it pay in simulation?", lab.mtag("R4"), "<br>".join(lines)))
     else:
         rows.append(("Does it pay in simulation?", lab.mtag("R4"), f"Not in the simulation study as a lever of its own: {SIM_NOTE.get(slug, DEFAULT_SIM_NOTE)}."))

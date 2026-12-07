@@ -74,7 +74,7 @@ entries:
     kind: investigation
     title: The token engine meets 50 MHz on the Artix-7
     question: Where is the critical path, and what does closing timing cost?
-    finding: "From 33.2 MHz to 50 MHz out of context by pipelining LayerNorm, the softmax reciprocal and the sampler; bit-exact throughout"
+    finding: "From 33.2 MHz to 50 MHz when synthesised on its own, by pipelining LayerNorm, the softmax reciprocal and the sampler; bit-exact throughout"
     evidence: [results/engine_ppa_2026-12-02.md]
 
   - id: DEC-04

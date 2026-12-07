@@ -154,7 +154,7 @@ def roofline_html(slot="hw"):
 # ======================================================================================================================
 # Amdahl
 # ======================================================================================================================
-LEVER_NAMES = {"prefix": "Prefix caching", "chunked": "Chunked prefill", "kv-fp8": "FP8 KV cache", "adaptive": "Adaptive KV over tool waits", "keep": "Keep KV over tool waits",
+LEVER_NAMES = {"prefix": "Prefix reuse", "chunked": "Chunked prefill", "kv-fp8": "FP8 KV cache", "adaptive": "Park and resume (adaptive)", "keep": "Park and resume (keep)",
                "swap": "Swap KV to host", "spec": "Speculative decoding", "kv-int4": "4-bit KV cache", "lm-head-last": "Skip the LM head on prompt tokens", "disagg": "Prefill and decode apart"}
 
 

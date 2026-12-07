@@ -64,17 +64,17 @@ for _i, _s in enumerate(LEVER_ORDER[:-1]):
 SPEC = {
     "what-pays.html": dict(
         q="Which improvements pay for agent workloads, and which gains hold when the inputs move?",
-        a="Prefix caching (reusing the processed beginning of a prompt) cuts the energy of an agent task by 55%, typical over twelve simulated combinations of model, chip and workload. "
-          "Only two of the twelve levers help in every simulated case: prefix caching and the adaptive KV policy. Tool waits are as long as the model's time or longer.",
-        finds=[("Prefix caching cuts energy per task by 55%: typical over twelve simulated model, chip and workload combinations, and 25% to 75% in each.", "55% less energy per task", ("R4",)),
-               ("Unattended coding agents wait for tools 7.1 times as long as the model computes (1.1 times in interactive coding), so idle power matters more than raw speed.", "7.1 times as long", ("trace",)),
+        a="Prefix reuse (also called prefix caching: reusing the processed beginning of a prompt) cuts the energy of an agent task by 55%, typical over twelve simulated combinations of model, chip and workload. "
+          "Only two of the twelve levers help in every simulated case: prefix reuse and park and resume. Tool waits are as long as the model's time or longer.",
+        finds=[("Prefix reuse cuts energy per task by 55%: typical over twelve simulated combinations, and 25% to 75% in each.", "55% less energy per task", ("R4",)),
+               ("Unattended coding agents wait for tools 7.1 times as long as the model computes (1.1 times in interactive coding), so idle power matters more than speed.", "7.1 times as long", ("trace",)),
                ("Of twelve levers tested one at a time, only two help in every simulated case, even when the uncertain inputs move.", "2 of 12 levers", ("R4",))],
         detail="The detail: the workload, the twelve levers, stacks and sensitivity", graphic=None),
     "gpu-check.html": dict(
         q="Do real GPU runs match what the simulation predicted?",
         a="On the first GPU run (a 1B model on one L4), 7 of 9 measured changes moved energy per task in the direction the simulation predicted. "
           "The two that did not were n-gram speculation (guessing tokens by copying earlier text), which saved energy where a rise was predicted.",
-        finds=[("In 7 of 9 lever comparisons the GPU moved the same way as the simulation. Prefix caching: 18.5% and 26.9% less energy predicted, 15.0% and 35.8% measured, at 2 and 8 sessions.", "7 of 9 comparisons", ("R1", "R4")),
+        finds=[("In 7 of 9 lever comparisons the GPU moved the same way as the simulation. Prefix reuse: 18.5% and 26.9% less energy predicted, 15.0% and 35.8% measured, at 2 and 8 sessions.", "7 of 9 comparisons", ("R1", "R4")),
                ("N-gram speculation was predicted to cost 6.6% and 10.1% more energy but saved 33.1% and 25.1%: the prediction assumed a draft network, but the software copies repeated text.", "2 went the other way", ("R1", "R4")),
                ("Structured output made answers about half as long (49.5% to 55.1% fewer tokens), so it is not a fair energy comparison.", "about half the output", ("R1",)),
                ("On a DGX Spark the prediction held for memory capacity in all 16 test settings.", "16 of 16 settings", ("R1",))],
@@ -193,7 +193,7 @@ def first_visible_figure(rest):
 def gpu_graphic():
     import cards
     return ('<figure class="fig"><figcaption><b>The twelve measured rows, one dot each</b></figcaption>' + cards.spark_gpu()
-            + '<p class="src">Filled: the sign agreed. Red: it differed. Hollow: not compared. First GPU run, a 1B model on one L4, against predictions committed before it.</p></figure>')
+            + '<p class="src">Filled: the GPU moved as predicted. Red: the other way. Hollow: not compared. First GPU run, a 1B model on one L4.</p></figure>')
 
 
 def findings(items):
@@ -247,8 +247,8 @@ def lever_answer(slug):
         return (f"Yes, in simulation: choosing for each session whether to keep, swap or recompute its KV cache over a tool wait {_sim('adaptive', 'en')} and {_sim('adaptive', 'lat')}, in every simulated case. "
                 "Which option is best depends on context length, link speed and idle power. It has not been measured on a GPU.")
     if slug == "token-mask":
-        return (f"Probably not worth much for energy. In simulation structured output {_sim('structured', 'en')} (a few per cent at most, and not robust); on the test engine a mask of 5 allowed tokens saves 27% of the cycles of a generated token at the first position. "
-                "The one GPU run is not a fair test: the model stopped early and wrote about half as many tokens.")
+        return (f"Probably not worth much for energy: in simulation it {_sim('structured', 'en')} (a few per cent at most, not robust), and on the test engine a mask of 5 allowed tokens saves 27% of a generated token's cycles. "
+                "The one GPU run is not a fair test.")
     if slug == "prefill-mode":
         return ("Small. On the test engine it saves 28% of the cycles per prompt token, but at real scale the saving is a few per cent and can go either way: serving software already does it, and prefill is a minority of a task's time once the KV cache is reused. "
                 "It has not been measured on a GPU.")
@@ -379,6 +379,10 @@ def pitfalls_spec():
                 finds=hp.pitfalls_findings(), detail="The detail: the evidence for each item, with the literature", graphic=None)
 
 
+LEVER_KEY = ('<p class="src lkey"><b>Reading these figures.</b> A cell is one combination of model, chip and workload. Robust: helps in every cell and under every moved input. '
+             '<a href="/glossary">Glossary</a>.</p>')
+
+
 def frame(body, path):
     m = HERO.search(body)
     if path == "pitfalls.html":
@@ -409,5 +413,7 @@ def frame(body, path):
     else:
         fig, rest = first_visible_figure(rest)
     cards = sp.get("cards", "")
+    if path.startswith("levers/") and path[len("levers/"):-len(".html")] in LEVER_Q:
+        cards += LEVER_KEY
     detail = f'<details class="drawer detail" id="detail"><summary>{html.escape(sp["detail"])}</summary>{rest}</details>'
     return body[:m.start()] + hero + f'<section class="keyfind" id="key-findings"><div class="wrap">{fig}{raw_findings(sp["finds"]) if path.startswith("levers/") else findings(sp["finds"])}</div></section>' + cards + detail + next_question(path)

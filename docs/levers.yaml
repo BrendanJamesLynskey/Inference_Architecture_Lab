@@ -360,7 +360,7 @@ background:
 evidence:
   token-mask:
     - rung: R2
-      result: "Cycles per generated token = 119,626 + 304 p - 64 (512 - n) for n allowed tokens at position p; a mask of 5 allowed tokens makes a token 27.1% cheaper at position 0"
+      result: "A generated token takes about 120,000 clock cycles on the test engine; if the grammar allows only 5 of the 512 possible tokens, 27.1% of those cycles are saved for the first token of the context, and less later as attention costs grow"
       method: "RTL simulation (iverilog 12), engine with the agent-built LayerNorm against the golden engine bit for bit: 120 tokens, 0 mismatches (4 Dec 2026; the 2 Dec record, 80 tokens, had 119,701 and is kept as history)"
       error: "Exact (cycle counts)"
       source: results/agent_features_2026-12-04.md

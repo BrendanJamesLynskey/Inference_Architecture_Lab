@@ -64,7 +64,7 @@ def body():
     p = D["prefill"]
     rows = "".join(f"<tr><th scope=\"row\">{escape(d['name'])}</th><td>{d['avg_a']}</td><td>{d['limit_a']}</td><td>{d['peak_a']}</td><td>{d['excursion_a']}</td><td>{d['staged_wake_us']}</td><td>{d['staged_release_us']}</td><td>{d['staging_cost_pct_of_token']}%</td></tr>" for d in D["designs"])
     table = ('<div class="tw" tabindex="0" role="region" aria-label="Provisioning table, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Design point</th><th scope="col">Average A</th><th scope="col">Limit A</th><th scope="col">Peak A</th>'
-             '<th scope="col">Excursion A</th><th scope="col">Staged wake µs</th><th scope="col">Staged release µs</th><th scope="col">Staging cost, share of a token</th></tr></thead><tbody>' + rows + '</tbody></table></div>')
+             '<th scope="col">Excursion A (how far the peak goes above the limit)</th><th scope="col">Staged wake µs</th><th scope="col">Staged release µs</th><th scope="col">Staging cost, share of a token</th></tr></thead><tbody>' + rows + '</tbody></table></div>')
     lrows = "".join(f"<tr><th scope=\"row\">{escape(l['layer'])}</th><td>{escape(l['acts_in'])}</td><td>{escape(l['catches'])}</td><td>{escape(l['limit'])}</td></tr>" for l in D["layers"])
     ltable = ('<div class="tw" tabindex="0" role="region" aria-label="Layers table, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Layer</th><th scope="col">Acts in</th><th scope="col">Catches</th><th scope="col">Limit</th></tr></thead><tbody>' + lrows + '</tbody></table></div>')
     hrows = "".join(f"<tr><th scope=\"row\">{escape(a)}</th><td>{escape(b)}</td><td>{escape(c)}</td><td>{escape(d)}</td></tr>" for a, b, c, d in HAZARDS)

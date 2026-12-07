@@ -34,12 +34,12 @@ FLAG = {"vendor": "vendor self-report", "authors": "authors' own baseline", "sim
         "single": "single author, not replicated", "secondary": "secondary source", "unchecked": "figure not checked against the paper's tables",
         "community": "community measurement"}
 KIND = {"book": "book", "paper": "paper", "preprint": "preprint", "dataset": "dataset", "benchmark": "benchmark", "project": "open-source project", "blog": "blog or report",
-        "docs": "project documentation", "discussion": "community discussion", "market": "market report or press", "primary": "primary document (tracker, maker or filing)"}
+        "docs": "documentation, datasheet or standard", "discussion": "community discussion", "market": "market report or press", "primary": "primary document (tracker, maker or filing)"}
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 CITE_RE = re.compile(r'<a class="cite"[^>]*>.*?</a>', re.S)
 
 # where each slot is shown: label and link, for the "cited on" line of /references
-SLOT_WHERE = {f"rq{n}": (f"RQ-{n}", f"/questions#rq{n}") for n in range(8, 23)}
+SLOT_WHERE = {f"rq{n}": (f"RQ-{n}", f"/questions#rq{n}") for n in range(8, 23)}   # relabelled with the question's own words by _question_labels()
 SLOT_WHERE.update({"hardware": ("Hardware: bottlenecks", "/hardware#pw-hardware"), "park-resume": ("Lever: park and resume", "/levers/park-resume#pw-park-resume"),
                    "prefix-reuse": ("Lever: prefix reuse", "/levers/prefix-reuse#pw-prefix-reuse"), "idle-power": ("Lever: idle power", "/levers/idle-power#pw-idle-power"),
                    "approaches": ("Approaches", "/approaches#pw-approaches"), "gaps": ("Disagreements and gaps", "/questions#gaps"), "pitfalls": ("Fallacies and pitfalls", "/pitfalls#pw-pitfalls"),
@@ -142,7 +142,7 @@ def cite(ids):
 def entry_li(e):
     flags = "".join(f'<span class="pwflag">{escape(FLAG[f_])}</span>' for f_ in (e.get("flags") or []))
     return (f'<li class="pw {e["verdict"]}"><span class="pwv {e["verdict"]}">{VERDICT[e["verdict"]]}</span> <span class="pws">{escape(e["says"])}</span> {cite(e["refs"])}{flags}'
-            f'<span class="pwlab"><b>Against the lab.</b> {escape(e["lab"])}</span></li>')
+            f'<span class="pwlab"><b>Compared with the lab:</b> {escape(e["lab"])}</span></li>')
 
 
 def tally(items):
@@ -206,6 +206,14 @@ def inject_lever(path, body):
 # ----------------------------------------------------------------------------------------------------------------------
 # /references
 # ----------------------------------------------------------------------------------------------------------------------
+def _question_labels():
+    """slot -> the question's own words (what a reader sees on /questions), in place of the bare id RQ-n."""
+    if "q" not in _CACHE:
+        import entrant
+        _CACHE["q"] = {f"rq{c['rq']}": c["q"] for c in entrant.cards()}
+    return _CACHE["q"]
+
+
 def cited_on(rid, used):
     seen, out = set(), []
     for slot in used[rid]:
@@ -213,6 +221,8 @@ def cited_on(rid, used):
             continue
         seen.add(slot)
         lab_, href = SLOT_WHERE[slot]
+        if slot in _question_labels():
+            lab_ = "Question: " + _question_labels()[slot].rstrip("?")
         out.append(f'<a href="{href}">{escape(lab_)}</a>')
     return ", ".join(out)
 
@@ -239,7 +249,7 @@ def references_body():
                        f'<span class="pwflag">{KIND[r["kind"]]}</span> <span class="refon">Cited on: {cited_on(r["id"], used)}.</span></li>')
         secs.append(f'<h3>{escape(g)}</h3><ol class="reflist" start="{rs[0]["n"]}">{"".join(lis)}</ol>')
     sec = ('<section id="list" data-name="the reference list"><div class="wrap"><h2>The reference list, by topic</h2>'
-           '<p>The first author or the project, the title as linked, the venue and the year. A tag marks a non-peer-reviewed or non-academic source. The venue is the one the source states.</p>'
+           '<p>The first author or the project, the title as linked, the venue and the year. A tag marks the kind of source (paper, preprint, dataset, benchmark, open-source project, documentation or standard, blog or report, market report or primary document); preprints and blogs are not peer reviewed. The venue is the one the source states.</p>'
            + "".join(secs) +
            '<p class="src">Arrow numbers [n] in a panel are the numbers of this list. Titles were checked against arXiv on 5 Dec 2026; a result quoted from a paper body, not its abstract, is marked in the panel where the search read only the abstract.</p></div></section>')
     return hero + sec

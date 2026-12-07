@@ -481,7 +481,7 @@ def fit_figure():
 def body():
     cs = cards()
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/method">Method</a> · techniques</p>'
-            '<h1>Techniques: how each answer is obtained</h1>'
+            '<h1>Twelve techniques produce every answer, and each can show one thing and not another</h1>'
             f'<p class="lead">{len(cs) - 1} techniques produce every answer on this site, and a twelfth card says how published work was searched and set beside them. Each card says what the technique is, what it can and cannot show, and where it is used. Open a card for how it works and its limits.</p>'
             '<nav class="lnav" aria-label="On this page"><a href="#cards">The techniques</a><a href="#fit">How they fit together →</a><a href="/questions">Questions for building a new agentic system →</a><a href="/proposals">Systems to build →</a><a href="/method">← Method and glossary</a></nav></div></section>')
     sec_cards = ('<section id="cards"><div class="wrap"><h2>1. The techniques, one card each</h2>'

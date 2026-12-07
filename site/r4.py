@@ -27,8 +27,8 @@ SYS_SHORT = {"h100": "H100", "b200": "B200", "sram-asic": "SRAM (illustr.)"}
 PRESET = {"agent": "assumed trace", "agent-measured": "measured trace"}
 PAIRS = [("llama3-8b", "h100"), ("llama3-8b", "b200"), ("llama3-8b", "sram-asic"),
          ("llama3-70b", "h100"), ("llama3-70b", "b200"), ("llama3-70b", "sram-asic")]
-LEVER_NAME = {"prefix": "Prefix caching", "keep": "Keep KV pinned over tool waits", "swap": "Swap KV to host over tool waits",
-              "adaptive": "Adaptive per wait", "chunked": "Chunked prefill, 2,048-token budget", "spec": "Speculative (MTP head, gamma 3, alpha 0.7)",
+LEVER_NAME = {"prefix": "Prefix reuse", "keep": "Park and resume: keep KV pinned", "swap": "Park and resume: swap KV to host",
+              "adaptive": "Park and resume: adaptive per wait", "chunked": "Chunked prefill, 2,048-token budget", "spec": "Speculative (MTP head, gamma 3, alpha 0.7)",
               "kv-fp8": "FP8 KV cache", "kv-int4": "INT4 KV cache", "lm-head-last": "Skip the LM head on prompt tokens",
               "disagg": "Disaggregated 1P1D (same devices)", "disagg+prefix": "Disaggregated + prefix cache", "all": "All levers"}
 _A = {}

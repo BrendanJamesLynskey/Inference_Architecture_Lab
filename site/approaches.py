@@ -423,11 +423,11 @@ def questions():
     g = gain_by_system("idle-gate")
     return [
         ("Sessions in flight behind the cost per task?",
-         f'Speed-first cost holds at {n(s20["in_progress_speed_min"], 0)} to {n(s20["in_progress_speed_max"], 0)}; capacity-first held {n(s20["in_progress_capacity_min"], 0)} to {n(s20["in_progress_capacity_max"], 0)} (R4, INV-20).'),
+         f'Speed-first only keeps its quoted cost if it serves {n(s20["in_progress_speed_min"], 0)} to {n(s20["in_progress_speed_max"], 0)} sessions at once (capacity-first: {n(s20["in_progress_capacity_min"], 0)} to {n(s20["in_progress_capacity_max"], 0)}), so ask how many simultaneous sessions the quoted cost assumes (R4, INV-20).'),
         ("Which workload shape does the claim assume?",
          f'The gap is {times(coding["cost_ratio_min"], 1)} to {times(coding["cost_ratio_max"], 1)} in the coding corner on the map\'s instance model (2.1x to 6.5x on INV-21\'s per-stage model), {times(reason["cost_ratio_min"], 0)} to {times(reason["cost_ratio_max"], 0)} in the reasoning corner (R4, INV-20).'),
         ("Power during a 10 s tool wait?",
-         f'{n(ten(sram), 1, I2)} kJ on {sram["devices"]} SRAM chips, {n(ten(h100), 1, I2)} kJ on {h100["devices"]} H100 (assumed idle watts); gating saves {pct(g["sram-asic"])} and {pct(g["h100"])} of task energy (R4: INV-02, INV-06).'),
+         f'Gating the idle chips saves {pct(g["sram-asic"])} of task energy on the SRAM chip and {pct(g["h100"])} on an H100; during a 10 s wait the chips use {n(ten(sram), 1, I2)} kJ on {sram["devices"]} SRAM chips and {n(ten(h100), 1, I2)} kJ on {h100["devices"]} H100 (assumed idle watts) (R4: INV-02, INV-06).'),
         ("Where does parked KV live, and what does resume cost?",
          f'Host memory added a median {pct(host, 1, M36)} to cost; on 70B most resumes recomputed (R4: INV-36, INV-02).'),
         ("Is prefix reuse supported across tool waits?",
@@ -470,7 +470,7 @@ def body():
                f'<span class="fcount" id="ap-count">6 of 6 classes shown</span></div>'
                f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="Map of the field, scrolls sideways on a narrow screen">{map_svg()}</div>'
                f'<ol class="apleg" id="ap-leg">{map_legend()}</ol>'
-               f'<p class="legend xleg"><span><span class="sw mks"></span> solid: measured capacity (mean of three seeds, lines: range), light-load latency (mean of three seeds); the two INV-20 markers are two seeds</span></p>'
+               f'<p class="legend xleg"><span><span class="sw mks"></span> solid: the mean of three simulation runs (seeds), the line their spread; the two INV-20 markers are two runs</span></p>'
                f'<p class="src">{tag("R4")} cost per successful task and task latency p50 from {blob(M20)} and {blob(M36)}; the measured trace, Llama-3-70B. Nothing was measured on a chip.</p></figure>')
     fig_tl, rows = tl_figure()
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/#architect">Design decisions</a> 3, 4, 6, 8, 12</p>'

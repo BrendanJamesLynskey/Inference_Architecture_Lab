@@ -557,7 +557,7 @@ def hero_graphic(doc):
                '<li><b>Source.</b> INV-03 (<code class="brk">results/investigation/inv03_real_traces.md</code>, <a href="/what-pays#workload">workload detail</a>) and INV-23 (<code class="brk">results/investigation/inv23_timed_public_traces.json</code>).</li></ul></details>')
     figs = ""
     for mode, title in (("interactive", "Interactive use (a person reads and replies between turns)"), ("unattended", "Unattended use (one brief, no person)")):
-        cap = "One human turn, Claude Code class." if mode == "interactive" else "One session, Claude class, 50+ steps."
+        cap = "One person-initiated turn in Claude Code." if mode == "interactive" else "One unattended session of 50 or more steps."
         figs += (f'<figure class="fig hero-fig"><h3 class="sub">{title}</h3><div class="only-wide">' + hero_svg(mode, False) + '</div><div class="only-narrow">' + hero_svg(mode, True) + f'</div><figcaption>{cap}</figcaption></figure>')
     return ('<section class="herofig" id="hero-graphic"><div class="wrap"><h2 class="h-sm">Where an agent task\'s time goes</h2>' + intro + '<div class="hero-pair">' + figs + '</div>'
             + reading +
