@@ -141,7 +141,7 @@ def check_page(page):
 # Reading order for a newcomer: the questions, the findings (what pays, the GPU check), the architect decisions, the levers, speed against capacity, hardware, the proposals,
 # the techniques and method, the references, and last the engine and the decision log.
 NAV = [("/questions", "Questions", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPU check", False), ("/architect", "Decisions to take", False), ("/levers", "Levers", False),
-       ("/levers/speed-vs-capacity", "Speed or capacity", False), ("/hardware", "Hardware", False), ("/power", "Power delivery", False), ("/before-tape-out", "Before tape-out", False),
+       ("/levers/speed-vs-capacity", "Speed or capacity", False), ("/hardware", "Hardware", False), ("/links", "Links", False), ("/power", "Power delivery", False), ("/before-tape-out", "Before tape-out", False),
        ("/proposals", "Proposals", False), ("/approaches", "Approaches", False), ("/techniques", "Techniques", False), ("/method", "Method", False), ("/pitfalls", "Pitfalls", False), ("/references", "References", False),
        ("/instrument", "Test engine", False), ("/decisions", "Decisions", True)]
 SUMMARY_PAGES = ["what-pays.html", "gpu-check.html", "hardware.html", "architect.html"]
@@ -241,8 +241,9 @@ def build():
     bodies["references.html"] = refs.entry()
     bodies["pitfalls.html"] = hp.pitfalls_entry()
     bodies["power.html"] = power.entry()
+    bodies["links.html"] = links.entry()
     bodies["before-tape-out.html"] = firstchip.entry()
-    sp = {"bottlenecks": entrant.bottlenecks_html(), "nohbm": entrant.nohbm_html(), "timedtrait": entrant.timed_trait(), "timeddrawers": entrant.timed_drawers(), "screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_line(), "roofline": hp.roofline_html(), "dependability": hp.dependability_html(), "amdahl": hp.amdahl_html(), "dram": dram.dram_html(), "hostcpu": hostcpu.host_html(), "release": release.release_html(), "rackswing": rackswing.rack_html(), "links": links.links_html()}
+    sp = {"bottlenecks": entrant.bottlenecks_html(), "nohbm": entrant.nohbm_html(), "timedtrait": entrant.timed_trait(), "timeddrawers": entrant.timed_drawers(), "screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_line(), "roofline": hp.roofline_html(), "dependability": hp.dependability_html(), "amdahl": hp.amdahl_html(), "dram": dram.dram_html(), "hostcpu": hostcpu.host_html(), "release": release.release_html(), "rackswing": rackswing.rack_html(), "links": links.pointer()}
     for name, title, desc in (("what-pays", "The simulation study: what each improvement adds, and whether it holds: Inference Architecture Lab", "Twelve levers run alone and stacked in a system simulation driven by agent traces: what each adds, which gains hold in every cell, and the workload that drives it."),
                               ("gpu-check", "The GPU check: predictions against measurements: Inference Architecture Lab", "Predictions committed before the first GPU run, set beside what was measured, with whether the sign agreed, the method and the caveats."),
                               ("hardware", "Where the hardware design matters: Inference Architecture Lab", "Three candidates where the answer depends on the hardware design, what the simulation says about each and what the test engine can measure."),

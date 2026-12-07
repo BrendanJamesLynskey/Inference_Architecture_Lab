@@ -163,18 +163,18 @@ def links_html():
              + table(["Class", "Published figure", "Source", "Use here"], [
                  ["In-package die to die (UCIe)", f'A x64 module at {pub("32", "the UCIe consortium")} GT/s gives {d2d["bw_gbs"]:.0f} GB/s a direction (arithmetic); the latest specification is version {pub("4.0", "the UCIe consortium")}, with a die-edge density of about {pub("2.5", "the UCIe consortium")} TB/s per mm', '<a href="https://www.uciexpress.org/specifications">uciexpress.org</a>',
                   "Two dies of one package: a two-die chip gets tensor parallelism over 2 at a latency near the assumed one, which is why the 8-channel LPDDR5X chip that needs two dies gets it as a by-product"],
-                 ["Open scale-up fabric (UALink)", f'Version 1.0, {pub("200", "the UALink consortium")} GT/s a lane, up to {pub("1,024", "the UALink consortium")} accelerators; no per-hop latency is mandated', '<a href="https://ualinkconsortium.org/specification/">ualinkconsortium.org</a>',
-                  "Switch silicon was reported to follow in 2026 and 2027, so a design today cannot assume it"],
+                 ["Open scale-up fabric (UALink)", f'Version 1.0, {pub("200", "the UALink consortium")} GT/s a lane, up to {pub("1,024", "the UALink consortium")} accelerators', '<a href="https://ualinkconsortium.org/specification/">ualinkconsortium.org</a>',
+                  "An open scale-up fabric; the specification gives no latency for one small all-reduce, so the figure above assumes one"],
                  ["Scale-up Ethernet", f'{c("800")}G ports are {c("100")} GB/s a direction (arithmetic); the scale-up Ethernet work is in the Open Compute Project (ESUN) and the scale-out specification is Ultra Ethernet {pub("1.0", "the Ultra Ethernet Consortium")}', '<a href="https://www.opencompute.org/">opencompute.org</a>, <a href="https://www.linuxfoundation.org/press/uec-launches-spec-1.0">linuxfoundation.org</a>',
                   "The nearest to commodity for a switched fabric; its per-hop latency has to be measured, and the table assumes it"],
-                 ["Host and memory (PCIe, CXL)", f'PCIe Gen5 x16 is {c("64")} GB/s a direction (arithmetic); Gen6 is {pub("64", "PCI-SIG")} GT/s, {c("128")} GB/s a direction. CXL-attached memory is reported at {pub("170", "secondary reports")} to {pub("210", "secondary reports")} ns against about {pub("100", "secondary reports")} ns for local DDR', '<a href="https://computeexpresslink.org/">computeexpresslink.org</a>',
-                  f'Parking a session\'s KV and the disaggregated hand-off ({c(f"{dis["gen5_s"]:.2f}")} s for {c("10.7")} GB over Gen5, {c(f"{dis["gen6_s"]:.2f}")} s over Gen6); not for tensor parallelism, which needs the lower latency'],
+                 ["Host (PCIe)", f'PCIe Gen5 x16 is {c("64")} GB/s a direction (arithmetic: 32 GT/s over 16 lanes)', 'arithmetic',
+                  f'Parking a session\'s KV and the disaggregated hand-off ({c(f"{dis["gen5_s"]:.2f}")} s for {c("10.7")} GB over Gen5); not for tensor parallelism, which needs a lower latency'],
              ], "Link classes named by standards bodies")
-             + f'<p class="src">The Gen6 and CXL latency figures were read from secondary summaries and not from the standards; every other figure in this row was read on the body\'s own page on 7 December 2026. No class publishes the latency of one small all-reduce, which is why the figure above assumes one and shows the result for each.</p></details>')
+             + f'<p class="src">The published figures in this table were read on each body\'s own page on 7 December 2026; the rest is arithmetic. No class publishes the latency of one small all-reduce, which is why the figure above assumes one and shows the result for each.</p></details>')
     lc = D["link_cost"]
     d_cost = (f'<details class="drawer" id="links-cost"><summary>What a link costs the chip, and what the lab does not vary</summary>'
               f'<p>A {c(str(lc["gbs"]))} GB/s link each way is {c(str(lc["lanes_112g"]))} lanes of 112G, {c(str(lc["signal_balls"]))} signal balls and about {c(str(lc["balls_with_ground"]))} with equal ground balls, against the {c("2,970")} balls of a workstation-class package (INV-27): about {c("10")}% of the balls, competing with the memory channels for the same edge. '
-              f'At the lab\'s {c("5")} pJ/bit that is {c(f"{lc["power_w_5pj"]:.0f}")} W at full rate in both directions, about what the 8-channel LPDDR5X interface takes ({c(f"{lc["lp8_interface_w"]:.0f}")} W); published figures for 112G are lower, and at {c("1.5")} pJ/bit it is {c(f"{lc["power_w_15pj"]:.0f}")} W {JT}. '
+              f'At the lab\'s {c("5")} pJ/bit that is {c(f"{lc["power_w_5pj"]:.0f}")} W at full rate in both directions, about what the 8-channel LPDDR5X interface takes ({c(f"{lc["lp8_interface_w"]:.0f}")} W) {JT}. '
               f'A failed link takes a whole tensor group down (INV-29), and the bring-up of a group (training, equalisation, test) is work the memory interface does not have.</p>'
               f'<p><b>What the lab does not vary.</b> The simulator charges one preset link ({c("900")} GB/s a chip, illustrative) and does not vary it or break out the time spent in it (decision 9); INV-25 recorded the scale-up link at most {c("25")}% of device time on its reference cells. The section above is therefore arithmetic, not a simulation: '
               f'the next test is a sweep of link bandwidth ({c("25")} to {c("900")} GB/s) and per-all-reduce latency ({c("1")} to {c("20")} microseconds) on the capacity-first 70B instance and the 8-chip LPDDR5X instance, reporting the share of step time in communication. '
@@ -204,3 +204,25 @@ def links_html():
     return (f'<section id="links" data-name="chip-to-chip links"><div class="wrap"><h2>Chip-to-chip links are required for any design that holds a 70B-class model; decode needs their latency, prefill their bandwidth</h2>'
             f'<p class="lead qline"><b>Question.</b> Are high-speed links between chips required, which split does each design force, and what must the link carry? {DER}</p>'
             f'{summary}{fig}{vt}{detail}{d_tp}{d_dis}{d_std}{d_opt}{d_cost}</div></section>')
+
+
+QUESTIONS = ("What to ask of any multi-chip design: which model sizes one chip is meant to hold, and how many chips and which parallelism the largest model needs; "
+             "the link's bandwidth in each direction, lanes, latency per hop and the measured all-reduce time for one token's activations between two chips; whether the all-reduce overlaps compute in prefill and who owns the collective library; "
+             "the balls and watts the link costs beside the memory interface and whether it is in the idle and wake sequence; what happens to a tensor group when one link fails and how a group is brought up and tested; "
+             "how the KV is split across a group and moved at a tool wait; and whether prefill and decode run on separate pools, and what moves the KV.")
+
+
+def entry():
+    hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/hardware">Hardware</a> \u00b7 chip-to-chip links</p>'
+            '<h1>Splitting a model across chips: what the link has to carry</h1>'
+            '<p class="lead">Whether chips need a fast link between them, which split each design forces, and what the link carries in decode, in prefill and when the KV moves.</p>'
+            '<nav class="lnav" aria-label="Other pages"><a href="/hardware">The hardware page \u2192</a><a href="/levers/disaggregation">Prefill and decode apart \u2192</a></nav></div></section>')
+    ask = ('<section id="links-ask" data-name="what to ask"><div class="wrap"><details class="drawer"><summary>What to ask of any multi-chip design</summary><p>' + QUESTIONS +
+           ' ' + JT + '</p></details></div></section>')
+    return ("Splitting a model across chips: Inference Architecture Lab",
+            "Whether chips need a high-speed link, which split each design forces, and what the link must carry for tensor, pipeline and expert parallelism and for moving the KV between pools.",
+            hero + links_html() + ask, False)
+
+
+def pointer():
+    return ('<section id="links-pointer" data-name="chip-to-chip links"><div class="wrap"><p>Chip-to-chip links, the split each design forces and what the link carries have their own page: <a href="/links">Splitting a model across chips</a>.</p></div></section>')

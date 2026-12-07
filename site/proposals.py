@@ -356,7 +356,7 @@ def card1():
     how = ['A chip with four HBM stacks and a large memory (the INV-20 capacity-first design)',
            'A host-DRAM or CXL tier that holds parked KV, with a layer-ordered copy engine that overlaps the copy with compute',
            'Paged KV attention and FP8 KV',
-           f'Chip-to-chip links between the chips of one 70B instance: required, and set by all-reduce latency in decode (<a href="/hardware#links">links on the hardware page</a>)',
+           f'Chip-to-chip links between the chips of one 70B instance: required, and set by all-reduce latency in decode (<a href="/links#links">links on the hardware page</a>)',
            f'Power states that keep the weights and parked KV and gate the logic through a tool wait, with staged tile wake and release ({FIRST})',
            'A session-aware runtime that keeps, parks or drops a session\'s KV from its predicted wait']
     ev = [f'INV-20 and INV-24 give the cost lead and the interactive exception; INV-25 names the first and second limit; INV-45 (three seeds) puts the cost of parking KV to host memory at a median {pk["host"]} and to a local LPDDR5X pool at {pk["pool"]} ({pk["nh"]} and {pk["np_"]} matched pairs), so the parking tier is a small effect on the median, but single placements move by tens of percent ({pk["host_lo"]} to {pk["host_hi"]} to host memory); {blob(MD24)} gives the waiting-session KV.',
@@ -400,7 +400,7 @@ def card2():
         f'INV-24 mixes: the capacity lead narrows from {entrant.fx(r["mix-int80"])} to {entrant.fx(r["mix-unatt80"])} as work turns unattended, so pool sizes follow the mix; speed-first only pays while its pool is kept full.',
     ]
     key = (entrant.exc_mid(), f'cost of speed-first against capacity-first on short interactive 70B turns at 2026 middle memory prices (assumes 10 s for a first call); the two-pool fleet is not yet simulated', tag("R4") + " " + JT)
-    how = [f'A small speed-first pool: few chips with the weights in on-chip SRAM, sized for the turns a person waits on; its chips form a pipeline, so the links set its token rate (<a href="/hardware#links">links</a>)',
+    how = [f'A small speed-first pool: few chips with the weights in on-chip SRAM, sized for the turns a person waits on; its chips form a pipeline, so the links set its token rate (<a href="/links#links">links</a>)',
            'A capacity pool as in proposal 1, for agent sub-calls and unattended work',
            'A router that assigns each call by class (a person is waiting, or not), from a flag the harness sets or from the call\'s history',
            'A shared prefix store, so a session can move pools without recomputing its context']
@@ -458,7 +458,7 @@ def card3():
         f'<a href="/levers/speculative">INV-22c</a>: {lk} on {calc("71,786", MD22C)} recorded assistant turns, so lookup is a cheap block, not a reason to buy the chip. {gb}',
     ]
     key = (f"{lo35} to {hi35}", f'dearer per successful task than the best GPU at 8B at 2026 and 2027 memory prices; at 70B no BF16 variant meets the latency target', tag("R4") + " " + JT)
-    how = ['At 70B the 8-channel form needs about 8 chips in a tensor group, so it needs links too (<a href="/hardware#links">links</a>); at 8B one chip is enough',
+    how = ['At 70B the 8-channel form needs about 8 chips in a tensor group, so it needs links too (<a href="/links#links">links</a>); at 8B one chip is enough',
            'One SoC with 8 LPDDR5X packages beside it on an organic package: 128 GB at 0.61 TB/s, the 4-channel form that fits one die',
            'An 8B-class model with FP8 weights and FP8 KV; a prompt-lookup block as a cheap extra for tool-call text',
            f'Board: the memory ring needs 17 to 23 layers at 2.35 to 3.28 mm for the 9-package ring at 55 mm, outside a PCIe CEM card ({FIRST})',

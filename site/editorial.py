@@ -52,6 +52,7 @@ NEXT = {
     "proposals.html": ("/approaches", "How do the classes of design bet in the field compare?"),
     "approaches.html": ("/techniques", "How is each answer obtained, and what can it not show?"),
     "techniques.html": ("/method", "How is each figure read, and what are its limits?"),
+    "links.html": ("/power", "How is a supply sized for loads that jump, and what stops a step it cannot take?"),
     "power.html": ("/before-tape-out", "Which parts of a chip should be fixed in silicon, and what should be settled before tape-out?"),
     "before-tape-out.html": ("/proposals", "What would a system built from these findings look like?"),
     "method.html": ("/pitfalls", "Which numbers mislead when a chip is judged for agent work?"),
@@ -118,6 +119,16 @@ SPEC = {
                ("Waiting is 66% to 89% of the 8B task and 15% to 25% of the 70B measured-trace task, so faster model work shortens only the rest.", "66% to 89%", ("R4",))],
         detail="The detail: the map, the six classes, questions to put to a vendor and method"),
 }
+
+SPEC["links.html"] = dict(
+    q="Are high-speed links between chips required, and what must the link carry?",
+    a="Yes, for any design that holds a 70B-class model, and the reason is speed as much as capacity. Decode needs each of its 160 all-reduces a token to finish in about 19 microseconds; prefill needs bandwidth. "
+      "Moving the KV between a prefill pool and a decode pool needs only a PCIe or 400G-class link. All of it is arithmetic on the lab's inputs, not a simulation.",
+    finds=[("Decode runs 160 all-reduces a token at 70B, each within about 19 microseconds to keep the links to 10% of a token.", "160 all-reduces", ("judg",)),
+           ("Prefill needs about 40 GB/s a chip if the all-reduce is hidden under compute and about 380 GB/s if not.", "40 or 380 GB/s", ("judg",)),
+           ("The speed-first SRAM design depends on its link most: the link, not the SRAM, sets its token rate.", "most link-dependent", ("judg",)),
+           ("A 65,000-token 70B session needs about 1 GB/s streamed during prefill and about 53 GB/s moved after it.", "1 to 53 GB/s", ("judg",))],
+    detail="The detail: the verdict per design, the arithmetic, the KV hand-off, link classes and what the lab does not vary", graphic=None)
 
 SPEC["power.html"] = dict(
     q="How should a chip's power supply be sized for agent loads, and what stops a step the supply cannot take?",
