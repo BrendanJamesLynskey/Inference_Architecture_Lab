@@ -21,6 +21,12 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
   }
 
+  /* grouped nav: one group open at a time; a click elsewhere or Escape closes it */
+  var groups = $$("nav details.ng");
+  groups.forEach(function (d) { d.addEventListener("toggle", function () { if (d.open) groups.forEach(function (o) { if (o !== d) o.open = false; }); }); });
+  document.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest("nav details.ng")) groups.forEach(function (o) { o.open = false; }); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") groups.forEach(function (o) { o.open = false; }); });
+
   /* nav highlight: the section nearest the top of the window */
   var links = $$("nav a").filter(function (a) { return /^#[\w-]+$/.test(a.getAttribute("href")); }), secs = links.map(function (a) { return $(a.getAttribute("href")); });
   if ("IntersectionObserver" in window) {

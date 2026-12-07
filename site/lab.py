@@ -488,7 +488,7 @@ def diverging(rows, label, width=560, L=168, nd=1):
                      f'<line x1="{X(r0):.1f}" x2="{X(r0):.1f}" y1="{y + 4}" y2="{y + bh - 4}" class="whisk"/><line x1="{X(r1):.1f}" x2="{X(r1):.1f}" y1="{y + 4}" y2="{y + bh - 4}" class="whisk"/>')
         tx = (max(b, X(max(rg)) if rg else b) + 6) if v >= 0 else (min(a, X(min(rg)) if rg else a) - 6)
         s.append(f'<text x="{tx:.1f}" y="{y + bh / 2 + 4}" text-anchor="{"start" if v >= 0 else "end"}" class="val">{pct(v, nd)}</text>')
-    s.append(f'<text x="{X(0):.1f}" y="{h - 6}" text-anchor="{"end" if hi == 0 else "middle"}" class="lab">change against the baseline</text>')
+    s.append(f'<text x="{X(0):.1f}" y="{h - 6}" text-anchor="{"end" if hi == 0 else "middle"}" class="lab">left of the line: lower than the baseline; right: higher</text>')
     s.append("</svg>")
     return wrap_svg("".join(s), label)
 
@@ -518,7 +518,7 @@ def diverging_groups(groups, label, width=360, nd=0):
             s.append(f'<rect x="{a:.1f}" y="{y}" width="{max(1.5, b - a):.1f}" height="{bh}" rx="2" class="bar {cls}"><title>{escape(what)}</title></rect>')
             tx = b + 5 if v >= 0 else a - 5
             s.append(f'<text x="{tx:.1f}" y="{y + bh / 2 + 4}" text-anchor="{"start" if v >= 0 else "end"}" class="val">{pct(v, nd)}</text>')
-    s.append(f'<text x="{X(0):.1f}" y="{h - 6}" text-anchor="{"end" if hi == 0 else "middle"}" class="lab">change against the baseline</text>')
+    s.append(f'<text x="{X(0):.1f}" y="{h - 6}" text-anchor="{"end" if hi == 0 else "middle"}" class="lab">left of the line: lower than the baseline; right: higher</text>')
     s.append("</svg>")
     return wrap_svg("".join(s), label)
 

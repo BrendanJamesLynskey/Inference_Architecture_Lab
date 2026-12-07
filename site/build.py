@@ -150,20 +150,28 @@ def check_page(page):
 
 # Reading order for a newcomer: the questions, the findings (what pays, the GPU check), the architect decisions, the levers, speed against capacity, hardware, the proposals,
 # the techniques and method, the references, and last the engine and the decision log.
-NAV = [("/questions", "Questions", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPU check", False), ("/architect", "Decisions to take", False), ("/levers", "Levers", False),
-       ("/levers/speed-vs-capacity", "Speed or capacity", False), ("/hardware", "Hardware", False), ("/links", "Links", False), ("/power", "Power delivery", False), ("/before-tape-out", "Before tape-out", False),
-       ("/proposals", "Proposals", False), ("/approaches", "Approaches", False), ("/techniques", "Techniques", False), ("/method", "Method", False), ("/pitfalls", "Pitfalls", False), ("/references", "References", False),
-       ("/glossary", "Glossary", False), ("/instrument", "Test engine", False), ("/decisions", "Test engine log", True)]
+# Header: six groups and the glossary, so the bar is one row at 1280 px and one menu at 375 px; every page keeps its link.
+NAV = [("Findings", [("/questions", "Questions"), ("/what-pays", "What pays"), ("/gpu-check", "GPU check"), ("/architect", "Decisions to take")]),
+       ("Levers", [("/levers", "Levers"), ("/levers/speed-vs-capacity", "Speed or capacity")]),
+       ("Hardware", [("/hardware", "Hardware"), ("/links", "Links"), ("/power", "Power delivery"), ("/before-tape-out", "Before tape-out")]),
+       ("Designs", [("/proposals", "Proposals"), ("/approaches", "Approaches")]),
+       ("Method", [("/techniques", "Techniques"), ("/method", "Method"), ("/pitfalls", "Pitfalls"), ("/references", "References")]),
+       ("Test engine", [("/instrument", "Test engine"), ("/decisions", "Test engine log")])]
 SUMMARY_PAGES = ["what-pays.html", "gpu-check.html", "hardware.html", "architect.html"]
 
 
 def nav(page):
     out = []
     here = url_of(page)
-    for href, lab_, key in NAV:
-        lever = href == "/levers" and here.startswith("/levers/") and here != "/levers/speed-vs-capacity"
-        a = ' aria-current="page"' if href == here or lever else ""
-        out.append(f'<a href="{href}"{" class=\"key\"" if key else ""}{a}>{lab_}</a>')
+    for title, items in NAV:
+        links, cur = [], False
+        for href, lab_ in items:
+            lever = href == "/levers" and here.startswith("/levers/") and here != "/levers/speed-vs-capacity"
+            on = href == here or lever
+            cur = cur or on
+            links.append(f'<a href="{href}"{" aria-current=\"page\"" if on else ""}>{lab_}</a>')
+        out.append(f'<details class="ng{" on" if cur else ""}"><summary>{title}</summary><div class="ngp">{"".join(links)}</div></details>')
+    out.append(f'<a class="gl" href="/glossary"{" aria-current=\"page\"" if here == "/glossary" else ""}>Glossary</a>')
     return "".join(out)
 
 

@@ -244,7 +244,7 @@ def lever_answer(slug):
                 f"energy per task fell by {_gp(a2['j_per_task_measured_pct'])}% at 2 sessions and {_gp(a8['j_per_task_measured_pct'])}% at 8. "
                 "On the test engine the saving depends on the link: over the board's slow serial link restoring a prefix never pays in time.")
     if slug == "park-resume":
-        return (f"Yes, in simulation: choosing for each session whether to keep, swap or recompute its KV cache over a tool wait {_sim('adaptive', 'en')} and {_sim('adaptive', 'lat')}, in every simulated case. "
+        return (f"Choose per session: keep, swap or recompute its KV cache over a tool wait. In simulation that choice {_sim('adaptive', 'en')} and {_sim('adaptive', 'lat')}, in every simulated case. "
                 "Which option is best depends on context length, link speed and idle power. It has not been measured on a GPU.")
     if slug == "token-mask":
         return (f"Probably not worth much for energy: in simulation it {_sim('structured', 'en')} (a few per cent at most, not robust), and on the test engine a mask of 5 allowed tokens saves 27% of a generated token's cycles. "

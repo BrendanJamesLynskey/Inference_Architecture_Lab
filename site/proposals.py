@@ -295,7 +295,7 @@ def diagram5():
         if i < 4:
             body.append(f'<path class="lnk" d="M{x + 66} 61 H{x + 78}" marker-end="url(#d5-ah)"/>')
     body.append(_t(200, 106, "a row of chips, one pipeline: links between them", "s mut", "middle"))
-    body.append('<rect class="host" x="14" y="150" width="374" height="76" rx="8"/>' + _t(24, 168, "KV tier of each chip: HBM or LPDDR5X, sized for the waiting sessions", "s b"))
+    body.append('<rect class="host" x="14" y="150" width="374" height="76" rx="8"/>' + _t(24, 168, "KV tier per chip: HBM or LPDDR5X", "s b"))
     cls = ["sA", "sB", "sC", "sE"]
     for i, x in enumerate(xs):
         body.append(f'<path class="lnk" d="M{x + 33} 90 V148"/>')
@@ -457,22 +457,25 @@ def card1():
     l49 = link49()
     opt = (f'Cost per successful agent task, by holding many {T("session", "sessions")}\' {T("kv-cache", "KV")} cheaply: a large {T("hbm", "HBM")} memory, a cheap host tier for '
            f'{T("parked-kv", "parked KV")} and a runtime that decides per session whether to keep, park or drop.')
-    why = (f'At {link49()} speed-first beats it in the 70B coding corner ({sp49["x"]}, {sp49["seeds"]} seeds), but not in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) or at the interactive knee ({kn49}). '
+    why_full = (f'At {link49()} speed-first beats it in the 70B coding corner ({sp49["x"]}, {sp49["seeds"]} seeds), but not in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) or at the interactive knee ({kn49}). '
            f'At the earlier 5 microseconds a step (not simulated at the evidenced step beyond those cells) {T("capacity-first", "capacity-first")} is cheaper per successful task in {n36} of {n36} cells of the 70B map at 2026 middle memory prices, by {rp["mid_lo"]} to {rp["mid_hi"]} ({rp["rule_lo"]} to {rp["rule_hi"]} at the simulator\'s price rule), and in {rp["n_hi"]} of {n36} at the spot price of HBM ({tag("R4")}, INV-40); '
            f'the KV of waiting sessions grows from {entrant.nm(c["kv"][0])} GB per 100 sessions in flight at 80% interactive to {entrant.nm(c["kv_peak"])} GB at today\'s mix and {entrant.nm(c["kv"][1])} GB at 80% unattended.')
+    why = (f'At the evidenced link step speed-first wins only the 70B coding corner ({sp49["x"]}); {T("capacity-first", "capacity-first")} is cheaper in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) and at the interactive knee ({kn49}). '
+           f'The KV of waiting sessions grows from {entrant.nm(c["kv"][0])} GB per 100 sessions in flight at 80% interactive to {entrant.nm(c["kv"][1])} GB at 80% unattended.')
     bullets = [
         f'<a href="/levers/speed-vs-capacity">INV-20 and INV-24</a>: capacity-first is cheaper in every one of the {rp["seeds"]} cell-seeds at the simulator\'s price rule; the lead narrows from {entrant.fx(r["mix-int80"])} to {entrant.fx(r["mix-unatt80"])} as sessions move from 80% interactive to 80% unattended.',
         f'<a href="/hardware#bottlenecks">INV-25</a>: HBM bandwidth binds first in {c["bw"]} of {c["nt"]} tested cells and KV capacity also regains the target in {c["kv_also"]}; serial KV swaps cost over 5% of task time in {c["swaps"]} of {c["ncells"]} cells, which an overlapped copy removes.',
         f'<a href="/levers/idle-power">Idle power</a>: gating idle logic saves {e_int.lstrip("+")} of energy per task interactive and {e_un.lstrip("+")} unattended and changes cost per task by {cost[1].lstrip("+")} (INV-24, {tag("R4")}); on an L4 idle power was 45% to 73% of a task\'s energy ({R1G}).',
     ]
     n_ = repriced.c(str(rf["n"]))
-    key = (f'{n_} of {n_} at 5 microseconds', f'tested 70B cases (a workload shape with a tool-wait share) where it is cheaper per task than speed-first, at 5 microseconds a ring step ({rp["n_hi"]} of {n_} if HBM is bought at its spot price). '
+    key_full = (f'{n_} of {n_} at 5 microseconds', f'tested 70B cases (a workload shape with a tool-wait share) where it is cheaper per task than speed-first, at 5 microseconds a ring step ({rp["n_hi"]} of {n_} if HBM is bought at its spot price). '
                                               f'At {l49} speed-first is {sp49["x"]} in the coding corner ({pct_cheaper(sp49["raw"])}); capacity-first stays cheaper in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) and at the interactive knee', tag("R4"))
+    key = (rs49["x"], 'what the many-chip speed-first design costs per task against this one in reasoning work; also dearer at 8B (' + e8_49["x"] + ') and at the interactive knee', tag("R4"))
     exc_pct = pct_cheaper(float(entrant.exc_mid().rstrip("x")), 1)
     best = ["reasoning and long-context work", "not depending on fast chip-to-chip links", "cheapest per task with many interactive sessions in flight"]
-    weak = f'70B coding work at the evidenced link latency, where speed-first is {pct_cheaper(sp49["raw"])} ({sp49["x"]}, {sp49["seeds"]} seeds), and short interactive turns of a large model at 5 microseconds (speed-first about {exc_pct})'
+    weak = f'70B coding work, where speed-first is {pct_cheaper(sp49["raw"])} ({sp49["x"]}, {sp49["seeds"]} seeds), and short interactive turns of a large model (speed-first about {exc_pct})'
     choose = f'proposal 2, cheaper in reasoning work ({rs49["x"]} for speed-first), at 8B ({e8_49["x"]}) and at the interactive knee'
-    hline = f'cheaper per task in {n_} of {n_} tested 70B cases at 5 microseconds a ring step; at {l49}, speed-first wins the coding corner ({sp49["x"]})'
+    hline = 'the many-chip design\'s cost per task in reasoning work, against this one (INV-49)'
     choose3 = f'proposal 2, cheaper per task in {n_} of {n_} tested 70B cases'
     tkey = f'At 5 microseconds cheaper in {n_} of {n_} tested 70B cases (INV-20); at {l49} speed-first is {sp49["x"]} in the coding corner and capacity-first is cheaper in reasoning ({rs49["x"]}) and at 8B ({e8_49["x"]}) (INV-49)'
 
@@ -509,7 +512,7 @@ def card1():
                 diag=diagram1(), short=('A chip and runtime built to hold many sessions cheaply. It parks the KV of sessions in a tool wait in cheap host memory and returns it layer by layer when the tool answers. '
                                         'It optimises cost per successful task, not the speed of one session. The idle-power measure sits here: gating saves energy, not cost per task.'),
                 how=how, ev=ev, nofix=nofix, risks=risks, nxt=nxt, dec=(3, 4, 6, 8, 12), rqs=(15, 17, 24, 25), tags=tag("R4") + " " + R1G + " " + LIT + " " + JT,
-                best=best, weak=weak, choose=choose, choose3=choose3, tkey=tkey, hline=hline)
+                best=best, weak=weak, choose=choose, choose3=choose3, tkey=tkey, hline=hline, why_full=why_full, key_full=key_full, link=True)
 
 
 def card2():
@@ -537,7 +540,7 @@ def card2():
     pc2 = pct_cheaper(float(exc.rstrip("x")), 1)
     key = (pc2, f'per successful task for speed-first than for capacity-first, on short interactive turns of a 70B model where a person waits ({exc} the cost), at 2026 middle memory prices (assumes 10 s for a first call, {ln}); the two-pool fleet is not yet simulated', tag("R4") + " " + JT)
     best = ["people and agents on one service", "fast answers for people waiting"]
-    hline = f'speed-first is {exc} the cost of capacity-first on short interactive 70B turns, at 5 microseconds a ring step; the fleet is not yet simulated'
+    hline = f'speed-first costs {exc} capacity-first on short interactive 70B turns; fleet not yet simulated'
     choose = f'proposal 3, a speed-first pool for the turns a person waits on beside a capacity pool (the fleet is not yet simulated)'
     how = [f'A small speed-first pool: few chips with the weights in on-chip SRAM, sized for the turns a person waits on; its chips form a pipeline, so the links set its token rate (<a href="/links#links">links</a>)',
            'A capacity pool as in proposal 2, for agent sub-calls and unattended work',
@@ -607,7 +610,7 @@ def card3():
     ]
     key = ("No HBM", f'needed: it serves 8B-class models from LPDDR5X, but costs {lo35} to {hi35} what the best GPU does per successful task at 8B at 2026 and 2027 memory prices; at 70B no BF16 variant meets the latency target', tag("R4") + " " + JT)
     best = ["building without HBM", "small models and sub-agents"]
-    hline = f'needs no HBM; costs {lo35} to {hi35} what the best GPU does per task at 8B'
+    hline = f'needs no HBM; costs {lo35} to {hi35} the best GPU per task at 8B'
     weak = f'cost against a GPU, {lo35} to {hi35} the best GPU at 8B, and 70B models'
     choose = f'proposal 4, the only one that needs no HBM, at {lo35} to {hi35} the cost of the best GPU at 8B'
 
@@ -709,20 +712,21 @@ def card5():
     assert m1["seeds"] == 3 and m1["raw"] < 0.78 and mh["raw"] > 0.78 and 0.78 < n90["raw"] < 1.28 and r49["raw"] > 1 and e49["raw"] > 1, "INV-49: the hybrid's cells moved; the text needs rewording"
     kc, ks = k49("middle", "capacity"), k49("middle", "speed")
     alone = f'{calc(f"{ks["alone_tok_s"]:.0f}", M49J)} tokens per second against {calc(f"{kc["alone_tok_s"]:.0f}", M49J)} on capacity-first'
-    opt = (f'Per-user speed and the cost of coding-agent work, with chip-to-chip latency as the deciding variable: many chips, each holding a slice of the model, joined by fast links, with a larger memory tier for the {T("kv-cache", "KV")} of {T("tool-wait", "waiting")} {T("session", "sessions")}. '
-           f'The first form is the lab\'s {T("speed-first", "speed-first")} chip resized, not a new chip.')
+    opt = (f'Per-user speed and the cost of coding-agent work: many chips, each holding a slice of the model, joined by fast links, with a larger memory tier for the {T("kv-cache", "KV")} of {T("tool-wait", "waiting")} {T("session", "sessions")}.')
     L48 = [x for x in D["cells"] if x["cell"] == A][0]["load"]
     en_h, en_c = L48["hyb-hbm1"]["energy_kj_per_task"], L48["capacity"]["energy_kj_per_task"]
     assert en_h < en_c, "INV-48: the hybrid no longer uses less energy per coding task; the text needs rewording"
-    en = f'{calc(f"{en_h:.1f}", M48J)} kJ against {calc(f"{en_c:.1f}", M48J)} kJ for capacity-first (INV-48, 70B coding at 2% tool share, {ln})'
-    wlive = ('<div class="wlive"><p class="wlh">Where the weights live</p><dl>'
-             '<dt>On-chip SRAM across the chips (the lab\'s speed-first chip, sized to the model)</dt>'
-             f'<dd><b>Pros:</b> the fastest answer per user (one session alone decodes at {alone} for the speed-first chip, at {l49}, INV-49); the cheapest cost per task for 70B coding agents ({m1["x"]} capacity-first\'s, {l49}); less energy per coding task, {en}. '
-             f'<b>Cons:</b> {c70} chips for a 70B model ({s70} by INV-08\'s sizing rule), and the count is fixed by the model\'s size; it needs sub-microsecond chip-to-chip links (at the high step of {calc(f"{J(M49J)["step_us"]["scale-up-switch"]["high"]:g}", M49J)} microseconds it is {mh["x"]}, inside the noise band); reasoning work and small models cost more ({r49["x"]} and {e49["x"]}, {l49}); waiting sessions need a DRAM tier.</dd>'
-             '<dt>External DRAM on each chip (HBM, LPDDR5X or GDDR6)</dt>'
-             '<dd>Being tested now (INV-51). The capacity-first design (proposal 2) is the few-chip HBM case.</dd></dl></div>')
-    why = (f'At {l49}, on 70B coding at 2% tool share, the cost per successful task is {m1["x"]} {T("capacity-first", "capacity-first")}\'s ({m1["seeds"]} seeds, outside the {nlo} to {nhi} noise band); at the high step it is {mh["x"]}, inside the band. '
+    en = f'{calc(f"{en_h:.1f}", M48J)} kJ against {calc(f"{en_c:.1f}", M48J)} kJ for capacity-first (70B coding, 2% tool share)'
+    wlive = ('<div class="wlive"><p class="wlh">Where the weights live: on-chip SRAM across the chips (the lab\'s speed-first chip, sized to the model)</p>'
+             f'<p class="wlk">Pros</p><ul><li>Fastest answer per user: one session alone decodes at {alone}.</li><li>Cheapest per task for 70B coding agents: {m1["x"]} capacity-first\'s.</li><li>Less energy per coding task: {en}.</li></ul>'
+             f'<p class="wlk">Cons</p><ul><li>{c70} chips for a 70B model ({s70} by INV-08\'s sizing rule), fixed by the model\'s size.</li>'
+             f'<li>Needs sub-microsecond links: at the high step of {calc(f"{J(M49J)["step_us"]["scale-up-switch"]["high"]:g}", M49J)} microseconds it is {mh["x"]}, inside the noise band.</li>'
+             f'<li>Reasoning work and small models cost more ({r49["x"]} and {e49["x"]}).</li><li>Waiting sessions need a DRAM tier.</li></ul>'
+             '<p class="wlk">External DRAM on each chip (HBM, LPDDR5X or GDDR6)</p><p>Being tested now (INV-51). The capacity-first design (proposal 2) is the few-chip HBM case.</p></div>')
+    why_full = (f'At {l49}, on 70B coding at 2% tool share, the cost per successful task is {m1["x"]} {T("capacity-first", "capacity-first")}\'s ({m1["seeds"]} seeds, outside the {nlo} to {nhi} noise band); at the high step it is {mh["x"]}, inside the band. '
            f'A 70B model needs {c70} chips instead of {s70}. At 5 microseconds a step it was {a1["x"]}, level, and the two-stack, 90% tool share cell was {b2["x"]} on {b2["seeds"]} seeds (at 5 microseconds, not yet simulated at the evidenced step).')
+    why = (f'On 70B coding at 2% tool share it costs {m1["x"]} {T("capacity-first", "capacity-first")}\'s per successful task ({m1["seeds"]} seeds, outside the {nlo} to {nhi} noise band). '
+           f'It needs {c70} chips instead of {s70}, and at the high link step the advantage falls inside the noise band ({mh["x"]}).')
     bullets = [
         f'<a href="/approaches">INV-49</a> (R4, {l49}, 2026 middle prices): 70B coding at 2% tool share, hybrid {m1["x"]} and speed-first {m2["x"]} of capacity-first\'s ({m1["seeds"]} seeds); at 90% tool share {n90["x"]} and {n90s["x"]} (one seed, inside the noise band); on the measured workload speed-first {meas49["x"]} (one seed).',
         f'<a href="/approaches">INV-48</a>: {c70} chips at 70B and {c8} at 8B when sized by SRAM capacity, against {s70} and {s8} by INV-08\'s rule.',
@@ -730,13 +734,14 @@ def card5():
         f'With a 1 microsecond step for both designs, {ahl["x"]} at 2% tool share (<a href="/links">links</a>).',
     ]
     pc5 = pct_cheaper(m1["raw"])
-    key = (pc5, f'per successful task than capacity-first ({m1["x"]}), for 70B coding agents at 2% tool share, at {l49}; {m1["seeds"]} seeds. At the high step it is {mh["x"]}, inside the noise band; at 90% tool share, level ({n90["x"]}, one seed)', tag("R4") + " " + JT)
+    key_full = (pc5, f'per successful task than capacity-first ({m1["x"]}), for 70B coding agents at 2% tool share, at {l49}; {m1["seeds"]} seeds. At the high step it is {mh["x"]}, inside the noise band; at 90% tool share, level ({n90["x"]}, one seed)', tag("R4") + " " + JT)
+    key = (pc5, f'per successful task than capacity-first ({m1["x"]}), 70B coding agents at 2% tool share; {m1["seeds"]} seeds', tag("R4") + " " + JT)
     best = ["fastest answer per user", "coding agents (cheapest per task at the evidenced link latency)"]
-    weak = f'reasoning work ({r49["x"]} capacity-first\'s cost per task) and small models ({e49["x"]} at 8B); it depends on sub-microsecond chip-to-chip links'
-    choose = f'proposal 1, {m1["x"]} of capacity-first\'s cost on 70B coding at {l49}, {m1["seeds"]} seeds'
-    hline = f'on 70B coding, {m1["x"]} capacity-first\'s cost per task at {l49}; {m1["seeds"]} seeds'
-    choose2 = f'proposal 1, built on the speed-first chip, where one session alone decodes at {alone}, at {l49}'
-    tkey = f'{pc5} ({m1["x"]}) than capacity-first on 70B coding at 2% tool share, at {l49}, {m1["seeds"]} seeds; level at 90% tool share ({n90["x"]}); reasoning {r49["x"]} and 8B {e49["x"]} dearer (INV-49)'
+    weak = f'reasoning work ({r49["x"]} capacity-first\'s cost per task) and small models ({e49["x"]} at 8B); needs sub-microsecond links'
+    choose = f'proposal 1, {m1["x"]} of capacity-first\'s cost on 70B coding, {m1["seeds"]} seeds'
+    hline = f'costs {m1["x"]} of capacity-first per task on 70B coding (0.4 microsecond links)'
+    choose2 = f'proposal 1, built on the speed-first chip, where one session alone decodes at {alone}'
+    tkey = f'{pc5} ({m1["x"]}) than capacity-first on 70B coding at 2% tool share, {m1["seeds"]} seeds; level at 90% tool share ({n90["x"]}); reasoning {r49["x"]} and 8B {e49["x"]} dearer (INV-49)'
 
     how = [f'The lab\'s speed-first chip: 1 GiB of SRAM a chip holding a slice of the weights, one HBM3e stack, sized to {c70} chips at 70B and {c8} at 8B',
            'A memory tier per chip for waiting sessions\' KV: more HBM stacks, or LPDDR5X, as the workload\'s share of tool-wait time requires',
@@ -762,7 +767,7 @@ def card5():
                 diag=diagram5(), short=('The lab\'s speed-first chip, resized so that the weights fill the SRAM of as few chips as hold them, with a memory tier per chip sized for the KV of sessions that are waiting on tools. '
                                         'It is for coding agents with long tool waits; at the evidenced link latency it is cheaper than capacity-first in the coding corner, and dearer in reasoning work and on 8B models.'),
                 how=how, ev=ev, nofix=nofix, risks=risks, nxt=nxt, dec=(3, 9, 12), rqs=(15, 24), tags=tag("R4") + " " + JT,
-                best=best, weak=weak, choose=choose, choose2=choose2, tkey=tkey, hline=hline)
+                best=best, weak=weak, choose=choose, choose2=choose2, tkey=tkey, hline=hline, why_full=why_full, key_full=key_full, link=True)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -775,9 +780,13 @@ def card_html(c):
     def once(h):
         i = h.find(FIRST)
         return h[:i + len(FIRST)] + h[i + len(FIRST):].replace(FIRST, FE) if i >= 0 else h
+    full = ""
+    if c.get("why_full"):
+        full = f'<dt>The full reasoning, with the 5 microsecond history</dt><dd><p>{c["why_full"]}</p><p>{c["key_full"][0]} {c["key_full"][1]}</p></dd>'
+    full += f'<dt>The evidence at a glance</dt><dd><ul>{bl}</ul></dd>'
     drawer = (f'<details class="drawer" id="{c["id"]}-more"><summary>How it works, evidence, what it does not fix, risks and the next test</summary>'
               f'<p class="inshort"><b>In short.</b> {c["short"]}</p>'
-              f'<dl class="rec"><dt>How it works</dt><dd>{li(c["how"])}</dd>'
+              f'<dl class="rec">{full}<dt>How it works</dt><dd>{li(c["how"])}</dd>'
               f'<dt>Evidence</dt><dd>{li(c["ev"])}</dd>'
               f'<dt>What it does not fix</dt><dd>{li(c["nofix"])}</dd>'
               f'<dt>Risks</dt><dd>{li(c["risks"])}</dd>'
@@ -786,14 +795,15 @@ def card_html(c):
     drawer = once(drawer)
     flags = "".join(f'<li class="bf"><span class="bfk">Best for:</span> {escape(b)}</li>' for b in c["best"])
     weak = f'<p class="weak"><b>Weak at:</b> {c["weak"]}.</p>' if c.get("weak") else ""
+    badge = ('<p class="linkbadge">Figures at a 0.4 \u00b5s link step, the evidenced default; range 0.17 to 1.8 \u00b5s.</p>' if c.get("link") else "")
     return (f'<li class="lcard pcard" id="{c["id"]}"><p class="qid">PROPOSAL {c["n"]}</p><h3>{escape(c["title"])}</h3>'
-            f'<ul class="bestfor" aria-label="Best for">{flags}</ul>{weak}'
+            f'<ul class="bestfor" aria-label="Best for">{flags}</ul>{badge}{weak}'
             f'<div class="pbody"><div class="ptop">'
             f'<p class="pline"><b class="pl-k">What is optimised</b> {c["opt"]}</p>'
             f'<p class="pline"><b class="pl-k">Why</b> {c["why"]}</p>'
             f'<p class="qkey"><span class="kn">{big}</span><span class="kl">{lab_}</span></p>'
             f'<p class="qstat">{rung}</p>{c.get("wlive", "")}</div>{c["diag"]}'
-            f'<ul class="pev">{bl}</ul></div>{drawer}</li>')
+            f'</div>{drawer}</li>')
 
 
 def table(cards):
@@ -859,15 +869,15 @@ def body():
             '<nav class="lnav" aria-label="On this page"><a href="#choose">Choose by what matters most</a><a href="#terms">Terms used on this page</a><a href="#proposals">The five proposals</a><a href="#compare">Comparison →</a><a href="/questions">Questions for building a new agentic system →</a></nav></div></section>')
     by = {c["n"]: c for c in cards}
     a = lambda n, sfx="": f'<a href="#{by[n]["id"]}">proposal {n}</a>' + by[n]["choose" + sfx].split(f"proposal {n}", 1)[1]   # noqa: E731
-    rows = [("Lowest cost per agent task", f'for coding work, {a(1)}; for reasoning, small models and many interactive sessions, {a(2)}. At 5 microseconds a ring step, {a(2, "3")}.'),
+    rows = [("Lowest cost per agent task", f'for coding work, {a(1)}; for reasoning, small models and many interactive sessions, {a(2)}.'),
             ("Energy per task", a(5) + "."),
             ("Fastest answer per user", f'{a(1, "2")}; for the turns a person waits on, also <a href="#{by[3]["id"]}">proposal 3</a>.'),
             ("Building without HBM", a(4) + "."),
             ("A mix of people and agents on one service", a(3) + ".")]
     sec_choose = ('<section id="choose" data-name="choose by what matters most"><div class="wrap"><h2>Choose by what matters most</h2>'
-                  '<ul class="choose">' + "".join(f'<li><b>{k}</b> {v}</li>' for k, v in rows) + '</ul></div></section>')
+                  '<p class="src">Figures at the evidenced link step of 0.4 microseconds per ring step unless a line says otherwise.</p><ul class="choose">' + "".join(f'<li><b>{k}</b> {v}</li>' for k, v in rows) + '</ul></div></section>')
     sec_terms = (f'<section id="terms" data-name="terms used on this page"><div class="wrap"><h2>Terms used on this page</h2>'
-                 f'<p>Fourteen terms, each with a small picture. Each is also defined on <a href="/method">the method page</a>.</p>{terms_panel()}</div></section>')
+                 f'<p>Fourteen terms, each with a small picture. Each is also defined on <a href="/glossary">the glossary page</a>.</p>{terms_panel()}</div></section>')
     sec_cards = ('<section id="proposals" data-name="the five proposals"><div class="wrap"><h2>Five proposals, each with its evidence</h2>'
                  '<p>These are proposals: candidate designs written from what this lab has measured and simulated. A judgement tag marks a statement that is not a result.</p>'
                  f'<ul class="lgrid pgrid">{"".join(card_html(c) for c in cards)}</ul>'

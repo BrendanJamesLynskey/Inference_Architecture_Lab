@@ -73,7 +73,7 @@ def table(D):
             '<th scope="col">Rank by cost and by tokens/s</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>')
 
 
-def section(n, text_fn=None):
+def section(sec_no, text_fn=None):
     D = J(JG)
     f = D["finding"]
     n = f["cells"]
@@ -90,4 +90,4 @@ def section(n, text_fn=None):
                f'<p class="src">The binding limit is the resource whose doubling brings the share of calls inside the target back up at the first count that misses. A "no-pass" row never meets the rules at four sessions or more. Full method: {blob(MG)}.</p></details>'
                f'<details class="drawer" id="ags-rules"><summary>The scenario rules, in the form of an MLPerf scenario</summary>'
                f'<p>The workload, the latency rule, the quality gate and the one reported metric are fixed, as in MLPerf Inference {refs.cite(["mlperf"])}. Its published language-model bounds are per request ({refs.cite(["mlperfrules"])}); this scenario scores the task, tool waits included, and charges the held cluster and its idle power through them. Rules: {blob(SPEC)}.</p></details>')
-    return (f'<section id="agentic-scenario" data-name="the agentic scenario"><div class="wrap"><h2>{n}. Scored the way agents are used</h2>{lead}{text}{fig}{drawers}{refs.panel_drawer("ags")}</div></section>')
+    return (f'<section id="agentic-scenario" data-name="the agentic scenario"><div class="wrap"><h2>{sec_no}. Scored the way agents are used</h2>{lead}{text}{fig}{drawers}{refs.panel_drawer("ags")}</div></section>')
