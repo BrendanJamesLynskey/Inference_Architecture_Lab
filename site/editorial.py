@@ -82,9 +82,9 @@ SPEC = {
         detail="The detail: every row, predicted against measured", graphic="gpu"),
     "levers/speed-vs-capacity.html": dict(
         q="Should a chip be built for speed per user or for capacity per chip, and where does the answer change?",
-        a="Capacity-first is cheaper per successful task in all 36 cells of the 70B map at 2026 middle memory prices (31 of 36 at HBM spot price), while speed-first finishes tasks sooner everywhere. "
-          "The exception is a short interactive turn of a large model, where a person waits for the first token and speed-first costs 0.7x, assuming 10 s for a first call.",
-        finds=[("Capacity-first is cheaper in 36 of 36 map cells at 2026 middle prices, 31 at HBM spot price.", "31 to 36 of 36", ("R4",)),
+        a="At 0.4 microseconds a link step (INV-49), speed-first costs 0.72x capacity-first per successful task in the 70B coding corner and 10.3x in the reasoning corner; at the earlier 5 microseconds capacity-first was cheaper in all 36 map cells (31 of 36 at HBM spot price). "
+          "Speed-first finishes tasks sooner everywhere.",
+        finds=[("At 5 microseconds a link step capacity-first is cheaper in 36 of 36 map cells; at 0.4 speed-first is 0.72x in the coding corner.", "0.72x", ("R4",)),
                ("Speed-first finishes a task sooner everywhere, by 3% to 39%, and the lead shrinks as tool time takes over.", "3% to 39%", ("R4",)),
                ("Speed-first has the lower total cost only for someone waiting at a developer's wage, and not for an unattended agent.", "$57 to $147 an hour", ("R4",)),
                ("The coding corner is not near parity: the per-stage model puts the speed-first design at 2.1x to 6.5x the cost.", "2.1x to 6.5x", ("R4",)),
@@ -106,7 +106,7 @@ SPEC = {
         q="What would a system built from these findings look like, and what is each design for?",
         a="Five proposals, each naming what it optimises and the evidence under it: a capacity-first agent server, a split fleet, a small-model appliance on LPDDR, "
           "a prefix-reuse cluster and speed-first chips resized to the model with a larger memory tier for waiting sessions. They are candidate designs, not results.",
-        finds=[("A capacity-first agent server: cheaper per successful task in 36 of 36 cells of the 70B map (31 of 36 at the spot price of HBM).", "31 to 36 of 36", ("R4",)),
+        finds=[("A capacity-first agent server: cheaper in 36 of 36 map cells at 5 microseconds a link step; 0.72x for speed-first at 0.4.", "0.72x", ("R4",)),
                ("A split fleet: speed-first costs 0.7x on short interactive 70B turns; the two-pool fleet is not yet simulated.", "0.7x", ("R4", "judg")),
                ("A small-model appliance on LPDDR: 4.6x to 12.3x the cost of the best GPU at 8B, so only for buyers without HBM.", "4.6x to 12.3x", ("R4", "judg")),
                ("A prefix-reuse cluster: prefix caching cut a measured GPU task's energy by 15% to 36%.", "15% to 36%", ("R1", "R4")),
@@ -280,7 +280,7 @@ def raw_findings(items):
 def architect_spec():
     return dict(q="Which decisions does the architect of a token-in, token-out inference system take before tape-out, and what does the evidence say about each?",
                 a=f"Most decisions rest on a simulation or on an input nobody has measured, and each badge says which.",
-                finds=[("Capacity-first is cheaper per successful task, except where a person waits for the first token of a large model.", "31 to 36 of 36", ("R4",)),
+                finds=[("Capacity-first is cheaper per successful task, except where a person waits for the first token of a large model, and in the coding corner at 0.4 microseconds a link step (0.72x).", "0.72x", ("R4",)),
                        ("Input dominates: 97% to 98.5% of the input of later steps is a cached prefix.", "97%", ("trace",)),
                        ("Total tool wait is 1.1 times the model's time in interactive use and 7.1 times in unattended use.", "7.1 times", ("trace",))],
                 detail="The detail: each decision, its evidence, what is not done", graphic=None)

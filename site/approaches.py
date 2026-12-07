@@ -38,6 +38,7 @@ MD4 = f"{INV}/inv04_gpu_energy_l4.md"
 MD3 = f"{INV}/inv03_real_traces.md"
 MD19 = f"{INV}/inv19_probe_audit.md"
 M48 = f"{INV}/inv48_hybrid_sram_kv.json"
+M49 = f"{INV}/inv49_link_latency_default.json"
 PRESET = "agent-measured"
 MODEL = "llama3-70b"
 
@@ -73,6 +74,19 @@ def r48(cell, design, key="2026|middle"):
     """INV-48: a design's cost ratio to capacity-first (geometric mean of the seeds run) in a cell of the INV-40 map."""
     c = [x for x in J(M48)["cells"] if x["cell"] == cell][0]
     return c["at"][key][design]["ratio_to_capacity"]
+
+
+def r49(cell, design, level="middle", price="2026|middle"):
+    """INV-49: a design's cost ratio to capacity-first at the lab's default link latency (``level``; geometric mean of the seeds run) in a re-run cell."""
+    return J(M49)["cost"][cell][price][level][design]["ratio_to_capacity"]
+
+
+def n49(cell, design, level="middle"):
+    return J(M49)["cost"][cell][price_mid][level][design]["n_seeds"]
+
+
+price_mid = "2026|middle"
+STEP49 = J(M49)["step_us"]["scale-up-switch"]["middle"]
 
 
 def row36(placement, preset=PRESET, model=MODEL):
@@ -357,10 +371,10 @@ def classes():
         opt="Speed in decode from SRAM, with HBM kept for the context and KV, and prefill on a part built for it.",
         place=(f'The lab\'s speed-first design (SRAM weights over {n(p["chips_per_instance_speed"], 0)} chips per instance, KV in HBM) costs {usd(p["usd_speed"])} a task against {usd(p["usd_capacity"])} for capacity-first on the measured trace, '
                f'{times(p["cost_ratio"], 1)} dearer, and finishes the task {pct(1 - p["latency_ratio"])} sooner at light load ({tag("R4")}, INV-20). Over all {n(s20["cells"])} cells of the 70B map the gap is {times(s20["cost_ratio_min"], 1)} to {times(s20["cost_ratio_max"], 0)} dearer at the simulator\'s rule ({repriced.c(repriced.xr(repriced.facts()["mid"]["ratio_min"]))} to {repriced.c(repriced.xr(repriced.facts()["mid"]["ratio_max"]))} at 2026 middle memory prices) and the tasks are always faster. '
+               f'Those ratios are at the simulator\'s earlier link latency of {calc("5", "the simulator\'s earlier default per ring step, microseconds")} microseconds a ring step; at the default of INV-49 ({calc(f"{STEP49:g}", M49)} microseconds a step, a measured all-reduce) the coding corner is {times(r49("70B shape t=0, 2% tool share", "speed"), 2, M49)} and the measured trace {times(r49("70B `agent-measured` preset", "speed"), 2, M49)} of capacity-first, and the reasoning corner {times(r49("70B shape t=1, 2% tool share", "speed"), 1, M49)} ({tag("R4")}, INV-49; the other map cells have no run at this default). '
                f'Splitting prefill from decode on identical devices made the median agent task {calc(f"{-dis_lat}%", "INV-06 ranking row of disagg, " + S6)} slower (geometric mean over 12 cells; {tag("R4")}, INV-06, rank 23; the screen marks it not robust, because the sign changes in some scenarios).'),
-        need=(f'INV-48 sized the same chip by SRAM capacity ({n(J(M48)["chips"]["hyb-hbm1"]["70b"], 0, M48)} chips at 70B instead of {n(J(M48)["chips"]["speed"]["70b"], 0, M48)}) and varied its KV tier: against capacity-first in the 70B coding corner it is '
-              f'{times(r48("70B shape t=0, 2% tool share", "hyb-hbm1"), 2, M48)} at 2% tool share and {times(r48("70B shape t=0, 90% tool share", "hyb-hbm1"), 2, M48)} at 90% with one HBM stack, {times(r48("70B shape t=0, 90% tool share", "hyb-hbm2"), 2, M48)} with two, '
-              f'and {times(r48("70B shape t=0, 2% tool share", "hyb-hbm1-l1"), 2, M48)} at 2% with a 1 microsecond link step; the 70B reasoning corner stays {times(r48("70B shape t=1, 2% tool share", "hyb-hbm1"), 1, M48)} (R4, INV-48). '
+        need=(f'INV-48 sized the same chip by SRAM capacity ({n(J(M48)["chips"]["hyb-hbm1"]["70b"], 0, M48)} chips at 70B instead of {n(J(M48)["chips"]["speed"]["70b"], 0, M48)}) and varied its KV tier. At the default link latency of INV-49 ({calc(f"{STEP49:g}", M49)} microseconds a ring step) the hybrid with one HBM stack is {times(r49("70B shape t=0, 2% tool share", "hyb-hbm1"), 2, M49)} of capacity-first in the 70B coding corner at 2% tool share ({n49("70B shape t=0, 2% tool share", "hyb-hbm1")} seeds), {times(r49("70B shape t=0, 90% tool share", "hyb-hbm1"), 2, M49)} at 90% and {times(r49("70B `agent-measured` preset", "hyb-hbm1"), 2, M49)} on the measured trace; the 70B reasoning corner stays {times(r49("70B shape t=1, 2% tool share", "hyb-hbm1"), 1, M49)}. '
+              f'At 5 microseconds a step it was {times(r48("70B shape t=0, 2% tool share", "hyb-hbm1"), 2, M48)} at 2% and {times(r48("70B shape t=0, 90% tool share", "hyb-hbm1"), 2, M48)} at 90%, and {times(r48("70B shape t=0, 90% tool share", "hyb-hbm2"), 2, M48)} at 90% with two HBM stacks: KV capacity per chip, not bandwidth, decided that corner (R4, INV-49, INV-48). '
               f'To win on cost it must run its decode part nearly full of sessions and put prefill where the prefix cache is: the split lost on identical devices because agent calls reuse a long cached prefix. '
               f'A cost win also needs a price per hour far under the lab\'s rule: parity at {pct(s20["parity_price_fraction_min"])} to {pct(s20["parity_price_fraction_max"])} of it. {JT}'),
         no="Prefill on a different kind of device from decode (the lab splits identical devices only); a link between the two parts other than the lab's one preset; the HBM part's own cost and supply.",

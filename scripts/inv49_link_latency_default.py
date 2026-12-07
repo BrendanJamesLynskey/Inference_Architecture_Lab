@@ -88,71 +88,70 @@ def seed1(rec_by_design, key):
     return rec_by_design.get(key)
 
 
-def cost_table(P):
-    """cell -> level (or '5us' / '1us' history) -> design -> cost per task at the 2026 middle price (seed 1) and the ratio to capacity-first on the same link."""
-    raw = load(RAW)
-    r48 = load(RAW48)
-    rows = {}
-    for r in raw["rows"]:
-        d, lv = r["design"].rsplit("-", 1)
-        level = {v: k for k, v in TAG.items()}[lv]
-        rows.setdefault(r["cell"], {}).setdefault(level, {})[d] = r
-    hist = {}
-    for c in r48["cells"]:
-        s1 = c["seeds"].get("1", {})
-        for k, names in (("5us", {"capacity": "capacity", "speed": "speed", "hyb-hbm1": "hyb-hbm1"}), ("1us", {"capacity": "capacity-l1", "speed": "speed-l1", "hyb-hbm1": "hyb-hbm1-l1"})):
-            for d, n in names.items():
-                if n in s1:
-                    hist.setdefault(c["cell"], {}).setdefault(k, {})[d] = s1[n]
-    out = {}
-    for cell in CELLS:
-        e = {"levels": {}, "history": {}}
-        for pk in ("2026|middle", "2026|high"):
-            e["levels"][pk] = {}
-            e["history"][pk] = {}
-            for src, dst, names in ((rows.get(cell, {}), e["levels"][pk], None), (hist.get(cell, {}), e["history"][pk], None)):
-                for lv, per in src.items():
-                    cs = {d: g48.cost(rec, P[pk][d]) for d, rec in per.items() if d in BASE}
-                    cap = cs.get("capacity")
-                    dst[lv] = {d: {"usd_per_task": c, "ratio_to_capacity": (c / cap if c and cap and d != "capacity" else None), "status": per[d]["status"],
-                                   "sessions": per[d].get("sessions_in_progress")} for d, c in cs.items()}
-        out[cell] = e
-    return out
-
-
 def gm(xs):
     xs = [x for x in xs if x]
     return math.exp(sum(math.log(x) for x in xs) / len(xs)) if xs else None
 
 
+def cost_table(P):
+    """cell -> price point -> level ('low', 'middle', 'high', and the history '5us', '1us') -> design -> per-seed cost per task, its geometric mean, and the ratio to capacity-first on
+    the same link (per seed over the seeds both have, then the geometric mean)."""
+    raw = load(RAW)
+    r48 = load(RAW48)
+    src = {}                                   # cell -> level -> design -> seed -> record
+    for r in raw["rows"]:
+        d, lv = r["design"].rsplit("-", 1)
+        src.setdefault(r["cell"], {}).setdefault({v: k for k, v in TAG.items()}[lv], {}).setdefault(d, {})[r["seed"]] = r
+    for c in r48["cells"]:
+        for sd, per in c["seeds"].items():
+            for k, names in (("5us", {"capacity": "capacity", "speed": "speed", "hyb-hbm1": "hyb-hbm1"}), ("1us", {"capacity": "capacity-l1", "speed": "speed-l1", "hyb-hbm1": "hyb-hbm1-l1"})):
+                for d, n in names.items():
+                    if n in per:
+                        src.setdefault(c["cell"], {}).setdefault(k, {}).setdefault(d, {})[int(sd)] = per[n]
+    out = {}
+    for cell in CELLS:
+        e = {}
+        for pk in ("2026|middle", "2026|high"):
+            e[pk] = {}
+            for lv, per in src.get(cell, {}).items():
+                cs = {d: {sd: g48.cost(rec, P[pk][d]) for sd, rec in seeds.items()} for d, seeds in per.items() if d in BASE}
+                cs = {d: {sd: c for sd, c in v.items() if c} for d, v in cs.items()}
+                ent = {}
+                for d, v in cs.items():
+                    cap = cs.get("capacity", {})
+                    rs = {sd: v[sd] / cap[sd] for sd in v if sd in cap} if d != "capacity" else {}
+                    ent[d] = {"seeds": {str(k): x for k, x in v.items()}, "gmean": gm(list(v.values())), "ratio_seeds": {str(k): x for k, x in rs.items()}, "ratio_to_capacity": gm(list(rs.values())),
+                              "n_seeds": len(v), "ratio_seed1": rs.get(1), "cost_seed1": v.get(1)}
+                e[pk][lv] = ent
+            mid = e[pk].get("middle", {})
+            for lv, ent in e[pk].items():          # like-for-like: the ratio over the seeds the middle value has for the same cell and design
+                for d, r in ent.items():
+                    ms = {int(k) for k in mid.get(d, {}).get("seeds", {})}
+                    rs = {k: v for k, v in r["ratio_seeds"].items() if int(k) in ms} if ms else r["ratio_seeds"]
+                    r["ratio_matched"] = gm(list(rs.values()))
+        out[cell] = e
+    return out
+
+
 def knees():
-    """INV-47's burst cells (70B, seed 1, capacity-first, speed-first, B200) at the three levels, through INV-47's own builder."""
+    """INV-47's burst cells (70B, seed 1, interactive turns, capacity-first, speed-first, B200) at the three levels, through INV-47's own builder; 'history' is INV-47 (5 us) and INV-47b (1 us)."""
     import inv47_latency_at_concurrency as I47
     out = {}
+
+    def take(tag, path):
+        D = I47.build(load(path))
+        for d in ("capacity", "speed", "b200"):
+            c = D["cells"].get(f"70b|AGS-1I|{d}")
+            if not c:
+                continue
+            k = c.get("at_knee") or {}
+            out.setdefault(tag, {})[d] = {"alone_tok_s": c["alone"]["tok_s_user"], "knee_sessions": k.get("sessions"), "devices": k.get("devices"), "usd_per_task": k.get("usd_per_task"),
+                                          "sessions_per_usd_hour": k.get("sessions_per_usd_hour"), "tok_s_at_128": (c["at_count"].get("128") or {}).get("tok_s_user"), "seeds": len(c["seeds"])}
     for lv, f in KNEE_RAW.items():
-        p = os.path.join(RES, f)
-        if not os.path.exists(p):
-            continue
-        D = I47.build(load(p))
-        for sc in I47.SCEN:
-            for d in ("capacity", "speed", "b200"):
-                c = D["cells"].get(f"70b|{sc}|{d}")
-                if not c:
-                    continue
-                k = c.get("at_knee") or {}
-                out.setdefault(lv, {})[f"{sc}|{d}"] = {"alone_tok_s": c["alone"]["tok_s_user"], "knee_sessions": k.get("sessions"), "devices": k.get("devices"), "usd_per_task": k.get("usd_per_task"),
-                                                        "sessions_per_usd_hour": k.get("sessions_per_usd_hour"), "tok_s_at_128": c["at_count"]["128"]["tok_s_user"] if "128" in c["at_count"] else None,
-                                                        "seeds": len(c["seeds"])}
-    # history: INV-47's own (5 us) and INV-47b's 1 us
-    for tag, f in (("5us", "inv47_raw.json"), ("1us", "inv47b_raw_link1us.json")):
-        D = I47.build(load(os.path.join(RES, f)))
-        for sc in I47.SCEN:
-            for d in ("capacity", "speed", "b200"):
-                c = D["cells"].get(f"70b|{sc}|{d}")
-                if c:
-                    k = c.get("at_knee") or {}
-                    out.setdefault(tag, {})[f"{sc}|{d}"] = {"alone_tok_s": c["alone"]["tok_s_user"], "knee_sessions": k.get("sessions"), "devices": k.get("devices"), "usd_per_task": k.get("usd_per_task"),
-                                                            "sessions_per_usd_hour": k.get("sessions_per_usd_hour"), "seeds": len(c["seeds"])}
+        if os.path.exists(os.path.join(RES, f)):
+            take(lv, os.path.join(RES, f))
+    take("5us", os.path.join(RES, "inv47_raw.json"))
+    take("1us", os.path.join(RES, "inv47b_raw_link1us.json"))
     return out
 
 
@@ -178,7 +177,8 @@ def render(D):
           "The same table is `hardware.LINK_LATENCY_US` in the simulator and `LINK_STEP_US` in `scripts/links_arithmetic.py`; the middle value is the default everywhere. Before INV-49 the simulator used 5 microseconds a step on every NVLink preset "
           "(60 microseconds an all-reduce on 7 chips) and `links_arithmetic.py` 8 microseconds an all-reduce.\n",
           "| Link class | Level | Per ring step (us) | All-reduce, 4 chips (us) | 7 chips (us) | 8 chips (us) | Basis |", "|---|---|---|---|---|---|---|"]
-    for cls, rows in SRC.items():
+    for cls, spec in SRC.items():
+        rows = spec["rows"]
         for lv, basis, _n in rows:
             s = D["step_us"][cls][lv]
             a = D["allreduce_us"][cls][lv]
@@ -189,27 +189,32 @@ def render(D):
           "The pipeline-hop latency in the simulator uses the same per-step number for one one-way hop.\n"]
     L += ["## Where a link latency enters, and what depends on it\n", "@@INVENTORY@@\n"]
     L += ["## Cost per successful task at the three values\n",
-          "Seed 1. Ratios are to capacity-first on the same link latency (its 3-chip tensor group moves least). History columns are the same bracket at the old default (5 us a step, INV-40 and INV-48) and INV-48's 1 us.\n",
+          "Seed 1 (every cell). Ratios are to capacity-first on the same link latency (its 3-chip tensor group moves least). The history columns are the same seed-1 bracket at the old default (5 us a step, INV-40 and INV-48) and INV-48's 1 us.\n",
           "| Cell | Design | 5 us (old default) | 1 us (INV-48) | low | middle | high |", "|---|---|---|---|---|---|---|"]
+
+    def c1(e, lv, d):
+        r = e.get(lv, {}).get(d)
+        if not r or not r["cost_seed1"]:
+            return "not run"
+        return usd(r["cost_seed1"]) + ("" if d == "capacity" else f" ({xr(r['ratio_seed1'])})")
     for cell in CELLS:
-        e = D["cost"][cell]
-        lv, hi = e["levels"]["2026|middle"], e["history"]["2026|middle"]
+        e = D["cost"][cell]["2026|middle"]
         for d in BASE:
-            def cellv(src, k):
-                r = src.get(k, {}).get(d)
-                if not r or not r["usd_per_task"]:
-                    return "n/a"
-                return f"{usd(r['usd_per_task'])}" + ("" if d == "capacity" else f" ({xr(r['ratio_to_capacity'])})")
-            L.append(f"| {cell} | {SHORT[d]} | {cellv(hi, '5us')} | {cellv(hi, '1us')} | {cellv(lv, 'low')} | {cellv(lv, 'middle')} | {cellv(lv, 'high')} |")
-    L += ["", "At the 2026 high memory price (HBM3e at $58.33 a GB), the ratio to capacity-first:\n", "| Cell | Design | 5 us | low | middle | high |", "|---|---|---|---|---|---|"]
+            L.append(f"| {cell} | {SHORT[d]} | " + " | ".join(c1(e, lv, d) for lv in ("5us", "1us", "low", "middle", "high")) + " |")
+    L += ["", "Seeds 2 and 3 of the 70B coding cell at 2% tool share, middle value only (the ratio is the geometric mean of the per-seed ratios over the seeds that have a bracket):\n",
+          "| Design | 5 us, seeds | 5 us ratio | middle, seeds | middle ratio |", "|---|---|---|---|---|"]
+    e = D["cost"][CELLS[0]]["2026|middle"]
+    for d in ("speed", "hyb-hbm1"):
+        a5, am = e.get("5us", {}).get(d), e.get("middle", {}).get(d)
+        L.append(f"| {SHORT[d]} | {a5['n_seeds'] if a5 else 0} | {xr(a5['ratio_to_capacity']) if a5 else 'n/a'} | {am['n_seeds'] if am else 0} | {xr(am['ratio_to_capacity']) if am else 'n/a'} |")
+    L += ["", "Ratio to capacity-first at the 2026 high memory price (HBM3e at $58.33 a GB), seed 1:\n", "| Cell | Design | 5 us | low | middle | high |", "|---|---|---|---|---|---|"]
     for cell in CELLS:
-        e = D["cost"][cell]
-        lv, hi = e["levels"]["2026|high"], e["history"]["2026|high"]
+        e = D["cost"][cell]["2026|high"]
         for d in ("speed", "hyb-hbm1"):
-            def cv(src, k):
-                r = src.get(k, {}).get(d)
-                return "n/a" if not r or not r["ratio_to_capacity"] else xr(r["ratio_to_capacity"])
-            L.append(f"| {cell} | {SHORT[d]} | {cv(hi, '5us')} | {cv(lv, 'low')} | {cv(lv, 'middle')} | {cv(lv, 'high')} |")
+            def cv(lv):
+                r = e.get(lv, {}).get(d)
+                return "not run" if not r or not r["ratio_seed1"] else xr(r["ratio_seed1"])
+            L.append(f"| {cell} | {SHORT[d]} | {cv('5us')} | {cv('low')} | {cv('middle')} | {cv('high')} |")
     L += ["", "## INV-47's knees at the three values (70B, seed 1)\n", "@@KNEES@@\n"]
     L += ["## Verdicts: which move\n", "@@VERDICTS@@\n"]
     L += ["## Expectations (committed before any run) against the result\n", "@@EXPECT@@\n"]
@@ -217,11 +222,92 @@ def render(D):
     return "\n".join(L)
 
 
+def rt(D, cell, lv, d, price="2026|middle"):
+    r = D["cost"][cell][price].get(lv, {}).get(d)
+    return r.get("ratio_matched") if r else None
+
+
+def sections(D):
+    c0, cm_, cr, c8, c9 = CELLS[0], CELLS[1], CELLS[2], CELLS[3], CELLS[4]
+    K = D["knees"]
+    sp = {lv: K[lv]["speed"] for lv in K}
+    x = lambda v: xr(v)    # noqa: E731
+    h90 = rt(D, c9, "middle", "hyb-hbm1")
+    s90 = rt(D, c9, "middle", "speed")
+    ans = (f"**The default is 0.4 microseconds per ring step for a scale-up switch (NVLink class), low 0.17 and high 1.8: 4.8 microseconds for an all-reduce across 7 chips, 2.4 across 4.** "
+           f"The simulator's 5 microseconds a step (60 microseconds across 7 chips) is outside the range the sources read support: the slowest of them, NCCL's default ring across 4 GPUs, is 11.0 microseconds in all, 1.8 a step. "
+           f"With the default in place of 5, on the headline cells: (1) one 70B session alone on the speed-first chip decodes at {sp['middle']['alone_tok_s']:.0f} tokens a second against {sp['5us']['alone_tok_s']:.0f} (B200 {K['middle']['b200']['alone_tok_s']:.0f}, capacity-first {K['middle']['capacity']['alone_tok_s']:.0f}), "
+           f"so INV-47's \"speed-first alone is no faster\" does not hold at any of the three values ({sp['high']['alone_tok_s']:.0f} at the high one); (2) in the 70B coding corner speed-first goes from {x(rt(D, c0, '5us', 'speed'))} to {x(rt(D, c0, 'middle', 'speed'))} of capacity-first's cost per task "
+           f"(three seeds each) and the hybrid from {x(rt(D, c0, '5us', 'hyb-hbm1'))} to {x(rt(D, c0, 'middle', 'hyb-hbm1'))}, so the INV-40 verdict \"capacity-first is cheaper\" flips in that corner at the middle and low values and falls inside the noise at the high one; "
+           f"(3) on the measured agent trace speed-first goes from {x(rt(D, cm_, '5us', 'speed'))} to {x(rt(D, cm_, 'middle', 'speed'))} (seed 1); "
+           f"(4) the reasoning corner ({x(rt(D, cr, '5us', 'speed'))} to {x(rt(D, cr, 'middle', 'speed'))}) and Llama-3-8B ({x(rt(D, c8, '5us', 'speed'))} to {x(rt(D, c8, 'middle', 'speed'))}) keep capacity-first far cheaper: those verdicts do not move; "
+           f"(5) at INV-47's knee on interactive 70B turns capacity-first is still the cheapest per task, but speed-first costs {K['middle']['speed']['usd_per_task'] / K['middle']['capacity']['usd_per_task']:.2f}x of it, not {K['5us']['speed']['usd_per_task'] / K['5us']['capacity']['usd_per_task']:.1f}x, and holds {K['middle']['speed']['knee_sessions']:.0f} sessions against {K['5us']['speed']['knee_sessions']:.0f}."
+           + (f" (6) At 90% tool share (seed 1) speed-first is {x(s90)} and the hybrid {x(h90)} of capacity-first at the default, against {x(rt(D, c9, '5us', 'speed'))} and {x(rt(D, c9, '5us', 'hyb-hbm1'))} at 5." if h90 else
+              f" (6) At 90% tool share (seed 1) the speed-first bracket gives {x(s90)} of capacity-first at the default against {x(rt(D, c9, '5us', 'speed'))} at 5; the hybrid bracket did not finish in the time allowed."))
+    inv = ("**Where a link latency enters.** In the simulator `hardware.LINKS` carries one `latency` per preset and the cost model uses it twice: a ring all-reduce charges `2 (tp - 1)` times it and every pipeline-stage hop charges it once "
+           "(`CostModel._parallel`, `_parallel_overlap`, `_parallel_stages`). The presets: NVLink 3, 4 and 5, PCIe 4 and 5 and the co-packaged-optics preset at 5 microseconds, InfiniBand NDR 10, Ethernet 20 (these last two are per transfer, for the KV hand-off, and are not ring steps). "
+           "INV-49 does not change the presets, so every earlier result reproduces; new work takes `hardware.link_at(base, level)`, which registers a copy at the per-step value of `LINK_LATENCY_US`. "
+           "In the lab, `scripts/links_arithmetic.py` carried an assumed latency per class (0.5 to 10 microseconds an all-reduce, 8 for the preset, 2, 3 and 8 in the tables of the /links section); it now carries the same table as the simulator and states step and all-reduce together. "
+           "The site text that stated the 5 microsecond assumption: the speed-first section (latency page), the hybrid card, and the /links section.\n\n"
+           "**Results whose numbers depend on it** (found by the tensor-parallel width above 1 in the results JSON, with the speed-first, hybrid, capacity-first and B200 designs all on the NVLink 5 preset): "
+           "INV-08 and INV-15/16 (placement and model-churn sweeps), INV-20 and its repricings INV-36, INV-38 and INV-40 (the 36-cell map: capacity-first 3 chips a tensor group, speed-first 7 a layer), INV-25 (reference bottlenecks), INV-37 (host CPU; tp above 1), INV-46 (speed-first rack), INV-47 and INV-47b, INV-48. "
+           "Of these, INV-49 re-ran INV-40's and INV-48's headline cells and INV-47's knees on interactive 70B turns; the remainder (the other 30 cells of the 36-cell map, the 8B map cells other than one, unattended sessions, the 8B knees, the H100 and LPDDR5X designs, which are not on NVLink 5) stand as run at 5 microseconds and are labelled so.")
+    kn = ["| Design | Link per step | Alone, tokens a second | Sessions at the knee | Chips | Cost per task | Tokens a second at 128 offered |", "|---|---|---|---|---|---|---|"]
+    for lv, lab in (("5us", "5 us (old default, INV-47)"), ("1us", "1 us (INV-47b)"), ("high", f"high {D['step_us']['scale-up-switch']['high']:g} us"), ("middle", f"middle {D['step_us']['scale-up-switch']['middle']:g} us (default)"), ("low", f"low {D['step_us']['scale-up-switch']['low']:g} us")):
+        for d in ("capacity", "speed", "b200"):
+            r = K[lv][d]
+            kn.append(f"| {SHORT.get(d, 'B200 node')} | {lab} | {r['alone_tok_s']:.0f} | {r['knee_sessions']:.0f} | {r['devices']:.0f} | {usd(r['usd_per_task'])} | {r['tok_s_at_128']:.0f} |" if r.get("tok_s_at_128") is not None else
+                      f"| {SHORT.get(d, 'B200 node')} | {lab} | {r['alone_tok_s']:.0f} | {r['knee_sessions']:.0f} | {r['devices']:.0f} | {usd(r['usd_per_task'])} | n/a |")
+    kt = ("\n".join(kn) + "\n\nFP8 weights, AGS-1I interactive turns, seed 1, INV-47's knee rule and burst grid, INV-47's own builder. The 5 microsecond rows are INV-47's three seeds, the 1 microsecond rows INV-47b's three seeds; the three new rows are seed 1 (the cut is under Limits). "
+          "The knee is a count bracketed to 12.5%, so a change of a few sessions at the capacity-first and B200 knees is within it.\n")
+    ver = ["| Verdict (where it was stated) | At 5 us | At the default (0.4 us) | Low (0.17) | High (1.8) | Moved |", "|---|---|---|---|---|---|"]
+    ver.append(f"| One 70B session alone: speed-first is no faster than capacity-first or B200 (INV-47) | {sp['5us']['alone_tok_s']:.0f} against {K['5us']['capacity']['alone_tok_s']:.0f} and {K['5us']['b200']['alone_tok_s']:.0f} tokens a second | {sp['middle']['alone_tok_s']:.0f} against {K['middle']['capacity']['alone_tok_s']:.0f} and {K['middle']['b200']['alone_tok_s']:.0f} | {sp['low']['alone_tok_s']:.0f} against {K['low']['capacity']['alone_tok_s']:.0f} and {K['low']['b200']['alone_tok_s']:.0f} | {sp['high']['alone_tok_s']:.0f} against {K['high']['capacity']['alone_tok_s']:.0f} and {K['high']['b200']['alone_tok_s']:.0f} | yes, at all three (speed-first is 1.5x to 4.7x faster) |")
+    ver.append(f"| Capacity-first is the cheapest per task at INV-47's knee, 70B interactive | speed-first {K['5us']['speed']['usd_per_task'] / K['5us']['capacity']['usd_per_task']:.1f}x | {K['middle']['speed']['usd_per_task'] / K['middle']['capacity']['usd_per_task']:.2f}x | {K['low']['speed']['usd_per_task'] / K['low']['capacity']['usd_per_task']:.2f}x | {K['high']['speed']['usd_per_task'] / K['high']['capacity']['usd_per_task']:.2f}x | no (verdict holds, the gap shrinks) |")
+    for cell, nm, note in ((c0, "70B coding corner, 2% tool share (INV-40, INV-48)", "speed-first"), (cm_, "70B measured agent trace (INV-40)", "speed-first"), (cr, "70B reasoning corner (INV-40)", "speed-first"), (c8, "8B coding corner (INV-40)", "speed-first")):
+        def v(lv):
+            r = D["cost"][cell]["2026|middle"].get(lv, {}).get("speed")
+            hr = D["cost"][cell]["2026|middle"].get(lv, {}).get("hyb-hbm1")
+            if not r or not r.get("ratio_matched"):
+                return "not run"
+            return f"{x(r['ratio_matched'])} (hybrid {x(hr['ratio_matched'])})"
+        def rr(lv):
+            r = D["cost"][cell]["2026|middle"].get(lv, {}).get("speed")
+            return r.get("ratio_matched") if r else None
+        a5, am = rr("5us"), rr("middle")
+        moved = ("yes: capacity-first cheaper -> speed-first cheaper" if a5 and a5 > 1 + NOISE and am < 1 / (1 + NOISE) else
+                 "yes: capacity-first cheaper -> level (inside the noise)" if a5 and a5 > 1 + NOISE and am < 1 + NOISE else
+                 "yes: level -> speed-first cheaper" if a5 and a5 < 1 + NOISE and am < 1 / (1 + NOISE) else "no (verdict holds)")
+        ver.append(f"| {nm}: speed-first cost over capacity-first | {v('5us') if cell != c0 else x(rt(D, cell, '5us', 'speed')) + ' (hybrid ' + x(rt(D, cell, '5us', 'hyb-hbm1')) + '), 3 seeds'} | {v('middle') if cell != c0 else x(rt(D, cell, 'middle', 'speed')) + ' (hybrid ' + x(rt(D, cell, 'middle', 'hyb-hbm1')) + '), 3 seeds'} | {v('low')} | {v('high')} | {moved} |")
+    ver.append(f"| 70B coding corner, 90% tool share: one HBM stack decides it by KV capacity (INV-48) | speed-first {x(rt(D, c9, '5us', 'speed'))}, hybrid {x(rt(D, c9, '5us', 'hyb-hbm1'))} (seed 1) | " + (f"speed-first {x(s90)}, hybrid {x(h90)}" if h90 else f"speed-first {x(s90)}, hybrid not finished") + " | not run | not run | " + ("yes if below 0.78x" if h90 else "open") + " |")
+    ver.append("| INV-40: capacity-first is cheaper in 36 of 36 cells of the 70B map at 2026 middle prices | holds at 5 us (as run) | 3 of the 4 70B cells re-run above no longer agree; the other 32 cells were not re-run | | | the claim is now stated as true at 5 us only |")
+    vtxt = "\n".join(ver) + f"\n\nA ratio inside 1/{1 + NOISE:.2f} to {1 + NOISE:.2f} is not a finding (INV-19's largest seed-to-seed spread of a bracketed ratio, 28%). The 2026 middle price point throughout; at the 2026 high memory price (tables above) the coding-corner ratios are lower still.\n"
+    exp = open(EXPECT, encoding="utf-8").read().split("\n", 2)[2] if os.path.exists(EXPECT) else ""
+    res = [f"- E1 {'held' if sp['high']['alone_tok_s'] > K['high']['b200']['alone_tok_s'] else 'not held'}: speed-first alone {sp['middle']['alone_tok_s']:.0f} (middle), {sp['low']['alone_tok_s']:.0f} (low), {sp['high']['alone_tok_s']:.0f} (high) against 139 to 158 for capacity-first and B200; predicted 450 to 650 at middle and low, about 220 at high.",
+           f"- E2: speed-first over capacity-first in the coding corner {x(rt(D, c0, 'low', 'speed'))} (low, seed 1), {x(rt(D, c0, 'middle', 'speed'))} (middle, 3 seeds), {x(rt(D, c0, 'high', 'speed'))} (high, seed 1); predicted 0.65x, 0.70x, 0.95x: held.",
+           f"- E3: reasoning {x(rt(D, cr, 'low', 'speed'))}, {x(rt(D, cr, 'middle', 'speed'))}, {x(rt(D, cr, 'high', 'speed'))}: held (8x or more at middle and high; the low value is {x(rt(D, cr, 'low', 'speed'))}, under the 8x predicted, still far above parity).",
+           f"- E4: 8B {x(rt(D, c8, 'middle', 'speed'))} at the middle value (predicted 2x to 5x): held; low and high not run.",
+           f"- E5: hybrid in the coding corner {x(rt(D, c0, 'low', 'hyb-hbm1'))} (low), {x(rt(D, c0, 'middle', 'hyb-hbm1'))} (middle), {x(rt(D, c0, 'high', 'hyb-hbm1'))} (high); predicted at most 0.75x at middle and low and about 0.9x at high: held (0.80x at high, better than predicted). At 90% tool share the prediction was level or worse for one stack at middle: " + (f"{x(h90)}, {'held' if h90 >= 0.9 else 'contradicted: the faster link also pays at 90%'}." if h90 else "not finished."),
+           f"- E6: speed-first sessions at the knee {K['5us']['speed']['knee_sessions']:.0f} -> {K['middle']['speed']['knee_sessions']:.0f} (middle), predicted 500 or more: held; capacity-first {K['5us']['capacity']['knee_sessions']:.0f} -> {K['middle']['capacity']['knee_sessions']:.0f} and B200 {K['5us']['b200']['knee_sessions']:.0f} -> {K['middle']['b200']['knee_sessions']:.0f} (within the knee's bracket width).",
+           "- E7: `links_arithmetic.py` now states 2.4 microseconds for an all-reduce across 4 chips and 4.8 across 7 at the middle value: held (the 5 microsecond requirement of the speed-first row is reachable on 7 chips at the middle value and not at the high one, 21.6)."]
+    lim = ["- Cells cut for time (the brief's 3 hours, two sim workers, brackets of 6 to 50 minutes): seed 1 only in every cell except the 70B coding corner at 2% tool share, where the middle value has three seeds; the low and high values are seed 1 only; Llama-3-8B and the 90% tool share cell at the middle value only; "
+           "INV-47's knees on interactive 70B turns, seed 1, for capacity-first, speed-first and B200 only (not the unattended sessions, 8B, H100 or LPDDR5X designs). The 36-cell map's other cells were not re-run.",
+           "- Seed 1 alone is a poor draw for a ratio: at 5 microseconds the coding-corner speed-first ratio is 0.94x on seed 1 and 1.18x over three seeds, so the 5 microsecond column of the seed-1 table is not the headline of INV-40; the like-for-like three-seed comparison (1.18x to 0.72x) is.",
+           "- Bracketed capacities are bracketed to 5% to 10%, so a cost can move by that much between two runs of the same cell (the capacity-first measured-trace figure is $0.0645, $0.0821 and $0.0752 at low, middle and high, not monotonic).",
+           "- The scale-up-switch values are measurements of GPU all-reduces on rack-scale GPU systems, not of any chip that does not exist. The step value converts a measured all-reduce to the simulator's ring formula (2 (n - 1) steps) at the group size it was measured on; one-shot kernels pay fewer steps, so the same time for 7 chips would be a smaller per-step value. The in-package, board and Ethernet values other than one lower bound are judgement.",
+           "- The simulator's per-token scheduler and launch term (0.5 ms a step) is untouched; with the all-reduce this small it is about a quarter of the speed-first step at the middle value (0.5 ms of about 2 ms), and a chip with a hardware scheduler would not pay it, so the speed-first per-user speeds here are, if anything, low.",
+           "- The same step latency is charged for a pipeline-stage hop (a one-way transfer); the simulator has no separate hop value."]
+    return {"@@ANSWER@@": ans, "@@INVENTORY@@": inv, "@@KNEES@@": kt, "@@VERDICTS@@": vtxt, "@@EXPECT@@": "The expectations as committed (`inv49_expectations.md`), then the result against each:\n\n" + exp.strip() + "\n\n" + "\n".join(res) + "\n", "@@LIMITS@@": "\n".join(lim) + "\n"}
+
+
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else None
     D = build(path)
     json.dump(D, open(OUT_JSON, "w", encoding="utf-8"), indent=1, sort_keys=True)
-    open(OUT_MD, "w", encoding="utf-8").write(render(D))
+    md = render(D)
+    for k, v in sections(D).items():
+        md = md.replace(k, v)
+    open(OUT_MD, "w", encoding="utf-8").write(md)
     print("wrote", OUT_JSON)
 
 

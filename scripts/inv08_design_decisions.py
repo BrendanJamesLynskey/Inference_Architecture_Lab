@@ -791,6 +791,16 @@ def _inv48():
     K["r12"] = (f" INV-48 (R4, RQ-31): SRAM weights with the KV in a DRAM tier is the speed-first chip. Against capacity-first at 2026 middle prices the hybrid is {cl[c2]['hyb-hbm1']['ratio_to_capacity']:.2f}x in the 70B coding corner at 2% tool share and "
                 f"{cl[c9]['hyb-hbm1']['ratio_to_capacity']:.2f}x at 90% ({cl[c9]['hyb-hbm2']['ratio_to_capacity']:.2f}x with two HBM stacks); with a 1 microsecond link step {cl[c2]['hyb-hbm1-l1']['ratio_to_capacity']:.2f}x at 2%. "
                 f"Reasoning and 8B cells stay {cl['70B shape t=1, 2% tool share']['hyb-hbm1']['ratio_to_capacity']:.1f}x or more.")
+    p49 = os.path.join(os.path.dirname(path), "inv49_link_latency_default.json")
+    if os.path.exists(p49):
+        d49 = json.load(open(p49))
+        st = d49["step_us"]["scale-up-switch"]
+        k49 = d49["knees"]
+        c49 = d49["cost"][c2]["2026|middle"]
+        K["r9"] += (f" INV-49: the chip-to-chip latency is one evidenced default per link class; for a scale-up switch {st['middle']:g} microseconds per ring step (low {st['low']:g}, high {st['high']:g}; measured all-reduce times of 2.3 to 11.0 microseconds on 4 to 8 GPUs), "
+                    f"in place of 5 microseconds; one 70B session alone on the speed-first chip decodes at {k49['middle']['speed']['alone_tok_s']:.0f} tokens a second against {k49['5us']['speed']['alone_tok_s']:.0f} at 5.")
+        K["r12"] += (f" INV-49 at the {st['middle']:g} microsecond default: speed-first {c49['middle']['speed']['ratio_to_capacity']:.2f}x and the hybrid {c49['middle']['hyb-hbm1']['ratio_to_capacity']:.2f}x of capacity-first in the 70B coding corner at 2% tool share "
+                     f"({c49['5us']['speed']['ratio_to_capacity']:.2f}x and {c49['5us']['hyb-hbm1']['ratio_to_capacity']:.2f}x at 5 microseconds).")
     return K
 
 

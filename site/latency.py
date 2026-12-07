@@ -15,6 +15,7 @@ from charts import wrap
 INV = "results/investigation"
 JG, MG = f"{INV}/inv47_latency_at_concurrency.json", f"{INV}/inv47_latency_at_concurrency.md"
 JT, MT = f"{INV}/inv47b_step_trace.json", f"{INV}/inv47b_step_trace.md"
+J49, M49 = f"{INV}/inv49_link_latency_default.json", f"{INV}/inv49_link_latency_default.md"
 MODEL = {"8b": "Llama-3-8B", "70b": "Llama-3-70B"}
 SCEN = {"AGS-1I": "interactive turns", "AGS-1U": "unattended sessions"}
 ORDER = ["capacity", "speed", "h100", "b200", "lp8"]
@@ -152,6 +153,8 @@ def section(n):
         r = sorted(ak, key=ak.get, reverse=True)
         return r[0], r[1], ak[r[0]] / ak[r[1]]
 
+    D49 = J(J49)
+    K49, S49 = D49["knees"], D49["step_us"]["scale-up-switch"]["middle"]
     n_cap = sum(1 for f in F.values() if f["most_per_dollar"] == "capacity")
     b_d = lead_ratio("70b", "AGS-1I", "sessions_per_usd_hour")
     sp_cost = [kn(D, z, sc, "speed")["usd_per_task"] / kn(D, z, sc, F[f"{z}|{sc}"]["cheapest_per_task"])["usd_per_task"] for z in MODEL for sc in SCEN]
@@ -160,16 +163,24 @@ def section(n):
     lead = (f'<p class="lead">Per dollar and per watt, capacity-first holds the most sessions inside the latency target in {c(str(n_cap))} of {c("4")} cells; B200 leads it by {c(f"{100 * (b_d[2] - 1):.0f}")}% at 70B interactive turns, within the width of a knee. '
             f'Speed-first holds the most sessions in total and keeps its speed as load rises, at {c(f"{min(sp_cost):.1f}")}x to {c(f"{max(sp_cost):.1f}")}x the cost per task.</p>')
     text = (f'<p>Each design is run from {c("1")} to {c("1,024")} sessions at once, three seeds, at FP8 weights. The knee is the largest count at which 90% of calls still meet {c("2")} s to the first token and {c("30")} ms a token; for unattended sessions the task must also stay within {c("1.25")} times its light-load time. '
-            f'One session alone decodes at {c(f"{min(al["70b"][d] for d in ORDER):.0f}")} to {c(f"{max(al["70b"][d] for d in ORDER):.0f}")} tokens per second at 70B: B200 is fastest ({c(f"{al["70b"]["b200"]:.0f}")}) and speed-first ({c(f"{al["70b"]["speed"]:.0f}")}) is no faster than capacity-first ({c(f"{al["70b"]["capacity"]:.0f}")}) in this model. That is all-reduce waiting ({c(f"{100 * T["terms"]["70b/speed"]["allreduce_latency_ms"] / T["terms"]["70b/speed"]["step_mixed_ms"]:.0f}")}% of its token time) from an assumed link latency, not the SRAM weights, and the order flips at about {c(f"{T["crossover_us"]["70b|b200"]:.0f}")} microseconds a step (drawer below). '
+            f'One session alone on speed-first decodes at {c(f"{K49["middle"]["speed"]["alone_tok_s"]:.0f}")} tokens per second at 70B against {c(f"{K49["middle"]["capacity"]["alone_tok_s"]:.0f}")} on capacity-first and {c(f"{K49["middle"]["b200"]["alone_tok_s"]:.0f}")} on B200, with the link at {c(f"{S49:g}")} microseconds a step ({tag("R4")}, INV-49). At the earlier {c("5")} microseconds it was {c(f"{K49["5us"]["speed"]["alone_tok_s"]:.0f}")} against {c(f"{K49["5us"]["capacity"]["alone_tok_s"]:.0f}")} and {c(f"{K49["5us"]["b200"]["alone_tok_s"]:.0f}")}: all-reduce waiting, not the SRAM weights, set it (drawer below). '
             f'Its advantage is under load: at a burst of {c("128")} interactive turns it still gives {c(f"{c128("speed", "tok_s_user"):.0f}")} tokens per second and a {c(f"{c128("speed", "ttft_later_p90_s"):.2f}")} s first token, where the other four designs are past their knees. '
             f'At the knee an interactive turn takes {c(f"{min(kn(D, "70b", "AGS-1I", d)["task_p50_s"] / cells[f"70b|AGS-1I|{d}"]["light"]["task_p50_s"] for d in ORDER):.1f}")}x to {c(f"{max(kn(D, "8b", "AGS-1I", d)["task_p50_s"] / cells[f"8b|AGS-1I|{d}"]["light"]["task_p50_s"] for d in ORDER):.1f}")}x its light-load time: the per-call target does not bound the turn.</p>')
     figs = "".join(f'<figure class="fig" id="lat-fig-{z}"><figcaption><b>{MODEL[z]} (FP8): median time per token and 90th-percentile first token against the sessions in the burst; the triangle is the knee</b></figcaption>'
                    f'{wrap(chart(D, z), MODEL[z] + " latency chart")}'
                    f'<p class="src">{tag("R4")} AGS-1 interactive turns and unattended sessions, mean of three seeds; the dashed line is the target. Source: {blob(MG)}.</p></figure>' for z in ("70b", "8b"))
+    rows49 = []
+    for lv, lab_ in (("5us", "5 microseconds (INV-47's grid)"), ("1us", "1 microsecond (INV-47b)"), ("high", f"high, {D49['step_us']['scale-up-switch']['high']:g} microseconds"), ("middle", f"middle, {S49:g} microseconds (the default)"), ("low", f"low, {D49['step_us']['scale-up-switch']['low']:g} microseconds")):
+        for d in ("capacity", "speed", "b200"):
+            r = K49[lv][d]
+            rows49.append(f'<tr><th scope="row">{SHORT[d]}, {lab_}</th><td>{c(f"{r["alone_tok_s"]:.0f}")}</td><td>{c(f"{r["knee_sessions"]:.0f}")}</td><td>{c(f"{r["devices"]:.0f}")}</td><td>{c(usd(r["usd_per_task"]))}</td></tr>')
+    drawer49 = ('<details class="drawer" id="lat-default"><summary>At the lab\'s default link latency: one session alone and the knee, 70B interactive turns</summary><div class="tw" tabindex="0" role="region" aria-label="Knee at the default link latency, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Design and link latency per ring step</th>'
+                '<th scope="col">One session alone (tokens per second)</th><th scope="col">Sessions at the knee</th><th scope="col">Accelerators</th><th scope="col">Cost per successful task</th></tr></thead><tbody>' + "".join(rows49) + '</tbody></table></div>'
+                f'<p class="src">{tag("R4")} 70B at FP8, interactive turns. Seed 1 for the three rows of each design at the default, low and high; three seeds for the 5 and 1 microsecond rows. At the default the speed-first design holds {c(f"{K49['middle']['speed']['knee_sessions']:.0f}")} sessions at the knee against {c(f"{K49['5us']['speed']['knee_sessions']:.0f}")} at 5 microseconds, at {c(f"{K49['middle']['speed']['usd_per_task'] / K49['middle']['capacity']['usd_per_task']:.2f}")}x the cost per task of capacity-first, which stays the cheapest. The charts and the knee table below are for 5 microseconds a step; unattended sessions, Llama-3-8B and the H100 and LPDDR5X designs have no run at the default. Source: {blob(M49)}.</p></details>')
     drawer = (f'<details class="drawer" id="lat-table"><summary>The table: sessions, latency, cost and energy at the knee, per design and cell</summary>{table(D)}'
               f'<p class="src">Sessions in flight are the measured average, which can be below the burst size for short turns. A knee is bracketed to within {c("12.5")}% of its count; the clusters differ in size, so sessions per dollar-hour and per kW are the comparison. Full method and every count: {blob(MG)}.</p></details>')
     t1, t2 = trace_table(T)
     drawer2 = (f'<details class="drawer" id="lat-trace"><summary>Why one session is not faster on the speed-first chip: where its time per token goes</summary>{trace_text(T)}{t1}{t2}'
                f'<p class="src">{tag("R4")} One session alone on interactive turns; the terms are the simulator\'s own step arithmetic, checked to add up to its step. Only the link latency changes in the second table. Source: {blob(MT)}.</p></details>')
     nextq = ('<p class="nextinline"><b>Next question.</b> What is the first token and the stream per user worth to a person who waits for them, so that the speed-first design\'s flat latency can be priced against its cost per task?</p>')
-    return (f'<section id="latency-concurrency" data-name="latency as sessions rise"><div class="wrap"><h2>{n}. Latency as sessions rise</h2>{lead}{text}{figs}{drawer}{drawer2}{nextq}</div></section>')
+    return (f'<section id="latency-concurrency" data-name="latency as sessions rise"><div class="wrap"><h2>{n}. Latency as sessions rise</h2>{lead}{text}{figs}{drawer49}{drawer}{drawer2}{nextq}</div></section>')
