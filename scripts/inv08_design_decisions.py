@@ -801,6 +801,15 @@ def _inv48():
                     f"in place of 5 microseconds; one 70B session alone on the speed-first chip decodes at {k49['middle']['speed']['alone_tok_s']:.0f} tokens a second against {k49['5us']['speed']['alone_tok_s']:.0f} at 5.")
         K["r12"] += (f" INV-49 at the {st['middle']:g} microsecond default: speed-first {c49['middle']['speed']['ratio_to_capacity']:.2f}x and the hybrid {c49['middle']['hyb-hbm1']['ratio_to_capacity']:.2f}x of capacity-first in the 70B coding corner at 2% tool share "
                      f"({c49['5us']['speed']['ratio_to_capacity']:.2f}x and {c49['5us']['hyb-hbm1']['ratio_to_capacity']:.2f}x at 5 microseconds).")
+    p51 = os.path.join(os.path.dirname(path), "inv51_multichip_external_ram.json")
+    if os.path.exists(p51):
+        o51 = json.load(open(p51))["cells"]
+        r = lambda cell, d: o51[cell]["mid"][d]["ratio_to_capacity_2026_middle"]
+        c3 = "70B `agent-measured` preset"
+        K["r9"] += (f" INV-51 (R4): a many-chip design with the weights and the KV in external DRAM (LPDDR5X with 8 channels, FP8 weights, the 0.4 microsecond default link) is cheapest at 16 chips for 70B; at the old 5 microseconds a ring step it was link-bound "
+                    f"({o51[c2]['5us']['lp8-n16']['seeds']['1']['sessions']:.0f} sessions on 16 chips against {o51[c2]['mid']['lp8-n16']['seeds']['1']['sessions']:.0f}); DRAM bandwidth is the limit, not capacity or the link.")
+        K["r12"] += (f" INV-51 (R4, 2026 middle prices, default link): 16 LPDDR5X chips with the weights and KV in DRAM cost {r(c2, 'lp8-n16'):.2f}x capacity-first with BF16 weights in the 70B coding corner at 2% tool share, {r(c3, 'lp8-n16'):.2f}x in the measured agent preset, "
+                     f"{r('70B shape t=1, 2% tool share', 'lp8-n16'):.1f}x in reasoning, and {r(c9, 'lp8-n16'):.2f}x at 90% tool share, the one cell where they win against the HBM chips (a B200 with the KV parked in host memory is cheaper there); a GDDR6 many-chip design lands within 15% of them.")
     return K
 
 
