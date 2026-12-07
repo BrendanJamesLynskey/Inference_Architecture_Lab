@@ -201,12 +201,14 @@ def render(D):
         e = D["cost"][cell]["2026|middle"]
         for d in BASE:
             L.append(f"| {cell} | {SHORT[d]} | " + " | ".join(c1(e, lv, d) for lv in ("5us", "1us", "low", "middle", "high")) + " |")
-    L += ["", "Seeds 2 and 3 of the 70B coding cell at 2% tool share, middle value only (the ratio is the geometric mean of the per-seed ratios over the seeds that have a bracket):\n",
-          "| Design | 5 us, seeds | 5 us ratio | middle, seeds | middle ratio |", "|---|---|---|---|---|"]
+    L += ["", "The 70B coding corner at 2% tool share over all the seeds run (the ratio is the geometric mean of the per-seed ratios; the number of seeds in brackets; the hybrid at low and high has seed 1 only):\n",
+          "| Design | 5 us | low | middle | high |", "|---|---|---|---|---|"]
     e = D["cost"][CELLS[0]]["2026|middle"]
     for d in ("speed", "hyb-hbm1"):
-        a5, am = e.get("5us", {}).get(d), e.get("middle", {}).get(d)
-        L.append(f"| {SHORT[d]} | {a5['n_seeds'] if a5 else 0} | {xr(a5['ratio_to_capacity']) if a5 else 'n/a'} | {am['n_seeds'] if am else 0} | {xr(am['ratio_to_capacity']) if am else 'n/a'} |")
+        def sc(lv):
+            a_ = e.get(lv, {}).get(d)
+            return "not run" if not a_ else f"{xr(a_['ratio_to_capacity'])} ({a_['n_seeds']})"
+        L.append(f"| {SHORT[d]} | {sc('5us')} | {sc('low')} | {sc('middle')} | {sc('high')} |")
     L += ["", "Ratio to capacity-first at the 2026 high memory price (HBM3e at $58.33 a GB), seed 1:\n", "| Cell | Design | 5 us | low | middle | high |", "|---|---|---|---|---|---|"]
     for cell in CELLS:
         e = D["cost"][cell]["2026|high"]
@@ -242,7 +244,7 @@ def sections(D):
            f"(3) on the measured agent trace speed-first goes from {x(rt(D, cm_, '5us', 'speed'))} to {x(rt(D, cm_, 'middle', 'speed'))} (seed 1); "
            f"(4) the reasoning corner ({x(rt(D, cr, '5us', 'speed'))} to {x(rt(D, cr, 'middle', 'speed'))}) and Llama-3-8B ({x(rt(D, c8, '5us', 'speed'))} to {x(rt(D, c8, 'middle', 'speed'))}) keep capacity-first far cheaper: those verdicts do not move; "
            f"(5) at INV-47's knee on interactive 70B turns capacity-first is still the cheapest per task, but speed-first costs {K['middle']['speed']['usd_per_task'] / K['middle']['capacity']['usd_per_task']:.2f}x of it, not {K['5us']['speed']['usd_per_task'] / K['5us']['capacity']['usd_per_task']:.1f}x, and holds {K['middle']['speed']['knee_sessions']:.0f} sessions against {K['5us']['speed']['knee_sessions']:.0f}."
-           + (f" (6) At 90% tool share (seed 1) speed-first is {x(s90)} and the hybrid {x(h90)} of capacity-first at the default, against {x(rt(D, c9, '5us', 'speed'))} and {x(rt(D, c9, '5us', 'hyb-hbm1'))} at 5." if h90 else
+           + (f" (6) At 90% tool share (seed 1) speed-first is {x(s90)} and the hybrid {x(h90)} of capacity-first at the default, against {x(rt(D, c9, '5us', 'speed'))} and {x(rt(D, c9, '5us', 'hyb-hbm1'))} at 5: level inside the noise at both, so that verdict does not move." if h90 else
               f" (6) At 90% tool share (seed 1) the speed-first bracket gives {x(s90)} of capacity-first at the default against {x(rt(D, c9, '5us', 'speed'))} at 5; the hybrid bracket did not finish in the time allowed."))
     inv = ("**Where a link latency enters.** In the simulator `hardware.LINKS` carries one `latency` per preset and the cost model uses it twice: a ring all-reduce charges `2 (tp - 1)` times it and every pipeline-stage hop charges it once "
            "(`CostModel._parallel`, `_parallel_overlap`, `_parallel_stages`). The presets: NVLink 3, 4 and 5, PCIe 4 and 5 and the co-packaged-optics preset at 5 microseconds, InfiniBand NDR 10, Ethernet 20 (these last two are per transfer, for the KV hand-off, and are not ring steps). "
@@ -269,27 +271,30 @@ def sections(D):
             hr = D["cost"][cell]["2026|middle"].get(lv, {}).get("hyb-hbm1")
             if not r or not r.get("ratio_matched"):
                 return "not run"
-            return f"{x(r['ratio_matched'])} (hybrid {x(hr['ratio_matched'])})"
+            return f"{x(r['ratio_matched'])}" + (f" (hybrid {x(hr['ratio_matched'])})" if hr and hr.get("ratio_matched") else " (hybrid not run)")
         def rr(lv):
             r = D["cost"][cell]["2026|middle"].get(lv, {}).get("speed")
             return r.get("ratio_matched") if r else None
         a5, am = rr("5us"), rr("middle")
-        moved = ("yes: capacity-first cheaper -> speed-first cheaper" if a5 and a5 > 1 + NOISE and am < 1 / (1 + NOISE) else
-                 "yes: capacity-first cheaper -> level (inside the noise)" if a5 and a5 > 1 + NOISE and am < 1 + NOISE else
-                 "yes: level -> speed-first cheaper" if a5 and a5 < 1 + NOISE and am < 1 / (1 + NOISE) else "no (verdict holds)")
+        if a5 and am and a5 > 1 and am < 1:
+            moved = "yes: capacity-first cheaper -> speed-first cheaper" + (" (outside the noise)" if am < 1 / (1 + NOISE) else " (inside the noise)")
+        elif a5 and am and a5 > 1 + NOISE and am < 1 + NOISE:
+            moved = "yes: capacity-first clearly cheaper -> level"
+        else:
+            moved = "no (verdict holds)"
         ver.append(f"| {nm}: speed-first cost over capacity-first | {v('5us') if cell != c0 else x(rt(D, cell, '5us', 'speed')) + ' (hybrid ' + x(rt(D, cell, '5us', 'hyb-hbm1')) + '), 3 seeds'} | {v('middle') if cell != c0 else x(rt(D, cell, 'middle', 'speed')) + ' (hybrid ' + x(rt(D, cell, 'middle', 'hyb-hbm1')) + '), 3 seeds'} | {v('low')} | {v('high')} | {moved} |")
     ver.append(f"| 70B coding corner, 90% tool share: one HBM stack decides it by KV capacity (INV-48) | speed-first {x(rt(D, c9, '5us', 'speed'))}, hybrid {x(rt(D, c9, '5us', 'hyb-hbm1'))} (seed 1) | " + (f"speed-first {x(s90)}, hybrid {x(h90)}" if h90 else f"speed-first {x(s90)}, hybrid not finished") + " | not run | not run | " + (("yes" if h90 < 1 / (1 + NOISE) else "no: level inside the noise at both (the 5 us figure is at the edge of it)") if h90 else "open") + " |")
-    ver.append("| INV-40: capacity-first is cheaper in 36 of 36 cells of the 70B map at 2026 middle prices | holds at 5 us (as run) | 3 of the 4 70B cells re-run above no longer agree; the other 32 cells were not re-run | | | the claim is now stated as true at 5 us only |")
+    ver.append("| INV-40: capacity-first is cheaper in 36 of 36 cells of the 70B map at 2026 middle prices | holds at 5 us (as run) | 2 of the 4 70B cells run above (coding corner at 2% tool share, measured trace) no longer agree and the 90% cell is level; the other 32 cells were not run | | | the claim is now stated as true at 5 us only |")
     vtxt = "\n".join(ver) + f"\n\nA ratio inside 1/{1 + NOISE:.2f} to {1 + NOISE:.2f} is not a finding (INV-19's largest seed-to-seed spread of a bracketed ratio, 28%). The 2026 middle price point throughout; at the 2026 high memory price (tables above) the coding-corner ratios are lower still.\n"
     exp = open(EXPECT, encoding="utf-8").read().split("\n", 2)[2] if os.path.exists(EXPECT) else ""
     res = [f"- E1 {'held' if sp['high']['alone_tok_s'] > K['high']['b200']['alone_tok_s'] else 'not held'}: speed-first alone {sp['middle']['alone_tok_s']:.0f} (middle), {sp['low']['alone_tok_s']:.0f} (low), {sp['high']['alone_tok_s']:.0f} (high) against 139 to 158 for capacity-first and B200; predicted 450 to 650 at middle and low, about 220 at high.",
            f"- E2: speed-first over capacity-first in the coding corner {x(rt(D, c0, 'low', 'speed'))} (low, seed 1), {x(rt(D, c0, 'middle', 'speed'))} (middle, 3 seeds), {x(rt(D, c0, 'high', 'speed'))} (high, seed 1); predicted 0.65x, 0.70x, 0.95x: held.",
            f"- E3: reasoning {x(rt(D, cr, 'low', 'speed'))}, {x(rt(D, cr, 'middle', 'speed'))}, {x(rt(D, cr, 'high', 'speed'))}: held (8x or more at middle and high; the low value is {x(rt(D, cr, 'low', 'speed'))}, under the 8x predicted, still far above parity).",
-           f"- E4: 8B {x(rt(D, c8, 'middle', 'speed'))} at the middle value (predicted 2x to 5x): held; low and high not run.",
+           f"- E4: 8B {x(rt(D, c8, 'low', 'speed'))} (low), {x(rt(D, c8, 'middle', 'speed'))} (middle), {x(rt(D, c8, 'high', 'speed'))} (high) (predicted 2x to 5x): held.",
            f"- E5: hybrid in the coding corner {x(rt(D, c0, 'low', 'hyb-hbm1'))} (low), {x(rt(D, c0, 'middle', 'hyb-hbm1'))} (middle), {x(rt(D, c0, 'high', 'hyb-hbm1'))} (high); predicted at most 0.75x at middle and low and about 0.9x at high: held (0.80x at high, better than predicted). At 90% tool share the prediction was level or worse for one stack at middle: " + (f"{x(h90)}, {'held (level inside the noise)' if h90 >= 1 / (1 + NOISE) else 'contradicted: the faster link makes it clearly cheaper at 90% too'}." if h90 else "not finished."),
            f"- E6: speed-first sessions at the knee {K['5us']['speed']['knee_sessions']:.0f} -> {K['middle']['speed']['knee_sessions']:.0f} (middle), predicted 500 or more: held; capacity-first {K['5us']['capacity']['knee_sessions']:.0f} -> {K['middle']['capacity']['knee_sessions']:.0f} and B200 {K['5us']['b200']['knee_sessions']:.0f} -> {K['middle']['b200']['knee_sessions']:.0f} (within the knee's bracket width).",
            "- E7: `links_arithmetic.py` now states 2.4 microseconds for an all-reduce across 4 chips and 4.8 across 7 at the middle value: held (the 5 microsecond requirement of the speed-first row is reachable on 7 chips at the middle value and not at the high one, 21.6)."]
-    lim = ["- Cells cut for time (the brief's 3 hours, two sim workers, brackets of 6 to 50 minutes): seed 1 only in every cell except the 70B coding corner at 2% tool share, where the middle value has three seeds; the low and high values are seed 1 only; Llama-3-8B and the 90% tool share cell at the middle value only; "
+    lim = ["- Cells cut for time (the brief's 3 hours, two sim workers, brackets of 6 to 50 minutes): seed 1 only in every cell except the 70B coding corner at 2% tool share, where capacity-first and speed-first have three seeds at all three values and the hybrid three at the middle value and one at low and high; the 90% tool share cell at the middle value only; "
            "INV-47's knees on interactive 70B turns, seed 1, for capacity-first, speed-first and B200 only (not the unattended sessions, 8B, H100 or LPDDR5X designs). The 36-cell map's other cells were not re-run.",
            "- Seed 1 alone is a poor draw for a ratio: at 5 microseconds the coding-corner speed-first ratio is 0.94x on seed 1 and 1.18x over three seeds, so the 5 microsecond column of the seed-1 table is not the headline of INV-40; the like-for-like three-seed comparison (1.18x to 0.72x) is.",
            "- Bracketed capacities are bracketed to 5% to 10%, so a cost can move by that much between two runs of the same cell (the capacity-first measured-trace figure is $0.0645, $0.0821 and $0.0752 at low, middle and high, not monotonic).",
