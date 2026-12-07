@@ -722,7 +722,12 @@ def card5():
              f'<p class="wlk">Cons</p><ul><li>{c70} chips for a 70B model ({s70} by INV-08\'s sizing rule), fixed by the model\'s size.</li>'
              f'<li>Needs sub-microsecond links: at the high step of {calc(f"{J(M49J)["step_us"]["scale-up-switch"]["high"]:g}", M49J)} microseconds it is {mh["x"]}, inside the noise band.</li>'
              f'<li>Reasoning work and small models cost more ({r49["x"]} and {e49["x"]}).</li><li>Waiting sessions need a DRAM tier.</li></ul>'
-             '<p class="wlk">External DRAM on each chip (HBM, LPDDR5X or GDDR6)</p><p>Being tested now (INV-51). The capacity-first design (proposal 2) is the few-chip HBM case.</p></div>')
+             '<p class="wlh">Or external DRAM on each chip: 16 LPDDR5X chips, FP8 weights, at the evidenced 0.4 \u00b5s link (ratios against capacity-first at BF16; <a href="/proposals#p-capacity">proposal 2</a>)</p>'
+             '<p class="wlk">Pros</p><ul><li>The cheapest many-chip form when coding agents mostly wait on tools: 0.66x capacity-first\'s cost at 90% tool share (one seed, not yet a result; 1.2x, level, against capacity-first at FP8).</li>'
+             '<li>Beats SRAM weights on reasoning work: 4.1x against 10.3x dearer.</li></ul>'
+             '<p class="wlk">Cons</p><ul><li>2 to 4 times capacity-first\'s cost on coding at 2% tool share, on the measured trace and on reasoning.</li>'
+             '<li>DRAM bandwidth is the limit everywhere; it needs a link of about 0.4 \u00b5s a step or better.</li>'
+             '<li>A GPU with parked KV is cheaper still in its best cell.</li><li>A GDDR6 design lands within about 11% of LPDDR5X.</li></ul></div>')
     why_full = (f'At {l49}, on 70B coding at 2% tool share, the cost per successful task is {m1["x"]} {T("capacity-first", "capacity-first")}\'s ({m1["seeds"]} seeds, outside the {nlo} to {nhi} noise band); at the high step it is {mh["x"]}, inside the band. '
            f'A 70B model needs {c70} chips instead of {s70}. At 5 microseconds a step it was {a1["x"]}, level, and the two-stack, 90% tool share cell was {b2["x"]} on {b2["seeds"]} seeds (at 5 microseconds, not yet simulated at the evidenced step).')
     why = (f'On 70B coding at 2% tool share it costs {m1["x"]} {T("capacity-first", "capacity-first")}\'s per successful task ({m1["seeds"]} seeds, outside the {nlo} to {nhi} noise band). '

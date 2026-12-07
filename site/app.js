@@ -23,7 +23,7 @@
 
   /* grouped nav: one group open at a time; a click elsewhere or Escape closes it */
   var groups = $$("nav details.ng");
-  groups.forEach(function (d) { d.addEventListener("toggle", function () { if (d.open) groups.forEach(function (o) { if (o !== d) o.open = false; }); }); });
+  groups.forEach(function (d) { d.firstElementChild.addEventListener("click", function () { groups.forEach(function (o) { if (o !== d) o.open = false; }); }); });
   document.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest("nav details.ng")) groups.forEach(function (o) { o.open = false; }); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") groups.forEach(function (o) { o.open = false; }); });
 
