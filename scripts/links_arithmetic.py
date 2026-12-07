@@ -6,8 +6,8 @@ Arithmetic only: no simulation is run and nothing is measured. Every figure is c
 
     python3 scripts/links_arithmetic.py
 
-Rung: derived (arithmetic on the lab's inputs). The per-hop latencies of each link class are assumptions, not published figures: the all-reduce latency of a
-real part is not in any source the lab read, so the section shows what a latency would have to be, and the table of link classes shows what happens at the assumed one.
+Rung: derived (arithmetic on the lab's inputs). The latency per ring step of each link class is INV-49's table (LINK_STEP_US below, the same as the simulator's `hardware.LINK_LATENCY_US`):
+measured for the scale-up switch from the sources named there, judgement for the other classes; the all-reduce latency of an unbuilt chip is not known, so low, middle and high are shown.
 """
 import json
 import math
@@ -44,14 +44,41 @@ SRAM_BW = 40e12                    # bytes/s of one 1 GiB SRAM chip (lab, INV-08
 SRAM_STAGES_70B = 40               # pipeline stages of the 70B instance (INV-18)
 LP8_CHIPS_70B = 8                  # chips per instance the lab found for 70B on the 8-channel LPDDR5X chip (INV-26)
 
-# link classes: one-way bytes/s per chip and an assumed latency of one small, synchronised all-reduce step (not a wire hop)
+# INV-49: ONE evidenced link latency per ring step, per link class, as low / middle / high (microseconds). The same table is `hardware.LINK_LATENCY_US` in the simulator
+# (Disaggregated_Inference_Sim, src/disagg_sim/hardware.py), and the simulator's ring all-reduce charges 2 (n - 1) steps, so a group of n chips pays 2 (n - 1) times the step:
+# 4 chips 6 steps, 7 chips 12, 8 chips 14. Everything below states both the step and the all-reduce it makes. Sources (read 7 Dec 2026):
+#   scale-up switch: low 0.17 = 2.3 us for an 8-byte all-reduce on 8 GPUs, a user's tuned best case (NVIDIA developer forum, 24 Nov 2025: "the minimum latency for the same 8-byte
+#   test reaches about 2.3 us" on 8x H800 or H200; 14 steps); middle 0.4 = 2.37 us on 4 GB200 for a purpose-built low-latency kernel (arXiv 2607.16100, 17 Jul 2026, "from 11.0 us
+#   for NCCL ring to 2.37 us"; 6 steps; the paper's speed-of-light bound is 1.404 us); high 1.8 = the 11.0 us of NCCL's ring on the same 4 GPUs (6 steps).
+#   Ethernet scale-up: low 0.4 = "sub-400ns XPU-to-XPU communication latency, including the switch transit time" (a switch maker's release, 15 Jul 2025; a one-way hop);
+#   middle and high are judgement. Board SerDes and in package: judgement (no source read gives a collective step time; UCIe's sub-2 ns is a link figure, and an L2 round trip on
+#   a GB200 is 0.306 us in the same arXiv paper), bounded between the in-package round trip and the switch value.
+LINK_STEP_US = {
+    "scale-up-switch": (0.17, 0.4, 1.8),
+    "ethernet-scale-up": (0.4, 0.8, 3.0),
+    "board-serdes": (0.15, 0.35, 1.0),
+    "in-package": (0.15, 0.25, 0.5),
+}
+LEVELS = ("low", "middle", "high")
+REF_N = 4                          # the group of chips the class table is stated for; its ring pays 2 (4 - 1) = 6 steps
+
+
+def allreduce_us(step_us: float, n: int) -> float:
+    """Latency of one ring all-reduce on n chips: 2 (n - 1) steps."""
+    return 2 * (n - 1) * step_us
+
+
+# link classes: one-way bytes/s per chip and the INV-49 latency per ring step
 CLASSES = [
-    dict(id="d2d", label="In package, die to die (UCIe-class x64 module)", bw=256e9, alpha=0.5e-6, basis="256 GB/s: 64 lanes x 32 GT/s (arithmetic); latency assumed"),
-    dict(id="preset", label="Lab preset: 900 GB/s a chip", bw=900e9, alpha=8e-6, basis="the lab's scale-up preset, illustrative and not varied (decision 9); latency assumed"),
-    dict(id="serdes", label="Board SerDes, 8 lanes at 112G", bw=100e9, alpha=3e-6, basis="about 12.5 GB/s a lane after coding (arithmetic); latency assumed"),
-    dict(id="eth800", label="Ethernet scale-up, 800G port", bw=100e9, alpha=10e-6, basis="800 Gb/s = 100 GB/s (arithmetic); latency assumed"),
-    dict(id="eth400", label="Ethernet, 400G port", bw=50e9, alpha=10e-6, basis="400 Gb/s = 50 GB/s (arithmetic); latency assumed"),
+    dict(id="d2d", label="In package, die to die (UCIe-class x64 module)", bw=256e9, cls="in-package", basis="256 GB/s: 64 lanes x 32 GT/s (arithmetic); latency judgement (INV-49)"),
+    dict(id="preset", label="Scale-up switch, 900 GB/s a chip (NVLink class)", bw=900e9, cls="scale-up-switch", basis="the lab's scale-up preset bandwidth; latency measured (INV-49)"),
+    dict(id="serdes", label="Board SerDes, 8 lanes at 112G", bw=100e9, cls="board-serdes", basis="about 12.5 GB/s a lane after coding (arithmetic); latency judgement (INV-49)"),
+    dict(id="eth800", label="Ethernet scale-up, 800G port", bw=100e9, cls="ethernet-scale-up", basis="800 Gb/s = 100 GB/s (arithmetic); latency: lower bound read, rest judgement (INV-49)"),
+    dict(id="eth400", label="Ethernet, 400G port", bw=50e9, cls="ethernet-scale-up", basis="400 Gb/s = 50 GB/s (arithmetic); latency as the 800G port (INV-49)"),
 ]
+for _c in CLASSES:
+    _c["step_us"] = LINK_STEP_US[_c["cls"]]
+    _c["alpha"] = allreduce_us(_c["step_us"][1], REF_N) * 1e-6      # the middle value, one all-reduce on 4 chips
 BATCHES = (1, 16, 64)
 
 # ---------------------------------------------------------------------------------------------------------------------------- optical and cabled links (LINKS-OPT)
@@ -115,7 +142,7 @@ def build():
                                rate_gbs_n4=per_chip[4] * ar["70b"] / (COMM_SHARE * TOKEN_S) / 1e9))
     cls_rows = []
     for c in CLASSES:
-        row = dict(id=c["id"], label=c["label"], bw_gbs=c["bw"] / 1e9, alpha_us=c["alpha"] * 1e6, basis=c["basis"], by_batch={})
+        row = dict(id=c["id"], label=c["label"], bw_gbs=c["bw"] / 1e9, alpha_us=c["alpha"] * 1e6, step_us=c["step_us"][1], step_us_low_high=[c["step_us"][0], c["step_us"][2]], basis=c["basis"], by_batch={})
         for B in BATCHES:
             t = ar["70b"] * (c["alpha"] + msg[B] * ring(4) / c["bw"])
             row["by_batch"][str(B)] = dict(ms=t * 1e3, share=t / TOKEN_S)
@@ -136,12 +163,12 @@ def build():
     for n in (1, 2, 4, 8):
         mem_ms = (m70["fp8"] + 10.65) / n / (CHIPS["hbm4"]["bw"] / 1e9) * 1e3
         row = dict(chips=n, memory_ms=mem_ms)
-        for a_us in (3, 8):
-            comm = 0.0 if n == 1 else ar["70b"] * a_us * 1e-6 * 1e3
-            row[f"tokens_s_alpha{a_us}"] = 1e3 / (mem_ms + comm)
-            row[f"comm_ms_alpha{a_us}"] = comm
+        for lv, step in zip(LEVELS, LINK_STEP_US["scale-up-switch"]):
+            comm = 0.0 if n == 1 else ar["70b"] * allreduce_us(step, n) * 1e-6 * 1e3
+            row[f"tokens_s_{lv}"] = 1e3 / (mem_ms + comm)
+            row[f"comm_ms_{lv}"] = comm
         cho.append(row)
-    d["chosen"] = dict(rows=cho, ceiling_tokens_s={str(a): 1 / (ar["70b"] * a * 1e-6) for a in (3, 8)}, kv_gb_one_session=10.65)
+    d["chosen"] = dict(rows=cho, ceiling_tokens_s={lv: 1 / (ar["70b"] * allreduce_us(st, REF_N) * 1e-6) for lv, st in zip(LEVELS, LINK_STEP_US["scale-up-switch"])}, step_us=dict(zip(LEVELS, LINK_STEP_US["scale-up-switch"])), ref_chips=REF_N, kv_gb_one_session=10.65)
 
     # 4. pipeline hops and mixture-of-experts all-to-all
     act = m70["d"] * 2
@@ -156,9 +183,11 @@ def build():
     stage_w = m70["fp8"] * 1e9 / SRAM_STAGES_70B / chips_per_stage
     stage_compute_us = stage_w / SRAM_BW * 1e6
     cases = []
-    for lbl, bw, alpha in (("450 GB/s, 2 us", 450e9, 2e-6), ("900 GB/s, 8 us", 900e9, 8e-6), ("100 GB/s, 3 us", 100e9, 3e-6)):
+    for lv, step in zip(LEVELS, LINK_STEP_US["scale-up-switch"]):
+        bw = INGROUP_LINK_GBS * 1e9
+        alpha = allreduce_us(step, chips_per_stage) * 1e-6
         one = alpha + 64 * m70["d"] * 2 * ring(chips_per_stage) / bw
-        cases.append(dict(label=lbl, bw_gbs=bw / 1e9, alpha_us=alpha * 1e6, allreduce_us=one * 1e6, four_us=4 * one * 1e6))
+        cases.append(dict(label=f"{lv}: {step:g} us a step, {allreduce_us(step, chips_per_stage):.1f} us an all-reduce on {chips_per_stage} chips", level=lv, step_us=step, bw_gbs=bw / 1e9, alpha_us=alpha * 1e6, allreduce_us=one * 1e6, four_us=4 * one * 1e6))
     d["sram_stage"] = dict(chips_per_stage=chips_per_stage, stages=SRAM_STAGES_70B, stage_compute_us=stage_compute_us, allreduces_per_stage=4, cases=cases,
                            ratio_low=min(c["four_us"] for c in cases) / stage_compute_us, ratio_high=max(c["four_us"] for c in cases) / stage_compute_us)
 
@@ -242,13 +271,13 @@ def build():
 
 def md(d):
     L = ["# LINKS (RQ-30): are chip-to-chip links required?\n",
-         "Arithmetic from stated inputs, generated by `scripts/links_arithmetic.py`; nothing is simulated or measured. The latency of each link class is an assumption: see the script.\n",
+         "Arithmetic from stated inputs, generated by `scripts/links_arithmetic.py`; nothing is simulated or measured. The latency per ring step of each link class is INV-49's table (LINK_STEP_US in the script, the same as the simulator's): measured for the scale-up switch, judgement for the others; an all-reduce on n chips pays 2 (n - 1) steps.\n",
          "## Chips forced by the lab's 65% rule (weights over 0.65 x memory)\n", "| chip | Llama-3-8B BF16 / FP8 | Llama-3-70B BF16 / FP8 | Mixtral-8x7B BF16 / FP8 |", "|---|---|---|---|"]
     for ck, rows in d["fit"]["rule"].items():
         L.append(f"| {CHIPS[ck]['label']} | " + " | ".join(f"{rows[m]['bf16']} / {rows[m]['fp8']}" for m in ("8b", "70b", "mixtral")) + " |")
-    L += ["", "## Decode: share of a 30 ms token spent in all-reduces (70B, 4 chips, 160 all-reduces)\n", "| link class | GB/s | assumed latency (us) | batch 1 | batch 16 | batch 64 |", "|---|---|---|---|---|---|"]
+    L += ["", "## Decode: share of a 30 ms token spent in all-reduces (70B, 4 chips, 160 all-reduces)\n", "| link class | GB/s | middle latency per ring step (us); all-reduce on 4 chips (us) | batch 1 | batch 16 | batch 64 |", "|---|---|---|---|---|---|"]
     for r in d["tp"]["classes"]:
-        L.append(f"| {r['label']} | {r['bw_gbs']:.0f} | {r['alpha_us']:g} | " + " | ".join(f"{r['by_batch'][str(b)]['ms']:.2f} ms ({r['by_batch'][str(b)]['share'] * 100:.1f}%)" for b in BATCHES) + " |")
+        L.append(f"| {r['label']} | {r['bw_gbs']:.0f} | {r['step_us']:g}; {r['alpha_us']:g} | " + " | ".join(f"{r['by_batch'][str(b)]['ms']:.2f} ms ({r['by_batch'][str(b)]['share'] * 100:.1f}%)" for b in BATCHES) + " |")
     L += ["", "## Prefill", ""]
     for k, p in d["prefill"].items():
         L.append(f"- {k}: {p['chips']} chips, {p['bytes_per_token'] / 1e6:.2f} MB a token a chip, compute {p['compute_us']:.0f} us a token; {p['overlapped_gbs']:.0f} GB/s overlapped, {p['unoverlapped_gbs']:.0f} GB/s not overlapped.")

@@ -5,7 +5,7 @@ carry in decode, in prefill and when the KV is handed from a prefill pool to a d
   links_html()   the section: answer first, one graphic (the share of a 30 ms token spent in all-reduces, by link class and batch), the verdict per design,
                  then closed drawers (the arithmetic of each traffic type, the KV hand-off, link classes named by standards bodies, the cost of a link, what the lab does not vary)
 
-The latency of each link class is an assumption, and the section says so; nothing here is simulated or measured. Standard library only.
+The latency per ring step of each link class is INV-49's one table (low, middle, high; measured for the scale-up switch, judgement for the others), and the section says which; nothing here is simulated or measured. Standard library only.
 """
 from html import escape
 
@@ -69,7 +69,8 @@ def links_html():
     r16 = [r for r in tp["rows"] if r["batch"] == 16][0]["rate_gbs_n4"]
     r64 = [r for r in tp["rows"] if r["batch"] == 64][0]["rate_gbs_n4"]
     r1 = tp["rows"][0]
-    ceil3, ceil8 = D["chosen"]["ceiling_tokens_s"]["3"], D["chosen"]["ceiling_tokens_s"]["8"]
+    cl = D["chosen"]["ceiling_tokens_s"]
+    cst = D["chosen"]["step_us"]
     msg = tp["message_b"]["1"] / 1024
     serdes = [r for r in tp["classes"] if r["id"] == "serdes"][0]
     eth400 = [r for r in tp["classes"] if r["id"] == "eth400"][0]
@@ -84,7 +85,7 @@ def links_html():
             f'{c(f"{r16:.0f}")} to {c(f"{r64:.0f}")} GB/s a chip for batches of 16 to 64, but each all-reduce must finish in {c(f"{bud:.1f}")} microseconds to keep the links to {c(f"{D["inputs"]["comm_share"] * 100:.0f}")}% of a token. '
             f'One prefill token moves {c(f"{pre["bf16"]["bytes_per_token"] / 1e6:.1f}")} MB a chip in a 3-chip group: {c(f"{pre["bf16"]["overlapped_gbs"]:.0f}")} GB/s hides it under compute, {c(f"{pre["bf16"]["unoverlapped_gbs"]:.0f}")} GB/s does not.</p>'
             f'<p><b>The speed-first SRAM design depends on its link most.</b> A stage of {c(str(st["chips_per_stage"]))} chips computes in about {c(f"{st["stage_compute_us"]:.0f}")} microseconds, and its {c(str(st["allreduces_per_stage"]))} all-reduces take '
-            f'{c(f"{min(x["four_us"] for x in st["cases"]):.0f}")} to {c(f"{max(x["four_us"] for x in st["cases"]):.0f}")} microseconds on the three links tried, {c(f"{st["ratio_low"]:.1f}")} to {c(f"{st["ratio_high"]:.0f}")} times the compute: the link, not the SRAM, sets its token rate.</p>'
+            f'{c(f"{min(x["four_us"] for x in st["cases"]):.0f}")} to {c(f"{max(x["four_us"] for x in st["cases"]):.0f}")} microseconds at the low, middle and high latency per step of the scale-up switch (the chip link is {c("450")} GB/s, a ring of {c("12")} steps), {c(f"{st["ratio_low"]:.1f}")} to {c(f"{st["ratio_high"]:.0f}")} times the compute: the link, not the SRAM, sets its token rate.</p>'
             f'<p><b>Moving the KV between a prefill pool and a decode pool needs only a moderate link.</b> A {c("65,000")}-token 70B session is {c(f"{dis["kv_gb"]["70b"]["65000"]:.1f}")} GB of KV at FP8. Streamed layer by layer during prefill it needs about '
             f'{c(f"{dis["rows"][0]["rate_gbs"]:.0f}")} GB/s into the decode instance; moved after prefill within a tenth of a {c("2")} s first token it needs {c(f"{dis["rows"][2]["rate_gbs"]:.0f}")} GB/s. That is a PCIe Gen5 x16 link or a 400G-class port '
             f'(one 400G port takes {c(f"{dis["one_400g_s"]:.2f}")} s), not a scale-up fabric. Parking KV off-chip over a tool wait is the same transfer: {c(f"{dis["park_each_way_ms"]:.0f}")} ms each way a chip.</p>')
@@ -92,7 +93,7 @@ def links_html():
     fig = (f'<figure class="fig" id="links-fig"><figcaption><b>Share of a 30 ms token spent in all-reduces, by link class and batch (70B, 4 chips)</b></figcaption>'
            f'{wrap(figure_svg(D), "Share of a token spent in all-reduces by link class and batch, scrolls sideways on a narrow screen")}'
            '<p class="legend xleg"><span><span class="sw rs1"></span> batch of 1</span><span><span class="sw rs2"></span> batch of 16</span><span><span class="sw rs3"></span> batch of 64</span></p>'
-           f'<p class="src">{DER} Time = latency + bytes / bandwidth over {c(str(n_ar))} all-reduces; the latency of each class is an assumption {JT}. Arithmetic and sources: the drawers below, {blob(MD)}.</p></figure>')
+           f'<p class="src">{DER} Time = latency + bytes / bandwidth over {c(str(n_ar))} all-reduces; the latency per ring step of each class is the INV-49 table ({c(f"{eth400['step_us_low_high'][0]:g}")} to {c(f"{eth400['step_us_low_high'][1]:g}")} microseconds for the Ethernet class, middle {c(f"{eth400['step_us']:g}")}; {c(f"{d2d['step_us']:g}")} in package, {c(f"{serdes['step_us']:g}")} on a board, both {JT}), and an all-reduce on {c('4')} chips pays {c('6')} steps (the figure uses the middle value). Arithmetic and sources: the drawers below, {blob(MD)}.</p></figure>')
     # verdict table
     sram = fit["sram"]
     rows = [
@@ -126,8 +127,8 @@ def links_html():
                      c(f"{r['per_chip_b']['4'] / 1e3:,.0f}") + " KB", c(f"{r['step_b']['4'] / 1e6:,.0f}") + " MB", c(f"{r['rate_gbs_n4']:.0f}") + " GB/s"])
     t1 = table(["Batch", "Message (one all-reduce)", "Per chip per all-reduce, 4 chips", "Per decode step (160)", "Link rate to keep the all-reduces to 10% of a token"], r_tp, "Tensor parallelism: bytes per decode step")
     ch = D["chosen"]["rows"]
-    t2 = table(["Chips", "Memory time a token", "Tokens/s a user at 3 microseconds", "Tokens/s a user at 8 microseconds"],
-               [[c(str(r["chips"])), c(f'{r["memory_ms"]:.1f}') + " ms", c(f'{r["tokens_s_alpha3"]:.0f}'), c(f'{r["tokens_s_alpha8"]:.0f}')] for r in ch], "Tensor parallelism chosen for speed")
+    t2 = table(["Chips", "Memory time a token", "Tokens/s a user, low step", "Tokens/s a user, middle step", "Tokens/s a user, high step"],
+               [[c(str(r["chips"])), c(f'{r["memory_ms"]:.1f}') + " ms", c(f'{r["tokens_s_low"]:.0f}'), c(f'{r["tokens_s_middle"]:.0f}'), c(f'{r["tokens_s_high"]:.0f}')] for r in ch], "Tensor parallelism chosen for speed")
     pl = D["pipeline"]
     mo = D["moe"]
     d_tp = (f'<details class="drawer" id="links-tp"><summary>Decode and prefill: the arithmetic of tensor parallelism, pipeline hops and expert all-to-all</summary>'
@@ -141,7 +142,7 @@ def links_html():
             f'<p><b>Mixture-of-experts all-to-all</b> (Mixtral, top 2, over 2 chips, batch {c("64")}): {c(f"{mo["per_alltoall_kb"]:.0f}")} KB a chip each, {c(str(mo["alltoalls"]))} of them a step, {c(f"{mo["step_mb"]:.0f}")} MB, {c(f"{mo["step_mb_imbalanced"]:.0f}")} MB with the lab\'s {c("1.2")} expert imbalance. The bytes are small and the latency is not: '
             f'{c(str(mo["alltoalls"]))} more collectives sit on top of the {c(str(mo["alltoalls"]))} all-reduces, and the busiest expert sets the time.</p>'
             f'<p><b>When tensor parallelism is chosen, not forced.</b> Cutting one user\'s latency by multiplying bandwidth: 70B at FP8 on four-stack chips with {c("10.65")} GB of KV for one session:</p>{t2}'
-            f'<p class="src">The ceiling is the link: one over ({c(str(n_ar))} x the all-reduce latency) is {c(f"{ceil3:,.0f}")} tokens/s at {c("3")} microseconds and {c(f"{ceil8:,.0f}")} at {c("8")}, however many chips. N chips cost N times as much for the same sessions, so this is bought where a person is waiting '
+            f'<p class="src">The ceiling is the link: one over ({c(str(n_ar))} x the all-reduce latency) is {c(f"{cl['low']:,.0f}")}, {c(f"{cl['middle']:,.0f}")} and {c(f"{cl['high']:,.0f}")} tokens/s at the low, middle and high step ({c(f"{cst['low']:g}")}, {c(f"{cst['middle']:g}")} and {c(f"{cst['high']:g}")} microseconds, so an all-reduce on {c("4")} chips takes {c(f"{6 * cst['low']:.1f}")}, {c(f"{6 * cst['middle']:.1f}")} and {c(f"{6 * cst['high']:.1f}")}), however many chips. N chips cost N times as much for the same sessions, so this is bought where a person is waiting '
             f'(INV-17, INV-40). {DER} {blob(MD)}.</p></details>')
     # disaggregation
     dr = [[escape(r["method"]), c(f"{r['budget_s']:.1f}") + " s", c(f"{r['rate_gbs']:.1f}") + " GB/s", c(f"{r['per_chip_gbs']:.1f}") + " GB/s"] for r in dis["rows"]]
@@ -162,11 +163,11 @@ def links_html():
     d_std = (f'<details class="drawer" id="links-classes"><summary>Link classes named by standards bodies, and what each gives</summary>'
              + table(["Class", "Published figure", "Source", "Use here"], [
                  ["In-package die to die (UCIe)", f'A x64 module at {pub("32", "the UCIe consortium")} GT/s gives {d2d["bw_gbs"]:.0f} GB/s a direction (arithmetic); the latest specification is version {pub("4.0", "the UCIe consortium")}, with a die-edge density of about {pub("2.5", "the UCIe consortium")} TB/s per mm', '<a href="https://www.uciexpress.org/specifications">uciexpress.org</a>',
-                  "Two dies of one package: a two-die chip gets tensor parallelism over 2 at a latency near the assumed one, which is why the 8-channel LPDDR5X chip that needs two dies gets it as a by-product"],
+                  "Two dies of one package: a two-die chip gets tensor parallelism over 2 at the in-package latency of the table, which is why the 8-channel LPDDR5X chip that needs two dies gets it as a by-product"],
                  ["Open scale-up fabric (UALink)", f'Version 1.0, {pub("200", "the UALink consortium")} GT/s a lane, up to {pub("1,024", "the UALink consortium")} accelerators', '<a href="https://ualinkconsortium.org/specification/">ualinkconsortium.org</a>',
-                  "An open scale-up fabric; the specification gives no latency for one small all-reduce, so the figure above assumes one"],
+                  "An open scale-up fabric; the specification gives no latency for one small all-reduce, so the figure above takes the table's value"],
                  ["Scale-up Ethernet", f'{c("800")}G ports are {c("100")} GB/s a direction (arithmetic); the scale-up Ethernet work is in the Open Compute Project (ESUN) and the scale-out specification is Ultra Ethernet {pub("1.0", "the Ultra Ethernet Consortium")}', '<a href="https://www.opencompute.org/">opencompute.org</a>, <a href="https://www.linuxfoundation.org/press/uec-launches-spec-1.0">linuxfoundation.org</a>',
-                  "The nearest to commodity for a switched fabric; its per-hop latency has to be measured, and the table assumes it"],
+                  "The nearest to commodity for a switched fabric; its per-hop latency has to be measured, and the table takes one lower bound read (a one-way hop under 400 ns) and two judgement values"],
                  ["Host (PCIe)", f'PCIe Gen5 x16 is {c("64")} GB/s a direction (arithmetic: 32 GT/s over 16 lanes)', 'arithmetic',
                   f'Parking a session\'s KV and the disaggregated hand-off ({c(f"{dis["gen5_s"]:.2f}")} s for {c("10.7")} GB over Gen5); not for tensor parallelism, which needs a lower latency'],
              ], "Link classes named by standards bodies")

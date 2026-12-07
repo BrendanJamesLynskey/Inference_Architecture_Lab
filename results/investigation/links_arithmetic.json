@@ -23,80 +23,125 @@
  },
  "chosen": {
   "ceiling_tokens_s": {
-   "3": 2083.3333333333335,
-   "8": 781.2500000000001
+   "high": 578.7037037037037,
+   "low": 6127.450980392157,
+   "middle": 2604.166666666666
   },
   "kv_gb_one_session": 10.65,
+  "ref_chips": 4,
   "rows": [
    {
     "chips": 1,
-    "comm_ms_alpha3": 0.0,
-    "comm_ms_alpha8": 0.0,
+    "comm_ms_high": 0.0,
+    "comm_ms_low": 0.0,
+    "comm_ms_middle": 0.0,
     "memory_ms": 16.927083333333332,
-    "tokens_s_alpha3": 59.07692307692308,
-    "tokens_s_alpha8": 59.07692307692308
+    "tokens_s_high": 59.07692307692308,
+    "tokens_s_low": 59.07692307692308,
+    "tokens_s_middle": 59.07692307692308
    },
    {
     "chips": 2,
-    "comm_ms_alpha3": 0.48,
-    "comm_ms_alpha8": 1.2799999999999998,
+    "comm_ms_high": 0.5760000000000001,
+    "comm_ms_low": 0.054400000000000004,
+    "comm_ms_middle": 0.128,
     "memory_ms": 8.463541666666666,
-    "tokens_s_alpha3": 111.81252766195345,
-    "tokens_s_alpha8": 102.63208535568434
+    "tokens_s_high": 110.62507778325782,
+    "tokens_s_low": 117.39925431906967,
+    "tokens_s_middle": 116.39354597787553
    },
    {
     "chips": 4,
-    "comm_ms_alpha3": 0.48,
-    "comm_ms_alpha8": 1.2799999999999998,
+    "comm_ms_high": 1.728,
+    "comm_ms_low": 0.16319999999999998,
+    "comm_ms_middle": 0.38400000000000006,
     "memory_ms": 4.231770833333333,
-    "tokens_s_alpha3": 212.23443061481666,
-    "tokens_s_alpha8": 181.42989435488442
+    "tokens_s_high": 167.79168662105997,
+    "tokens_s_low": 227.5327955342897,
+    "tokens_s_middle": 216.648537396697
    },
    {
     "chips": 8,
-    "comm_ms_alpha3": 0.48,
-    "comm_ms_alpha8": 1.2799999999999998,
+    "comm_ms_high": 4.032,
+    "comm_ms_low": 0.3808,
+    "comm_ms_middle": 0.8960000000000001,
     "memory_ms": 2.1158854166666665,
-    "tokens_s_alpha3": 385.2250155494473,
-    "tokens_s_alpha8": 294.47401113479856
+    "tokens_s_high": 162.65755332541508,
+    "tokens_s_low": 400.53103740042,
+    "tokens_s_middle": 332.0179428029923
    }
-  ]
+  ],
+  "step_us": {
+   "high": 1.8,
+   "low": 0.17,
+   "middle": 0.4
+  }
  },
  "classes": [
   {
-   "alpha": 5e-07,
-   "basis": "256 GB/s: 64 lanes x 32 GT/s (arithmetic); latency assumed",
+   "alpha": 1.5e-06,
+   "basis": "256 GB/s: 64 lanes x 32 GT/s (arithmetic); latency judgement (INV-49)",
    "bw": 256000000000.0,
+   "cls": "in-package",
    "id": "d2d",
-   "label": "In package, die to die (UCIe-class x64 module)"
+   "label": "In package, die to die (UCIe-class x64 module)",
+   "step_us": [
+    0.15,
+    0.25,
+    0.5
+   ]
   },
   {
-   "alpha": 8e-06,
-   "basis": "the lab's scale-up preset, illustrative and not varied (decision 9); latency assumed",
+   "alpha": 2.4000000000000003e-06,
+   "basis": "the lab's scale-up preset bandwidth; latency measured (INV-49)",
    "bw": 900000000000.0,
+   "cls": "scale-up-switch",
    "id": "preset",
-   "label": "Lab preset: 900 GB/s a chip"
+   "label": "Scale-up switch, 900 GB/s a chip (NVLink class)",
+   "step_us": [
+    0.17,
+    0.4,
+    1.8
+   ]
   },
   {
-   "alpha": 3e-06,
-   "basis": "about 12.5 GB/s a lane after coding (arithmetic); latency assumed",
+   "alpha": 2.0999999999999994e-06,
+   "basis": "about 12.5 GB/s a lane after coding (arithmetic); latency judgement (INV-49)",
    "bw": 100000000000.0,
+   "cls": "board-serdes",
    "id": "serdes",
-   "label": "Board SerDes, 8 lanes at 112G"
+   "label": "Board SerDes, 8 lanes at 112G",
+   "step_us": [
+    0.15,
+    0.35,
+    1.0
+   ]
   },
   {
-   "alpha": 1e-05,
-   "basis": "800 Gb/s = 100 GB/s (arithmetic); latency assumed",
+   "alpha": 4.800000000000001e-06,
+   "basis": "800 Gb/s = 100 GB/s (arithmetic); latency: lower bound read, rest judgement (INV-49)",
    "bw": 100000000000.0,
+   "cls": "ethernet-scale-up",
    "id": "eth800",
-   "label": "Ethernet scale-up, 800G port"
+   "label": "Ethernet scale-up, 800G port",
+   "step_us": [
+    0.4,
+    0.8,
+    3.0
+   ]
   },
   {
-   "alpha": 1e-05,
-   "basis": "400 Gb/s = 50 GB/s (arithmetic); latency assumed",
+   "alpha": 4.800000000000001e-06,
+   "basis": "400 Gb/s = 50 GB/s (arithmetic); latency as the 800G port (INV-49)",
    "bw": 50000000000.0,
+   "cls": "ethernet-scale-up",
    "id": "eth400",
-   "label": "Ethernet, 400G port"
+   "label": "Ethernet, 400G port",
+   "step_us": [
+    0.4,
+    0.8,
+    3.0
+   ]
   }
  ],
  "disagg": {
@@ -448,30 +493,36 @@
   "allreduces_per_stage": 4,
   "cases": [
    {
-    "allreduce_us": 5.994575238095237,
-    "alpha_us": 2.0,
+    "allreduce_us": 6.034575238095238,
+    "alpha_us": 2.04,
     "bw_gbs": 450.0,
-    "four_us": 23.97830095238095,
-    "label": "450 GB/s, 2 us"
+    "four_us": 24.138300952380952,
+    "label": "low: 0.17 us a step, 2.0 us an all-reduce on 7 chips",
+    "level": "low",
+    "step_us": 0.17
    },
    {
-    "allreduce_us": 9.997287619047619,
-    "alpha_us": 8.0,
-    "bw_gbs": 900.0,
-    "four_us": 39.989150476190474,
-    "label": "900 GB/s, 8 us"
+    "allreduce_us": 8.79457523809524,
+    "alpha_us": 4.800000000000001,
+    "bw_gbs": 450.0,
+    "four_us": 35.17830095238096,
+    "label": "middle: 0.4 us a step, 4.8 us an all-reduce on 7 chips",
+    "level": "middle",
+    "step_us": 0.4
    },
    {
-    "allreduce_us": 20.97558857142857,
-    "alpha_us": 3.0,
-    "bw_gbs": 100.0,
-    "four_us": 83.90235428571428,
-    "label": "100 GB/s, 3 us"
+    "allreduce_us": 25.59457523809524,
+    "alpha_us": 21.6,
+    "bw_gbs": 450.0,
+    "four_us": 102.37830095238095,
+    "label": "high: 1.8 us a step, 21.6 us an all-reduce on 7 chips",
+    "level": "high",
+    "step_us": 1.8
    }
   ],
   "chips_per_stage": 7,
-  "ratio_high": 13.31028849858357,
-  "ratio_low": 3.8039230972615674,
+  "ratio_high": 16.24131686496695,
+  "ratio_low": 3.829305533522191,
   "stage_compute_us": 6.303571428571428,
   "stages": 40
  },
@@ -488,109 +539,134 @@
   },
   "classes": [
    {
-    "alpha_us": 0.5,
-    "basis": "256 GB/s: 64 lanes x 32 GT/s (arithmetic); latency assumed",
+    "alpha_us": 1.5,
+    "basis": "256 GB/s: 64 lanes x 32 GT/s (arithmetic); latency judgement (INV-49)",
     "bw_gbs": 256.0,
     "by_batch": {
      "1": {
-      "ms": 0.09536,
-      "share": 0.0031786666666666664
+      "ms": 0.25536,
+      "share": 0.008512
      },
      "16": {
-      "ms": 0.32576000000000005,
-      "share": 0.010858666666666668
+      "ms": 0.48576,
+      "share": 0.016192
      },
      "64": {
-      "ms": 1.0630400000000002,
-      "share": 0.03543466666666667
+      "ms": 1.22304,
+      "share": 0.040768
      }
     },
     "id": "d2d",
-    "label": "In package, die to die (UCIe-class x64 module)"
+    "label": "In package, die to die (UCIe-class x64 module)",
+    "step_us": 0.25,
+    "step_us_low_high": [
+     0.15,
+     0.5
+    ]
    },
    {
-    "alpha_us": 8.0,
-    "basis": "the lab's scale-up preset, illustrative and not varied (decision 9); latency assumed",
+    "alpha_us": 2.4000000000000004,
+    "basis": "the lab's scale-up preset bandwidth; latency measured (INV-49)",
     "bw_gbs": 900.0,
     "by_batch": {
      "1": {
-      "ms": 1.2843690666666665,
-      "share": 0.04281230222222222
+      "ms": 0.3883690666666667,
+      "share": 0.012945635555555557
      },
      "16": {
-      "ms": 1.3499050666666668,
-      "share": 0.04499683555555556
+      "ms": 0.45390506666666663,
+      "share": 0.015130168888888889
      },
      "64": {
-      "ms": 1.5596202666666665,
-      "share": 0.05198734222222222
+      "ms": 0.6636202666666666,
+      "share": 0.022120675555555552
      }
     },
     "id": "preset",
-    "label": "Lab preset: 900 GB/s a chip"
+    "label": "Scale-up switch, 900 GB/s a chip (NVLink class)",
+    "step_us": 0.4,
+    "step_us_low_high": [
+     0.17,
+     1.8
+    ]
    },
    {
-    "alpha_us": 3.0,
-    "basis": "about 12.5 GB/s a lane after coding (arithmetic); latency assumed",
+    "alpha_us": 2.099999999999999,
+    "basis": "about 12.5 GB/s a lane after coding (arithmetic); latency judgement (INV-49)",
     "bw_gbs": 100.0,
     "by_batch": {
      "1": {
-      "ms": 0.5193215999999999,
-      "share": 0.01731072
+      "ms": 0.3753215999999999,
+      "share": 0.012510719999999998
      },
      "16": {
-      "ms": 1.1091456,
-      "share": 0.03697152
+      "ms": 0.9651455999999999,
+      "share": 0.03217152
      },
      "64": {
-      "ms": 2.9965823999999994,
-      "share": 0.09988607999999999
+      "ms": 2.8525823999999997,
+      "share": 0.09508608
      }
     },
     "id": "serdes",
-    "label": "Board SerDes, 8 lanes at 112G"
+    "label": "Board SerDes, 8 lanes at 112G",
+    "step_us": 0.35,
+    "step_us_low_high": [
+     0.15,
+     1.0
+    ]
    },
    {
-    "alpha_us": 10.0,
-    "basis": "800 Gb/s = 100 GB/s (arithmetic); latency assumed",
+    "alpha_us": 4.800000000000001,
+    "basis": "800 Gb/s = 100 GB/s (arithmetic); latency: lower bound read, rest judgement (INV-49)",
     "bw_gbs": 100.0,
     "by_batch": {
      "1": {
-      "ms": 1.6393216,
-      "share": 0.05464405333333334
+      "ms": 0.8073216000000002,
+      "share": 0.026910720000000006
      },
      "16": {
-      "ms": 2.2291456000000003,
-      "share": 0.07430485333333335
+      "ms": 1.3971456000000002,
+      "share": 0.04657152000000001
      },
      "64": {
-      "ms": 4.1165823999999995,
-      "share": 0.13721941333333335
+      "ms": 3.2845824000000006,
+      "share": 0.10948608000000001
      }
     },
     "id": "eth800",
-    "label": "Ethernet scale-up, 800G port"
+    "label": "Ethernet scale-up, 800G port",
+    "step_us": 0.8,
+    "step_us_low_high": [
+     0.4,
+     3.0
+    ]
    },
    {
-    "alpha_us": 10.0,
-    "basis": "400 Gb/s = 50 GB/s (arithmetic); latency assumed",
+    "alpha_us": 4.800000000000001,
+    "basis": "400 Gb/s = 50 GB/s (arithmetic); latency as the 800G port (INV-49)",
     "bw_gbs": 50.0,
     "by_batch": {
      "1": {
-      "ms": 1.6786432000000002,
-      "share": 0.05595477333333334
+      "ms": 0.8466432,
+      "share": 0.028221440000000004
      },
      "16": {
-      "ms": 2.8582912,
-      "share": 0.09527637333333333
+      "ms": 2.0262912000000006,
+      "share": 0.06754304000000001
      },
      "64": {
-      "ms": 6.633164799999999,
-      "share": 0.22110549333333335
+      "ms": 5.8011648000000005,
+      "share": 0.19337216000000002
      }
     },
     "id": "eth400",
-    "label": "Ethernet, 400G port"
+    "label": "Ethernet, 400G port",
+    "step_us": 0.8,
+    "step_us_low_high": [
+     0.4,
+     3.0
+    ]
    }
   ],
   "message_b": {
