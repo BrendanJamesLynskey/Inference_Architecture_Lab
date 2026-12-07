@@ -54,6 +54,31 @@ CLASSES = [
 ]
 BATCHES = (1, 16, 64)
 
+# ---------------------------------------------------------------------------------------------------------------------------- optical and cabled links (LINKS-OPT)
+# Figures read on the pages named (7 Dec 2026); vendor figures are the vendors' own claims, not measurements. Unknowns are marked and not filled.
+RACK_CHIPS = 71                    # chips of a speed-first rack: 10 stages of 7 chips and a spare (INV-46)
+RACK_KW = 32.5                     # provisioned power of that rack, kW (INV-46)
+SPEED_CHIPS_FP8 = 224              # speed-first 70B FP8 cluster (INV-47)
+SPEED_TPOT_MS = 28.5               # median time per token of that cluster at its knee, interactive turns (INV-47)
+SPEED_SESSIONS = 229               # sessions in flight at the knee (INV-47)
+SPEED_TASK_S = 130.0               # median task time at the knee (INV-47)
+SPEED_TASK_KJ = 12.6               # energy per successful task at the knee (INV-47)
+SPEED_USD_H = 351.0                # cluster price per hour (INV-47)
+COPPER_M = {"passive DAC at 224G a lane": (1.3, "up to 1.3 m, a cable maker's data sheet"), "active copper cable (ACC)": (2.5, "1.2 to 2.5 m, the same sheet"),
+            "active electrical cable (AEC)": (None, "beyond 2.5 m, the same sheet gives no upper limit")}
+PJ_CPO_AIM = 3.0                   # co-packaged optics target, pJ/bit (an EDA vendor's article: "aiming for 3 pJ/bit"); an aim, not a measurement
+PJ_PLUG_NOW = 8.0                  # pluggable optics today, pJ/bit (the same article: "the current 8 pJ/bit")
+W_CPO_800G = 5.5                   # co-packaged optics, W per 800G port (a switch-silicon vendor's claim, quoted on an APNIC blog page)
+W_PLUG_800G = 15.0                 # equivalent pluggable module, W per 800G port (same claim)
+W_PLUG_NVD = 30.0                  # pluggable, "often 30W per interface" (a GPU vendor's engineering blog, 18 Aug 2025; port speed not stated for that figure)
+DSP_NS = (60.0, 90.0)              # latency removed per direction by taking the DSP out of a pluggable module (an operator's published paper)
+FIBRE_NS_PER_M = 5.0               # light in glass, about 1/(c/1.47): physics, not a source
+PORT_GBPS = 800.0                  # one optical port
+INGROUP_LINK_GBS = 450.0           # the link the lab costs per chip (section 7 above)
+FIBRE_PAIR_PJ = (PJ_CPO_AIM, W_PLUG_800G / PORT_GBPS * 1e3)   # low and high pJ/bit used below: 3 and 18.75 (15 W over 800 Gb/s)
+POOL_TB, POOL_HOSTS = 32.0, 16     # an optically attached memory pool: 32 TB shared by 16 hosts (a vendor's claim, read in an arXiv abstract)
+POOL_NS = 350.0                    # the vendor's sub-350 ns access target (search summary: not read on a page)
+
 
 def ring(n):
     return 2 * (n - 1) / n
@@ -165,6 +190,53 @@ def build():
     lanes = math.ceil(450e9 * 8 / 100e9)
     d["link_cost"] = dict(gbs=450, lanes_112g=lanes, signal_balls=lanes * 4, balls_with_ground=lanes * 8, power_w_5pj=2 * 450e9 * 8 * 5e-12, power_w_15pj=2 * 450e9 * 8 * 1.5e-12,
                           lp8_interface_w=1.09e12 * 8 * 5e-12, gb10_balls=2970)
+
+    # 8. optical and cabled links: which hops leave the rack, what optics adds in energy and time (LINKS-OPT)
+    stage_chips = 7
+    stages = SPEED_CHIPS_FP8 // stage_chips
+    per_rack_stages = RACK_CHIPS // stage_chips
+    racks = math.ceil(stages / per_rack_stages)
+    cross = racks - 1
+    bits_hop = m70["d"] * 2 * 8                       # one token's activation vector across one stage boundary, bits
+    e_hop_j = [bits_hop * pj * 1e-12 for pj in FIBRE_PAIR_PJ]
+    ser_ns = bits_hop / (PORT_GBPS * 1e9) * 1e9       # serialising it on one 800G port
+    ser64_us = 64 * bits_hop / (PORT_GBPS * 1e9) * 1e6
+    lo_ns = 10 * FIBRE_NS_PER_M + 0 + ser_ns          # 10 m of fibre, a linear or co-packaged link (module latency not read: lower bound 0), serialisation
+    hi_ns = 50 * FIBRE_NS_PER_M + DSP_NS[1] + ser_ns  # 50 m of fibre, a DSP module at the high end of the paper's saving
+    hop = dict(stage_chips=stage_chips, stages=stages, stages_per_rack=per_rack_stages, racks=racks, cross_rack_hops=cross, hops_all=stages - 1, bits_per_hop=bits_hop,
+               e_hop_uj_low=e_hop_j[0] * 1e6, e_hop_uj_high=e_hop_j[1] * 1e6, e_token_uj_low=cross * e_hop_j[0] * 1e6, e_token_uj_high=cross * e_hop_j[1] * 1e6,
+               serialise_ns=ser_ns, serialise_batch64_us=ser64_us, hop_ns_low=lo_ns, hop_ns_high=hi_ns, token_us_low=cross * lo_ns / 1e3, token_us_high=cross * hi_ns / 1e3,
+               token_share_low=cross * lo_ns * 1e-9 / (SPEED_TPOT_MS * 1e-3), token_share_high=cross * hi_ns * 1e-9 / (SPEED_TPOT_MS * 1e-3),
+               token_batch64_us=cross * (ser64_us + 50 * FIBRE_NS_PER_M / 1e3 + DSP_NS[1] / 1e3), tpot_ms=SPEED_TPOT_MS)
+    hop["token_batch64_share"] = hop["token_batch64_us"] * 1e-6 / (SPEED_TPOT_MS * 1e-3)
+    mods = 2 * cross                                   # one 800G link a boundary, a module at each end
+    w_lo, w_hi = W_CPO_800G, W_PLUG_NVD
+    rack = dict(modules=mods, modules_per_rack_max=2, w_low=mods * w_lo, w_high=mods * w_hi, rack_w_low=2 * w_lo, rack_w_high=2 * w_hi,
+                rack_share_low=2 * w_lo / (RACK_KW * 1e3), rack_share_high=2 * w_hi / (RACK_KW * 1e3), rack_share_high_x4=8 * w_hi / (RACK_KW * 1e3),
+                task_j_low=mods * w_lo * SPEED_TASK_S / SPEED_SESSIONS, task_j_high=mods * w_hi * SPEED_TASK_S / SPEED_SESSIONS, task_kj=SPEED_TASK_KJ)
+    rack["task_share_low"] = rack["task_j_low"] / (SPEED_TASK_KJ * 1e3)
+    rack["task_share_high"] = rack["task_j_high"] / (SPEED_TASK_KJ * 1e3)
+    life_h = 3 * 365 * 24                              # assumption: a three-year life
+    one_pct_usd_h = 0.01 * SPEED_USD_H
+    rack.update(one_pct_usd_h=one_pct_usd_h, one_pct_module_usd=one_pct_usd_h / mods * life_h, life_h=life_h, usd_h=SPEED_USD_H)
+    # optics inside a tensor group (7 chips): the ring has 2(N-1) steps, each across an optical link
+    steps = int(2 * (stage_chips - 1))
+    add_lo, add_hi = (2 * FIBRE_NS_PER_M + 0), (2 * FIBRE_NS_PER_M + DSP_NS[1])
+    grp = dict(ring_steps=steps, step_ns_low=add_lo, step_ns_high=add_hi, allreduce_us_low=steps * add_lo / 1e3, allreduce_us_high=steps * add_hi / 1e3,
+               budget_us=5.0, share_low=steps * add_lo / 1e3 / 5.0, share_high=steps * add_hi / 1e3 / 5.0,
+               token_us_low=ar["70b"] * steps * add_lo / 1e3, token_us_high=ar["70b"] * steps * add_hi / 1e3,
+               link_w_low=2 * INGROUP_LINK_GBS * 8e9 * FIBRE_PAIR_PJ[0] * 1e-12, link_w_high=2 * INGROUP_LINK_GBS * 8e9 * FIBRE_PAIR_PJ[1] * 1e-12, chip_w=RACK_KW * 1e3 / RACK_CHIPS)
+    grp["chip_share_low"], grp["chip_share_high"] = grp["link_w_low"] / grp["chip_w"], grp["link_w_high"] / grp["chip_w"]
+    grp["rack_kw_low"], grp["rack_kw_high"] = grp["link_w_low"] * RACK_CHIPS / 1e3, grp["link_w_high"] * RACK_CHIPS / 1e3
+    # KV pool and disaggregation over optics: bulk transfer, so bandwidth decides and latency does not
+    kv_chip_gb = kv65 / 3
+    pool = dict(tb=POOL_TB, hosts=POOL_HOSTS, tb_per_host=POOL_TB / POOL_HOSTS, sessions_per_host=POOL_TB / POOL_HOSTS * 1e3 / kv65, sessions_pool=POOL_TB * 1e3 / kv65,
+                held_on_chip=sessions, kv_gb=kv65, kv_chip_gb=kv_chip_gb, ns=POOL_NS)
+    pool["xfer_ms"] = {str(g): kv_chip_gb / g * 1e3 for g in (50.0, 100.0, 900.0)}      # a 400G port, an 800G port, 7.2 Tb/s
+    pool["xfer_pcie_ms"] = kv_chip_gb * 1e9 / PCIE5 * 1e3
+    pool["latency_share_of_xfer_900"] = POOL_NS * 1e-9 / (kv_chip_gb / 900.0)
+    d["optical"] = dict(copper={k: dict(max_m=v[0], note=v[1]) for k, v in COPPER_M.items()}, pj=dict(cpo_aim=PJ_CPO_AIM, plug_now=PJ_PLUG_NOW, low=FIBRE_PAIR_PJ[0], high=FIBRE_PAIR_PJ[1]),
+                        w=dict(cpo_800g=W_CPO_800G, plug_800g=W_PLUG_800G, plug_30=W_PLUG_NVD), dsp_ns=list(DSP_NS), fibre_ns_per_m=FIBRE_NS_PER_M, hop=hop, rack=rack, group=grp, pool=pool)
     return d
 
 
@@ -183,7 +255,15 @@ def md(d):
     L += ["", "## KV hand-off (70B, 65,000 tokens)", ""]
     for r in d["disagg"]["rows"]:
         L.append(f"- {r['method']}: {r['rate_gbs']:.1f} GB/s into the decode instance.")
-    L.append("")
+    o = d["optical"]
+    h, k, g, po = o["hop"], o["rack"], o["group"], o["pool"]
+    L += ["", "## Optical and cabled links (70B FP8 speed-first cluster, 224 chips)", "",
+          f"- Stages {h['stages']} of {h['stage_chips']} chips, {h['stages_per_rack']} stages a rack, {h['racks']} racks: {h['cross_rack_hops']} of {h['hops_all']} pipeline hops a token leave the rack.",
+          f"- Energy: {h['e_hop_uj_low']:.2f} to {h['e_hop_uj_high']:.2f} uJ a hop ({o['pj']['low']:g} to {o['pj']['high']:.2f} pJ/bit), {h['e_token_uj_low']:.1f} to {h['e_token_uj_high']:.1f} uJ a token across the racks.",
+          f"- Time: {h['hop_ns_low']:.0f} to {h['hop_ns_high']:.0f} ns a hop, {h['token_us_low']:.2f} to {h['token_us_high']:.2f} us a token ({h['token_share_low'] * 100:.4f}% to {h['token_share_high'] * 100:.4f}% of {h['tpot_ms']} ms); {h['token_batch64_us']:.0f} us at a batch of 64.",
+          f"- Power: {k['rack_w_low']:.0f} to {k['rack_w_high']:.0f} W a rack ({k['rack_share_low'] * 100:.2f}% to {k['rack_share_high'] * 100:.2f}% of 32.5 kW); {k['task_j_low']:.0f} to {k['task_j_high']:.0f} J a task ({k['task_share_low'] * 100:.2f}% to {k['task_share_high'] * 100:.2f}% of 12.6 kJ).",
+          f"- Optics inside a 7-chip tensor group: {g['allreduce_us_low']:.2f} to {g['allreduce_us_high']:.2f} us more an all-reduce ({g['share_low'] * 100:.0f}% to {g['share_high'] * 100:.0f}% of the 5 us budget), {g['link_w_low']:.0f} to {g['link_w_high']:.0f} W a chip.",
+          f"- KV pool: {po['tb_per_host']:.0f} TB a host is {po['sessions_per_host']:.0f} sessions against {po['held_on_chip']} held on chip; {po['kv_chip_gb']:.2f} GB a chip moves in {po['xfer_ms']['50.0']:.0f} ms on a 400G port.", ""]
     return "\n".join(L)
 
 

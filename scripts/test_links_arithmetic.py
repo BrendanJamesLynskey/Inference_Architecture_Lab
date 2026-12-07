@@ -34,3 +34,24 @@ def test_disaggregation_rates():
 def test_committed_json_is_reproduced():
     committed = json.load(open(m.OUT_JSON))
     assert json.loads(json.dumps(m.build(), sort_keys=True)) == committed
+
+
+def test_optical_hops_leave_the_rack_only_at_rack_boundaries():
+    h = m.build()["optical"]["hop"]
+    assert h["stages"] == 32 and h["stages_per_rack"] == 10 and h["racks"] == 4 and h["cross_rack_hops"] == 3 and h["hops_all"] == 31
+    assert h["bits_per_hop"] == 8192 * 2 * 8
+
+
+def test_optics_on_the_rack_boundaries_is_small():
+    o = m.build()["optical"]
+    assert o["hop"]["token_share_high"] < 1e-4 and o["rack"]["rack_share_high"] < 0.005 and o["rack"]["task_share_high"] < 0.01
+
+
+def test_optics_inside_a_tensor_group_costs_the_latency_budget_and_power():
+    g = m.build()["optical"]["group"]
+    assert g["ring_steps"] == 12 and g["share_high"] > 0.2 and g["chip_share_high"] > 0.2
+
+
+def test_kv_pool_is_a_bandwidth_question():
+    p = m.build()["optical"]["pool"]
+    assert p["sessions_per_host"] > 100 and abs(p["xfer_ms"]["50.0"] - 71) < 1 and p["latency_share_of_xfer_900"] < 1e-3
