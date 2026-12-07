@@ -1,0 +1,403 @@
+[
+ {
+  "id": "agent-task",
+  "term": "Agent task, step",
+  "names": [
+   "Agent task",
+   "step"
+  ],
+  "def": "A task is everything an agent does for one request: a chain of model calls (steps), each usually ending in a tool call, separated by tool waits."
+ },
+ {
+  "id": "tool-wait",
+  "term": "Tool wait",
+  "names": [
+   "Tool wait"
+  ],
+  "def": "The time between a call's output and the next call's input, while a tool runs: a file read, a search, a build."
+ },
+ {
+  "id": "prefix",
+  "term": "Prefix, shared prefix",
+  "names": [
+   "Prefix",
+   "shared prefix"
+  ],
+  "def": "The tokens at the front of a call's input that an earlier call has already processed: the system prompt and tool definitions, then the task's own history."
+ },
+ {
+  "id": "structured-output",
+  "term": "Structured output",
+  "names": [
+   "Structured output"
+  ],
+  "def": "Output that must follow a format, such as a JSON tool call."
+ },
+ {
+  "id": "wall-time",
+  "term": "Wall time, engine time",
+  "names": [
+   "Wall time",
+   "engine time"
+  ],
+  "def": "Engine time counts only the cycles the engine computes."
+ },
+ {
+  "id": "ttft",
+  "term": "TTFT (time to first token)",
+  "names": [
+   "TTFT",
+   "time to first token"
+  ],
+  "def": "From a call's input arriving to its first output token."
+ },
+ {
+  "id": "tpot",
+  "term": "TPOT (time per output token)",
+  "names": [
+   "TPOT",
+   "time per output token"
+  ],
+  "def": "The time between output tokens once generation has started; also called inter-token latency (ITL)."
+ },
+ {
+  "id": "e2e",
+  "term": "End-to-end latency of a call",
+  "names": [
+   "End-to-end latency of a call"
+  ],
+  "def": "TTFT plus the output tokens times TPOT."
+ },
+ {
+  "id": "cycles-per-token",
+  "term": "Cycles per token",
+  "names": [
+   "Cycles per token"
+  ],
+  "def": "On this engine, clock cycles from a token's start pulse to its valid pulse."
+ },
+ {
+  "id": "throughput",
+  "term": "Throughput (tokens per second per device)",
+  "names": [
+   "Throughput",
+   "tokens per second per device"
+  ],
+  "def": "Output tokens per second summed over every session a device serves."
+ },
+ {
+  "id": "interactivity",
+  "term": "Interactivity (tokens per second per user)",
+  "names": [
+   "Interactivity",
+   "tokens per second per user"
+  ],
+  "def": "Output tokens per second that one user sees, roughly 1 / TPOT."
+ },
+ {
+  "id": "goodput",
+  "term": "Goodput",
+  "names": [
+   "Goodput"
+  ],
+  "def": "Requests per second that meet their latency limits (TTFT and TPOT targets)."
+ },
+ {
+  "id": "sessions-per-device",
+  "term": "Sessions per device",
+  "names": [
+   "Sessions per device"
+  ],
+  "def": "How many live sessions fit at once."
+ },
+ {
+  "id": "energy-per-task",
+  "term": "Energy per task",
+  "names": [
+   "Energy per task"
+  ],
+  "def": "Joules for a whole agent task: active energy while the engine computes, plus idle energy while it waits for tools or for KV to move."
+ },
+ {
+  "id": "kv-cache",
+  "term": "KV cache",
+  "names": [
+   "KV cache"
+  ],
+  "def": "The key and value vectors of every token processed so far, kept so that each new token attends to them without recomputing them."
+ },
+ {
+  "id": "prefill",
+  "term": "Prefill and decode",
+  "names": [
+   "Prefill and decode"
+  ],
+  "def": "Prefill processes the input tokens of a call, all known in advance; decode generates output tokens one at a time, each depending on the last."
+ },
+ {
+  "id": "lm-head",
+  "term": "LM head",
+  "names": [
+   "LM head"
+  ],
+  "def": "The last layer: one dot product per vocabulary entry (512 here) gives a score for every possible next token."
+ },
+ {
+  "id": "token-mask",
+  "term": "Token mask",
+  "names": [
+   "Token mask"
+  ],
+  "def": "One bit per vocabulary entry saying whether that token may come next."
+ },
+ {
+  "id": "constrained-decoding",
+  "term": "Constrained decoding",
+  "names": [
+   "Constrained decoding"
+  ],
+  "def": "Generating only outputs a grammar accepts, by masking the tokens it forbids at each step."
+ },
+ {
+  "id": "snapshot",
+  "term": "KV snapshot",
+  "names": [
+   "KV snapshot"
+  ],
+  "def": "A saved copy of the KV cache of a prefix, kept outside the engine and loaded back over a link when a call with the same prefix starts."
+ },
+ {
+  "id": "keep-swap-recompute",
+  "term": "Keep, swap, recompute",
+  "names": [
+   "Keep",
+   "swap",
+   "recompute"
+  ],
+  "def": "The three ways to handle a session's KV over a tool wait."
+ },
+ {
+  "id": "speculative-decoding",
+  "term": "Speculative decoding",
+  "names": [
+   "Speculative decoding"
+  ],
+  "def": "A cheap drafter proposes k tokens; the model verifies them in one pass and keeps the longest correct run."
+ },
+ {
+  "id": "acceptance-rate",
+  "term": "Acceptance rate",
+  "names": [
+   "Acceptance rate"
+  ],
+  "def": "The share of drafted tokens the model accepts."
+ },
+ {
+  "id": "q88",
+  "term": "Q8.8",
+  "names": [
+   "Q8.8"
+  ],
+  "def": "Signed 16-bit fixed point with 8 integer and 8 fraction bits: the number format of the built engine."
+ },
+ {
+  "id": "w8a8",
+  "term": "INT8 (w8a8)",
+  "names": [
+   "INT8",
+   "w8a8"
+  ],
+  "def": "8-bit integer weights (a scale per row) and activations (a scale per token), with LayerNorm, softmax and the residual stream kept in Q8.8."
+ },
+ {
+  "id": "mac-lane",
+  "term": "Multiply-accumulate lane",
+  "names": [
+   "Multiply-accumulate lane"
+  ],
+  "def": "One multiplier and adder working on one product per cycle."
+ },
+ {
+  "id": "link-bandwidth",
+  "term": "Link bandwidth",
+  "names": [
+   "Link bandwidth"
+  ],
+  "def": "Bytes per second over the path KV takes out of and back into the engine."
+ },
+ {
+  "id": "idle-power",
+  "term": "Idle power",
+  "names": [
+   "Idle power"
+  ],
+  "def": "What the engine draws while it waits."
+ },
+ {
+  "id": "clock-gating",
+  "term": "Clock gating, clock enables",
+  "names": [
+   "Clock gating",
+   "clock enables"
+  ],
+  "def": "Stopping the clock of a block (a gated clock buffer) or holding its registers with an enable, so idle logic does not switch."
+ },
+ {
+  "id": "roofline",
+  "term": "Roofline",
+  "names": [
+   "Roofline"
+  ],
+  "def": "A bound on speed from two limits: peak compute and peak memory bandwidth."
+ },
+ {
+  "id": "disaggregation",
+  "term": "Disaggregation",
+  "names": [
+   "Disaggregation"
+  ],
+  "def": "Running prefill and decode on separate pools of hardware and moving the KV cache between them."
+ },
+ {
+  "id": "chunked-prefill",
+  "term": "Chunked prefill",
+  "names": [
+   "Chunked prefill"
+  ],
+  "def": "Splitting a long prefill into chunks run between decode steps, so decode does not stall behind it."
+ },
+ {
+  "id": "rung",
+  "term": "Rung (R1 to R4)",
+  "names": [
+   "Rung",
+   "R1 to R4"
+  ],
+  "def": "Where a figure comes from: R1 board measurement, R2 RTL simulation, R3 the calibrated engine model, R4 the system simulator."
+ },
+ {
+  "id": "calibration-error",
+  "term": "Calibration error, held-out",
+  "names": [
+   "Calibration error",
+   "held-out"
+  ],
+  "def": "The largest difference between a model and the rung below on cases not used to fit the model (held out)."
+ },
+ {
+  "id": "golden-model",
+  "term": "Golden model, bit-exact",
+  "names": [
+   "Golden model",
+   "bit-exact"
+  ],
+  "def": "A Python model of the engine's arithmetic that the RTL must match bit for bit, every intermediate included."
+ },
+ {
+  "id": "vectorless",
+  "term": "Vectorless estimate",
+  "names": [
+   "Vectorless estimate"
+  ],
+  "def": "Vivado's power estimate at default toggle rates, with no switching activity from a simulation."
+ },
+ {
+  "id": "saif",
+  "term": "SAIF (switching activity)",
+  "names": [
+   "SAIF",
+   "switching activity"
+  ],
+  "def": "A file of how often each net toggled in a simulation of the routed netlist."
+ },
+ {
+  "id": "ooc",
+  "term": "Out of context (OOC)",
+  "names": [
+   "Out of context",
+   "OOC"
+  ],
+  "def": "A Vivado build of a block on its own, without the rest of the chip or its pins, for area, timing and power."
+ },
+ {
+  "id": "capacity-first",
+  "term": "Capacity-first",
+  "names": [
+   "Capacity-first"
+  ],
+  "def": "A design optimised to hold many concurrent sessions and their KV per unit cost, accepting lower per-user speed: a large memory and few chips per model instance."
+ },
+ {
+  "id": "speed-first",
+  "term": "Speed-first",
+  "names": [
+   "Speed-first"
+  ],
+  "def": "A design optimised for tokens per second per user, often with weights in on-chip SRAM across many chips."
+ },
+ {
+  "id": "session",
+  "term": "Session",
+  "names": [
+   "Session"
+  ],
+  "def": "One running conversation between a person or an agent and the model: its prompt history and the KV built from it, kept from the first call to the last across many calls and tool waits."
+ },
+ {
+  "id": "prefix-reuse",
+  "term": "Prefix reuse",
+  "names": [
+   "Prefix reuse"
+  ],
+  "def": "Reading the KV of a call's repeated prefix from storage instead of computing it again."
+ },
+ {
+  "id": "parked-kv",
+  "term": "Parked KV",
+  "names": [
+   "Parked KV"
+  ],
+  "def": "A waiting session's KV moved out of the accelerator's fast memory to a cheaper tier, such as host DRAM, for the length of a tool wait, and copied back on resume."
+ },
+ {
+  "id": "sessions-in-flight",
+  "term": "Sessions in flight",
+  "names": [
+   "Sessions in flight"
+  ],
+  "def": "Sessions with a task under way at one moment, counting those waiting for a tool."
+ },
+ {
+  "id": "cost-per-task",
+  "term": "Cost per successful task",
+  "names": [
+   "Cost per successful task"
+  ],
+  "def": "The cluster's capital and electricity over the tasks that finish within their latency targets, per task."
+ },
+ {
+  "id": "hbm",
+  "term": "HBM (high-bandwidth memory)",
+  "names": [
+   "HBM",
+   "high-bandwidth memory"
+  ],
+  "def": "DRAM dies stacked and placed beside the processor on a silicon interposer: the most bandwidth per package and the costliest per byte."
+ },
+ {
+  "id": "lpddr",
+  "term": "LPDDR",
+  "names": [
+   "LPDDR"
+  ],
+  "def": "Low-power DRAM in ordinary packages on the board or the processor's package: less bandwidth per package than HBM, more capacity per unit cost and no interposer."
+ },
+ {
+  "id": "v-star",
+  "term": "Value of waiting time (v*)",
+  "names": [
+   "Value of waiting time"
+  ],
+  "def": "The break-even value, in dollars an hour, of the time one task spends waiting: above it the faster design has the lower total cost, below it the cheaper design does."
+ }
+]

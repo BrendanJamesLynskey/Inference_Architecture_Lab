@@ -1,0 +1,568 @@
+#!/usr/bin/env python3
+"""Story animations for the Inference Architecture Lab site (brief VIS, Part A). New files only; nothing here is wired into build.py yet.
+
+  python3 site/anim.py            write site/anim/*.html (one fragment per animation), site/anim/glossary.json,
+                                  site/anim/demo.html (the five animations in story order) and site/anim/start_draft.html
+                                  (the six-chapter "Start here" draft)
+  python3 site/anim.py --check    exit 1 if the files on disk differ from what the model produces now
+
+Every animation is a list of frames. A frame is a pure function of the lab's results JSON (no hand-keyframed drawing): the
+Python below reads the numbers, computes each state and writes the frame as an SVG fragment plus a one-line caption.
+site/anim/anim.js only swaps the fragment for the chosen step (play, step, scrub, speed, reset). The still frame, shown with no
+scripts or with reduced motion, is the last (summary) step. scripts/test_site_anim.py checks the frames against the JSON.
+
+Sources (read at build time, cited in each figure):
+  1 results/investigation/inv03_trace_stats.json (class "interactive") and inv16_model_churn.json (KV bytes per token)
+  2 results/investigation/inv47_latency_at_concurrency.json (Llama-3-70B, interactive turns, capacity-first chip)
+  3 inv47_latency_at_concurrency.json, inv46_speed_rack_mitigation.json (chips per instance, idle power), inv03 and inv16
+  4 results/investigation/inv46_speed_rack_mitigation.json
+  5 lab arithmetic only: Llama-3-70B shape (80 layers, hidden 8192; 80 x 8 x 128 x 2 x 2 bytes = the INV-16 KV bytes per
+    token), the INV-47 tensor split and INV-18/INV-46 stage count, the 30 ms per-token target
+
+Python standard library and PyYAML only.
+"""
+import html
+import json
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = os.path.join(HERE, "anim")
+INV = "results/investigation"
+J03, J16, J46, J47 = (f"{INV}/{n}.json" for n in ("inv03_trace_stats", "inv16_model_churn", "inv46_speed_rack_mitigation", "inv47_latency_at_concurrency"))
+W, H = 420, 300                       # every animation draws in this box; the page scales it
+
+
+# ------------------------------------------------------------------------------------------------ small SVG helpers
+
+
+def J(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def e(s):
+    return html.escape(str(s), quote=True)
+
+
+def T(x, y, s, cls="ink", anchor="start", size=None):
+    st = f' style="font-size:{size}px"' if size else ""
+    return f'<text x="{x:g}" y="{y:g}" class="{cls}" text-anchor="{anchor}"{st}>{e(s)}</text>'
+
+
+def R(x, y, w, h, cls="box", rx=3):
+    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{max(w, 0):.1f}" height="{h:.1f}" rx="{rx}" class="{cls}"/>'
+
+
+def L(x1, y1, x2, y2, cls="ln"):
+    return f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" class="{cls}"/>'
+
+
+def PL(pts, cls="ln"):
+    return f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}" class="{cls}" fill="none"/>'
+
+
+def num(x, d=0):
+    return f"{x:,.{d}f}"
+
+
+# ------------------------------------------------------------------------------------------------ shared numbers
+
+
+def shared():
+    t = J(J03)["classes"]["interactive"]
+    return dict(
+        model_s=t["model_time_s"]["mean"], wait_s=t["tool_wait_s"]["mean"], wait_over_model=t["tool_wait_vs_model_time"]["total_wait_over_total_model"],
+        first_in=t["first_step_total_input"]["p50"], new_in=t["new_input_tokens_per_step"]["mean"], out_tok=t["output_tokens_per_step"]["mean"],
+        kv_b=J(J16)["scale_ladder"]["rows"][0]["kv_bytes_per_token_bf16"], v47=J(J47), v46=J(J46))
+
+
+S = shared()
+
+
+def kv_gb(tokens):
+    return tokens * S["kv_b"] / 1e9
+
+
+# ------------------------------------------------------------------------------------------------ 1. one agent task
+
+
+def anim1():
+    """A five-call task. Times and token counts are the trace means of the interactive class; the KV bytes per token are Llama-3-70B's."""
+    m, w = S["model_s"], S["wait_s"]
+    steps = 5
+    per = m + w
+    total = per * steps
+    share = S["wait_over_model"] / (1 + S["wait_over_model"])
+    x0, x1 = 20, 400
+    sc = (x1 - x0) / total
+    ctx = [S["first_in"] + i * (S["new_in"] + S["out_tok"]) for i in range(steps)]    # context during the prefill of call i+1
+    kv_max = kv_gb(ctx[-1] + S["out_tok"])
+
+    def frame(done_s, step, phase, cap, label):
+        o = [T(x0, 16, "One task, five calls (trace means)", "mut", "start", 12)]
+        for i in range(steps):
+            a = x0 + i * per * sc
+            for kind, dur, cls in (("m", m, "seg-m"), ("w", w, "seg-w")):
+                s0 = i * per + (0 if kind == "m" else m)
+                part = max(0.0, min(done_s - s0, dur))
+                ax = a + (0 if kind == "m" else m * sc)
+                o.append(R(ax, 28, dur * sc, 22, "seg-none", 2))
+                if part > 0:
+                    o.append(R(ax, 28, part * sc, 22, cls, 2))
+            o.append(T(a + per * sc / 2, 64, f"call {i + 1}", "mut", "middle", 11))
+        if phase != "start":
+            o.append(L(x0 + done_s * sc, 24, x0 + done_s * sc, 54, "marker"))
+        chip = {"start": "no work yet", "prefill": "chip: prefill (reads the new input)", "decode": "chip: decode (one token at a time)",
+                "wait": "chip: this session waits; it serves other sessions", "end": "chip: free for other sessions"}[phase]
+        o.append(R(20, 84, 380, 40, "box"))
+        if phase in ("prefill", "decode"):
+            o.append(R(20, 84, 380, 40, "busy", 3))
+        elif phase == "wait":
+            o.append(R(20, 84, 380, 40, "waitfill", 3))
+        o.append(T(210, 109, chip, "onacc" if phase in ("prefill", "decode") else "ink", "middle", 13))
+        if phase == "prefill":
+            n = S["first_in"] if step == 1 else S["new_in"]
+            tl = f"reads {num(n)} tokens" + (" (the whole prompt)" if step == 1 else " (the tool's result, on average)")
+        elif phase == "decode":
+            tl = f"writes about {num(S['out_tok'])} tokens, then asks for a tool"
+        elif phase == "wait":
+            tl = f"tool runs: {w:.1f} s on average (model time {m:.1f} s)"
+        else:
+            tl = ""
+        o.append(T(210, 142, tl, "mut", "middle", 12))
+        if phase == "start":
+            cur = 0
+        elif phase == "prefill":
+            cur = ctx[step - 1]
+        elif phase in ("decode", "wait"):
+            cur = ctx[step - 1] + S["out_tok"]
+        else:
+            cur = ctx[-1] + S["out_tok"]
+        cur_gb = kv_gb(cur)
+        o.append(T(20, 172, "This session's KV cache (its working memory), Llama-3-70B", "mut", "start", 12))
+        o.append(R(20, 180, 380, 22, "box"))
+        o.append(R(20, 180, 380 * cur_gb / kv_max, 22, "kvfill", 2))
+        o.append(T(20, 220, f"{cur_gb:.1f} GB held" + (" while it waits: the memory does not go away" if phase == "wait" else ""), "ink", "start", 13))
+        if phase == "end":
+            o.append(T(210, 252, f"Waiting on tools: {share * 100:.0f}% of the task's time", "ink", "middle", 15))
+            o.append(R(20, 262, 380 * (1 - share), 18, "seg-m", 2))
+            o.append(R(20 + 380 * (1 - share), 262, 380 * share, 18, "seg-w", 2))
+            o.append(T(20, 294, f"model working {100 * (1 - share):.0f}%", "mut", "start", 12))
+            o.append(T(400, 294, f"tool wait {100 * share:.0f}%", "mut", "end", 12))
+        return {"s": "".join(o), "c": cap, "l": label}
+
+    frames = [frame(0, 0, "start", "A prompt arrives: a person asks an agent to do a job.", "start")]
+    for i in range(1, steps + 1):
+        t0 = (i - 1) * per
+        n_in = S["first_in"] if i == 1 else S["new_in"]
+        cap1 = (f"Call {i}: prefill. The chip reads the {num(n_in)}-token prompt and fills the KV cache." if i == 1
+                else f"Call {i}: prefill. The tool's result ({num(n_in)} tokens on average) is read and added to the KV cache.")
+        frames.append(frame(t0 + m * 0.25, i, "prefill", cap1, f"call {i} prefill"))
+        frames.append(frame(t0 + m * 0.75, i, "decode", f"Call {i}: decode. The model writes about {num(S['out_tok'])} tokens, one at a time, ending in a tool call.", f"call {i} decode"))
+        frames.append(frame(t0 + m + w * 0.5, i, "wait", f"Call {i}: the tool runs for {w:.1f} s on average. The session waits, and its KV cache ({kv_gb(ctx[i - 1] + S['out_tok']):.0f} GB) stays in memory.", f"call {i} wait"))
+    frames.append(frame(total, steps, "end", f"Over the task, {share * 100:.0f}% of the time is the agent waiting on tools, not the model working (measured traces).", "summary"))
+    return dict(id="task", title="One agent task, start to finish", frames=frames, still=len(frames) - 1,
+                alt=f"Timeline of a five-call agent task: model working and tool waits alternate; tool waits are {share * 100:.0f}% of the time; the KV cache grows from {kv_gb(ctx[0]):.0f} GB to {kv_max:.0f} GB.",
+                sources=[J03, J16], facts=dict(share=share, model_s=m, wait_s=w, kv_first_gb=kv_gb(ctx[0]), kv_last_gb=kv_max, steps=steps))
+
+
+# ------------------------------------------------------------------------------------------------ 2. why decode is memory-bound
+
+
+def anim2():
+    c = S["v47"]["cells"]["70b|AGS-1I|capacity"]
+    curve = c["curve"]
+    knee, miss = c["knee_n"][0], c["first_miss_n"][0]
+    wt_gb = 70.0                                  # Llama-3-70B at FP8: one byte a weight
+    ymax = 110.0
+    xs = [r["sessions"] for r in curve]
+    xmax = max(xs)
+    totals = [r["sessions"] * r["tok_s_user"] for r in curve]
+    tmax = max(totals)
+    gx0, gx1, gy0, gy1 = 52, 400, 222, 60
+    kx = [r["sessions"] for r in curve if r["n"] == knee][0]
+
+    def sx(v):
+        return gx0 + (gx1 - gx0) * v / xmax
+
+    def sy(v):
+        return gy0 - (gy0 - gy1) * v / ymax
+
+    frames = []
+    for k, r in enumerate(curve):
+        n, s, u = r["n"], r["sessions"], r["tok_s_user"]
+        o = [T(20, 16, "Each new token needs every weight read from memory", "mut", "start", 12),
+             R(20, 22, 380, 18, "weights"), T(210, 35, "70 GB of weights (Llama-3-70B, FP8), read once per step", "onacc", "middle", 12),
+             T(20, 58, f"{s:.0f} session{'' if round(s) == 1 else 's'} in flight: at most {wt_gb / max(s, 1.0):.1f} GB of each read per session", "ink", "start", 12)]
+        o.append(L(gx0, gy0, gx1, gy0, "axis"))
+        o.append(L(gx0, gy0, gx0, gy1 - 6, "axis"))
+        for yv in (0, 50, 100):
+            o.append(L(gx0 - 3, sy(yv), gx0, sy(yv), "axis"))
+            o.append(T(gx0 - 6, sy(yv) + 4, str(yv), "mut", "end", 10))
+        o.append(T(gx0 + 4, gy1 + 2, "tokens/s per user", "mut", "start", 10))
+        for j in range(k + 1):
+            bh = (gy0 - gy1) * totals[j] / tmax * 0.5
+            o.append(R(sx(xs[j]) - 4, gy0 - bh, 8, bh, "totbar cur" if j == k else "totbar", 1))
+        pts = [(sx(xs[j]), sy(curve[j]["tok_s_user"])) for j in range(k + 1)]
+        if len(pts) > 1:
+            o.append(PL(pts, "line-acc"))
+        o.append(f'<circle cx="{pts[-1][0]:.1f}" cy="{pts[-1][1]:.1f}" r="4.5" class="dot"/>')
+        o.append(L(sx(kx), gy1 - 2, sx(kx), gy0, "knee"))
+        o.append(T(sx(kx), gy1 - 6, f"knee: {c['at_knee']['sessions']:.0f}", "mut", "middle", 10))
+        o.append(T(gx0, gy0 + 15, "0", "mut", "start", 10))
+        o.append(T(gx1, gy0 + 15, f"{xmax:.0f} sessions in flight", "mut", "end", 10))
+        o.append(T(20, 262, f"per user: {u:.0f} tokens/s", "ink", "start", 14))
+        o.append(T(400, 262, f"sessions x speed: {s * u:.0f}", "ink", "end", 14))
+        o.append(T(20, 284, "line: speed each user sees. bars: sessions x speed.", "mut", "start", 11))
+        if n == 1:
+            cap = f"One session alone: every read of the weights is its own. {u:.0f} tokens a second."
+        elif n < knee:
+            cap = f"{s:.0f} sessions in flight share each read of the weights: each user slows to {u:.0f} tokens a second, but sessions x speed rises to {s * u:.0f}."
+        elif n == knee:
+            cap = f"The knee: {s:.0f} sessions in flight is the most this chip serves on target at 70B (three simulated seeds). Each user gets {u:.0f} tokens a second."
+        else:
+            cap = f"{s:.0f} sessions in flight: each user down to {u:.0f} tokens a second, and the target (90% of calls on time) is missed."
+        frames.append({"s": "".join(o), "c": cap, "l": f"{s:.0f} in flight"})
+    still = [q["n"] for q in curve].index(knee)
+    return dict(id="batching", title="Why decode is memory-bound", frames=frames, still=still,
+                alt=f"Chart: as sessions in flight rise from 1 to {xmax:.0f}, tokens per second per user fall from {curve[0]['tok_s_user']:.0f} to {curve[-1]['tok_s_user']:.0f} while sessions x speed rises; the knee is at {c['at_knee']['sessions']:.0f} sessions.",
+                sources=[J47], facts=dict(knee_n=knee, miss_n=miss, curve=[(q["n"], q["sessions"], q["tok_s_user"]) for q in curve], knee_sessions=c["at_knee"]["sessions"]))
+
+
+# ------------------------------------------------------------------------------------------------ 3. capacity-first against speed-first
+
+
+def anim3():
+    v = S["v47"]["cells"]
+    cap_k, spd_k = v["70b|AGS-1I|capacity"]["at_knee"], v["70b|AGS-1I|speed"]["at_knee"]
+    chips_cap = S["v47"]["meta"]["designs"]["70b"]["capacity"]["tp_force"]       # 3 chips per copy of the model
+    chips_spd = S["v46"]["sizing"]["70b"]["chips_per_instance"]                  # 280
+    idle_w = 53                                                                  # INV-46 assumption P2 (from INV-27b)
+    kv_s = kv_gb(S["first_in"])                                                  # GB of KV for one session at the median first-call prompt
+    nc, ns = cap_k["sessions"], spd_k["sessions"]
+    dc, ds = int(cap_k["devices"]), int(spd_k["devices"])
+    wait_share = S["wait_over_model"] / (1 + S["wait_over_model"])
+
+    def side(x, title, sub, sess, full, nchips, ncols, spread, wait):
+        o = [R(x, 22, 190, 240, "box"), T(x + 95, 40, title, "ink", "middle", 13), T(x + 95, 55, sub, "mut", "middle", 11), T(x + 8, 78, "weights", "mut", "start", 11)]
+        if not spread:
+            o += [R(x + 8, 84, 174, 16, "weights"), T(x + 95, 96, "70 GB in HBM beside the KV", "onacc", "middle", 10)]
+        else:
+            o += [R(x + 8 + i * 8.7, 84, 7, 16, "weights", 1) for i in range(20)]
+            o.append(T(x + 95, 114, f"70 GB over {chips_spd} SRAM chips", "mut", "middle", 10))
+        o.append(T(x + 8, 136, f"KV cache: {sess:.0f} sessions x {kv_s:.0f} GB", "mut", "start", 11))
+        o += [R(x + 8, 142, 174, 16, "box"), R(x + 8, 142, 174 * min(sess / full, 1), 16, "kvfill", 1)]
+        o.append(T(x + 95, 176, f"{sess * kv_s / 1000:.2f} TB in HBM" if sess else "empty", "ink", "middle", 13))
+        o.append(T(x + 8, 198, f"{ds if spread else dc} chips", "mut", "start", 11))
+        for i in range(nchips):
+            cx, cy = x + 8 + (i % ncols) * (174 / ncols), 204 + (i // ncols) * 12
+            o.append(R(cx, cy, 174 / ncols - 2, 9, "chip waitfill" if (wait and sess) else ("chip busy" if sess else "chip"), 1))
+        if wait and sess:
+            o.append(T(x + 95, 250, f"{ds} chips idle: {ds * idle_w / 1000:.1f} kW floor" if spread else "chips idle; KV stays put", "ink", "middle", 11))
+        return o
+
+    def frame(cs, ss, wait, cap, label, extra=()):
+        o = side(10, "Capacity-first", f"HBM chips, {chips_cap} per copy", cs, nc, 6, 6, False, wait) + side(220, "Speed-first", f"SRAM chips, {chips_spd} per copy", ss, ns, 28, 14, True, wait)
+        return {"s": "".join(o) + "".join(extra), "c": cap, "l": label}
+
+    frames = [frame(0, 0, False, f"Two ways to hold a 70B model. Left: weights and KV in HBM on {chips_cap} chips. Right: weights in SRAM spread over {chips_spd} chips, KV in HBM beside them.", "weights placed")]
+    for f in (0.25, 0.5, 1.0):
+        frames.append(frame(nc * f, ns * f, False, f"Sessions arrive. Each holds about {kv_s:.0f} GB of KV cache (a {num(S['first_in'])}-token context, nothing shared): {nc * f:.0f} sessions on the left, {ns * f:.0f} on the right.", f"{int(f * 100)}% of knee"))
+    frames.append(frame(nc, ns, True, f"Tool waits are {wait_share * 100:.0f}% of a task's time. A waiting session makes no tokens, yet its {kv_s:.0f} GB of KV cache must live somewhere; on the right the weight chips sit idle too.", "tool wait"))
+    ex = [T(10, 280, f"${cap_k['usd_per_task']:.4f} per finished task", "ink", "start", 12), T(220, 280, f"${spd_k['usd_per_task']:.4f} per finished task", "ink", "start", 12),
+          T(10, 295, f"{cap_k['tok_s_user']:.0f} tokens/s per user", "mut", "start", 10), T(220, 295, f"{spd_k['tok_s_user']:.0f} tokens/s per user", "mut", "start", 10)]
+    frames.append(frame(nc, ns, False, f"At each chip's knee (70B, interactive turns): ${cap_k['usd_per_task']:.4f} a finished task on capacity-first against ${spd_k['usd_per_task']:.4f}; speed-first holds {ns:.0f} sessions on {ds} chips against {nc:.0f} on {dc}, and its first token comes sooner.", "result", ex))
+    return dict(id="families", title="Capacity-first and speed-first, side by side", frames=frames, still=len(frames) - 1,
+                alt=f"Two chips: capacity-first holds {nc:.0f} sessions on {dc} chips at ${cap_k['usd_per_task']:.4f} a task; speed-first holds {ns:.0f} on {ds} chips at ${spd_k['usd_per_task']:.4f}.",
+                sources=[J47, J46, J03, J16], facts=dict(cap_sessions=nc, spd_sessions=ns, cap_usd=cap_k["usd_per_task"], spd_usd=spd_k["usd_per_task"], cap_chips=dc, spd_chips=ds, kv_gb=kv_s, chips_inst_spd=chips_spd, idle_kw=ds * idle_w / 1000))
+
+
+# ------------------------------------------------------------------------------------------------ 4. tool waits and the rack's power swing
+
+
+def lcg(seed):
+    s = seed
+    while True:
+        s = (s * 1103515245 + 12345) % (2 ** 31)
+        yield (s + 0.5) / 2 ** 31
+
+
+def rack_series():
+    """Twelve sessions alternate model time and tool wait, durations exponential with the interactive-class means (seed 1, 0.5 s samples
+    over 60 s). Rack power steps by the INV-46 baseline swing (a dozen sessions in progress: 11.8% of 32.5 kW) as sessions go idle; the store
+    is the INV-46 low-pass time constant. Illustrative: the size of the swing is the simulator's, the timing is drawn here."""
+    d = S["v46"]
+    rack_kw = d["rack_kw"]
+    case = d["cases"]["70b"]["desync, about a dozen sessions in progress"]
+    swing_pct = case["baseline_swing_pct_rack"]["mean"]
+    tau = case["targets"]["2.2"]["lowpass_tau_s"]["mean"]
+    store_j = case["targets"]["2.2"]["store_joules_lowpass"]["mean"]
+    store_pct = case["targets"]["2.2"]["store_swing_pct_rack"]["mean"]
+    n, dt, tmax = 12, 0.5, 60.0
+    rnd = lcg(1)
+    mean_m, mean_w = S["model_s"], S["wait_s"]
+    ev = []
+    for _ in range(n):
+        t, busy, rows = 0.0, (next(rnd) < mean_m / (mean_m + mean_w)), []
+        while t < tmax + 1:
+            dur = -math.log(next(rnd)) * (mean_m if busy else mean_w)
+            rows.append((t, t + dur, busy))
+            t += dur
+            busy = not busy
+        ev.append(rows)
+    ts = [i * dt for i in range(int(tmax / dt) + 1)]
+    states = [[next((bz for a, b, bz in rows if a <= t < b), False) for rows in ev] for t in ts]
+    act = [sum(s) for s in states]
+    amp = swing_pct / 100 * rack_kw
+    raw = [rack_kw - amp * (1 - a / n) for a in act]
+    smooth, y, al = [], raw[0], dt / (tau + dt)
+    for r in raw:
+        y += al * (r - y)
+        smooth.append(y)
+    return dict(ts=ts, act=act, raw=raw, smooth=smooth, states=states, n=n, rack_kw=rack_kw, amp=amp, swing_pct=swing_pct, tau=tau, store_j=store_j, store_pct=store_pct)
+
+
+def anim4():
+    r = rack_series()
+    ts, n = r["ts"], r["n"]
+    lo, hi = r["rack_kw"] - r["amp"] * 1.15, r["rack_kw"] + r["amp"] * 0.15
+    gx0, gx1, gy0, gy1 = 44, 408, 236, 100
+
+    def px(i):
+        return gx0 + (gx1 - gx0) * ts[i] / ts[-1]
+
+    def py(v):
+        return gy0 - (gy0 - gy1) * (v - lo) / (hi - lo)
+
+    frames = []
+    idx = sorted(set(list(range(0, len(ts), 4)) + [len(ts) - 1]))                  # a frame every 2 s
+    for k, i in enumerate(idx):
+        o = [T(20, 16, f"{n} sessions on a speed-first 70B rack ({r['rack_kw']:.1f} kW)", "mut", "start", 12)]
+        for j in range(n):
+            o.append(f'<circle cx="{32 + j * 32}" cy="38" r="10" class="{"sess busy" if r["states"][i][j] else "sess wait"}"/>')
+        o.append(T(20, 66, f"{r['act'][i]} of {n} working, {n - r['act'][i]} waiting on a tool (t = {ts[i]:.0f} s)", "ink", "start", 12))
+        o.append(L(gx0, gy0, gx1, gy0, "axis"))
+        o.append(L(gx0, gy0, gx0, gy1 - 8, "axis"))
+        for v in (r["rack_kw"] - r["amp"], r["rack_kw"]):
+            o.append(L(gx0 - 3, py(v), gx0, py(v), "axis"))
+            o.append(T(gx0 - 5, py(v) + 4, f"{v:.1f}", "mut", "end", 10))
+        o.append(T(gx0 + 4, gy1 - 6, "rack power, kW", "mut", "start", 10))
+        o.append(T(gx0, gy0 + 14, "0 s", "mut", "start", 10))
+        o.append(T(gx1, gy0 + 14, f"{ts[-1]:.0f} s", "mut", "end", 10))
+        upto = list(range(i + 1))
+        if len(upto) > 1:
+            o.append(PL([(px(j), py(r["raw"][j])) for j in upto], "line-raw"))
+            o.append(PL([(px(j), py(r["smooth"][j])) for j in upto], "line-acc"))
+        o.append(L(px(i), gy1 - 2, px(i), gy0, "marker"))
+        o.append(L(20, 268, 40, 268, "line-raw"))
+        o.append(T(46, 272, "rack power as sessions start and stop waiting", "mut", "start", 11))
+        o.append(L(20, 286, 40, 286, "line-acc"))
+        o.append(T(46, 290, f"behind an energy store ({r['store_j']:.0f} J, {r['tau']:.1f} s time constant)", "mut", "start", 11))
+        if k == 0:
+            cap = "Twelve sessions on one rack. While a session waits on a tool its chips draw less, so the rack's power follows how many are working."
+        elif k == len(idx) - 1:
+            cap = (f"The simulator's swing is {r['swing_pct']:.1f}% of the rack's {r['rack_kw']:.1f} kW in a second; a {r['store_j']:.0f} J store brings it to "
+                   f"{r['store_pct']:.1f}%. The supply sees the smooth line. (Session timing here is drawn from the trace means.)")
+        else:
+            cap = f"{ts[i]:.0f} s: {r['act'][i]} sessions working. Rack power {r['raw'][i]:.1f} kW; behind an energy store {r['smooth'][i]:.1f} kW."
+        frames.append({"s": "".join(o), "c": cap, "l": f"{ts[i]:.0f} s"})
+    return dict(id="rackswing", title="Tool waits and the rack's power swing", frames=frames, still=len(frames) - 1,
+                alt=f"Rack power over 60 seconds with twelve sessions starting and stopping tool waits: the raw trace swings {r['swing_pct']:.1f}% of {r['rack_kw']:.1f} kW; behind an energy store the swing is {r['store_pct']:.1f}%.",
+                sources=[J46, J03], facts=dict(rack_kw=r["rack_kw"], swing_pct=r["swing_pct"], store_pct=r["store_pct"], store_j=r["store_j"], tau=r["tau"], series=r))
+
+
+# ------------------------------------------------------------------------------------------------ 5. splitting a model across chips
+
+
+def anim5():
+    layers, hidden, bytes_el = 80, 8192, 2
+    assert layers * 8 * 128 * 2 * 2 == S["kv_b"], "layers x kv heads x head dim x K,V x 2 bytes must equal INV-16's KV bytes per token"
+    tp = S["v47"]["meta"]["designs"]["70b"]["capacity"]["tp_force"]
+    stages = 40
+    per_stage = S["v46"]["sizing"]["70b"]["chips_per_instance"] // stages
+    msg = hidden * bytes_el                                   # bytes of one all-reduce message at one token
+    ring = lambda p: 2 * (p - 1) / p * msg                    # bytes each chip sends in a ring all-reduce
+    target_ms = 30.0
+    n_ar = 2 * layers                                         # two all-reduces a layer (after attention, after the MLP)
+    budget_us = 0.10 * target_ms * 1000 / n_ar                # 10% of the token budget shared by every all-reduce
+    hop_us = 0.10 * target_ms * 1000 / (stages - 1)
+    frames = []
+    for k in range(0, layers + 1, 4):
+        cur = min(stages, (k + 1) // 2) if k else 0
+        o = [T(20, 16, f"Top: {tp} chips share every layer. Bottom: {stages} stages in a line.", "mut", "start", 11)]
+        for i in range(tp):
+            cx = 70 + i * 140
+            o += [R(cx - 40, 30, 80, 36, "box"), T(cx, 52, f"chip {i + 1}", "ink", "middle", 12)]
+        for i in range(tp - 1):
+            o.append(L(110 + i * 140, 48, 170 + i * 140, 48, "link on" if k else "link"))
+        o.append(T(210, 86, f"layer {k} of {layers}: {2 * k} all-reduces, {num(2 * k * ring(tp) / 1024)} KiB sent per chip", "ink", "middle", 11))
+        o.append(T(20, 120, f"{stages} stages of {per_stage} chips: the token moves on every two layers", "mut", "start", 11))
+        for s in range(stages):
+            row, col = divmod(s, 20)
+            o.append(R(20 + col * 19, 130 + row * 24, 16, 18, "stg cur" if s + 1 == cur else ("stg done" if s + 1 < cur else "stg"), 1))
+        o.append(T(210, 194, f"{max(cur - 1, 0)} stage hops, {num(max(cur - 1, 0) * msg / 1024)} KiB across them", "ink", "middle", 11))
+        o.append(T(20, 222, f"One message is {msg:,} bytes ({hidden} values x {bytes_el} bytes) at one token.", "mut", "start", 11))
+        o.append(T(20, 242, f"Per token: {n_ar} all-reduces (split layers) or {stages - 1} stage hops (pipeline).", "ink", "start", 11))
+        o.append(T(20, 264, f"Links held to 10% of a {target_ms:.0f} ms token: an all-reduce may take", "mut", "start", 11))
+        o.append(T(20, 280, f"at most {budget_us:.1f} us, a stage hop {hop_us:.0f} us.", "mut", "start", 11))
+        if k == 0:
+            cap = f"One token of a 70B model must pass all {layers} layers. Split over {tp} chips, each layer ends with two all-reduces; split into {stages} stages, the token hops from stage to stage."
+        elif k == layers:
+            cap = (f"One token done: {n_ar} all-reduces of {msg:,} bytes on the split layers, or {stages - 1} hops in the pipeline. To keep links under 10% of {target_ms:.0f} ms, an all-reduce must "
+                   f"finish in {budget_us:.1f} us and a hop in {hop_us:.0f} us (lab arithmetic).")
+        else:
+            cap = f"Layer {k}: {2 * k} all-reduces so far on the {tp}-chip split; on the pipeline the token is in stage {cur} of {stages}."
+        frames.append({"s": "".join(o), "c": cap, "l": f"layer {k}"})
+    return dict(id="splitting", title="Splitting a model across chips", frames=frames, still=len(frames) - 1,
+                alt=f"A token crosses {layers} layers: {n_ar} all-reduces of {msg:,} bytes on a {tp}-chip split, or {stages - 1} stage hops in a {stages}-stage pipeline.",
+                sources=[J47, J46, J16], facts=dict(layers=layers, hidden=hidden, msg=msg, n_ar=n_ar, tp=tp, stages=stages, per_stage=per_stage, budget_us=budget_us, hop_us=hop_us, ring3=ring(tp), ring7=ring(per_stage), target_ms=target_ms))
+
+
+ANIMS = [anim1, anim2, anim3, anim4, anim5]
+
+# ------------------------------------------------------------------------------------------------ figure HTML
+
+DEFS = ('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+        '<rect width="6" height="6" class="hbg"/><line x1="0" y1="0" x2="0" y2="6" class="hln"/></pattern></defs>')
+
+
+def figure(a):
+    i, fr = a["id"], a["frames"]
+    still = fr[a["still"]]
+    data = json.dumps({"frames": fr, "still": a["still"]}, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+    src = ", ".join(f"<code>{e(s)}</code>" for s in a["sources"])
+    return (f'<figure class="anim" id="anim-{i}" data-anim="{i}" data-frames="{len(fr)}" data-still="{a["still"]}" role="group" aria-label="{e(a["title"])}">\n'
+            f'<div class="anim-stage"><svg viewBox="0 0 {W} {H}" role="img" aria-label="{e(a["alt"])}" focusable="false">{DEFS}<g class="dyn">{still["s"]}</g></svg></div>\n'
+            f'<p class="anim-cap" aria-live="polite">{e(still["c"])}</p>\n'
+            f'<div class="anim-ctl" hidden>'
+            f'<button type="button" class="a-prev" aria-label="Previous step">&#9664;</button>'
+            f'<button type="button" class="a-play" aria-label="Play">&#9654;</button>'
+            f'<button type="button" class="a-next" aria-label="Next step">&#9654;&#124;</button>'
+            f'<input type="range" class="a-scrub" min="0" max="{len(fr) - 1}" value="{a["still"]}" aria-label="{e(a["title"])}: step">'
+            f'<label class="a-spd">Speed <select class="a-speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select></label>'
+            f'<button type="button" class="a-reset" aria-label="Reset to the first step">Reset</button></div>\n'
+            f'<figcaption class="anim-src">{e(a["title"])}. Source: {src}. Each step is computed from those files.</figcaption>\n'
+            f'<script type="application/json" class="anim-frames">{data}</script>\n</figure>\n')
+
+
+# ------------------------------------------------------------------------------------------------ the Start-here draft
+
+
+def _knee_speed(f):
+    return [c for c in f["curve"] if c[0] == f["knee_n"]][0][2]
+
+
+CHAPTERS = [
+    ("the-shift", "1. The shift", "task",
+     lambda f: ["Chat was one question and one answer, but an agent works for minutes: it thinks, calls a tool, waits for the result and thinks again, many times over.",
+                f"In the lab's measured agent traces, {f['share'] * 100:.0f}% of a task's time is the agent waiting on tools, not the model working (a call averages {f['model_s']:.1f} s of model time and {f['wait_s']:.1f} s of tool wait).",
+                "So a chip serving agents is not busy all the time on one session; it serves many sessions whose pauses interleave."],
+     [("/method", "How the traces were measured")]),
+    ("the-catch", "2. The catch", "batching",
+     lambda f: [f"Producing a token means reading every weight of the model from memory, and sessions share each read, so more sessions in flight give more total tokens a second, but each user is served more slowly: {f['curve'][0][2]:.0f} tokens a second alone, {_knee_speed(f):.0f} at the knee.",
+                "While a session waits on a tool its working memory, the KV cache, is still held: about 20 GB per session at 70B for a typical prompt.",
+                "A chip built for fast chat answers quickly but has little room for waiting sessions."],
+     [("/levers/speed-vs-capacity", "Speed against capacity")]),
+    ("the-question", "3. The question", "families",
+     lambda f: ["What should a chip built for agents look like? The lab judges a design on three things: cost and energy per finished task, latency with many sessions in flight, and how much fits in a rack.",
+                f"Two families are compared: capacity-first (weights and KV in HBM, {f['cap_chips']:.0f} chips here) and speed-first (weights spread over SRAM chips, {f['spd_chips']:.0f} here).",
+                f"At each design's knee a finished task costs ${f['cap_usd']:.4f} on capacity-first and ${f['spd_usd']:.4f} on speed-first (70B, interactive turns, simulation)."],
+     [("/architect", "The design the lab recommends"), ("/levers/speed-vs-capacity", "Speed against capacity")]),
+    ("how-tested", "4. How the lab tested it", None,
+     lambda f: ["Three kinds of evidence, in order of trust: measured agent traces, a system simulator checked against a GPU and a small desktop system, and the published literature.",
+                "Every figure carries a tag for the rung of evidence it rests on, so a simulation result is never read as a measurement.",
+                "The method page shows the evidence ladder and how each figure is obtained."],
+     [("/method", "The evidence ladder"), ("/instrument", "The test engine")]),
+    ("what-found", "5. What it found", "rackswing",
+     lambda f: ["Capacity-first is cheaper per finished task than speed-first in the lab's simulations; speed-first holds many more sessions and answers sooner, at several times the cost per task.",
+                f"Power swings and chip-to-chip links are engineering problems with known costs: an energy store of {f['store_j']:.0f} J brings the rack's swing from {f['swing_pct']:.1f}% to {f['store_pct']:.1f}% in the simulator.",
+                "Parking waiting sessions and reusing shared prompt prefixes are the large levers; each has its own page with the evidence."],
+     [("/hardware", "Racks, power and links"), ("/what-pays", "What pays")]),
+    ("what-proposes", "6. What it proposes, and what is still open", "splitting",
+     lambda f: ["The proposals page lists the designs and techniques the lab would build first, and the tests that would change the answer.",
+                f"One open item is the chip-to-chip budget: per token a 70B model needs {f['n_ar']} all-reduces on split layers or {f['stages'] - 1} stage hops in a pipeline, and each must finish within {f['budget_us']:.0f} to {f['hop_us']:.0f} us to leave the 30 ms token target intact.",
+                "Everything here is simulation or arithmetic until a chip or board is measured."],
+     [("/proposals", "Proposals and open tests"), ("/questions", "Research questions")]),
+]
+
+
+def method_picture():
+    """Chapter 4's one picture: three kinds of evidence, in order of trust. A still diagram, no frames."""
+    rows = [("Measured agent traces", "real sessions: the foundation"), ("Simulator", "checked against a GPU and a desktop system"), ("Published work", "papers and datasheets")]
+    o = [f'<figure class="anim still" id="anim-method"><div class="anim-stage"><svg viewBox="0 0 {W} 190" role="img" aria-label="Three kinds of evidence: measured agent traces, a system simulator checked on hardware, and the published literature." focusable="false">']
+    for i, (a, b) in enumerate(rows):
+        y = 14 + i * 56
+        o += [R(20 + i * 18, y, 380 - i * 36, 44, "box strong" if i == 0 else "box"), T(210, y + 19, a, "ink", "middle", 14), T(210, y + 35, b, "mut", "middle", 11)]
+    o.append('</svg></div><figcaption class="anim-src">Evidence, most trusted first. See the method page for the rungs.</figcaption></figure>\n')
+    return "".join(o)
+
+
+def chapters(anims):
+    by = {a["id"]: a for a in anims}
+    out = []
+    for cid, title, aid, text, links in CHAPTERS:
+        a = by.get(aid)
+        o = [f'<section class="chapter" id="{cid}"><h2>{e(title)}</h2>\n', figure(a) if a else method_picture()]
+        o.append("<p>" + " ".join(e(s) for s in text(a["facts"] if a else {})) + "</p>\n")
+        o.append('<p class="onward">' + " &middot; ".join(f'<a href="{e(h)}">{e(t)}</a>' for h, t in links) + "</p></section>\n")
+        out.append("".join(o))
+    return out
+
+
+def glossary():
+    import yaml
+    with open(os.path.join(HERE, "glossary.yaml"), encoding="utf-8") as f:
+        g = yaml.safe_load(f)
+    terms = []
+    for grp in g["groups"]:
+        for t in grp["terms"]:
+            d = " ".join(str(t["def"]).split())
+            first = d.split(". ")[0].rstrip(".") + "."
+            raw = str(t["term"])
+            names = [p.strip() for p in raw.replace("(", ",").replace(")", ",").replace("/", ",").split(",") if len(p.strip()) >= 3]
+            terms.append({"id": t["id"], "term": raw, "names": names, "def": first})
+    return terms
+
+
+# ------------------------------------------------------------------------------------------------ pages
+
+HEAD = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>{title}</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="anim.css"></head><body>'
+        '<header class="top"><div class="wrap"><b>Inference Architecture Lab</b></div></header><main id="main"><div class="wrap">\n')
+TAIL = '\n</div></main><script src="anim.js"></script><script src="terms.js"></script></body></html>\n'
+
+
+def build():
+    anims = [f() for f in ANIMS]
+    files = {f"{a['id']}.html": figure(a) for a in anims}
+    files["glossary.json"] = json.dumps(glossary(), indent=1, ensure_ascii=False) + "\n"
+    demo = HEAD.format(title="Story animations (draft)") + '<h1>Story animations</h1><p class="lead">The five animations in story order. Each is computed from the lab\'s results files.</p>\n'
+    demo += "".join(f'<section><h2>{e(a["title"])}</h2>{figure(a)}</section>\n' for a in anims) + TAIL
+    files["demo.html"] = demo
+    start = HEAD.format(title="Start here (draft)")
+    start += ('<p class="kicker">Start here, five minutes</p><h1>Agents need a different chip</h1>'
+              '<p class="lead">Six short chapters: what an agent asks of a chip, what the catch is, what the lab asked, how it tested, what it found and what it proposes. Each has one picture, three sentences and a link onward.</p>\n')
+    start += "".join(chapters(anims)) + TAIL
+    files["start_draft.html"] = start
+    return files
+
+
+def main():
+    files = build()
+    os.makedirs(OUT, exist_ok=True)
+    if "--check" in sys.argv:
+        bad = [n for n, t in files.items() if not os.path.exists(os.path.join(OUT, n)) or open(os.path.join(OUT, n), encoding="utf-8").read() != t]
+        if bad:
+            sys.exit("site/anim is stale: " + ", ".join(bad) + "; run python3 site/anim.py")
+        return
+    for n, t in files.items():
+        with open(os.path.join(OUT, n), "w", encoding="utf-8") as f:
+            f.write(t)
+    print(f"wrote {len(files)} files to site/anim/")
+
+
+if __name__ == "__main__":
+    main()
