@@ -504,7 +504,7 @@ def _inv36():
         sr, sh = seeds_of("rule"), seeds_of("headline")
         ns = len(S["seeds"])
         base3 = (f"INV-36 with INV-38's seeds (R4, INV-08's design points with INV-19's bracketing capacity probe: the largest session count that meets the latency target, a measured run on each side; {m['n_brackets']} brackets at seed 1, "
-                f"then seeds 2 and 3 for {S['tables']['configurations_compared']} of its configurations (INV-38, INV-41); cost at the simulator's price rule and at INV-33's 2026 middle memory prices; means are over {ns} seeds): ")
+                f"then seeds 2 and 3 for {S['tables']['configurations_compared']} of its configurations (INV-38, INV-41, INV-44); cost at the simulator's price rule and at INV-33's 2026 middle memory prices; means are over {ns} seeds): ")
     else:
         base3 = base
     K = {}

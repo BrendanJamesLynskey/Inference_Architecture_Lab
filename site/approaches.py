@@ -74,11 +74,14 @@ def row36(placement, preset=PRESET, model=MODEL):
     if len(rows) != 1 or rows[0]["usd_per_task_rule"] is None:
         raise SystemExit(f"approaches.py: {len(rows)} usable rows for {model}/{preset}/{placement} in {M36}")
     r = rows[0]
-    out = dict(r, usd_per_task=r["usd_per_task_rule"], lat=r["latency_p50_light_s"], cost_lo=None, cost_hi=None, nseeds=1)
+    out = dict(r, usd_per_task=r["usd_per_task_rule"], lat=r["latency_p50_light_s"], lat_lo=None, lat_hi=None, cost_lo=None, cost_hi=None, nseeds=1)
     t3 = [x for x in J(M36)["seeds"]["tables"]["per_placement"] if (x["model"], x["preset"], x["placement"]) == (model, preset, placement) and "rule" in x]
-    if t3:                                     # INV-41: the marker is the mean of three seeds (latency stays seed 1: the light-load run was made at seed 1 only)
+    if t3:                                     # INV-41: the marker is the mean of three seeds; INV-44: so is its task latency (light-load run at every seed)
         rr = t3[0]["rule"]
         out.update(usd_per_task=rr["mean"], cost_lo=rr["min"], cost_hi=rr["max"], nseeds=len(rr["per_seed"]))
+        lt = t3[0].get("latency_p50_light_s")
+        if lt:
+            out.update(lat=lt["mean"], lat_lo=lt["min"], lat_hi=lt["max"])
     return out
 
 
@@ -144,7 +147,7 @@ def points():
     for pid, cls, placement, name in (("sramonly36", 1, "sram-only", "all weights and KV in SRAM over many chips"), ("sramhbm36", 3, "sram+hbm-kv", "SRAM weights, KV in HBM, no pipeline overlap"),
                                       ("sramlp36", 5, "sram+lpddr-kv", "SRAM weights, KV in an LPDDR5X pool"), ("b20036", 4, "b200", "B200"), ("h10036", 4, "h100", "H100")):
         r = row36(placement)
-        pts.append(dict(id=pid, cls=cls, src="INV-36", solid=True, name=name, cost=r["usd_per_task"], lat=r["lat"], devices=r["devices"], lo=r["cost_lo"], hi=r["cost_hi"]))
+        pts.append(dict(id=pid, cls=cls, src="INV-36", solid=True, name=name, cost=r["usd_per_task"], lat=r["lat"], devices=r["devices"], lo=r["cost_lo"], hi=r["cost_hi"], llo=r["lat_lo"], lhi=r["lat_hi"]))
     return pts
 
 
@@ -166,6 +169,8 @@ def map_svg():
              f'<text class="nt" x="{px(225) + 8:.1f}" y="{py(1.9) + 71:.1f}"><tspan class="cn c6">6</tspan> tiered KV outside the chip:</text><text class="nt" x="{px(225) + 8:.1f}" y="{py(1.9) + 88:.1f}">moves any point, not a point</text></g>')
     for p in pts:
         x, y = px(p["lat"]), py(p["cost"])
+        if p.get("llo") is not None:          # INV-44: range of the three seeds' task latency (a horizontal line from the fastest to the slowest seed)
+            s.append(f'<line class="eb" data-class="{p["cls"]}" data-id="{p["id"]}" x1="{px(p["llo"]):.1f}" x2="{px(p["lhi"]):.1f}" y1="{y:.1f}" y2="{y:.1f}" stroke="currentColor" stroke-width="2" opacity=".55"/>')
         if p.get("lo") is not None:           # range of the three seeds (a line from the cheapest to the dearest seed)
             s.append(f'<line class="eb" data-class="{p["cls"]}" data-id="{p["id"]}" x1="{x:.1f}" x2="{x:.1f}" y1="{py(p["lo"]):.1f}" y2="{py(p["hi"]):.1f}" stroke="currentColor" stroke-width="2" opacity=".55"/>')
         s.append(f'<g class="mk {"solid" if p["solid"] else "hollow"} {CLS_CLASS[p["cls"]]}" data-class="{p["cls"]}" data-id="{p["id"]}" data-src="{p["src"]}" data-cost="{p["cost"]:.6f}" data-lat="{p["lat"]:.4f}" transform="translate({x:.1f} {y:.1f})">'
@@ -427,7 +432,7 @@ def method_drawer():
     return (f'<details class="drawer" id="method-approaches"><summary>How the classes were placed, and what the page does not claim</summary>'
             f'<p><b>Classes, not companies.</b> A class is a design bet (where the weights and the KV live, and what the chip is built to be fast at). The lab models a device family, not any real part: its numbers describe the bet under the lab\'s assumptions, and no real product is placed.</p>'
             f'<p><b>Two sets of markers.</b> Every marker is a measured capacity (INV-19\'s bracketing probe: the most sessions that meet the latency target, a run on each side) and the task latency of the unloaded system, at the lab\'s price rule. '
-            f'The two INV-20 markers ({blob(M20)}) are the means of two seeds; the others ({blob(M36)}) are the means of three seeds (the short vertical line through a marker spans the cheapest to the dearest seed), with the task latency of seed 1. A session count near the threshold can flip between seeds and a bracket is up to 12% wide, so a gap under about 12% between two markers is not a finding. {tag("R4")}</p>'
+            f'The two INV-20 markers ({blob(M20)}) are the means of two seeds; the others ({blob(M36)}) are the means of three seeds (the short vertical line through a marker spans the cheapest to the dearest seed), with the task latency of the unloaded system also the mean of three seeds (the short horizontal line spans the fastest to the slowest seed). A session count near the threshold can flip between seeds and a bracket is up to 12% wide, so a gap under about 12% between two markers is not a finding. {tag("R4")}</p>'
             f'<p><b>Judgement.</b> A line marked judgement is the page\'s reading of the lab\'s numbers, not a result. The lab\'s cost rests on an assumed price per hour for every device ({quote(MD8, "an assumption, no source")}), '
             f'the workload is one author\'s coding agent plus assumed traces, and nothing here was measured on a chip or at agent scale on a GPU ({tag("R4")}).</p>'
             f'<p><b>Sources.</b> {blob(M20)}, {blob(M36)}, {blob(M8)}, {blob(I2)}, {blob(S6)}, {blob(MD2)}, {blob(MD4)}, {blob(MD3)}, {blob(MD19)}.</p></details>')
@@ -441,7 +446,7 @@ def body():
                f'<span class="fcount" id="ap-count">6 of 6 classes shown</span></div>'
                f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="Map of the field, scrolls sideways on a narrow screen">{map_svg()}</div>'
                f'<ol class="apleg" id="ap-leg">{map_legend()}</ol>'
-               f'<p class="legend xleg"><span><span class="sw mks"></span> solid: measured capacity (mean of three seeds, line: range), light-load latency of seed 1; the two INV-20 markers are two seeds</span></p>'
+               f'<p class="legend xleg"><span><span class="sw mks"></span> solid: measured capacity (mean of three seeds, lines: range), light-load latency (mean of three seeds); the two INV-20 markers are two seeds</span></p>'
                f'<p class="src">{tag("R4")} cost per successful task and task latency p50 from {blob(M20)} and {blob(M36)}; the measured trace, Llama-3-70B. Nothing was measured on a chip.</p></figure>')
     fig_tl, rows = tl_figure()
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/#architect">Design decisions</a> 3, 4, 6, 8, 12</p>'

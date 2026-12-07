@@ -106,3 +106,22 @@ def test_per_placement_three_seed_rows_sit_between_their_seeds():
     assert any(x["placement"] == "hbm-4" for x in full)
     for x in full:
         assert x["headline"]["min"] <= x["headline"]["mean"] <= x["headline"]["max"] and len(x["headline"]["per_seed"]) == 3
+
+
+def test_no_placement_is_left_at_seed_one_only():
+    """INV-44: a placement either has a cost at every seed or met the target at no count of 4 sessions or more at every seed."""
+    T = m.build()["seeds"]["tables"]
+    for x in T["per_placement"]:
+        if "headline" in x:
+            assert x["seeds_with_result"] == T["seeds"]
+        else:
+            assert x["no_pass_at_every_seed"] and not x["seeds_with_result"], (x["model"], x["preset"], x["placement"], x["seeds_with_result"])
+
+
+def test_task_latency_of_the_map_placements_exists_at_every_seed():
+    """INV-44: the six /approaches placements (70B, measured trace) carry a task latency per seed, the mean inside the range."""
+    T = m.build()["seeds"]["tables"]
+    for pl in ("sram-only", "sram+hbm-kv", "sram+lpddr-kv", "hbm-4", "b200", "h100"):
+        x = next(z for z in T["per_placement"] if (z["model"], z["preset"], z["placement"]) == (m.MAP_MODEL, m.MAP_PRESET, pl))
+        lt = x["latency_p50_light_s"]
+        assert lt and len(lt["per_seed"]) == 3 and lt["min"] <= lt["mean"] <= lt["max"]

@@ -260,8 +260,12 @@ def seeds_tables(raws, rule_fn, price_fns, cases):
         for pl in PLACEMENTS + BASELINES:
             rec = {"model": m, "preset": p, "placement": pl}
             if not all((m, p, pl) in head[sd] for sd in sds):
-                seen = [sd for sd in sds if (m, p, pl) in head[sd]]
+                # seeds where some configuration of the placement met the target (the common set above leaves out a configuration a seed has not run)
+                seen = [sd for sd in sds if any((r["model"], r["preset"], r["placement"]) == (m, p, pl) for r in usable(raws[sd]["rows"]))]
                 rec["seeds_with_result"] = seen
+                # INV-44: every configuration of the placement was run at every seed and met the target at no count of 4 sessions or more
+                mine = {sd: [r for r in raws[sd]["rows"] if (r["model"], r["preset"], r["placement"]) == (m, p, pl)] for sd in sds}
+                rec["no_pass_at_every_seed"] = (not seen) and all(mine[sd] and all(r["status"] == "no-pass" for r in mine[sd]) for sd in sds)
                 per.append(rec)
                 continue
             rec["seeds_with_result"] = sds
@@ -270,6 +274,9 @@ def seeds_tables(raws, rule_fn, price_fns, cases):
             rec["sessions_per_chip"] = spread([head[sd][(m, p, pl)][1]["sessions_per_chip"] for sd in sds])
             rec["config"] = [{"sram_gib": head[sd][(m, p, pl)][1]["sram_gib"], "kv": head[sd][(m, p, pl)][1]["kv"]} for sd in sds]
             rec["bracket_width_max"] = max(width(head[sd][(m, p, pl)][1]) or 0 for sd in sds)
+            # INV-44: task latency of the unloaded system (light-load run) of the configuration costed at each seed, when every seed made one
+            lat = [(head[sd][(m, p, pl)][1].get("light") or {}).get("latency_p50") for sd in sds]
+            rec["latency_p50_light_s"] = spread(lat) if all(v is not None for v in lat) else None
             per.append(rec)
     # robustness
     rob = []
@@ -323,7 +330,9 @@ def seeds_tables(raws, rule_fn, price_fns, cases):
         kv[kvname] = {"pairs": len(ks), "per_seed": per_seed, "median_mean": sum(x["median"] for x in per_seed) / len(per_seed),
                       "median_min": min(x["median"] for x in per_seed), "median_max": max(x["median"] for x in per_seed),
                       "min": min(x["min"] for x in per_seed), "max": max(x["max"] for x in per_seed)}
-    return {"seeds": sds, "configurations_compared": len(cfgs), "per_placement": per, "robustness": rob, "sensitivity": sens, "kv_placement_effect": kv}
+    seed1 = {cfg_of(r) for r in raws[sds[0]]["rows"]}
+    return {"seeds": sds, "configurations_compared": len(cfgs), "seed1_configurations": len(seed1), "not_run_at_every_seed": sorted(seed1 - cfgs),
+            "no_pass_configurations": sorted(cfg_of(r) for r in raws[sds[0]]["rows"] if r["status"] == "no-pass"), "per_placement": per, "robustness": rob, "sensitivity": sens, "kv_placement_effect": kv}
 
 
 def build(raw_path=None, seed_paths=None):
@@ -620,7 +629,7 @@ def render_seeds(R):
     L = ["## Seeds (INV-38)\n"]
     L.append(f"Seeds 2 and 3 (`agentic` seed key: a different draw of tasks and arrival times) repeat the configurations that decide the four-stack chip against the best GPU: both shortlisted configurations of the four-stack chip, the configuration INV-08 reported for H100 and B200, "
              f"and the configuration of the cell's cheapest SRAM placement in the seed-1 table. {sd['configurations_compared']} configurations are compared at every seed; seed 1 is restricted to the same set, and each seed takes the cheapest configuration per placement. "
-             f"Extra seeds ran (with INV-41's additions) {sum(r['brackets'] for r in runs.values())} brackets and {sum(r['new_runs'] for r in runs.values())} simulator runs ({', '.join(f'seed {k}: {v['brackets']} brackets, {v['new_runs']} runs' for k, v in sorted(runs.items()))}; no light-load runs). "
+             f"Extra seeds ran (with INV-41's additions) {sum(r['brackets'] for r in runs.values())} brackets and {sum(r['new_runs'] for r in runs.values())} simulator runs ({', '.join(f'seed {k}: {v['brackets']} brackets, {v['new_runs']} runs' for k, v in sorted(runs.items()))}; light-load runs of the 70B measured-trace configurations of the six placements on the /approaches map). "
              "A cell's sign is settled when every seed puts the four-stack chip on the same side of the best GPU; the bracket width is the relative gap between the largest passing and the smallest failing session count, the resolution of one measurement.\n")
     for basis, name in (("rule", "the simulator's price rule"), ("headline", "INV-33's 2026 middle memory prices")):
         L.append(f"**Four-stack chip against the best of H100 and B200, at {name}** (negative: cheaper)\n")
@@ -663,8 +672,8 @@ def render_tables(R):
     runs = R["seeds"]["runs"]
     L = ["## Tables at three seeds (INV-41)\n"]
     L.append(f"The tables below repeat the sensitivities, the robustness table, the KV-parking effect and the per-placement costs at seeds {', '.join(map(str, sds))}: the same {T['configurations_compared']} configurations at every seed, the cheapest of them per placement at each seed, "
-             "and a placement appears only where every seed has a configuration that met the target (the placements that met the target at no count of 4 sessions or more at seed 1 were not repeated). "
-             "Ratios are the four-stack chip's cost over the best of H100 and B200 (as a difference from 1, negative: cheaper); the sign is settled when every seed puts it on the same side. A bracket is up to 12% wide, so a gap under that is not resolved by more seeds.\n")
+             "and a placement appears with a cost where every seed has a configuration that met the target (INV-44 ran the placements INV-41 had left at seed 1 only, and the placements that met the target at no count of 4 sessions or more at seed 1 are shown as such). "
+             "Ratios are the four-stack chip's cost over the best of H100 and B200 (as a difference from 1, negative: cheaper); the sign is settled when every seed puts it on the same side. A bracket is up to 12% wide, so a gap under that is not resolved by more seeds. The task latency of the unloaded system (a light-load run of the configuration costed at each seed) is given where every seed has one: the 70B measured-trace configurations of the placements on the /approaches map (INV-44); elsewhere only seed 1 has it, in the seed-1 table below.\n")
     L.append("**Sensitivities at the simulator's price rule: four-stack chip over the best of H100 and B200 (mean of the seeds, min to max)**\n")
     cases = []
     for x in T["sensitivity"]:
@@ -716,17 +725,23 @@ def render_tables(R):
     for m in NAMES:
         for p in PRESETS:
             L.append(f"**{NAMES[m]}, `{p}`**\n")
-            L.append("| Placement | $ per task (INV-33) | $ per task (rule) | Sessions per chip | Largest bracket width | Seeds |")
-            L.append("|---|---|---|---|---|---|")
+            L.append("| Placement | $ per task (INV-33) | $ per task (rule) | Sessions per chip | Task latency, unloaded (s) | Largest bracket width | Seeds |")
+            L.append("|---|---|---|---|---|---|---|")
             for pl in PLACEMENTS + BASELINES:
                 x = next((z for z in T["per_placement"] if (z["model"], z["preset"], z["placement"]) == (m, p, pl)), None)
-                if x is None or (not x["seeds_with_result"]):
+                if x is None:
+                    continue
+                if x.get("no_pass_at_every_seed"):
+                    L.append(f"| {pl} | no count of 4 sessions or more meets the target, at any seed | | | | | {ns} of {ns} |")
+                    continue
+                if not x["seeds_with_result"]:
                     continue
                 if "headline" not in x:
-                    L.append(f"| {pl} | seed {', '.join(map(str, x['seeds_with_result']))} only | | | | {len(x['seeds_with_result'])} of {ns} |")
+                    L.append(f"| {pl} | seed {', '.join(map(str, x['seeds_with_result']))} only | | | | | {len(x['seeds_with_result'])} of {ns} |")
                     continue
-                h, r, sp = x["headline"], x["rule"], x["sessions_per_chip"]
-                L.append(f"| {pl} | ${h['mean']:.4f} (${h['min']:.4f} to ${h['max']:.4f}) | ${r['mean']:.4f} (${r['min']:.4f} to ${r['max']:.4f}) | {sp['mean']:.2f} | {x['bracket_width_max'] * 100:.0f}% | {ns} |")
+                h, r, sp, lt = x["headline"], x["rule"], x["sessions_per_chip"], x["latency_p50_light_s"]
+                ltx = "n/a" if lt is None else f"{lt['mean']:.0f} ({lt['min']:.0f} to {lt['max']:.0f})"
+                L.append(f"| {pl} | ${h['mean']:.4f} (${h['min']:.4f} to ${h['max']:.4f}) | ${r['mean']:.4f} (${r['min']:.4f} to ${r['max']:.4f}) | {sp['mean']:.2f} | {ltx} | {x['bracket_width_max'] * 100:.0f}% | {ns} |")
             L.append("")
     return L
 
@@ -753,7 +768,7 @@ def render(R):
              "It starts at INV-08's session count (40, or 60 for `agent-measured`) so INV-08's cached run answers.")
     L.append(f"- **Cost.** Capital over measured tasks per second plus electricity. Headline price: {R['price_basis']['headline']}. The simulator's own price rule is shown beside it so each INV-08 finding is compared like for like: {R['price_basis']['rule']}.")
     if R.get("seeds"):
-        L.append(f"- **Noise.** Whether a count meets the target is noisy near the threshold. Seeds 1, 2 and 3 measure the four-stack chip, H100, B200 and the best SRAM placement of each cell (section Seeds); the placement tables below are seed 1. "
+        L.append(f"- **Noise.** Whether a count meets the target is noisy near the threshold. Seeds 1, 2 and 3 measure the four-stack chip, H100, B200 and the best SRAM placement of each cell (section Seeds); the per-placement table below is seed 1 and the same table at three seeds is in section Tables at three seeds. "
                  f"INV-19's largest seed-to-seed coefficient of variation of a bracketed cost ratio is {NOISE:.0%}; the largest here is {max(b['four_stack_vs_best_gpu']['cv'] for c in R['seeds']['cells'] for b in c['basis'].values()):.1%}. "
                  "A bracket is up to 12% wide: the largest passing and the smallest failing session count of a seed often coincide at every seed, so a gap smaller than the bracket is not resolved by more seeds.\n")
     else:
@@ -808,11 +823,25 @@ def render(R):
     return "\n".join(L)
 
 
+def missing_text(R):
+    """INV-44: which of seed 1's configurations some seed has not run (computed, so the sentence follows the data)."""
+    miss = R["seeds"]["tables"]["not_run_at_every_seed"]
+    n1, cm = R["seeds"]["tables"]["seed1_configurations"], R["seeds"]["tables"]["configurations_compared"]
+    if not miss:
+        return f"Every one of seed 1's {n1} configurations has a bracket at seeds 2 and 3 (INV-41, INV-44), the {len(R['seeds']['tables']['no_pass_configurations'])} that met the target at no count of 4 sessions or more included."
+    byp = defaultdict(list)
+    for k in miss:
+        byp[(k[0], k[1], k[2])].append(f"{k[3]:g} GiB with KV {k[4]}")
+    return (f"Seeds 2 and 3 have every configuration INV-38 and INV-41 chose, INV-08's reported configuration of each remaining SRAM-weight placement of Llama-3-8B and Mixtral-8x7B, and the placements that met the target at no count of 4 sessions or more (INV-44); "
+            f"{cm} of seed 1's {n1} configurations have a bracket at every seed and the other {len(miss)} do not: "
+            + "; ".join(f"{NAMES[a]} `{b}` {c} ({' and '.join(v)})" for (a, b, c), v in sorted(byp.items())) + ". The per-placement tables use the configurations every seed has, so a placement with none at some seed is labelled with the seeds it has.")
+
+
 def main():
     R = build(sys.argv[1] if len(sys.argv) > 1 else None, sys.argv[2:])
     inv20 = json.load(open(os.path.join(RES, "inv20_crossover_map.json")))["sizes"]["70b"]["presets"][MAP_PRESET]["usd_capacity"]
     inv36 = R["map_points"]["hbm-4"]["usd_per_task_rule"]
-    R["gaps"] = [g.replace("{inv20:.4f}", f"{inv20:.4f}").replace("{inv36:.4f}", f"{inv36:.4f}") for g in GAPS]
+    R["gaps"] = [g.replace("{inv20:.4f}", f"{inv20:.4f}").replace("{inv36:.4f}", f"{inv36:.4f}").replace("{missing}", missing_text(R)) for g in GAPS]
     with open(OUT_JSON, "w", encoding="utf-8") as fh:
         json.dump(R, fh, indent=1, sort_keys=True)
         fh.write("\n")
@@ -822,8 +851,9 @@ def main():
 
 
 GAPS = [
-    "- The per-placement tables, the sensitivities, the robustness table and the KV effect are given at three seeds above where every seed has the configurations; the per-placement tables of the cells section and the placement chart are seed 1. Whether a session count meets the target flips near the threshold and a bracket is up to 12% wide, so a gap below that width is not resolved by more seeds. INV-20's two-seed capacity-first point for the same design (70B, measured trace) is ${inv20:.4f} a task against seed 1's ${inv36:.4f}.",
-    "- Seeds 2 and 3 repeat the configurations that met the target at seed 1, except the placements that met it at no count of 4 sessions or more, and the SRAM-weight placements of Llama-3-8B and Mixtral-8x7B other than the cell's best (sram-cache+hbm), which are seed 1 only (the three-seed placement tables list them as such). Both configurations of every placement that met the target have now been run at seed 1.",
+    "- The per-placement costs and sessions per chip, the sensitivities, the robustness table, the KV effect, the placement chart and the cells table of the site are the mean of three seeds where every seed has the configurations (INV-41, INV-44); the seed-1 per-placement tables of the cells section (bracket, sessions in progress, chips per model) and the session counts quoted on the site are seed 1. Whether a session count meets the target flips near the threshold and a bracket is up to 12% wide, so a gap below that width is not resolved by more seeds. INV-20's two-seed capacity-first point for the same design (70B, measured trace) is ${inv20:.4f} a task against seed 1's ${inv36:.4f}.",
+    "- Task latency of the unloaded system (the light-load run) exists at every seed only for the 70B measured-trace configurations of the six placements on the /approaches map (INV-44); everywhere else it is seed 1.",
+    "- {missing}",
     "- The ideal-pipeline bound (INV-08 finding 2) is not re-run: a measured capacity has no utilisation-law factor to divide, and INV-10 and INV-18 model the pipeline directly.",
     "- Speculative decoding, the tool-wait sensitivities and the Pareto load ladder of INV-08 are not repeated.",
     "- H100 and B200 keep $3.00 and $5.00 an hour at every memory price; the generic chips are priced with INV-29's die-cost model and INV-33's memory table.",
