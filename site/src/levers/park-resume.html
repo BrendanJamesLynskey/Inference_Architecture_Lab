@@ -1,6 +1,6 @@
 <section id="what"><div class="wrap">
   <h2>1. What it is</h2>
-  <p>Between two calls an agent waits for a tool. The session's <a class="term" href="/method#g-kv-cache">KV cache</a> is still needed when the agent resumes, and there are three things to do with it over the wait (<a class="term" href="/method#g-keep-swap-recompute">keep, swap, recompute</a>):</p>
+  <p>Between two calls an agent waits for a tool. The session's <a class="term" href="/glossary#g-kv-cache">KV cache</a> is still needed when the agent resumes, and there are three things to do with it over the wait (<a class="term" href="/glossary#g-keep-swap-recompute">keep, swap, recompute</a>):</p>
   <ul>
     <li><b>Keep</b> it in the engine. Nothing moves, but the engine's KV memory is tied to this session for the whole wait.</li>
     <li><b>Swap</b> it out to slower memory and back. The engine is free during the wait, at the cost of link time in both directions.</li>

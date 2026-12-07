@@ -250,3 +250,225 @@ groups:
         def: >-
           The break-even value, in dollars an hour, of the time one task spends waiting: above it the faster design has
           the lower total cost, below it the cheaper design does.
+  - name: Terms used across the site
+    terms:
+      - id: cell
+        term: Cell
+        def: >-
+          One simulated combination of model, chip and workload. The simulation study uses twelve (two model sizes, three chips, two workloads); the speed-first or capacity-first map has 36 workloads of one 70B model.
+      - id: the-map
+        term: The map (70B map)
+        def: >-
+          The grid of 36 simulated workloads, six agent shapes (how much each task reads against how much it writes) by six shares of task time spent waiting for tools, on which a speed-first and a capacity-first design for a 70B model are compared.
+      - id: price-rule
+        term: Price rule, the simulator's price rule
+        def: >-
+          The assumed formula that prices a chip per hour from its die area and memory. It exists so designs can be compared with each other; it has no source and is not a quote.
+      - id: memory-prices
+        term: 2026 middle memory prices, HBM spot price
+        def: >-
+          Estimated mid-range 2026 contract prices for memory, against the higher price of buying HBM on the open market.
+      - id: tool-share
+        term: Tool share
+        def: >-
+          The part of a task's elapsed time spent waiting for tools rather than computing (2% to 90% on the map). A tool wait of 7.1 times the model's time is a tool share of 88%.
+      - id: seed
+        term: Seed
+        def: >-
+          One random-number draw of the simulator, which sets the generated tasks and their arrival times. A result that holds at every seed does not depend on a lucky draw.
+      - id: knee
+        term: Knee
+        def: >-
+          The most sessions a design holds in flight while 90% of calls still meet a 2 s first token and a 30 ms token. Above it the latency targets are missed.
+      - id: latency-target
+        term: Latency target, service limits
+        def: >-
+          The speed target used throughout: the first token within 2 s and a new token at least every 30 ms, for 90% of calls. Capacity is the most simultaneous sessions a design serves while meeting it.
+      - id: all-reduce
+        term: All-reduce
+        def: >-
+          The step in which every chip in a group adds up its partial results and shares the total. At 70B it happens 160 times for each generated token, so the speed of the links between chips sets the token rate.
+      - id: ring-step
+        term: Ring step
+        def: >-
+          The time for one hop of an all-reduce between neighbouring chips in a group. It is 5 microseconds by default and the main uncertain input for speed-first chips.
+      - id: regulator-class
+        term: Regulator class A, B, C
+        def: >-
+          The three kinds of voltage regulator in the lab's power model: class A is a 12 V buck regulator, class B a trans-inductor buck and class C a 48 V current multiplier. A faster class takes a bigger current step without help.
+      - id: excursion
+        term: Excursion
+        def: >-
+          How far a short current peak goes above the limit the supply is set to allow.
+      - id: rail-droop-staging
+        term: Rail, droop, staging
+        def: >-
+          A rail is one supply voltage (the core rail powers the compute logic, the memory rails the memory). A droop is a brief dip in that voltage when the current jumps. Staging is raising or lowering the chip's load gradually over microseconds so the regulator can follow.
+      - id: rack-swing
+        term: Rack swing
+        def: >-
+          The largest change in a rack's power draw within one second, as a share of its rated power.
+      - id: decoupling
+        term: Decoupling
+        def: >-
+          Capacitance next to a chip that absorbs sudden changes in current so that the supply voltage does not sag.
+      - id: static-power
+        term: Static power
+        def: >-
+          The power a chip draws just by being powered, even when it is idle.
+      - id: sign
+        term: Direction of a result (sign)
+        def: >-
+          Whether a lever helps or hurts. A result keeps its direction if it helps (or hurts) in every case; two results agree in direction if both move the same way.
+      - id: robust
+        term: Robust
+        def: >-
+          Better by more than 0.5% in every simulated cell and under every one-at-a-time move of an uncertain input.
+      - id: marginal-gain
+        term: Marginal gain
+        def: >-
+          What a lever adds when other levers are already on, as opposed to its gain against the bare baseline.
+      - id: baseline
+        term: Baseline, bare baseline, best stack
+        def: >-
+          The reference setup each change is measured against. The bare baseline has paged KV, frees the KV at every tool wait and has no cache; the best stack is the combination of levers with the best result.
+      - id: geometric-mean
+        term: Geometric mean [lowest, highest]
+        def: >-
+          The average used for ratios across cases: multiply them and take the root, so a gain of 2 times and a loss to 0.5 times cancel. The bracket gives the lowest and highest case.
+      - id: noise-band
+        term: Noise band
+        def: >-
+          The range of cost ratios (0.78 times to 1.28 times) that cannot be told from equal, given the spread between seeds.
+      - id: trace
+        term: Trace (assumed, measured, public)
+        def: >-
+          A recorded or assumed sequence of an agent's calls and tool waits that drives the simulator: the assumed trace is the lab's own guess, the measured one the author's sessions, the public one a published dataset.
+      - id: tracelab
+        term: TraceLab
+        def: >-
+          The public dataset of timed coding-agent sessions (52 users) that the lab uses as an independent check on its own traces.
+      - id: percentiles
+        term: p50, p95
+        def: >-
+          The median, and the value that 95% of tasks are below.
+      - id: critical-path
+        term: Critical path
+        def: >-
+          The chain of steps that sets the finish time of a task.
+      - id: harness
+        term: Harness
+        def: >-
+          The agent software that builds each request to the model and runs the tools. If it rewrites earlier text, the stored KV of that text cannot be reused.
+      - id: four-stack-sram-chip
+        term: Four-stack HBM chip, SRAM chip
+        def: >-
+          The two illustrative designs the simulations compare: a chip with four HBM stacks, and a chip with its weights in on-chip SRAM. Neither is a product.
+      - id: hybrid-design
+        term: Hybrid design
+        def: >-
+          The speed-first chip with its weights in on-chip SRAM and its KV in a larger memory tier; the /proposals page uses a resized version.
+      - id: capacity-probe
+        term: Capacity probe, bracket
+        def: >-
+          The search for the highest session count a design can hold while meeting the latency target, by running just below and just above it.
+      - id: corners
+        term: Coding corner, reasoning corner
+        def: >-
+          The two ends of the map: coding agents read far more than they write, reasoning-heavy agents write about as much as they read.
+      - id: stage-model
+        term: Per-stage model, instance model
+        def: >-
+          Two ways of simulating the speed-first chip's pipeline: stage by stage, or as one instance.
+      - id: ags1
+        term: AGS-1
+        def: >-
+          The lab's agent benchmark: the largest number of sessions that meets the latency rules, scored as cost per successful task.
+      - id: tool-levers
+        term: Jump-forward, early dispatch, resume priority, wait hint
+        def: >-
+          The four tool-call changes tested on the tool calls page: not decoding the tokens a call's grammar fixes, starting the tool once the first call is complete, letting a session whose tool has returned jump the queue, and using the median wait of the tool's category as the predicted wait.
+      - id: draft-lookup
+        term: Draft head, n-gram lookup
+        def: >-
+          Two ways to guess the next tokens in speculative decoding: a small draft network (a draft head), or matching text that repeated earlier in the same request (n-gram or prompt lookup, which uses no extra model).
+      - id: micro-batch
+        term: Micro-batch
+        def: >-
+          A slice of a batch passed through a pipeline so several stages work at once.
+      - id: weight-placement
+        term: Weight placement
+        def: >-
+          Where the model's weights are kept: on-chip SRAM, HBM, or slower LPDDR or DDR memory.
+      - id: parallel-splits
+        term: Tensor, pipeline and expert parallel
+        def: >-
+          Ways to split one model over chips: each layer's work shared between chips (tensor), different layers on different chips (pipeline), or different experts on different chips (expert).
+      - id: number-formats
+        term: BF16, FP8, FP4
+        def: >-
+          Number formats for weights: 16, 8 and 4 bits. Fewer bits halve (or quarter) the memory the weights need.
+      - id: interposer
+        term: Interposer
+        def: >-
+          The silicon layer that joins HBM stacks to a processor; a supply and cost limit for HBM chips.
+      - id: phy
+        term: PHY
+        def: >-
+          The memory-interface circuit on a chip that talks to the DRAM.
+      - id: paged-kv
+        term: Paged KV addressing
+        def: >-
+          Finding a session's KV in memory through a table of blocks, not one contiguous region.
+      - id: kv-shapes
+        term: KV shapes
+        def: >-
+          The four attention designs the lab tested: dense, sliding-window, latent and mixture-of-experts. Each stores a different amount of KV per token.
+      - id: fit-mttf
+        term: FIT, MTTF
+        def: >-
+          Failures per billion hours, and mean time to failure.
+      - id: blast-radius
+        term: Blast radius
+        def: >-
+          How many sessions are lost when one chip fails.
+      - id: operational-intensity
+        term: Operational intensity, ridge
+        def: >-
+          The operations done per byte read from memory. The ridge is the value at which a chip changes from memory-limited to compute-limited.
+      - id: tdp-pue
+        term: TDP, PUE
+        def: >-
+          Thermal design power: the heat a chip is designed to shed. Power usage effectiveness: a data centre's total power divided by the power of its computers.
+      - id: uart-ddr
+        term: UART, DDR link
+        def: >-
+          The UART is the test board's slow serial link (about 92 kB/s); DDR is ordinary external memory, with a faster link that the lab assumes.
+      - id: fpga-parts
+        term: FPGA, Artix-7, LUT, block RAM, DSP
+        def: >-
+          The target chip and its building blocks: an FPGA is a chip whose logic is programmed after manufacture, the Artix-7 is the family used, a LUT is a logic cell, block RAM is on-chip memory and a DSP block is a multiplier.
+      - id: slack
+        term: Slack, post-route
+        def: >-
+          Slack is the timing margin in nanoseconds (positive means the clock is met). Post-route means measured after the tools have placed and wired the design.
+      - id: qat
+        term: Quantisation-aware training (QAT)
+        def: >-
+          Retraining a model so that it works well in the hardware's number format.
+      - id: greedy-agreement
+        term: Greedy agreement
+        def: >-
+          The share of positions at which the hardware picks the same next token as the reference model.
+      - id: closed-loop
+        term: Closed-loop session
+        def: >-
+          A simulated user who waits for the answer before sending the next message.
+      - id: token-position
+        term: Token position
+        def: >-
+          Where a token sits in the context; the first token is position 0.
+      - id: prefix-cache-hit
+        term: Prefix cache, hit rate
+        def: >-
+          Stored results for repeated input, and the share of the input found in that storage.

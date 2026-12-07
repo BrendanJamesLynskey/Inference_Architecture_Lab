@@ -136,9 +136,19 @@ def counts():
 
 
 def summary_line():
+    """The tally, kept as the subtitle under the architect list (the build checks it against the JSON)."""
     c = counts()
     n = sum(c.values())
     return calc(f'{n} decisions: ' + ", ".join(f"{c[k]} {k}" for k in CONF), DD + ", counted")
+
+
+def summary_claim():
+    """The architect page's h1: a claim, with the counts in words."""
+    c = counts()
+    n = sum(c.values())
+    if c["answered"] or c["not started"]:
+        return summary_line()
+    return calc(f'Of {n} design decisions, {c["partial"]} have a partial answer and {c["assumed"]} rest on an assumption', DD + ", counted")
 
 
 def sentences(text, n=2):
@@ -284,13 +294,13 @@ def tools_headlines():
         assert not robust_all(lv, "all:" + k), f"INV-09: {k} is robust on the best stack; the headline 'none is robust' no longer holds"
     a = "all:all-tool-levers"
     assert all(abs(med(lv, f"all:host-{k}ms", "latency_p50")) < 0.01 for k in (1, 5, 20))
-    h1 = (f'<div class="finding"><h3>On the best software stack, the tool itself is {pc(n["tool_share"], 1)} of a task\'s time.</h3>'
+    h1 = (f'<div class="finding"><h3>With all of the lab\'s modelled software levers on (the best software stack), the tool\'s own running time is {pc(n["tool_share"], 1)} of a task\'s time.</h3>'
           f'<p>The tool runs for {secs(n["tool_s"])} s of {secs(n["total_s"])} s on the critical path. Model decode ({secs(n["dec_s"])} s) and tool-call decode ({secs(n["tcd_s"])} s) together are {pc(n["decode_share"])}; '
           f'result prefill is {secs(n["result_s"], 1)} s, queueing {secs(n["queue_s"], 1)} s, first prefill {secs(n["first_s"], 1)} s.</p>'
           f'<p class="src"><b>Method.</b> {tag("R4")} critical-path decomposition, mean over 8 cells (Llama-3-8B and 70B on an H100 and on the illustrative SRAM chip, two workloads) and 2 seeds; '
           f'tool durations drawn from per-category lognormals fitted to {tag("R1")} measured tool waits in the author\'s interactive sessions. Nothing was run on hardware.</p>'
           f'<p class="caveat"><b>Caveat.</b> One author\'s sessions, shell-dominated: the mean is carried by a tail of long shell waits. On the bare baseline the same tool time is {secs(n["base_tool_s"])} s of {secs(n["base_total_s"])} s ({pc(n["base_share"])}), because the model side is far slower there.</p></div>')
-    h2 = (f'<div class="finding"><h3>The system-side tool levers add about {pc(med(lv, a, "latency_p50"))} and none is robust at the measured share of schema tokens.</h3>'
+    h2 = (f'<div class="finding"><h3>All the system-side tool changes together shorten the median task by about {pc(med(lv, a, "latency_p50"))}, and none of them is robust at the measured share of schema tokens.</h3>'
           f'<p>All of them together, on the best stack: task latency p50 {rng(lv, a, "latency_p50")}, p95 {sp(med(lv, a, "latency_p95"))}, energy {sp(med(lv, a, "energy_per_task"))}, cost {sp(med(lv, a, "cost_per_task"))}. '
           f'Alone, each is within a few percent: parallel calls {sp(med(lv, "all:parallel-calls", "latency_p50"))}, early dispatch {sp(med(lv, "all:early-dispatch", "latency_p50"))}, jump-forward of schema tokens {sp(med(lv, "all:jump-forward", "latency_p50"))}, '
           f'resume priority {sp(med(lv, "all:resume-priority", "latency_p50"))}, a per-category wait hint {sp(med(lv, "all:wait-hint", "latency_p50"))}; a host round trip of 1, 5 or 20 ms per call changes it by less than {calc("1%", T9)}.</p>'
@@ -417,7 +427,7 @@ def memory_headlines():
     held = {k: pl[("llama3-70b", "agent-measured", k)]["sessions_in_progress"] for k in ("sram+hbm-kv", "sram+lpddr-kv", "sram-only", "hbm-4", "b200", "h100")}
     head_dear = srange2(n["head_dear_lo"], n["head_dear_hi"], M36)
     t = n["tie"]
-    h1 = (f'<div class="finding"><h3>Four-stack HBM chip\'s cost lead rests on the price rule, mostly gone at 2026 memory prices.</h3>'
+    h1 = (f'<div class="finding"><h3>The four-stack HBM chip is cheaper than the best GPU only if memory is priced as the simulator assumes; at 2026 memory prices it is cheaper in only {calc(str(len(n["h_cheap"])), M36)} of {calc(str(n["cells"]), M36)} cases.</h3>'
           f'<p>On cost per successful task, at the simulator\'s price rule, a chip with four HBM3e stacks and no SRAM is cheaper than the best of an H100 and a B200 at every one of {calc(str(n["seeds"]), M36)} seeds in {calc(str(len(n["s_cheap"])), M36)} of {calc(str(n["cells"]), M36)} cells ({srange(min(n["s_cheap"]), max(n["s_cheap"]))} cheaper on the mean of the seeds; Llama-3-8B and Mixtral-8x7B on both workloads) '
           f'and dearer at every seed in the Llama-3-70B measured-trace cell ({sp(n["s_dear"][0], 0, M36)}; a B200 is the cheapest there). '
           f'Llama-3-70B on the assumed trace is a tie: {sp(t["mean"], 0, M36)} on the mean, {sp(t["min"], 1, M36)} to {sp(t["max"], 1, M36)} across the seeds, so its sign is not settled. '

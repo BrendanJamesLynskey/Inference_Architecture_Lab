@@ -1,8 +1,8 @@
 <section class="hero lhero" id="top"><div class="wrap">
-  <p class="kicker"><a href="/">Inference Architecture Lab</a> · decisions</p>
-  <h1>Design decisions for a chip optimised for agentic workloads, and the investigations behind them</h1>
-  <p class="lead">What was asked, which options were weighed, what was chosen and by whom, and the evidence. Investigations record a measurement or a finding that shaped later choices.</p>
-  <nav class="lnav" aria-label="Other pages"><a href="/questions">The questions behind them, with answers →</a><a href="/architect">The 14 design decisions →</a></nav>
+  <p class="kicker"><a href="/">Inference Architecture Lab</a> · test engine log</p>
+  <h1>How the test engine was built: decision log</h1>
+  <p class="lead">Every decision and investigation behind the small decoder test engine, in date order. The 14 chip design decisions are on Decisions to take.</p>
+  <nav class="lnav" aria-label="Other pages"><a href="/architect">The 14 chip design decisions →</a><a href="/questions">The research questions, with answers →</a></nav>
 </div></section>
 <section id="decisions"><div class="wrap">
   <h2 class="h-sm">How a decision is made</h2>
@@ -13,7 +13,7 @@
     <li><b>Record</b>The decision log names who chose what. A changed requirement gets a row in the specification's change record, with the old and new wording.</li>
     <li><b>Re-verify</b>The affected benches run again against the new rule, and CI runs them on every commit from then on.</li>
   </ol>
-  <p>Two decisions taken on 3 Dec 2026 show the steps:</p>
+  <p>Two decisions taken on 3 Dec 2026 show the steps. In plain words, the first: INT8 lost accuracy until the running sum was carried at higher resolution. The second: an AI-built block passed every check but power, so power is judged against the hand-written block.</p>
   <div class="tw" tabindex="0" role="region" aria-label="Two decisions traced through the steps, scrolls sideways"><table class="targets">
     <thead><tr><th scope="col">Step</th><th scope="col">DEC-10: INT8 accuracy</th><th scope="col">DEC-11: the agent-built LayerNorm's power</th></tr></thead>
     <tbody>

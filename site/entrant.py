@@ -132,8 +132,8 @@ def exception_short():
     f = facts24()
     w = "cells of the 70B map, " + INV + "/inv20_crossover_map.json"
     r = repriced.facts()
-    return (f'Capacity-first is cheaper in {calc("36", w)} of {calc("36", w)} cells at 2026 middle memory prices ({repriced.c(str(r["n_hi"]))} at HBM spot price), except short interactive turns of large models, '
-            f'where speed-first costs {exc_mid()} (assumes a {calc("10", J24)} s first call).')
+    return (f'simulated 70B workloads where capacity-first costs less per finished task at 2026 middle memory prices ({repriced.c(str(r["n_hi"]))} at HBM spot price). '
+            f'The exception: short interactive turns of a large model, where speed-first costs {exc_mid().replace("x", " times")} as much ({calc("10", J24)} s first call assumed).')
 
 
 def exception_lead():
@@ -223,7 +223,7 @@ def cards():
     return [
         dict(rq=8, q="Does prompt-lookup speculation pay on real agent text?", status="part", status_t="Partly answered",
              exp="part", exp_t="Partly: break-even not tested",
-             big=calc("2.79", MD22C), big_l="mean acceptance length on recorded agent turns, against 3.80 on the L4's looping 1B model",
+             big=calc("2.79", MD22C), big_l="guessed tokens right per attempt on recorded agent turns, against 3.80 on a test where the 1B model repeated itself: the GPU result overstates the benefit",
              rung=tag("GPU") + " " + tag("trace"),
              ans="Lookup is a cheap block, not a reason to choose a chip: on real agent text the acceptance is lower than the L4 run suggested.",
              short="A drafter that only matches earlier text gains less on real agent turns than on a small model that repeats itself, and the break-even acceptance has not been tested.",
@@ -253,7 +253,7 @@ def cards():
              dec=(1, 12), mdfile=MD23, inv="INV-23"),
         dict(rq=15, q="If use moves from interactive to unattended agents, what changes for the chip?", status="met", status_t="Answered",
              exp="not", exp_t="Contradicted as stated",
-             big=fx(f["ratios"]["mix-today"]), big_l=f'capacity-first cost lead at today\'s session mix, down from {fx(f["ratios"]["mix-int80"])} at 80% interactive (simulator\'s price rule)',
+             big=fx(f["ratios"]["mix-today"]), big_l=f'capacity-first cost lead over speed-first at today\'s session mix, down from {fx(f["ratios"]["mix-int80"])} when 80% of sessions are interactive (simulator\'s price rule)',
              rung=tag("R4"),
              ans="The capacity-first lead narrows, not widens, as use moves to unattended work; and for short interactive turns of a large model, speed-first is cheaper at an assumed 10 s first-call target.",
              short=f'Expected: the lead widens. Measured: it narrows from {fx(f["ratios"]["mix-int80"])} to {fx(f["ratios"]["mix-unatt80"])}. The KV held by waiting sessions does rise, as expected.',
@@ -273,7 +273,7 @@ def cards():
              dec=(1,), mdfile=MD23, inv="INV-23"),
         dict(rq=17, q="Which limit binds first on a commodity GPU system?", status="met", status_t="Answered",
              exp="part", exp_t="Partly: host-link swaps exceed 5%",
-             big=f"{first_bw} of {len(tested)}", big_l=f"cells where HBM bandwidth is the first limit in decode; KV capacity also regains the target in {kv_also}",
+             big=f"{first_bw} of {len(tested)} cases", big_l=f"model, GPU and workload cases where HBM bandwidth is the first limit hit in decode; KV capacity also regains the target in {kv_also}",
              rung=tag("R4"),
              ans="HBM bandwidth first; on these 12 cells KV capacity is a close second, but on the timed public and sub-agent presets (INV-30) it is not: bandwidth is first in 7 of 10 and compute is the closer second. Scheduling, NVLink, board power and the host link bandwidth do not bind; serial KV swaps cost over 5% of task time in 5 of 16 cells, which an overlapped copy in software removes.",
              short="For eight H100 or B200 with vLLM, the gap a new chip can sell into is decode bandwidth and KV capacity per session.",
@@ -283,9 +283,9 @@ def cards():
              dec=(3, 4, 8, 9, 11), mdfile=MD25, inv="INV-25"),
         dict(rq=18, q="Which parts of the inference path are stable enough to harden in silicon?", status="pend", status_t="Open: planned",
              exp=None, exp_t="Not yet tested",
-             big="open", big_l="no result yet", rung=tag("R4") + " " + tag("judgement"),
+             big="open", big_l="not yet tested; the Before tape-out page gives a first judgement", rung=tag("R4") + " " + tag("judgement"),
              ans="Open: planned. A written analysis of each datapath block against model shapes of the last year will answer it; it is a judgement, not a measurement.",
-             short="Which blocks (matrix multiply, norms, KV movement, prefix hashing, token masking, power gating) can be fixed, and which (attention variants, routing, KV formats, speculative schemes) must stay programmable.",
+             short="First judgement on the Before tape-out page. Which blocks (matrix multiply, norms, KV movement, prefix hashing, token masking, power gating) can be fixed, and which (attention variants, routing, KV formats, speculative schemes) must stay programmable.",
              ran=["Nothing yet."], limits=["A judgement at best: no chip exists to measure a hardened block against a new model shape."],
              dec=(5, 8), mdfile=None, inv=None),
         dict(rq=19, q="Does capacity-first memory without HBM still beat a GPU?", status="met", status_t="Answered",
@@ -308,7 +308,7 @@ def cards():
              dec=(12, 5), mdfile=None, inv=None),
         dict(rq=21, q="What does a first chip on an older process node deliver, at a real price?", status="met", status_t="Answered",
              exp="met", exp_t="Held",
-             big=f"{fx(d29['node_effect_ratio']['gmean'], 2, JD29)} against {fx(d29['memory_choice_simulated']['gmean'], 1, JD29)}", big_l="cost per successful task: the process node (7, 5 or 3 nm) against the memory choice (HBM or LPDDR5X)",
+             big=f"{fx(d29['node_effect_ratio']['gmean'], 2, JD29)} against {fx(d29['memory_choice_simulated']['gmean'], 1, JD29)}", big_l="cost per finished task changes by the first from the process node (7 nm to 3 nm) and by the second from the memory (HBM or LPDDR5X): choose memory first",
              rung=tag("R4"),
              ans="The node barely moves the cost per task. Across 7, 5 and 3 nm it changes by 1%; the choice between HBM and LPDDR5X changes it 2.2 times.",
              short=f"A die-cost and yield model replaced the price rule. HBM, package and board are most of a chip's cost, and HBM at its spot price lifts the chip by {fx(d29['hbm_spot_over_long_term'], 1, JD29)}, more than any node. A 12 nm die of the 350 mm2 design is over the reticle limit.",
@@ -318,7 +318,7 @@ def cards():
              dec=(12,), mdfile=MD29D, inv="INV-29"),
         dict(rq=22, q="What is the minimum proof a buyer needs from a first board?", status="met", status_t="Answered in part: the simulated part",
              exp="part", exp_t="Held in part",
-             big=f"{g28['cells'] - g28['cells_top_by_tokens_differs_from_top_by_cost']} of {g28['cells']}", big_l="cells in which the design first by tokens per second per accelerator is also the cheapest per successful task",
+             big=f"{g28['cells'] - g28['cells_top_by_tokens_differs_from_top_by_cost']} of {g28['cells']}", big_l="cases in which the design with the most tokens per second per chip is also the cheapest per finished task",
              rung=tag("R4") + " " + tag("R1") + " " + tag("R2") + " " + tag("judgement"),
              ans="Tokens per second alone picks the wrong chip. On the agentic scenario the design with the most tokens per second per accelerator is the cheapest per successful task in one cell of four.",
              short="The figures a buyer needs are cost per successful task at a stated session count, with the tool waits counted, and the energy per task. Power during a tool wait and the resume cost of a parked session still need hardware.",
@@ -356,7 +356,7 @@ def cards():
              dec=(3, 9, 12), mdfile=MD27, inv="INV-27"),
         dict(rq=26, q="Is the end of prefill the worst load release?", status="met", status_t="Answered in part: first estimate, pending board review",
              exp="part", exp_t="Held in part",
-             big=f"{r32['C']['pd_capacity_p50'][0]:,.0f} to {r32['C']['pd_capacity_p50'][1]:,.0f} A", big_l=f"drop at the end of prefill, {r32['C']['pd_over_di'][0]:.1f} to {r32['C']['pd_over_di'][1]:.1f} times a tool-wait drop, {r32['C']['pd_share_of_envelope'][0] * 100:.0f}% of INV-27b's envelope",
+             big=f"{r32['C']['pd_capacity_p50'][0]:,.0f} to {r32['C']['pd_capacity_p50'][1]:,.0f} A", big_l=f"fall in a chip's current when a prompt finishes processing, {r32['C']['pd_over_di'][0]:.1f} to {r32['C']['pd_over_di'][1]:.1f} times the fall when a tool wait begins",
              rung=tag("R4") + " " + JT,
              ans="Among the steps the workload makes, yes: the end of prefill is the largest drop and the most frequent. Against INV-27b's envelope, no: the simulated step is under a third of it on the capacity-first chip.",
              short=f"A 12 V regulator takes {r32['C']['free_release_class_a']:,.0f} A of release unstaged, so the end of prefill needs a staged ramp (1.4 to 1.7 microseconds) and a tool wait does not. The largest single step is the wake into prefill after a wait. Chunked prefill puts nothing near the megahertz anti-resonance.",
@@ -376,7 +376,7 @@ def cards():
              dec=(3, 4, 12), mdfile=MDDRAM, inv="INV-33"),
         dict(rq=28, q="When does the host CPU limit agent serving?", status="met", status_t="Answered",
              exp="part", exp_t="Held in part",
-             big=calc(f"{HC['need8']} cores", MDHOST), big_l="host cores per 8 accelerators serve every cell; tools on the host need more",
+             big=calc(f"{HC['need8']} cores", MDHOST), big_l="host cores per 8 accelerators keep up with scheduling in every simulated case; running the tools on the host needs more",
              rung=tag("R4"),
              ans="Serving work is light and never reaches 10% of task time; the host binds when its work is not overlapped with the device step, and when tools run on the same host.",
              short=(f'Host work is at most {calc(f"{HC["cp_max"] * 100:.2f}%", MDHOST)} of task time on a normal node. Grammar masks are {calc(f"{HC["mask_share"] * 100:.0f}%", MDHOST)} of it and tokenising and hashing long prompts {calc(f"{HC["call_share"] * 100:.0f}%", MDHOST)}, '
@@ -386,7 +386,7 @@ def cards():
              dec=(9, 11), mdfile=MDHOST, inv="INV-37"),
         dict(rq=29, q="Do memory supplies and whole racks swing like core power?", status="met", status_t="Answered in part: simulated, nothing measured on a rack",
              exp="part", exp_t="Held in part",
-             big=f"{RS['all_k8'][0]['swing_1s_pct_rack']:.1f}% to {RS['all_k8'][1]['swing_1s_pct_rack']:.1f}%", big_l=f"of a 44.4 kW rack swings in a second when every instance starts together; {RS['desync'][0]['swing_1s_pct_rack']:.1f}% when not",
+             big=f"{RS['all_k8'][0]['swing_1s_pct_rack']:.1f}% to {RS['all_k8'][1]['swing_1s_pct_rack']:.1f}%", big_l=f"of a 44.4 kW rack's power can change within a second if every instance starts together, against {RS['desync'][0]['swing_1s_pct_rack']:.1f}% when they start at their own times",
              rung=tag("R4"),
              ans="Sessions at their own times damp the rack's swing; starting them together is what makes it. On the memory supplies the pattern reverses: the tool-wait release is larger than the end of prefill, and steps are not more frequent.",
              short=(f"Eight sub-agents on eight instances swing the 70B rack {RS['f8'][0]['swing_pct_rack']:.1f}% of its 44.4 kW, which is {RS['f8'][0]['swing_pct_mean']:.0f}% of the power the loaded rack carries: the 30% line is met on the second reading and not on the first. "
@@ -401,7 +401,7 @@ def cards():
 
 def card_html(c):
     exp_t = c["exp_t"]
-    expc = f'<span class="st {c["exp"]}">{escape(exp_t.split(":")[0])}</span>' if c["exp"] else f'<span class="st pend">{escape(exp_t)}</span>'
+    expc = f'<span class="st {c["exp"]}" title="How the lab\'s expectation, written before the test, fared">{escape(exp_t.split(":")[0])}</span>' if c["exp"] else f'<span class="st pend" title="How the lab\'s expectation, written before the test, fared">{escape(exp_t)}</span>'
     ev = (blob(c["mdfile"], f'<code>{escape(c["mdfile"].split("/")[-1])}</code>') + f" ({c['inv']})") if c["mdfile"] else "none yet"
     exp, res, cells = rq_parts(c["rq"])
     res_row = f'<dt>The result</dt><dd><p>{escape(res)}</p></dd>' if res else '<dt>The result</dt><dd><p>None yet.</p></dd>'
@@ -421,7 +421,7 @@ def card_html(c):
               f'<dt>Evidence</dt><dd>{ev}; <a href="{blob_link(DOC)}"><code>docs/investigation.md</code></a>, RQ-{c["rq"]}.</dd></dl></details>')
     return (f'<li class="lcard tqcard qcard" id="q-rq{c["rq"]}"><h3>{escape(c["q"])}</h3>'
             f'<p class="qkey"><span class="kn">{c["big"]}</span><span class="kl">{escape(c["big_l"])}</span></p>'
-            f'<p class="qstat"><span class="st {c["status"]}">{escape(c["status_t"].split(":")[0])}</span>{expc}{c["rung"]}</p>'
+            f'<p class="qstat"><span class="st {c["status"]}" title="Status of the question">{escape(c["status_t"].split(":")[0])}</span>{expc}{c["rung"]}</p>'
             f'{drawer}</li>')
 
 
@@ -443,15 +443,15 @@ def questions_body():
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/">Home</a> · questions</p>'
             '<h1>Questions for building a new agentic system</h1>'
             '<p class="lead qline"><b>Question.</b> What must be known before building a chip, and a system, for agent workloads, and how much of it is answered?</p>'
-            f'<p class="answer"><b>Answer.</b> {len(cs)} questions, {n_ans} answered, {n_part} partly answered and {n_open} open. Of the {n_ans + n_part} with a result, the expectation written beforehand held for {held}, '
-            f'held in part for {partly} and was contradicted for {contr}. A contradicted expectation stays visible.</p>'
+            f'<p class="answer"><b>Answer.</b> Capacity-first memory is cheaper per finished task in nearly every case, and nothing without HBM beats the best GPU. {n_ans} of {len(cs)} questions are answered, {n_part} partly, {n_open} open. '
+            f'The lab\'s written expectation held for {held}, held in part for {partly} and was contradicted for {contr}.</p>'
             '<nav class="lnav" aria-label="On this page"><a href="#questions">The questions</a><a href="/architect">The 14 decisions →</a><a href="/proposals">Systems to build →</a></nav></div></section>')
     finds = editorial.findings([
-        ("Capacity-first stays cheaper as use moves to unattended work, but its lead narrows from 3.0x to 2.2x at the simulator's price rule.", "2.2x", ("R4",)),
-        ("On a commodity GPU system HBM bandwidth binds first, in 9 of 12 cells; KV capacity is a close second there, but not on the timed presets (7 of 10 bandwidth first).", "9 of 12", ("R4",)),
-        ("No design without HBM beat the best GPU: 4.6x to 12.3x dearer per successful task at 8B at 2026 and 2027 memory prices (1.5x to 2.3x at the simulator's price rule).", "4.6x to 12.3x", ("R4",)),
-        ("Prompt-lookup speculation accepts 2.79 tokens on recorded agent turns, against 3.80 on the L4's looping 1B model.", "2.79", ("trace",)),
-        ("The long tool tail holds in public Claude Code sessions, but the tool share does not: 46% there against 53% for the author.", "46%", ("trace",))])
+        ("Capacity-first stays cheaper as use shifts to unattended work, but its cost lead narrows from 3.0 times to 2.2 times (simulator's price rule).", "2.2x lead", ("R4",)),
+        ("HBM bandwidth is the first limit in 9 of 12 simulated model, GPU and workload cases; KV capacity is a close second, but not on the timed presets.", "9 of 12 cases", ("R4",)),
+        ("No design without HBM beat the best GPU: 4.6 to 12.3 times dearer per finished task at 8B at 2026 and 2027 memory prices.", "4.6x to 12.3x", ("R4",)),
+        ("On real agent text, prompt-lookup speculation gets 2.79 guessed tokens right per attempt, against 3.80 where a 1B model repeated itself.", "2.79 tokens", ("trace",)),
+        ("The long tool tail holds in public Claude Code sessions, but the tool share does not: 46% of task time there against 53% for the author.", "46% of task time", ("trace",))])
     hero += f'<section class="keyfind" id="key-findings"><div class="wrap">{finds}</div></section>'
     VAL = (13, 14, 16)
     icon = ('<svg class="gico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2"/></svg>')
@@ -459,11 +459,11 @@ def questions_body():
     def grp(cls, title, desc, items, ico=""):
         n = len(items)
         got = sum(1 for c in items if c["status"] in ("met", "part"))
-        return (f'<div class="qgrp {cls}"><h3 class="qgh">{ico}{title} <span>{desc}: {n} questions, {got} with a result</span></h3>'
+        return (f'<div class="qgrp {cls}"><h3 class="qgh">{ico}{title} <span>· {desc}: {n} questions, {got} with a result</span></h3>'
                 f'<ul class="lgrid tqgrid">{"".join(card_html(c) for c in items)}</ul></div>')
     arch = grp("arch", "Architecture", "What to build, and why", [c for c in cs if c["rq"] not in VAL])
     val = grp("valid", "Is this study valid?", "How far the answers can be trusted", [c for c in cs if c["rq"] in VAL], icon)
-    sec = ('<section id="questions"><div class="wrap"><h2>The questions</h2>'
+    sec = ('<section id="questions"><div class="wrap"><h2>The questions</h2><p class="src">On each card the first chip is the question\'s status; the second is whether the lab\'s expectation, written before the test, held.</p>'
            f'{arch}{val}'
            '<p class="src">Every result is simulated (R4) or counted from recorded traces unless its tag says otherwise. The expectation and the result of each question are copied from '
            f'<a href="{blob_link(DOC)}"><code>docs/investigation.md</code></a>; open a card to read them in full, with the published work set beside each result.</p></div></section>')

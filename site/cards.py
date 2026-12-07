@@ -139,17 +139,17 @@ def answer_rows():
     pays = [x for x in screen._tbl("Single levers", "Rank")[1] if x[1].strip("`") == "prefix"][0][3]
     pays_big = re.match(r"\+?(\d+%)", pays).group(1)
     arch_rows = [
-        ("How much of an agent task is spent waiting?", f"of the model's time is spent waiting for tools in unattended coding ({r[0]['ratio']} times in interactive coding).", "r1", "R1 measured traces", "/what-pays#workload", f"{r[1]['ratio']} times", None, spark_workload()),
-        ("Which improvement pays most?", reads[1], "r4", "R4 system sim", "/what-pays#screen", None, None, spark_screen()),
-        ("Is the tool or the model the slow part?", title_of(arch.tools_headlines()[0]) + " (simulated on the author's traces; 42% to 48% in public timed traces).", "r4", "R4 system sim", "/levers/tool-calls", None, None, spark_tools()),
-        ("How firm is the HBM chip's cost lead?", title_of(arch.memory_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/memory-hierarchy", None, None, spark_memory()),
-        ("Speed-first or capacity-first: which is cheaper?", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", "31 to 36", "RQ-15", spark_speed()),
+        ("How much of an agent task is spent waiting?", f"as long waiting for tools as the model spends computing, in unattended coding ({r[0]['ratio']} times in interactive coding).", "r1", "R1 measured traces", "/what-pays#workload", f"{r[1]['ratio']} times", None, spark_workload()),
+        ("Which improvement pays most?", reads[1], "r4", "R4 system sim", "/what-pays#screen", f"{pays_big}", None, spark_screen()),
+        ("Is the tool or the model the slow part?", f"of a task's time is spent waiting for tools in the author's simulated sessions (42% to 48% in public traces).", "r4", "R4 system sim", "/levers/tool-calls", f"{tn['tool_share'] * 100:.1f}%", None, spark_tools()),
+        ("How firm is the HBM chip's cost lead?", f"The four-stack HBM chip's cost lead depends on the simulator's price rule; at 2026 memory prices it is cheaper than the best GPU in {len(arch.memory_numbers()['h_cheap'])} of {arch.memory_numbers()['cells']} cases.", "r4", "R4 system sim", "/levers/memory-hierarchy", f"{len(arch.memory_numbers()['h_cheap'])} of {arch.memory_numbers()['cells']}", None, spark_memory()),
+        ("Speed-first or capacity-first: which is cheaper?", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", "36 of 36", "RQ-15", spark_speed()),
         ("How do the design bets in the field compare?", "Six classes of design, not companies; where the lab has no model of a class, the page says so.", "", "", "/approaches", "6 classes", None, ""),
     ]
     valid_rows = [
-        ("Do real GPU runs match the predictions?", screen.gpu_answer(), "rn", "R1-GPU measured, R4 prediction", "/gpu-check", None, None, spark_gpu()),
+        ("Do real GPU runs match the predictions?", screen.gpu_answer(), "rn", "R1-GPU measured, R4 prediction", "/gpu-check", "7 of 9 changes", None, spark_gpu()),
         ("Can the test engine show a system gain?", "The test engine measures one mechanism's cycle and power cost in RTL simulation. It is too small to show a system gain, and no board result exists yet.", "r2", "R2 RTL simulation", "/hardware", None, None, spark_hw()),
-        ("How is each answer obtained?", "rungs of evidence, from a real GPU to a system simulation; each figure carries the tag of its rung.", "", "", "/techniques", "4", None, spark_method()),
+        ("How is each answer obtained?", "Each figure is tagged: real GPU, hardware-code simulation, engine model or whole-system simulation (R1 to R4).", "", "", "/techniques", "4", None, spark_method()),
     ]
     return arch_rows, valid_rows
 

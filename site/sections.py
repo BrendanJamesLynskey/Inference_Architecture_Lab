@@ -92,7 +92,7 @@ def load_decisions():
 
 def did_label(i):
     """Log INV-nn: these numbers belong to docs/decisions.yaml and differ from the lab investigations' INV numbers."""
-    return "Log " + i if i.startswith("INV-") else i
+    return "Log " + i[4:] if i.startswith("INV-") else i
 
 
 def entry_body(e):
@@ -154,7 +154,7 @@ def decisions_html():
     nd = sum(1 for e in es if e["kind"] == "decision")
     ni = len(es) - nd
     summ = f"{derived(nd, 'count of decision entries in docs/decisions.yaml')} decisions and {derived(ni, 'count of investigation entries in docs/decisions.yaml')} investigations"
-    return f'<p class="lead-sub">{summ}, in date order. INV numbers here (Log INV-01 to the last) number this log only; investigations elsewhere on the site use their own INV numbers. Each opens to what was asked, the options, what was chosen and by whom, why, and the evidence.</p><ol class="timeline">{"".join(rows)}</ol>', {e["id"]: e for e in es}
+    return f'<p class="lead-sub">{summ}, in date order. The investigations here are labelled Log 01 to the last and number this log only; the INV numbers used on other pages of the site are the lab\'s own investigations and are different. Each opens to what was asked, the options, what was chosen and by whom, why, and the evidence.</p><ol class="timeline">{"".join(rows)}</ol>', {e["id"]: e for e in es}
 
 
 # ======================================================================================================================
@@ -386,7 +386,7 @@ def power_html(ents):
     body = blocks(strip_title(text), base, "Fallback LayerNorm figures")
     method = drawer("Method and scripts", blocks(strip_title(pre), base) + "<p>Scripts: " + blob("scripts/ln_power/") + ".</p>", did="power-method")
     full = drawer("The measurements in full", body, did="power-full")
-    cards = drawer(f'<span class="did">Log INV-06</span> The two activity files, and what was discarded', entry_body(ents["INV-06"]), did="power-inv06") + \
+    cards = drawer(f'<span class="did">Log 06</span> The two activity files, and what was discarded', entry_body(ents["INV-06"]), did="power-inv06") + \
         drawer(f'<span class="did">DEC-06</span> Clock gating with one BUFGCE', entry_body(ents["DEC-06"]), did="power-dec06")
     return {"powerchart": chart + f'<div class="legend">{legend}</div>', "powerdrawers": method + full + cards}
 
@@ -406,12 +406,12 @@ def ln_html(ents):
     d.append(drawer('<span class="did">DEC-05</span> Keep the targets when fixing the sub-specification', entry_body(ents["DEC-05"]), did="ln-dec05"))
     acc = read("results/ln_acceptance/README.md")
     d.append(drawer("Acceptance of candidate A3, item by item", blocks(strip_title(acc), "results/ln_acceptance", "Acceptance of candidate A3"), did="ln-accept"))
-    d.append(drawer('<span class="did">Log INV-09</span> Every check passes except power', entry_body(ents["INV-09"]), did="ln-inv09"))
+    d.append(drawer('<span class="did">Log 09</span> Every check passes except power', entry_body(ents["INV-09"]), did="ln-inv09"))
     d.append(drawer('<span class="did">DEC-11</span> How to judge the block\'s power', entry_body(ents["DEC-11"]), did="ln-dec11"))
     acc21 = read("results/ln_acceptance/v21/README.md")
     d.append(drawer("Acceptance of version 2.1, at both EPS_SHIFT values", blocks(strip_title(acc21), "results/ln_acceptance/v21", "Acceptance of version 2.1"), did="ln-accept21"))
-    d.append(drawer('<span class="did">Log INV-10</span> Version 2.1 passes its acceptance', entry_body(ents["INV-10"]), did="ln-inv10"))
-    d.append(drawer('<span class="did">Log INV-12</span> In the engine it misses 50 MHz', entry_body(ents["INV-12"]), did="ln-inv12"))
+    d.append(drawer('<span class="did">Log 10</span> Version 2.1 passes its acceptance', entry_body(ents["INV-10"]), did="ln-inv10"))
+    d.append(drawer('<span class="did">Log 12</span> In the engine it misses 50 MHz', entry_body(ents["INV-12"]), did="ln-inv12"))
     d.append(drawer('<span class="did">DEC-12</span> Back out, and a v2.2 specification', entry_body(ents["DEC-12"]), did="ln-dec12"))
     return {"lnstatus": status, "lntargets": ttab, "lndrawers": "".join(d)}
 
@@ -460,7 +460,7 @@ def formats_html(ents):
         find = dr
         if os.path.exists(os.path.join(ROOT, "results/precision_sweep_3000/README.md")):
             find += drawer("Follow-up: a ten times longer fine-tune (CPU, this PC)", blocks(strip_title(read("results/precision_sweep_3000/README.md")), "results/precision_sweep_3000", "Follow-up"), did="fmt-3000")
-            find += drawer('<span class="did">Log INV-11</span> 4-bit weights do not recover', entry_body(ents["INV-11"]), did="fmt-inv11")
+            find += drawer('<span class="did">Log 11</span> 4-bit weights do not recover', entry_body(ents["INV-11"]), did="fmt-inv11")
     # Integer arithmetic (bit-exact golden models, 8,192 positions, window seed 31, 3 fine-tune seeds each)
     from charts import hbar
     def mean_agree(pat):

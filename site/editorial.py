@@ -10,7 +10,7 @@ import re
 
 import flow
 
-TAGS = {"R1": ("r1", "R1 GPU measured"), "R2": ("r2", "R2 RTL simulation"), "R4": ("r4", "R4 system sim"), "trace": ("rn", "trace statistics"),
+TAGS = {"R1": ("r1", "R1 GPU measured"), "R2": ("r2", "R2 RTL simulation"), "R3": ("r3", "R3 engine model"), "R4": ("r4", "R4 system sim"), "trace": ("rn", "trace statistics"),
         "judg": ("rn", "judgement")}
 
 
@@ -64,43 +64,41 @@ for _i, _s in enumerate(LEVER_ORDER[:-1]):
 SPEC = {
     "what-pays.html": dict(
         q="Which improvements pay for agent workloads, and which gains hold when the inputs move?",
-        a="Prefix caching is large and holds in every simulated cell, and a GPU run agrees with its sign. "
-          "Two of the twelve single levers hold their sign in every cell and under every moved input: prefix caching and the adaptive KV policy. "
-          "In the author's traces tool waits are as long as the model's time or longer.",
-        finds=[("Prefix caching alone cuts energy per task by 55%, geometric mean of twelve cells.", "55%", ("R4",)),
-               ("Tool waits are 7.1 times the model's time in unattended coding and 1.1 times in interactive coding in the author's traces.", "7.1 times", ("trace",)),
-               ("Two of the twelve single levers hold their sign in every cell and under every moved input.", "2 of 12", ("R4",))],
+        a="Prefix caching (reusing the processed beginning of a prompt) cuts the energy of an agent task by 55%, typical over twelve simulated combinations of model, chip and workload. "
+          "Only two of the twelve levers help in every simulated case: prefix caching and the adaptive KV policy. Tool waits are as long as the model's time or longer.",
+        finds=[("Prefix caching cuts energy per task by 55%: typical over twelve simulated model, chip and workload combinations, and 25% to 75% in each.", "55% less energy per task", ("R4",)),
+               ("Unattended coding agents wait for tools 7.1 times as long as the model computes (1.1 times in interactive coding), so idle power matters more than raw speed.", "7.1 times as long", ("trace",)),
+               ("Of twelve levers tested one at a time, only two help in every simulated case, even when the uncertain inputs move.", "2 of 12 levers", ("R4",))],
         detail="The detail: the workload, the twelve levers, stacks and sensitivity", graphic=None),
     "gpu-check.html": dict(
         q="Do real GPU runs match what the simulation predicted?",
-        a="On the first GPU run, a 1B model on one L4, the sign of the change in energy per task agreed with the prediction in 7 of 9 comparable rows. "
-          "The two that differed are the n-gram speculation rows: the run measured a saving and the prediction was a rise.",
-        finds=[("Prefix caching, predicted against measured: -18.5% and -26.9% predicted, -15.0% and -35.8% measured at 2 and 8 sessions.", "7 of 9", ("R1", "R4")),
-               ("N-gram speculation differed in sign: measured -33.1% and -25.1%, predicted +6.6% and +10.1%.", "2 rows", ("R1", "R4")),
-               ("Structured output changes the task, not only its speed: output tokens fell by 49.5% to 55.1%, so its energy rows are not compared.", "not compared", ("R1",)),
-               ("On a rented DGX Spark the committed prediction held for memory capacity in 16 of 16 cells and for per-user speed in 8 of 16.", "16 of 16", ("R1",))],
+        a="On the first GPU run (a 1B model on one L4), 7 of 9 measured changes moved energy per task in the direction the simulation predicted. "
+          "The two that did not were n-gram speculation (guessing tokens by copying earlier text), which saved energy where a rise was predicted.",
+        finds=[("In 7 of 9 lever comparisons the GPU moved the same way as the simulation. Prefix caching: 18.5% and 26.9% less energy predicted, 15.0% and 35.8% measured, at 2 and 8 sessions.", "7 of 9 comparisons", ("R1", "R4")),
+               ("N-gram speculation was predicted to cost 6.6% and 10.1% more energy but saved 33.1% and 25.1%: the prediction assumed a draft network, but the software copies repeated text.", "2 went the other way", ("R1", "R4")),
+               ("Structured output made answers about half as long (49.5% to 55.1% fewer tokens), so it is not a fair energy comparison.", "about half the output", ("R1",)),
+               ("On a DGX Spark the prediction held for memory capacity in all 16 test settings.", "16 of 16 settings", ("R1",))],
         detail="The detail: every row, predicted against measured", graphic="gpu"),
     "levers/speed-vs-capacity.html": dict(
         q="Should a chip be built for speed per user or for capacity per chip, and where does the answer change?",
-        a="At 0.4 microseconds a link step (INV-49), speed-first costs 0.72x capacity-first per successful task in the 70B coding corner and 10.3x in the reasoning corner; at the earlier 5 microseconds capacity-first was cheaper in all 36 map cells (31 of 36 at HBM spot price). "
-          "Speed-first finishes tasks sooner everywhere.",
-        finds=[("At 5 microseconds a link step capacity-first is cheaper in 36 of 36 map cells; at 0.4 speed-first is 0.72x in the coding corner.", "0.72x", ("R4",)),
-               ("Speed-first finishes a task sooner everywhere, by 3% to 39%, and the lead shrinks as tool time takes over.", "3% to 39%", ("R4",)),
-               ("Speed-first has the lower total cost only for someone waiting at a developer's wage, and not for an unattended agent.", "$57 to $147 an hour", ("R4",)),
-               ("The coding corner is not near parity: the per-stage model puts the speed-first design at 2.1x to 6.5x the cost.", "2.1x to 6.5x", ("R4",)),
-               ("The 8B model gives the same answer: speed-first is cheaper in 0 of 9 cells.", "0 of 9", ("R4",))],
+        a="With 0.4 microseconds per hop between chips, a speed-first chip (many chips, weights in on-chip SRAM) costs 0.72 times a capacity-first chip (few chips, much HBM) per finished task in the 70B coding corner and 10.3 times in the reasoning corner. "
+          "At 5 microseconds a hop capacity-first is cheaper in all 36 simulated workloads (31 of 36 at HBM spot price). Speed-first finishes tasks sooner everywhere.",
+        finds=[("At 5 microseconds a hop capacity-first is cheaper per finished task in 36 of 36 simulated 70B workloads; at 0.4 microseconds speed-first costs 0.72 times as much in the coding corner.", "0.72 times the cost at 0.4 microseconds", ("R4",)),
+               ("Tasks finish 3% to 39% sooner on the speed-first chip at light load; the gap narrows as tool waits take over.", "3% to 39% sooner", ("R4",)),
+               ("Speed-first has the lower total cost only if a waiting person's time is worth more than this; an unattended agent has no such time.", "$57 to $147 an hour", ("R4",)),
+               ("For coding agents, a stage-by-stage simulation puts speed-first at 2.1 to 6.5 times the capacity-first cost per task.", "2.1x to 6.5x the cost", ("R4",)),
+               ("With the 8B model the speed-first chip is cheaper in none of 9 cases (one run each).", "0 of 9 cases", ("R4",))],
         detail="The detail: the map, the coding corner, latency, value of time, limits and assumptions"),
     "hardware.html": dict(
         q="Where does the hardware design decide the answer, and what can a small test engine measure?",
-        a="On a commodity GPU server, decode waits on HBM bandwidth first; the second limit depends on context length. Without HBM no design beat the best GPU on cost. "
-          "The test engine is far too small to show a system gain; it measures what one mechanism costs in cycles and power.",
-        finds=[("HBM bandwidth is the first limit in 9 of 12 cells; the second depends on context length.", "9 of 12", ("R4",)),
-               ("Without HBM, no capacity-first design beat the best GPU: the best is 4.6x to 12.3x dearer per successful task at 8B (2026 and 2027 prices).", "4.6x to 12.3x", ("R4",)),
-               ("On a rented DGX Spark the committed prediction held for memory capacity in 16 of 16 cells.", "16 of 16", ("R1",)),
-               ("The end of prefill is the largest drop in core current the workload makes: 148 to 153 A a chip.", "148 to 153 A", ("R4", "judg")),
-               ("Starting every instance together swings a 71-chip rack 23.8% to 25.8% in a second; sessions at their own times, 2.2%.", "23.8% to 25.8%", ("R4", "judg")),
-               ("Chip-to-chip links are required for any 70B-class design: decode needs each of 160 all-reduces inside 19 microseconds, prefill needs bandwidth.", "160 all-reduces", ("judg",)),
-               ("A mask of 5 allowed tokens makes a generated token 27% cheaper on the test engine, bit-exact in RTL simulation.", "27%", ("R2",))],
+        a="On an eight-GPU server, memory bandwidth limits token generation first. A chip without HBM was never cheaper than the best GPU. A small FPGA test decoder measures only what one hardware feature costs in cycles and power.",
+        finds=[("Memory bandwidth (HBM) is the first limit on a standard eight-GPU server in 9 of 12 cases; the second depends on context length.", "9 of 12 cases", ("R4",)),
+               ("Chips without HBM cost 4.6 to 12.3 times the best GPU per finished task at 8B, at 2026 and 2027 prices; none came out cheaper.", "4.6x to 12.3x the cost", ("R4",)),
+               ("On a DGX Spark the prediction held for memory capacity in all 16 test settings.", "16 of 16 settings", ("R1",)),
+               ("When a chip finishes reading a prompt, its supply current drops by 148 to 153 A at once, the biggest step the workload makes.", "148 to 153 A drop", ("R4", "judg")),
+               ("If every instance in a 71-chip rack starts at once, rack power jumps by 23.8% to 25.8% in a second; at staggered times, 2.2%.", "23.8% to 25.8% a second", ("R4", "judg")),
+               ("A 70B model must be split across chips on fast links: every generated token needs 160 all-reduces (chips sharing partial sums), each within 19 microseconds.", "19 microseconds each", ("judg",)),
+               ("A mask allowing only 5 of 512 tokens saves 27% of the cycles per generated token on the test engine (circuit simulation).", "27% fewer cycles", ("R2",))],
         detail="The detail: the three candidates, bottlenecks, what to build for, memory without HBM, the DGX Spark run, the end of prefill as a load release, rack power swings and chip-to-chip links"),
     "proposals.html": dict(
         q="What would a system built from these findings look like, and what is each design for?",
@@ -114,58 +112,57 @@ SPEC = {
         detail="The detail: terms, the five proposals with their evidence, and the comparison", graphic=None),
     "approaches.html": dict(
         q="How do the classes of design bet in the field compare on this lab's results?",
-        a="Six classes of design bet are placed on the lab's simulated results: classes, not companies. HBM capacity-first is the reference at $0.073 a task and 292 s; "
-          "the hybrid with SRAM weights costs $0.110 and finishes in 177 s. Where the lab has no model of a class, the page says so.",
-        finds=[("Three classes have a model in the lab, two have part of one, and one has none.", "3 of 6", ("R4",)),
-               ("Waiting is 66% to 89% of the 8B task and 15% to 25% of the 70B measured-trace task, so faster model work shortens only the rest.", "66% to 89%", ("R4",))],
+        a="On the lab's main test (a 70B model, a measured coding-agent trace, light load) a capacity-first chip costs $0.073 and takes 292 s per finished task; a speed-first chip with weights on chip costs $0.110 and takes 177 s. "
+          "Six classes of design bet, not companies, are placed on the lab's results; where the lab has no model of a class, the page says so.",
+        finds=[("Of six classes of design, the lab can place three on a cost-and-speed map, has part of a model for two and none for one.", "3 of 6 classes", ("R4",)),
+               ("Waiting for tools is 66% to 89% of an 8B task (assumed trace) and 15% to 25% of the 70B measured-trace task, so faster model work shortens only the rest.", "66% to 89% waiting", ("R4",))],
         detail="The detail: the map, the six classes, questions to put to a vendor and method"),
 }
 
 SPEC["links.html"] = dict(
     q="Are high-speed links between chips required, and what must the link carry?",
-    a="Yes, for any design that holds a 70B-class model, and the reason is speed as much as capacity. Decode needs each of its 160 all-reduces a token to finish in about 19 microseconds; prefill needs bandwidth. "
-      "Moving the KV between a prefill pool and a decode pool needs only a PCIe or 400G-class link. All of it is arithmetic on the lab's inputs, not a simulation.",
-    finds=[("Decode runs 160 all-reduces a token at 70B, each within about 19 microseconds to keep the links to 10% of a token.", "160 all-reduces", ("judg",)),
-           ("Prefill needs about 40 GB/s a chip if the all-reduce is hidden under compute and about 380 GB/s if not.", "40 or 380 GB/s", ("judg",)),
-           ("The speed-first SRAM design depends on its link most: the link, not the SRAM, sets its token rate.", "most link-dependent", ("judg",)),
-           ("A 65,000-token 70B session needs about 1 GB/s streamed during prefill and about 53 GB/s moved after it.", "1 to 53 GB/s", ("judg",))],
+    a="Yes: a 70-billion-parameter model does not fit on one chip, so chips must be joined by fast links with low delay. Passing a conversation's saved memory (its KV cache) between chips that read prompts and chips that generate needs only an ordinary PCIe or 400-gigabit link. "
+      "This is arithmetic on the lab's inputs, not a simulation; plan the chip's link lanes before tape-out.",
+    finds=[("Every generated token makes the chips exchange data 160 times at 70B (an all-reduce: each chip adds up partial results and shares the total), each within about 19 microseconds.", "19 microseconds each", ("judg",)),
+           ("Reading in a long prompt across four-stack-HBM chips needs 19 to 37 GB/s of link per chip if the exchange overlaps the computing, and 186 to 372 GB/s if not.", "19 to 37 GB/s per chip", ("judg",)),
+           ("The design that keeps all weights in on-chip memory depends most on its links: they, not the memory, set its token rate.", "most link-dependent design", ("judg",)),
+           ("Handing a 65,000-token conversation from reading chips to generating chips needs about 1 GB/s if sent during reading, or 53 GB/s if sent afterwards within a tenth of the 2 s first-token target.", "1 or 53 GB/s", ("judg",))],
     detail="The detail: the verdict per design, the arithmetic, the KV hand-off, link classes and what the lab does not vary", graphic=None)
 
 SPEC["power.html"] = dict(
     q="How should a chip's power supply be sized for agent loads, and what stops a step the supply cannot take?",
-    a="Size the supply for the sustained current plus a defined, time-limited excursion rather than the absolute peak, and enforce that excursion on the die in layers: a firmware cap in milliseconds, a regulator alert in microseconds, a droop detector in nanoseconds. "
-      "Prevent the worst steps by staging the wake and the release; the largest step the workload makes is the end of prefill.",
-    finds=[("The limit current is 1.1x to 5.5x the average on the five design points, and the short-term peak is a further 30% above it.", "1.1x to 5.5x", ("R4", "judg")),
-           ("The end of prefill is 147.7 to 152.7 A a chip, 3.0 to 3.7 times the release at a tool wait and 1.17 to 1.21 times what an unstaged 12 V regulator takes.", "1.17x to 1.21x", ("R4",)),
-           ("Staging the wake and release costs 0.037% to 0.039% of a 30 ms token.", "0.039%", ("R4", "judg")),
-           ("A 2026 GPU study measured droops above 100 mV near a network resonance, 2.2 times the 45 mV window used here; it is a GPU, so the figure does not transfer.", "2.2 times", ("judg",))],
+    a="Design the supply for the steady current plus a short, bounded overshoot, not the highest possible spike. Hold the chip to that limit in three layers: software in milliseconds, the voltage regulator in microseconds and a sensor on the chip in nanoseconds. "
+      "Ramp the chip up and down gently; the biggest jump is when a chip finishes reading a long prompt.",
+    finds=[("A chip's current limit is 1.1 to 5.5 times its average draw, and its short peak is a further 30% above that. Chips on slower LPDDR memory have the largest ratios.", "1.1x to 5.5x the average", ("R4", "judg")),
+           ("When a chip finishes reading a prompt its current falls by about 150 A: 3.0 to 3.7 times the fall at a tool wait, and 1.17 to 1.21 times what a standard 12 V regulator takes unaided, so the fall must be ramped.", "150 A fall", ("R4",)),
+           ("Ramping the current costs 0.037% to 0.039% of the time to generate a 30 ms token.", "under 0.04% of a token", ("R4", "judg")),
+           ("A 2026 study of a GPU saw voltage dips above 100 mV, 2.2 times the 45 mV margin assumed here; it is a different chip, so the risk must be checked on a real design.", "2.2 times the margin", ("judg",))],
     detail="The detail: provisioning, the layers, what is special about agent loads, twelve hazards, rail noise and DC drop", graphic=None)
 
 SPEC["before-tape-out.html"] = dict(
     q="Which parts of an inference chip are stable enough to fix in silicon, and what should be settled before tape-out?",
     a="Fix what has stopped changing: data movement, memory structure, low-precision multiply-accumulate and power states. Keep attention, expert routing, KV layout, speculation and every policy programmable. "
-      "Each fixed block needs its own verification plan, and several power, memory and bring-up questions are cheaper to settle before tape-out than after.",
+      "Each fixed block needs its own verification plan.",
     finds=[("Five blocks are worth fixing, in order: the KV copy and park/resume engine, the low-precision multiply-accumulate array, the power-state controller, paged KV addressing and the vocabulary mask.", "5 blocks", ("judg",)),
-           ("Four model releases in about fifteen months changed the attention form, the expert count or the KV size.", "4 releases", ("judg",)),
-           ("Capacity-first memory stayed cheapest in all 9 cells of each of four KV shapes, so a layout-agnostic mover is robust to the changes.", "9 of 9 cells", ("R4",)),
-           ("A bit-exact reference model found 12 defects in inherited RTL; fixing the arithmetic faults moved agreement with the float model from 59.9% to 93.2%.", "12 defects", ("R2",))],
+           ("Four model releases in about fifteen months changed the attention form, the expert count or the KV size, so a block fixed to one attention design could be obsolete within a year.", "4 releases in 15 months", ("judg",)),
+           ("With four different attention designs the capacity-first chip stayed cheapest in all 9 cases each, so a KV copy engine that ignores the KV layout should survive model changes.", "9 of 9 cases, 4 designs", ("R4",)),
+           ("A bit-for-bit reference model found 12 bugs in the test engine's starting hardware code; fixing the arithmetic ones raised agreement with full-precision output from 59.9% to 93.2%.", "12 bugs found", ("R2",))],
     detail="The detail: the split, the five blocks, what has changed, verification and a checklist", graphic=None)
 
 SPEC["techniques.html"] = dict(
     q="How is each answer on this site obtained, and what can each technique not show?",
-    a="Eleven techniques produce every answer, and a twelfth card says how published work was searched. Each card says what the technique is, what it can and cannot show, "
+    a="Twelve techniques produce every answer (eleven for results, a twelfth for how published work was searched), and each can show one thing and not another. Each card says what the technique is, what it can and cannot show, "
       "and where it is used; the tag on a card tells how far to trust it.",
-    finds=[("Four rungs of evidence tag every figure, from a real GPU run to a system simulation.", "4 rungs", ("R1", "R2", "R4", "trace")),
-           ("A system simulation compares designs and levers under stated assumptions; it cannot show what a real chip does.", "R4", ("R4",)),
-           ("Counted traces show the shape of the workload; they cannot show what a chip would do with it.", "traces", ("trace",))],
+    finds=[("Each figure is tagged with where it came from: a real GPU or board (R1), a circuit simulation (R2), a fitted model of the small engine (R3) or a simulation of whole systems (R4); counted traces of real agent sessions feed the workload.", "four tags, R1 to R4", ("R1", "R2", "R3", "R4", "trace")),
+           ("A system simulation compares designs and levers under stated assumptions; it cannot show what a real chip does.", "R4 simulation", ("R4",)),
+           ("Counted traces show the shape of the workload; they cannot show what a chip would do with it.", "traces: workload only", ("trace",))],
     detail="The detail: one card for each technique, and how they fit together", graphic=None)
 SPEC["method.html"] = dict(
     q="How is each figure obtained, how far can it be trusted, and what does each term mean?",
-    a="Every figure carries the tag of its rung of evidence and a line for its method. The ladder runs from a real GPU, through RTL simulation and a calibrated engine model, "
-      "to a system simulation driven by agent traces; the glossary defines every term.",
-    finds=[("The calibrated engine model reproduces every RTL cycle formula: 0 cycles of error on 117 held-out tokens at the built size; other sizes are unvalidated.", "0 cycles", ("R2",)),
-           ("Four rungs of evidence, each with a stated limit, tag every figure.", "4 rungs", ("R1", "R2", "R4", "trace")),
-           ("An input without a source is marked assumed, and every ratio across cells is a geometric mean with its spread.", "assumed", ("judg",))],
+    a="Every figure on this site comes from one of four kinds of evidence, and each says how far it can be trusted: a real GPU or board (R1), a circuit simulation (R2), a calibrated model of the small engine (R3) or a system simulation driven by agent traces (R4). The glossary defines every term.",
+    finds=[("The lab's cost model for the small test decoder matches the circuit simulation exactly, to the cycle, on all 117 tokens it was not fitted to. It has only been checked at the size that was built, so results at other sizes are estimates.", "exact to the cycle", ("R2",)),
+           ("Each figure is tagged with where it came from: a real GPU or board (R1), a circuit simulation (R2), a fitted model of the small engine (R3) or a simulation of whole systems (R4); counted traces of real agent sessions feed the workload.", "four tags, R1 to R4", ("R1", "R2", "R3", "R4", "trace")),
+           ("Where the lab has no source for an input, it says \"assumed\". Averages across cases are geometric means (the right average for ratios), shown with the lowest and highest case.", "unsourced inputs: assumed", ("judg",))],
     detail="The detail: metrics, workload, the ladder, calibration, limits, phases and the glossary", graphic=None)
 
 # Levers whose page has no summary box: the answer and the findings are the page's own section headlines (indices into its h2 list).
@@ -217,29 +214,99 @@ def first_sentence(t):
     return (t[:m.start()] if m else t.rstrip(".")).strip() + "."
 
 
+def _sim(code, kind, rng=False):
+    import screen
+    r = screen._single(code)
+    return screen.gs(r[{"en": 3, "lat": 2, "cost": 4}[kind]], kind, rng)
+
+
+def _vsr(cfg, i):
+    import screen
+    return screen._vs_rows([cfg])[i]
+
+
+def _gp(v):
+    import lab
+    import screen
+    return lab.fnum(abs(v), 1, screen.VS_WHY)
+
+
+def lever_answer(slug):
+    """The answer of a lever page, written answer first and then how sure it is (readability brief, decision 4). Every figure is read
+    from the same tables as the page's own summary box."""
+    import arch
+    import lab
+    import screen
+    meta = screen.META.get(slug, {})
+    if slug == "prefix-reuse":
+        a2, a8 = _vsr("prefix_cache", 0), _vsr("prefix_cache", 1)
+        return (f"Yes. In simulation, reusing a stored prefix {_sim('prefix', 'en')} and {_sim('prefix', 'lat')}, in every simulated case and under every moved input, and a real GPU agrees: "
+                f"energy per task fell by {_gp(a2['j_per_task_measured_pct'])}% at 2 sessions and {_gp(a8['j_per_task_measured_pct'])}% at 8. "
+                "On the test engine the saving depends on the link: over the board's slow serial link restoring a prefix never pays in time.")
+    if slug == "park-resume":
+        return (f"Yes, in simulation: choosing for each session whether to keep, swap or recompute its KV cache over a tool wait {_sim('adaptive', 'en')} and {_sim('adaptive', 'lat')}, in every simulated case. "
+                "Which option is best depends on context length, link speed and idle power. It has not been measured on a GPU.")
+    if slug == "token-mask":
+        return (f"Probably not worth much for energy. In simulation structured output {_sim('structured', 'en')} (a few per cent at most, and not robust); on the test engine a mask of 5 allowed tokens saves 27% of the cycles of a generated token at the first position. "
+                "The one GPU run is not a fair test: the model stopped early and wrote about half as many tokens.")
+    if slug == "prefill-mode":
+        return ("Small. On the test engine it saves 28% of the cycles per prompt token, but at real scale the saving is a few per cent and can go either way: serving software already does it, and prefill is a minority of a task's time once the KV cache is reused. "
+                "It has not been measured on a GPU.")
+    if slug == "precision":
+        return ("Not measured for energy yet. On accuracy, INT8 weights and activations pick the same next token as the full-precision model 97.0% of the time after fine-tuning, and halve the weight memory of Q8.8. "
+                "The INT8 arithmetic units are built and exact on the test engine. The simulation study did not simulate precision as a switch.")
+    if slug == "kv-precision":
+        a2, a8 = _vsr("kv_fp8", 0), _vsr("kv_fp8", 1)
+        return (f"Sometimes. In simulation an FP8 KV cache {_sim('kv-fp8', 'en')} and {_sim('kv-fp8', 'cost')}, but not in every case (not robust). "
+                f"On one L4 an 8-bit KV cache left energy per task about unchanged at 2 sessions ({screen._p(a2['j_per_task_measured_pct'])}) and cut it by {_gp(a8['j_per_task_measured_pct'])}% at 8.")
+    if slug == "concurrency":
+        return ("Not answered by simulation: serving more sessions per engine was not a switch in the simulations. On the test engine's model, one engine gains no total throughput once its multiply-accumulate unit is busy; extra sessions only fill tool waits, "
+                "and swapping KV over the board's slow serial link makes throughput collapse at two sessions. The only GPU runs were at 2 and 8 sessions on one L4.")
+    if slug == "speculative":
+        s2, s8 = _vsr("spec_ngram", 0), _vsr("spec_ngram", 1)
+        import screen as sc
+        l4 = sc.ng()["l4_check"]
+        return (f"On a real GPU, yes: n-gram speculation (guessing the next tokens by copying earlier text) cut energy per task by {_gp(s2['j_per_task_measured_pct'])}% at 2 sessions and {_gp(s8['j_per_task_measured_pct'])}% at 8, "
+                f"where the simulation had predicted a rise of {_gp(s2['j_per_task_predicted_pct'])}% and {_gp(s8['j_per_task_predicted_pct'])}%. "
+                f"The simulation study's own figures vary too much between chips and workloads to call a winner (not robust); a simulator fitted to the GPU run closes the energy gap to {_gp(l4[0]['error_pp']['j_per_task'])} and {_gp(l4[1]['error_pp']['j_per_task'])} percentage points.")
+    if slug == "idle-power":
+        sm = screen.vs()["summary"]
+        f = lambda v, nd=1: lab.fnum(v, nd, screen.VS_WHY)
+        return (f"Probably worth doing, but unproven: if gating saves half of the static power, simulation shows it {_sim('idle-gate', 'en')} (an assumption with no source). "
+                f"A real GPU already idles at {f(sm['idle_power_w_min'])} to {f(sm['idle_power_w_max'])} W of a {f(sm['power_limit_w'], 0)} W limit, and the saving from gating was not measured.")
+    if slug == "parallelism":
+        r3 = meta.get("r3") or []
+        e = lab.lower_higher(r3[0][1]) if r3 else ""
+        return (f"Only in a model of the test engine, not in simulation or on real hardware: with 4 multiply-accumulate lanes the model gives energy per task {e} than the engine as built, "
+                "because the arithmetic loops shrink while the serial steps (LayerNorm, softmax, sampler) take over.")
+    if slug == "weights-placement":
+        n = arch.memory_numbers()
+        return (f"Not as a lever of its own; the memory hierarchy page covers it. There the simulated four-stack HBM chip is cheaper than the best GPU in {len(n['s_cheap'])} of {n['cells']} model-and-workload cases at the simulator's price rule "
+                f"but in only {len(n['h_cheap'])} of {n['cells']} at 2026 memory prices, and no placement with on-chip SRAM beats the best GPU.")
+    if slug == "disaggregation":
+        return (f"Not on the same devices: in simulation, splitting prefill and decode onto separate devices {_sim('disagg', 'lat')} and {_sim('disagg', 'cost')}, and the result swings between chips (not robust). "
+                "Chunking prefill into slices helps by a few per cent, and a real GPU run of chunking agrees with the simulation's direction.")
+    return None
+
+
 def verdict(dt, txt):
-    """One plain sentence for the answer, read from the summary box's own wording (the figures stay in the findings)."""
+    """A plain sentence for the answer, read from the summary box's own wording (the figures stay in the findings); a fallback for a lever
+    that has no handwritten answer in lever_answer()."""
     t = txt.lower()
     if dt.startswith("Does it pay"):
         if "not in the simulation study" in t:
-            return "The simulation study (INV-06) did not simulate this lever as a lever of its own."
-        if "not robust" in t:
-            return "In simulation the effect is not robust: it does not hold in every cell and under every moved input."
-        if t.rstrip(".").endswith("robust"):
-            return "In simulation the effect holds across cells and moved inputs."
+            return "The simulation study did not simulate this lever as a lever of its own."
+        if "(not robust)" in t:
+            return "In simulation it helps in some cases and hurts in others, or depends on an input."
+        if "(robust)" in t:
+            return "In simulation it helps in every case and under every moved input."
         return "In simulation: " + txt
     if "not measured on a gpu" in t:
         return "It has not been measured on a GPU yet."
-    if t.startswith("chunked prefill only") and "sign agrees" in t:
-        return "A GPU run of chunked prefill agrees with the predicted sign; separating prefill from decode was not run on a GPU."
-    if "sign agrees" in t:
-        return "A GPU run agrees with the predicted sign."
-    if "sign differs" in t:
-        return "A GPU run differs in sign from the prediction."
-    if "sign not compared" in t:
-        return "A GPU run measured it, but its sign was not compared with a prediction."
-    if t.startswith("idle power measured"):
-        return "A GPU run measured idle power, not the saving from gating it."
+    if "disagrees with the simulation" in t:
+        return "A GPU run moved the other way from the prediction."
+    if "agrees with the simulation" in t:
+        return "A GPU run agrees with the predicted direction."
     return "On a GPU: " + txt
 
 
@@ -252,6 +319,25 @@ def lever_spec(path, rest):
     h2 = [re.sub(r"^\d+\.\s*", "", html.unescape(re.sub(r"<[^>]+>", "", h))).strip() for h in re.findall(r"<h2[^>]*>(.*?)</h2>", rest, re.S)]
     if slug in LEVER_H2:
         c = LEVER_H2[slug]
+        if slug == "tool-calls":
+            import arch
+            n, _ = arch.tool_numbers()
+            tool_s, total_s, share = f"{n['tool_s']:.0f}", f"{n['total_s']:.0f}", f"{n['tool_share'] * 100:.1f}"
+            return dict(q=LEVER_Q[slug], a=f"The tool, not the model, is the slow part: with all of the lab's modelled software levers on, the tool's own running time is {arch.calc(share + '%', arch.T9)} of a task's time ({arch.calc(tool_s, arch.T9)} s of {arch.calc(total_s, arch.T9)} s). "
+                                              "All the system-side tool changes together shorten the median task by about 4%, and no single one reliably helps.",
+                        finds=[(f"With all of the lab's modelled software levers on, the tool's own running time is {share}% of a task's time ({tool_s} s of {total_s} s), simulated on the author's traces.", f"{share}% waiting for tools", ("R4",)),
+                               (f"The tool's own time barely changes; the levers shorten everything around it (the model reading and writing, queueing and the host round trip).", f"{tool_s} s of {total_s} s", ("R4",)),
+                               ("All the system-side tool changes together shorten the median task by about 4%, and no single one reliably helps at the measured share of schema tokens.", "about 4% shorter tasks", ("R4",))],
+                        detail="The detail: the evidence, the cells, the assumptions and the decisions it feeds")
+        if slug == "memory-hierarchy":
+            import arch
+            n = arch.memory_numbers()
+            a, b, k = len(n["s_cheap"]), len(n["h_cheap"]), n["cells"]
+            return dict(q=LEVER_Q[slug], a=f"A chip with four stacks of high-bandwidth memory (HBM) is cheaper per task than the best GPU in {a} of {k} model-and-workload combinations when chip prices follow the simulator's assumed pricing, but in only {b} of {k} when memory is priced at 2026 market rates. The lead depends on that assumed pricing; nothing was measured on a chip.",
+                        finds=[(f"A four-stack HBM chip is cheaper per task than the best GPU in {a} of {k} model-and-workload combinations at the simulator's price rule.", f"{a} of {k} combinations", ("R4",)),
+                               (f"At 2026 memory prices the HBM chip's lead survives in only {b} of {k} combinations, and it reverses when DRAM cost doubles.", f"{b} of {k} combinations", ("R4", "judg")),
+                               ("Every input is an assumption, a preset or a published figure, and the price rule (an assumed formula for what a chip costs per hour) is the weakest: it has no source.", "price rule: no source", ("R4", "judg"))],
+                        detail="The detail: the evidence, the cells, the assumptions and the decisions it feeds")
         finds = []
         for i in c["f"]:
             m = KEYNUM.search(h2[i])
@@ -269,7 +355,7 @@ def lever_spec(path, rest):
         if dt.startswith("Does it pay") or dt.startswith("Does it hold"):
             ans.append(verdict(dt, txt))
         finds.append((txt, label.get(dt, dt), tag.group(0) if tag else ""))
-    return dict(q=LEVER_Q[slug], a=" ".join(ans[:2]), finds=finds, detail="The detail: the mechanism, the evidence rung by rung, the animation and the reading list")
+    return dict(q=LEVER_Q[slug], a=lever_answer(slug) or " ".join(ans[:2]), finds=finds, detail="The detail: the mechanism, the evidence rung by rung, the animation and the reading list")
 
 
 def raw_findings(items):
@@ -279,19 +365,17 @@ def raw_findings(items):
 
 def architect_spec():
     return dict(q="Which decisions does the architect of a token-in, token-out inference system take before tape-out, and what does the evidence say about each?",
-                a=f"Most decisions rest on a simulation or on an input nobody has measured, and each badge says which.",
-                finds=[("Capacity-first is cheaper per successful task, except where a person waits for the first token of a large model, and in the coding corner at 0.4 microseconds a link step (0.72x).", "0.72x", ("R4",)),
-                       ("Input dominates: 97% to 98.5% of the input of later steps is a cached prefix.", "97%", ("trace",)),
-                       ("Total tool wait is 1.1 times the model's time in interactive use and 7.1 times in unattended use.", "7.1 times", ("trace",))],
+                a="Most decisions rest on a simulation or on an input nobody has measured. Partial: a result exists on assumed inputs or part of the question. Assumed: only an assumption.",
+                finds=[("A capacity-first chip costs less per finished task than a speed-first one in 36 of 36 simulated 70B workloads at 5 microseconds a link step; at 0.4 microseconds speed-first costs 0.72 times as much in the coding corner.", "36 of 36 workloads", ("R4",)),
+                       ("97% to 98.5% of each later step's input was already sent earlier, so a chip that reuses earlier work avoids almost all input work.", "97% to 98.5% reused", ("trace",)),
+                       ("An agent waits for tools 1.1 times as long as the model computes in interactive use and 7.1 times in unattended use.", "7.1 times as long", ("trace",))],
                 detail="The detail: each decision, its evidence, what is not done", graphic=None)
 
 
 def pitfalls_spec():
     import hp
     return dict(q="Which numbers mislead when a chip, or a system, is judged for agent workloads?",
-                a="Nine: peak tokens per second without a session count, per-user speed as the only metric, a faster model assumed to give a proportionally faster task, "
-                  "capacity assumed to help, peak FLOP/s read as decode capability, arithmetic averages of ratios, an unchecked simulator, the node chosen before the memory, "
-                  "and an instance's failure rate taken as a chip's. Each is set against the lab's evidence.",
+                a="Nine traps, from quoting throughput without a user count to ignoring that a 280-chip model instance fails 93 times as often as a 3-chip one.",
                 finds=hp.pitfalls_findings(), detail="The detail: the evidence for each item, with the literature", graphic=None)
 
 

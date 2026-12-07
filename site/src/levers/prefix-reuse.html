@@ -1,6 +1,6 @@
 <section id="what"><div class="wrap">
   <h2>1. What it is</h2>
-  <p>Every call of an agent starts with the same system prompt and tool definitions, and every later call starts with the whole history of the task. The model has already computed the key and value vectors of all those tokens, the <a class="term" href="/method#g-kv-cache">KV cache</a>, once. Prefix reuse saves them as a <a class="term" href="/method#g-snapshot">snapshot</a> and loads the snapshot back at the start of the next call, so the engine processes only the new tokens.</p>
+  <p>Every call of an agent starts with the same system prompt and tool definitions, and every later call starts with the whole history of the task. The model has already computed the key and value vectors of all those tokens, the <a class="term" href="/glossary#g-kv-cache">KV cache</a>, once. Prefix reuse saves them as a <a class="term" href="/glossary#g-snapshot">snapshot</a> and loads the snapshot back at the start of the next call, so the engine processes only the new tokens.</p>
   <p>It is a trade: engine time for link time. Recomputing a prefix costs one pass through the engine per token. Restoring it costs moving 512 bytes of KV per token over whatever link connects the engine to the snapshot store.</p>
   <div class="grid2 whatgrid">
     <figure class="fig">{{hero}}</figure>

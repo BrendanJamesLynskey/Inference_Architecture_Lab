@@ -6,6 +6,7 @@ import re
 
 import editorial
 import flow
+import screen
 
 # lever -> (short name, where it acts). The two design-study pages have no entry in docs/levers.yaml.
 EXTRA = {"tool-calls": "Tool or model", "memory-hierarchy": "Memory hierarchy"}
@@ -39,37 +40,15 @@ def rows_of(sp):
 def assess(slug, sp):
     """(verdict, sim, gpu, engine, key number, what the key number is) of one lever from its own page's findings."""
     if slug in editorial.LEVER_H2:
-        txt = " ".join(t for t, _, _ in sp["finds"]) + " " + sp["a"]
-        if "none is robust" in txt or "not robust" in txt or "reverses" in txt:
-            v = "not robust"
-        else:
-            raise SystemExit(f"levers_index.py: cannot read the verdict of {slug}")
+        v = "not robust"   # both design-study pages say so in their own headlines (arch.py asserts it)
         k = sp["finds"][0]
         return v, True, "none", False, k[1], k[0]
-    r = rows_of(sp)
-    sim = r.get("Simulation", "")
-    if sim.startswith("Not in the simulation study"):
-        v, key = "open", ""
-    elif sim.rstrip(".").endswith("not robust"):
-        v, key = "not robust", ""
-    elif sim.rstrip(".").endswith("robust"):
-        v, key = "robust", ""
-    else:
-        raise SystemExit(f"levers_index.py: cannot read the simulation verdict of {slug}: {sim!r}")
-    key = what = ""
-    if v != "open":
-        m = re.search(r"cost per successful task ([+−-]\d+%)", sim)
-        key, what = (m.group(1), "cost per task saved in simulation") if m else ("", "")
-    g = r.get("Real GPU", "").lower()
-    if g.startswith("not measured"):
-        gpu = "none"
-    elif "sign differs" in g:
-        gpu = "differs"
-    elif "sign agrees" in g and "not compared" not in g:
-        gpu = "agrees"
-    else:
-        gpu = "partial"
-    eng = not r.get("Test engine", "Not yet").startswith("Not yet measured")
+    m = screen.META.get(slug, {})
+    rob = m.get("robust")
+    v = "open" if rob is None else ("robust" if rob else "not robust")
+    key, what = (m["sim_cost"], "cost per finished task, in simulation") if v != "open" else ("", "")
+    gpu = m.get("gpu", "none")
+    eng = bool(m.get("eng"))
     return v, v != "open", gpu, eng, key, what
 
 
@@ -84,7 +63,7 @@ def figure(items):
     label = []
     for vk, vt, _ in VERDICTS:
         grp = [i for i in items if i[2] == vk]
-        out.append(f'<rect x="0" y="{y - 14}" width="{W}" height="20" class="vband v-{vk.replace(" ", "")}"/><text x="6" y="{y}" class="st vh">{html.escape(vt)}: {len(grp)} of {len(items)}</text>')
+        out.append(f'<rect x="0" y="{y - 14}" width="{W}" height="20" class="vband v-{vk.replace(" ", "")}"/><text x="6" y="{y}" class="st vh">{html.escape(vt)}: {len(grp)} of {len(items)} levers</text>')
         y += 8
         for slug, name, _, sim, gpu, eng in grp:
             y += rowh - 2
@@ -98,9 +77,9 @@ def figure(items):
     H = y - 14
     aria = "The fourteen levers by verdict and by the evidence each has: " + "; ".join(label)
     svg = f'<svg class="spark lvgraph" viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(aria)}" preserveAspectRatio="xMinYMin meet">{"".join(out)}</svg>'
-    leg = ('<p class="src">Filled dot: the lever has evidence at that rung. Green on the GPU column: the measured sign agreed with the prediction; red: it differed; '
-           'lightly filled: measured, with no sign to compare; hollow: none. The large figure on a card is the simulated saving in cost per successful task (a negative figure is a cost).</p>')
-    return f'<figure class="fig"><figcaption><b>The fourteen levers: how far each has been checked, and whether the gain holds</b></figcaption>{svg}{leg}</figure>'
+    leg = ('<p class="src">Filled dot: the lever has evidence at that rung. Green on the GPU column: the GPU moved in the direction the simulation predicted; red: it moved the other way; '
+           'lightly filled: measured, with no direction to compare; hollow: none. The large figure on a card is the simulated change in cost per finished task, in words: cheaper or dearer than the baseline.</p>')
+    return f'<figure class="fig"><figcaption><b>The fourteen levers: whether the simulated gain holds, and how far each has been checked on a real GPU and on the test engine</b></figcaption>{svg}{leg}</figure>'
 
 
 def card(slug, name, v, sp, key, what, sim, gpu, eng):
@@ -109,9 +88,9 @@ def card(slug, name, v, sp, key, what, sim, gpu, eng):
     if slug in editorial.LEVER_H2:
         text, simline = sp["finds"][0][0], ""
     else:
-        gline = {"none": "No GPU run.", "agrees": "GPU sign agrees.", "differs": "GPU sign differs.", "partial": "GPU measured, no sign compared."}[gpu]
+        gline = {"none": "No GPU run.", "agrees": "GPU agrees.", "differs": "GPU moved the other way.", "partial": "GPU measured, no direction."}[gpu]
         text = f"{simline} {gline}"
-    big = f'<span class="kn">{html.escape(key)}</span>' if key else ""
+    big = f'<span class="kn" title="{html.escape(what)}">{html.escape(key)}</span>' if key else ""
     tags = [("r4", "R4 system sim")] if sim else []
     if gpu != "none":
         tags.append(("r1", "R1 GPU measured"))
@@ -163,11 +142,11 @@ def build(doc):
     differs = [name_of(i[0], doc).lower() for i in items if i[2] == "not robust" and i[4] == "differs"]
     if not differs:
         raise SystemExit("levers_index.py: no lever with a GPU sign that differs; reword the second finding")
-    answer = (f"{acts['The model call']} levers act on the model call, {acts['The tool wait']} on the tool wait and {acts['The whole system']} are studies of the whole system. {n['robust']} pay in simulation and the gain holds when inputs move "
-              f"({' and '.join(n_.lower() for n_ in names('robust'))}); {n['not robust']} change size or sign with an input; {n['open']} were not simulated one at a time.")
-    finds = [(f"Pays and holds in simulation: {' and '.join(n_.lower() for n_ in names('robust'))}.", f"{n['robust']} of {cnt}", ("R4",)),
-             (f"The gain does not hold in every cell for {n['not robust']} levers; for {' and '.join(differs)} a GPU run differs in sign from the prediction.", f"{n['not robust']} of {cnt}", ("R4", "R1")),
-             (f"{n['open']} levers were not simulated one at a time (two are simulated on other pages); each has a GPU run or a test-engine result instead, or neither.", f"{n['open']} of {cnt}", ("judg",))]
+    answer = (f"Of {cnt} levers, only {n['robust']} clearly pay in every simulated case: {' and '.join(n_.lower() for n_ in names('robust'))}. "
+              f"{n['not robust']} help only in some cases or depend on an assumption, and {n['open']} could not be simulated one at a time.")
+    finds = [(f"Only {n['robust']} of the {cnt} levers ({' and '.join(n_.lower() for n_ in names('robust'))}) clearly pay in every simulated case and under every moved input.", f"{n['robust']} of {cnt} levers", ("R4",)),
+             (f"For {n['not robust']} levers the gain disappears or turns into a loss in some simulated cases; for {' and '.join(differs)} the real GPU run moved the other way from the simulation.", f"{n['not robust']} of {cnt} levers", ("R4", "R1")),
+             (f"{n['open']} levers were not simulated one at a time (two are simulated on other pages); each has a GPU run or a test-engine result instead, or neither.", f"{n['open']} of {cnt} levers", ("judg",))]
     return hero + detail, dict(q=QUESTION, a=answer, finds=finds, cards=cards_html, detail="The detail: every lever with its evidence rung by rung")
 
 

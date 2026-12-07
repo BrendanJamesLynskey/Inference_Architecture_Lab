@@ -149,9 +149,10 @@ def tally(items):
     from arch import calc
     c = {k: sum(1 for e in items if e["verdict"] == k) for k in VERDICT}
     parts = []
-    for k, label in (("agrees", "agree"), ("partly", "partly agree"), ("disagrees", "disagree"), ("adds", "add a result the lab lacks"), ("gap", "show a gap in the lab")):
+    for k, one, many in (("agrees", "agrees", "agree"), ("partly", "partly agrees", "partly agree"), ("disagrees", "disagrees", "disagree"), ("adds", "adds a result the lab does not have", "add a result the lab does not have"),
+                         ("gap", "shows a gap in the lab", "show a gap in the lab")):
         if c[k]:
-            parts.append(f'{calc(str(c[k]), "count of the entries of this panel in site/published_work.yaml")} {label}')
+            parts.append(f'{calc(str(c[k]), "count of the entries of this panel in site/published_work.yaml")} {one if c[k] == 1 else many}')
     return ", ".join(parts)
 
 

@@ -57,6 +57,13 @@ def fnum(v, nd=1, why="computed by site/lab.py from a results file or the R3 mod
     return s
 
 
+def lower_higher(v, nd=1, why="percentage computed from a results file"):
+    """A change in words: 49.6% lower, 16.0% higher (the engine rows; no bare plus or minus)."""
+    if round(abs(v), nd) == 0:
+        return "unchanged"
+    return f'{fnum(abs(v), nd, why)}% {"lower" if v < 0 else "higher"}'
+
+
 def pct(v, nd=1, why="percentage computed from a results file"):
     s = fnum(abs(v), nd, why)
     return ("−" if v < 0 else "+") + s + "%"
@@ -239,7 +246,7 @@ def term_link(tid, label=None):
     _, gl = glossary()
     if tid not in gl:
         raise SystemExit(f"glossary: no term {tid!r} (site/glossary.yaml)")
-    return f'<a class="term" href="/method#g-{tid}">{escape(label or gl[tid]["term"])}</a>'
+    return f'<a class="term" href="/glossary#g-{tid}">{escape(label or gl[tid]["term"])}</a>'
 
 
 def wrap_svg(svg, label, cls="chartwrap"):
@@ -622,7 +629,7 @@ def lever_table(doc):
             if e["rung"] in ("R1", "R2", "numerics"):
                 res.append(f'{mtag(e["rung"])} {inline(e["result"])}')
         for n, r in r3.get(lv["slug"], []):
-            res.append(f'{mtag("R3")} {escape(n)}: energy per task {pct(r["d_energy_pct"])}, wall time {pct(r["d_wall_pct"])}')
+            res.append(f'{mtag("R3")} {escape(n)}: energy per task {lower_higher(r["d_energy_pct"])}, wall time {lower_higher(r["d_wall_pct"])}, than the engine as built')
         if not res:
             for e in ev.get(lv["slug"], []):
                 res.append(f'{mtag(e["rung"])} {inline(e["result"])}')
@@ -685,6 +692,17 @@ def engine_results(doc):
 # ======================================================================================================================
 # Method page
 # ======================================================================================================================
+def glossary_html():
+    g, _ = glossary()
+    gl = []
+    for grp in g["groups"]:
+        items = "".join(f'<dt id="g-{t["id"]}">{escape(t["term"])}</dt><dd>{inline(" ".join(t["def"].split()))}</dd>' for t in grp["terms"])
+        gl.append(f'<h3>{escape(grp["name"])}</h3><dl class="gloss">{items}</dl>')
+    hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/method">Method</a> · glossary</p><h1>Glossary: every term the site uses</h1>'
+            '<p class="lead">Plain definitions of the terms, units and abbreviations on every page; each term on a page links here.</p></div></section>')
+    return hero + f'<section id="glossary" data-name="the glossary"><div class="wrap"><div class="reflist">{"".join(gl)}</div></div></section>'
+
+
 def method(doc):
     g, _ = glossary()
     inv = read("docs/investigation.md")
@@ -699,7 +717,7 @@ def method(doc):
     return {"levertable": lever_table(doc), "rlegend": rung_legend(), "screensrc": blob(f"{INV}/inv06_screening.md"), "devsrc": blob("scripts/device_bench/"), **ph,
             "ladder": ladder(doc), "rqtable": table_html(rq[1], rq[2], "Research questions", "docs"),
             "invacc": table_html(acc[1], acc[2], "Investigation acceptance rows", "docs"),
-            "glossary": "".join(gl), "calheld": D(cal["runs"]["long_w1"]["heldout"]["tokens"], "held-out tokens, inv01_model_check.json"),
+            "glossary": '<p>The glossary has its own page: <a href="/glossary">every term the site uses, with a plain definition</a>.</p>', "calheld": D(cal["runs"]["long_w1"]["heldout"]["tokens"], "held-out tokens, inv01_model_check.json"),
             "calfit": D(cal["fit_tokens"], "fit tokens, inv01_model_check.json"), "calerr": D(cal["max_heldout_total_err_cycles"], "held-out error, inv01_model_check.json"),
             "calsrc": blob(f"{INV}/README.md"), "invdoc": blob("docs/investigation.md"), "r4section": r4.method_section()}
 
@@ -727,8 +745,8 @@ def evidence_html(doc, lv):
     for i in doc["inv01_rows"].get(lv["slug"], []):
         n, r = rows[i - 1]
         row = tbl[i - 1]
-        by["R3"].append((f'{escape(row[0])}: engine time {pct(r["d_engine_pct"])}, wall time {pct(r["d_wall_pct"])}, energy per task {pct(r["d_energy_pct"])} against no levers',
-                         f'{escape(row[1])}; tiny agent traces (seed 1, 40 tasks); vectorless 0.418 W active, idle 0.144 W assumed',
+        by["R3"].append((f'{escape(row[0])}: engine time {lower_higher(r["d_engine_pct"])}, wall time {lower_higher(r["d_wall_pct"])}, energy per task {lower_higher(r["d_energy_pct"])}, than the engine as built',
+                         f'{escape(row[1])}; the lab\'s small test tasks (seed 1, 40 tasks); vectorless 0.418 W active, idle 0.144 W assumed',
                          escape(row[5]), blob(f"{INV}/inv01_lever_table.md", "source")))
     out = []
     for k in ("R4", "R1", "R2", "R3", "numerics"):

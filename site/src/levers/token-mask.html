@@ -1,6 +1,6 @@
 <section id="what"><div class="wrap">
   <h2>1. What it is</h2>
-  <p>A tool call has to parse. At each point in a JSON object or a function name, a grammar knows which tokens may come next. A <a class="term" href="/method#g-token-mask">token mask</a> carries that as one bit per vocabulary entry, and the engine uses it in two places: the sampler can never choose a masked token, and the <a class="term" href="/method#g-lm-head">LM head</a> skips the row of every masked token instead of computing its score.</p>
+  <p>A tool call has to parse. At each point in a JSON object or a function name, a grammar knows which tokens may come next. A <a class="term" href="/glossary#g-token-mask">token mask</a> carries that as one bit per vocabulary entry, and the engine uses it in two places: the sampler can never choose a masked token, and the <a class="term" href="/glossary#g-lm-head">LM head</a> skips the row of every masked token instead of computing its score.</p>
   <p>The LM head is a dot product per vocabulary entry: d<sub>model</sub> = 64 multiply-accumulates for each of the 512 tokens. A masked row costs one cycle to skip instead of 65 to compute. So a tighter mask makes a generated token cheaper as well as always valid.</p>
   <div class="grid2 whatgrid">
     <figure class="fig">{{hero}}</figure>

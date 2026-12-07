@@ -57,11 +57,11 @@ def sim_heading(slug):
     gpu = plain(str(screen._gpu_line(slug)[1])).rstrip(".")
     gpu = ("on a GPU, " + gpu[0].lower() + gpu[1:]) if gpu.startswith("Energy per task measured") else gpu[0].lower() + gpu[1:]
     if not rows:
-        extra = " as a lever of its own (INV-26 runs FP8 weights in its 70B cells)" if slug == "precision" else ""
+        extra = " as a lever of its own" if slug == "precision" else ""
         return "Not in the simulation study" + extra + "; " + gpu
     r = rows[0]
-    verdict = "robust" if r[5] == "yes" else "not robust"
-    return f"In simulation, energy per task {screen.minus(r[3].split(' [')[0])} ({verdict}); {gpu}"
+    verdict = "holds in every case" if r[5] == "yes" else "does not hold in every case"
+    return f"In simulation it {screen.gs(r[3], 'en')} ({verdict}); {gpu}"
 
 
 def engine_heading(lv):
@@ -74,7 +74,7 @@ def engine_heading(lv):
     r3 = [rows[i - 1] for i in d["inv01_rows"].get(lv["slug"], [])]
     if r3:
         n, r = r3[0]
-        return f"On the test engine: {n}, energy per task {lab.pct(r['d_energy_pct'])} against no levers (tiny agent traces)"
+        return f"On the test engine, the model gives energy per task {lab.lower_higher(r['d_energy_pct'])} than the engine as built"
     return "Not yet measured on the test engine"
 
 
@@ -94,9 +94,9 @@ FULL = {
 def lever_map(slug):
     lv = next(x for x in doc()["levers"] if x["slug"] == slug)
     n = len(lv["reading"])
-    m = {"What it is": lv["short"], "Why agentic workloads care": first(lv["why"]), "What the system simulation and GPUs say": sim_heading(slug),
-         "The evidence, rung by rung": rung_heading(lv),
-         "Further reading": (f"{NUMW[n]} paper{'s' if n != 1 else ''} behind this lever, and the author's explainer sites" if n else "No paper is listed for this lever yet")}
+    m = {"What it is": lv["short"], "Why agentic workloads care": first(lv["why"]), "What the system simulation and GPUs say": "What simulation and a real GPU say",
+         "The evidence, rung by rung": "How well the evidence is checked",
+         "Further reading": (f"{NUMW[n]} paper{'s' if n != 1 else ''} behind this lever, and the author's explainer sites" if n else "Further reading: no paper is listed for this lever yet")}
     if slug in FULL:
         for k, v in FULL[slug].items():
             m["On the test engine: " + k] = v

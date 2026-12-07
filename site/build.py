@@ -68,10 +68,20 @@ HOME_DESC = (LEAD_Q + " Each is screened in a system simulation driven by real a
              "and, where the hardware design decides the answer, measured as a mechanism on a test engine.")
 H1 = "Optimising for agentic inference"
 # The viewpoint the whole investigation is written from, stated once per page from this one constant (task site-13a).
-def viewpoint_p():
+CHAPTER = {"questions": "the findings", "what-pays": "the findings", "gpu-check": "the findings", "architect": "the design decisions", "levers": "the levers", "hardware": "the hardware",
+           "links": "the hardware", "power": "the hardware", "before-tape-out": "the hardware", "proposals": "the designs", "approaches": "the designs", "techniques": "how to read the evidence",
+           "method": "how to read the evidence", "pitfalls": "how to read the evidence", "references": "how to read the evidence", "glossary": "how to read the evidence",
+           "instrument": "the test engine", "decisions": "the test engine"}
+
+
+def viewpoint_p(path="index.html"):
+    """The home page states why the study exists, once; every other page says where it fits and links home (readability brief, decision 8)."""
+    if path != "index.html":
+        key = "levers" if path.startswith("levers") else path[:-5]
+        return (f'<p class="viewpoint"><b>Where this fits:</b> {CHAPTER.get(key, "the levers")}. <a href="/">Why this study, on the home page</a>.</p>')
     return (f'<p class="viewpoint"><b>Why this study.</b> Agent workloads load hardware differently from chat '
             f'{refs.cite(["tracelab", "copilot", "agentchar"])}. '
-            f'<b>The question:</b> what would make a chip, and its system, optimal for them (designs here are simulated; GPUs are measured)?</p>')
+            f'<b>The question:</b> what would make a chip, and its system, optimal for them?</p>')
 
 
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
@@ -143,7 +153,7 @@ def check_page(page):
 NAV = [("/questions", "Questions", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPU check", False), ("/architect", "Decisions to take", False), ("/levers", "Levers", False),
        ("/levers/speed-vs-capacity", "Speed or capacity", False), ("/hardware", "Hardware", False), ("/links", "Links", False), ("/power", "Power delivery", False), ("/before-tape-out", "Before tape-out", False),
        ("/proposals", "Proposals", False), ("/approaches", "Approaches", False), ("/techniques", "Techniques", False), ("/method", "Method", False), ("/pitfalls", "Pitfalls", False), ("/references", "References", False),
-       ("/instrument", "Test engine", False), ("/decisions", "Decisions", True)]
+       ("/glossary", "Glossary", False), ("/instrument", "Test engine", False), ("/decisions", "Test engine log", True)]
 SUMMARY_PAGES = ["what-pays.html", "gpu-check.html", "hardware.html", "architect.html"]
 
 
@@ -157,7 +167,7 @@ def nav(page):
     return "".join(out)
 
 
-def add_viewpoint(body):
+def add_viewpoint(body, path="index.html"):
     """Put the viewpoint line directly after the first lead paragraph that follows the h1 (the lead itself is not touched)."""
     h = body.find("<h1")
     m = re.compile(r'<p class="lead(?: qline)?">.*?</p>', re.S).search(body, h) if h >= 0 else None
@@ -167,7 +177,7 @@ def add_viewpoint(body):
     ans = re.compile(r'<p class="answer">.*?</p>', re.S).match(body, end)       # the answer to the page's question stays beside it
     if ans:
         end = ans.end()
-    return body[:end] + viewpoint_p() + body[end:]
+    return body[:end] + viewpoint_p(path) + body[end:]
 
 
 def url_of(page):
@@ -231,7 +241,7 @@ def build():
         "instrument.html": ("The test engine, a decoder on an FPGA: Inference Architecture Lab",
                             "A two-layer decoder on an Artix-7 that measures what one mechanism costs in cycles and power: first results, number formats, LayerNorm designs and agent features, with the specification, verification, defects and the evidence behind each figure.",
                             fill(read("site/src/instrument.html"), {**parts, **lab.engine_results(doc)}), False),
-        "decisions.html": ("Design decisions for a chip optimised for agentic workloads: Inference Architecture Lab", "What was asked, which options were weighed, what was chosen and by whom, and the evidence.",
+        "decisions.html": ("How the test engine was built: decision log: Inference Architecture Lab", "Every decision and investigation behind the small decoder test engine: what was asked, which options were weighed, what was chosen and by whom, and the evidence.",
                            fill(read("site/src/decisions.html"), parts), False),
     }
     bodies["approaches.html"] = approaches.entry()
@@ -240,10 +250,11 @@ def build():
     bodies["questions.html"] = entrant.questions_entry()
     bodies["references.html"] = refs.entry()
     bodies["pitfalls.html"] = hp.pitfalls_entry()
+    bodies["glossary.html"] = ("Glossary: every term the site uses: Inference Architecture Lab", "Plain definitions of the terms, units and abbreviations used on every page of the Inference Architecture Lab.", lab.glossary_html(), False)
     bodies["power.html"] = power.entry()
     bodies["links.html"] = links.entry()
     bodies["before-tape-out.html"] = firstchip.entry()
-    sp = {"bottlenecks": entrant.bottlenecks_html(), "nohbm": entrant.nohbm_html(), "timedtrait": entrant.timed_trait(), "timeddrawers": entrant.timed_drawers(), "screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_line(), "roofline": hp.roofline_html(), "dependability": hp.dependability_html(), "amdahl": hp.amdahl_html(), "dram": dram.dram_html(), "hostcpu": hostcpu.host_html(), "release": release.release_html(), "rackswing": rackswing.rack_html(), "links": links.pointer()}
+    sp = {"bottlenecks": entrant.bottlenecks_html(), "nohbm": entrant.nohbm_html(), "timedtrait": entrant.timed_trait(), "timeddrawers": entrant.timed_drawers(), "screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_claim(), "roofline": hp.roofline_html(), "dependability": hp.dependability_html(), "amdahl": hp.amdahl_html(), "dram": dram.dram_html(), "hostcpu": hostcpu.host_html(), "release": release.release_html(), "rackswing": rackswing.rack_html(), "links": links.pointer()}
     for name, title, desc in (("what-pays", "The simulation study: what each improvement adds, and whether it holds: Inference Architecture Lab", "Twelve levers run alone and stacked in a system simulation driven by agent traces: what each adds, which gains hold in every cell, and the workload that drives it."),
                               ("gpu-check", "The GPU check: predictions against measurements: Inference Architecture Lab", "Predictions committed before the first GPU run, set beside what was measured, with whether the sign agreed, the method and the caveats."),
                               ("hardware", "Where the hardware design matters: Inference Architecture Lab", "Three candidates where the answer depends on the hardware design, what the simulation says about each and what the test engine can measure."),
@@ -270,7 +281,7 @@ def build():
             body = drawers.fold_lever(body)
         if path in ("method.html", "instrument.html"):
             body = drawers.fold_sections(body)
-        body = flow.flow(add_viewpoint(body), path)
+        body = flow.flow(add_viewpoint(body, path), path)
         body = refs.inject_lever(path, body)
         body = editorial.frame(body, path)
         scr = '<script src="/app.js"></script>'
@@ -318,7 +329,7 @@ def main():
     if not lead_ok:
         errs.append("index.html: the h1, the hero lead's first sentence or og:description differs from the text quoted on the landing card")
     for p, c in files.items():                              # the viewpoint line on the home page and every summary and lever page
-        if p.endswith(".html") and viewpoint_p() not in c:
+        if p.endswith(".html") and viewpoint_p(p[len("public/"):]) not in c:
             errs.append(f"{p}: the framing line is missing")
         if p.endswith(".html"):
             for ph in ("the lab's chip", "our chip", "the lab&#x27;s chip", "the lab&#39;s chip"):

@@ -281,7 +281,7 @@ def die_cost_html():
              '<th scope="col">Chip cost (low to high inputs)</th><th scope="col">Price per hour, die-cost model</th><th scope="col">Price per hour, price rule</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>')
     text = (f'<p>The price rule of INV-08 charges a chip by die area and memory in relative units. A die-cost and yield model replaces it: dies per wafer, a negative-binomial yield, wafer cost per node, test, memory, package and board, every input a range with a source or marked assumed. '
             f'The node barely moves the cost per task: across 7, 5 and 3 nm it differs by {c(f"{V["node_effect_ratio"]["gmean"]:.2f}x", JD)} (at most {c(f"{V["node_effect_corners"]["max"]:.2f}x", JD)} with every input at a corner), against {c(f"{V["memory_choice_simulated"]["gmean"]:.1f}x", JD)} for the memory choice. '
-            f'The die is {c(f"${hbm7["die_usd"]:,.0f}", JD)} of a {c(f"${hbm7["chip_usd"]:,.0f}", JD)} chip; HBM at its spot price lifts the chip by {c(f"{V["hbm_spot_over_long_term"]:.2f}x", JD)}. '
+            f'The die is {c(f"${hbm7["die_usd"]:,.0f}", JD)} of a {c(f"${hbm7["chip_usd"]:,.0f}", JD)} chip; HBM at its spot price raises the chip\'s cost per task by {c(f"{V["hbm_spot_over_long_term"]:.2f}x", JD)}, against {c(f"{V['memory_choice_simulated']['gmean']:.1f}x", JD)} for the choice between HBM at its 2026 middle price and LPDDR5X. '
             f'A 12 nm die of the same design would be over the reticle limit. The price rests on an H100 anchor at $3.00 an hour (assumed), so the model fixes relative prices, not the absolute level.</p>')
     drawer = (f'<details class="drawer" id="diecost-table"><summary>Chip cost, yield and price per hour by node and die size</summary>{table}'
               f'<p class="src">Inputs and sources: {blob(MD)}. Two die sizes: 350 mm2 is the lab\'s logic allowance, 700 mm2 doubles it and is priced without extra speed.</p></details>')
@@ -354,41 +354,50 @@ def pitfalls_items():
     ridges = [max(d["ridge_flop_per_byte"].values()) for d in R["designs"] if d["kind"] == "sim"]
     ridges = [min(d["ridge_flop_per_byte"].values()) for d in R["designs"] if d["kind"] == "sim" and d["id"] != "speed"] + [max(ridges)]
     return [
-        dict(id="peak-tokens", kind="Pitfall", title="Quoting peak tokens per second without a session count", num=c(f"{tot16:.1f}x", JS),
+        dict(id="peak-tokens", kind="Pitfall", kn=c(f"{tot16:.1f}x", JS) + " throughput",
+             claim=f"On a real GPU, 16 users together get {c(f'{tot16:.1f}', JS)} times the tokens per second of one user, but each gets only {c(f'{per16:.2f}', JS)} times their single-user speed.", title="Quoting peak tokens per second without a session count", num=c(f"{tot16:.1f}x", JS),
              line=f"On a measured DGX Spark, 16 sessions raise total tokens per second {c(f'{tot16:.1f}x', JS)} while each user's speed falls to {c(f'{per16:.2f}x', JS)} of its one-session value.",
              tag=("R1",), ev=f'<p>On the rented DGX Spark (Llama-3-8B, BF16) total throughput rose {c(f"{tot16:.1f}x", JS)} from one session to sixteen, and the speed each user saw fell from {c(f"{pu[1]:.1f}", JS)} to {c(f"{pu[16]:.1f}", JS)} tokens per second. A figure with no session count hides which one it is. See <a href="/hardware">the GB10 run</a>.</p>',
              lit=["tracelab", "aaagentperf"]),
-        dict(id="per-user-speed", kind="Pitfall", title="Tokens per second per user as the only metric for agents", num=c(f"{X20['cost_capacity_wins']} of {X20['cells']}", JS),
+        dict(id="per-user-speed", kind="Pitfall", kn=f"{c(str(X20['cost_capacity_wins']), JS)} of {c(str(X20['cells']), JS)} dearer",
+             claim=f"The speed-first chip finishes sooner in {c(str(X20['latency_speed_wins']), JS)} of {c(str(X20['cells']), JS)} simulated cases but costs more per task in {c(str(X20['cost_capacity_wins']), JS)}.", title="Tokens per second per user as the only metric for agents", num=c(f"{X20['cost_capacity_wins']} of {X20['cells']}", JS),
              line=f"The speed-first design finishes tasks sooner in {c(str(X20['latency_speed_wins']), JS)} of {c(str(X20['cells']), JS)} map cells and costs more per successful task in {c(str(X20['cost_capacity_wins']), JS)} at the simulator's price rule.",
              tag=("R4",), ev=f'<p>In the 70B map the speed-first design shortens the task by {pc(1 - X20["latency_ratio_max"], 0, JS)} to {pc(1 - X20["latency_ratio_min"], 0, JS)} and costs {c(f"{X20["cost_ratio_min"]:.1f}x", JS)} to {c(f"{X20["cost_ratio_max"]:.0f}x", JS)} as much per successful task at the simulator\'s price rule. A buyer pays for finished tasks, not for tokens per second. See <a href="/levers/speed-vs-capacity">speed or capacity</a>.</p>',
              lit=["trtllmblog", "aaagentperf"]),
-        dict(id="tool-waits", kind="Fallacy", title="A faster model makes an agent task proportionally faster", num=fx(A["after_stack"]["spec"]["bound_time"]["min"], 1) + " to " + fx(A["after_stack"]["spec"]["bound_time"]["max"], 1),
+        dict(id="tool-waits", kind="Fallacy", kn=fx(A["after_stack"]["spec"]["bound_time"]["min"], 1) + " to " + fx(A["after_stack"]["spec"]["bound_time"]["max"], 1) + " cap",
+             claim=f"Even if decoding were free, tool waits cap an agent task's speed-up at {c(f'{A['after_stack']['spec']['bound_time']['min']:.1f}', JA)} to {c(f'{A['after_stack']['spec']['bound_time']['max']:.1f}', JA)} times.", title="A faster model makes an agent task proportionally faster", num=fx(A["after_stack"]["spec"]["bound_time"]["min"], 1) + " to " + fx(A["after_stack"]["spec"]["bound_time"]["max"], 1),
              line=f"Tool waits are {pc(t_lo)} to {pc(t_hi)} of task time after the stack, so a decode-only lever is bounded between {fx(A['after_stack']['spec']['bound_time']['min'], 1)} and {fx(A['after_stack']['spec']['bound_time']['max'], 1)} across the cells ({fx(A['after_stack']['spec']['bound_time']['gmean'], 1)} geometric mean).",
              tag=("R4",), ev=f'<p>Amdahl\'s law {refs.cite(["hp"])}: a lever cannot gain more than 1 / (1 - <i>p</i>). In the baseline the tool wait is {pc(tool_lo)} to {pc(tool_hi)} of task time; after the stack, {pc(t_lo, 1)} to {pc(t_hi, 1)}. A lever that touches decode alone is bounded by {fx(A["after_stack"]["spec"]["bound_time"]["min"], 1)} to {fx(A["after_stack"]["spec"]["bound_time"]["max"], 1)}. See <a href="/what-pays#amdahl">the Amdahl table</a>.</p>',
              lit=["hp"]),
-        dict(id="capacity", kind="Fallacy", title="More memory capacity always helps", num=c("30 of 30", JS),
+        dict(id="capacity", kind="Fallacy", kn=c("30 of 30", JS),
+             claim=f"Cheap large memory in place of HBM left bandwidth, not capacity, the limit in {c('30', JS)} of {c('30', JS)} simulated cases.", title="More memory capacity always helps", num=c("30 of 30", JS),
              line="Without HBM, bandwidth bound every bracketed cell: capacity was never the limit.",
              tag=("R4",), ev=f'<p>Replacing HBM with 64 to 512 GB of LPDDR5X or DDR5 per chip left bandwidth as the limit in {c("30", JS)} of {c("30", JS)} bracketed cells, and the best such design cost {c(f"{min(gpu8):.1f}x", JS)} to {c(f"{max(gpu8):.1f}x", JS)} the best GPU at 8B. The roofline shows why: decode of one sequence does about {c(f"{d1["oi"]:.1f}", JR)} FLOP per byte. See <a href="/hardware#no-hbm">memory without HBM</a>.</p>',
              lit=["roofline"]),
-        dict(id="decode-peak", kind="Pitfall", title="Reading peak FLOP/s as the capability for decode", num=pc(d1["attainable_tflops"] / des["cap"]["peak_tflops"], 1, JR),
+        dict(id="decode-peak", kind="Pitfall", kn=pc(d1["attainable_tflops"] / des["cap"]["peak_tflops"], 1, JR) + " of peak",
+             claim=f"Decoding one sequence uses {pc(d1['attainable_tflops'] / des['cap']['peak_tflops'], 1, JR)} of the capacity-first chip's peak arithmetic rate: it waits on memory.", title="Reading peak FLOP/s as the capability for decode", num=pc(d1["attainable_tflops"] / des["cap"]["peak_tflops"], 1, JR),
              line=f"On the capacity-first chip, decode of one sequence reaches {pc(d1['attainable_tflops'] / des['cap']['peak_tflops'], 1, JR)} of peak compute: the roof is memory bandwidth.",
              tag=("R4",), ev=f'<p>The roofline puts decode at {c(f"{d1["oi"]:.2f}", JR)} FLOP per byte against ridges of {c(f"{min(ridges):,.0f}", JR)} to {c(f"{max(ridges):,.0f}", JR)}, so the attainable rate is the bandwidth times {c(f"{d1["oi"]:.2f}", JR)}. A chip sold on peak TFLOP/s is sold on the phase that waits. See <a href="/hardware#roofline">the rooflines</a>.</p>',
              lit=["roofline", "hp"]),
-        dict(id="ratios", kind="Pitfall", title="Averaging ratios or percentages arithmetically", num=c(f"{mx * 100:.0f} points", JS),
-             line=f"Two lab tables averaged percentages of unlike cells; they now use the geometric mean, which moves some gains by up to {c(f'{mx * 100:.0f}', JS)} points.",
+        dict(id="ratios", kind="Pitfall", kn=c(f"{mx * 100:.0f} points", JS),
+             claim=f"Averaging percentages instead of ratios shifted the lab's gains by up to {c(f'{mx * 100:.0f}', JS)} points.", title="Averaging ratios or percentages arithmetically", num=c(f"{mx * 100:.0f} points", JS),
+             line=f"The lab's own tables once averaged percentages of unlike cases; they now use the geometric mean, which moves some gains by up to {c(f'{mx * 100:.0f}', JS)} points: average ratios with the geometric mean, not the arithmetic mean.",
              tag=("R4",), ev=f'<p>{HPREF}, 1.8: summarise ratios with the geometric mean and state the spread. The audit found an arithmetic mean of per-cell percentages in the speed-first map and replaced it; the geometric mean of INV-06\'s per-cell gains differs from the median per cent by up to {c(f"{mx * 100:.0f}", JS)} points on energy. See {blob(MS, "the audit")}.</p>',
              lit=["hp"]),
-        dict(id="unchecked-sim", kind="Pitfall", title="Trusting a simulator never checked against hardware", num=c(f"{kv_in} of {kv_n}", JS),
+        dict(id="unchecked-sim", kind="Pitfall", kn=c(f"{kv_in} of {kv_n}", JS),
+             claim=f"A prediction made before a real DGX Spark run held for memory capacity in {c(str(kv_in), JS)} of {c(str(kv_n), JS)} cases but for per-user speed in only {c(str(sp_in), JS)} of {c(str(sp_n), JS)}.", title="Trusting a simulator never checked against hardware", num=c(f"{kv_in} of {kv_n}", JS),
              line=f"A prediction committed before a rented DGX Spark run held for memory capacity in {c(f'{kv_in} of {kv_n}', JS)} cells and for per-user speed in {c(f'{sp_in} of {sp_n}', JS)}.",
              tag=("R1", "R4"), ev=f'<p>The simulator\'s GB10 prediction was committed before the run. It held for KV capacity in {c(str(kv_in), JS)} of {c(str(kv_n), JS)} cells and for tokens per second per user in {c(str(sp_in), JS)} of {c(str(sp_n), JS)}; the L4 run agreed in sign on {c(str(l4["sign_agrees"]), JS)} of {c(str(l4["sign_compared"]), JS)} comparable rows. A model is a hypothesis until its sign and size are scored on hardware. See <a href="/gpu-check">the GPU check</a>.</p>',
              lit=["hp"]),
-        dict(id="node-first", kind="Pitfall", title="Choosing the process node before the memory", num=c(f"{V['node_effect_ratio']['gmean']:.2f}x", JD),
+        dict(id="node-first", kind="Pitfall", kn=c(f"{V['node_effect_ratio']['gmean']:.2f}x", JD) + " from node",
+             claim=f"Moving from 7 nm to 3 nm changes cost by {c(f'{V['node_effect_ratio']['gmean']:.2f}', JD)} times; the memory choice changes it {c(f'{V['memory_choice_simulated']['gmean']:.1f}', JD)} times.", title="Choosing the process node before the memory", num=c(f"{V['node_effect_ratio']['gmean']:.2f}x", JD),
              line=f"The node moves cost per task by {c(f'{V['node_effect_ratio']['gmean']:.2f}x', JD)}; the memory choice moves it {c(f'{V['memory_choice_simulated']['gmean']:.1f}x', JD)}.",
-             tag=("R4",), ev=f'<p>With the die-cost model, a 3 nm die costs {c(f"{V["cost_3nm_over_7nm"]["gmean"]:.2f}x", JD)} the cost per task of a 7 nm die while its dynamic energy per operation falls to {c(f"{V["energy_3nm_over_7nm"]:.2f}x", JD)} (assumed). HBM at its spot price lifts the chip by {c(f"{V["hbm_spot_over_long_term"]:.2f}x", JD)}. See <a href="/questions#rq21">RQ-21</a>.</p>',
+             tag=("R4",), ev=f'<p>With the die-cost model, a 3 nm die costs {c(f"{V["cost_3nm_over_7nm"]["gmean"]:.2f}x", JD)} the cost per task of a 7 nm die while its dynamic energy per operation falls to {c(f"{V["energy_3nm_over_7nm"]:.2f}x", JD)} (assumed). HBM at its spot price raises the chip\'s cost per task by {c(f"{V["hbm_spot_over_long_term"]:.2f}x", JD)}, against {c(f"{V['memory_choice_simulated']['gmean']:.1f}x", JD)} for the choice between HBM at its 2026 middle price and LPDDR5X. See <a href="/questions#rq21">RQ-21</a>.</p>',
              lit=["hp"]),
-        dict(id="series", kind="Pitfall", title="Forgetting that an instance fails when any chip does", num=c(f"{spd['chips_per_instance'] // cap['chips_per_instance']}x", JF),
+        dict(id="series", kind="Pitfall", kn=c(f"{spd['chips_per_instance'] // cap['chips_per_instance']}x", JF) + " as often",
+             claim=f"A {c(str(spd['chips_per_instance']), JF)}-chip model instance fails {c(f'{spd['chips_per_instance'] / cap['chips_per_instance']:.0f}', JF)} times as often as a {c(str(cap['chips_per_instance']), JF)}-chip one, since any chip failing stops it.", title="Forgetting that an instance fails when any chip does", num=c(f"{spd['chips_per_instance'] // cap['chips_per_instance']}x", JF),
              line=f"A {c(str(spd['chips_per_instance']), JF)}-chip instance fails {c(f'{spd['chips_per_instance'] / cap['chips_per_instance']:.0f}x', JF)} as often as a three-chip one and takes {c(f'{spd['sessions_per_instance']:.0f}', JF)} sessions with it.",
-             tag=("R4", "judg"), ev=f'<p>A series system fails when any part does {refs.cite(["hp"])}, so the instance rate is <i>n</i> times the chip rate. At the failure rate of a published training run {refs.cite(["llama3"])} the extra cost per task is {c(f"{cap["cases"]["middle"]["extra_cost_share"] * 100:.4f}%", JF)} for the three-chip design and {c(f"{spd["cases"]["middle"]["extra_cost_share"] * 100:.2f}%", JF)} for the 280-chip one: small in cost, large in blast radius. See <a href="/hardware#dependability">dependability</a>.</p>',
+             tag=("R4", "judg"), ev=f'<p>A series system fails when any part does {refs.cite(["hp"])}, so the instance rate is <i>n</i> times the chip rate. At the failure rate of a published training run {refs.cite(["llama3"])} the extra cost per task is {c(f"{cap["cases"]["middle"]["extra_cost_share"] * 100:.4f}%", JF)} for the three-chip design and {c(f"{spd["cases"]["middle"]["extra_cost_share"] * 100:.2f}%", JF)} for the 280-chip one: small in cost, but a failure takes every session on the instance with it. See <a href="/hardware#dependability">dependability</a>.</p>',
              lit=["llama3", "hp"]),
     ]
 
@@ -431,7 +440,7 @@ def pitfalls_body():
 
 
 def pitfalls_findings():
-    return [(f'{it["kind"]}: {it["title"]}.', it["num"], it["tag"]) for it in pitfalls_items()]
+    return [(it["claim"], it["kn"], it["tag"]) for it in pitfalls_items()]
 
 
 def pitfalls_entry():

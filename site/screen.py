@@ -72,6 +72,65 @@ def minus(s):
     return re.sub(r"(?<![\w.])-(?=\d)", "−", s)
 
 
+# One reading of every simulated gain, in words: the source tables print "+55% [+25%, +75%]" (positive is better); the site says
+# "saves 55% (25% to 75%)" so that no figure carries a bare plus or minus (readability brief, 2026-12-07, decision 2).
+_GN = re.compile(r"([+−-])?(\d+(?:\.\d+)?)%")
+_KIND = {"en": ("saves {v}", "uses {v} more"), "lat": ("{v} shorter", "{v} longer"), "cost": ("{v} cheaper", "{v} dearer")}
+_VERB = {"en": ("cuts energy per task by", "raises energy per task by", "leaves energy per task unchanged"),
+         "lat": ("shortens task latency by", "lengthens task latency by", "leaves task latency unchanged"),
+         "cost": ("cuts cost per successful task by", "raises cost per successful task by", "leaves cost per successful task unchanged")}
+
+
+def _parse_gain(s):
+    ms = list(_GN.finditer(s))
+    vals = [((-1 if (m.group(1) or "+") in "-−" else 1), m.group(2)) for m in ms]
+    return vals
+
+
+def _range_words(lo, hi):
+    (sl, tl), (sh, th) = lo, hi
+    lov, hiv = sl * float(tl), sh * float(th)
+    if lov >= 0:
+        return f"{tl}% to {th}%"
+    if hiv <= 0:
+        return f"{th}% to {tl}% worse"
+    return f"{tl}% worse to {th}% better"
+
+
+def gain(s, kind, rng=True):
+    """A table cell: "+55% [+25%, +75%]" -> "saves 55% (25% to 75%)"; a negative gain reads "uses 4% more"."""
+    vals = _parse_gain(s)
+    if not vals:
+        return minus(s)
+    sg, v = vals[0]
+    pos, neg = _KIND[kind]
+    main = "no change" if float(v) == 0 else (pos if sg > 0 else neg).format(v=v + "%")
+    if rng and len(vals) >= 3:
+        main += f" ({_range_words(vals[1], vals[2])})"
+    return main
+
+
+def gs(s, kind, rng=False, further=False):
+    """The same gain as a verb phrase for a sentence: "cuts energy per task by 55%"."""
+    vals = _parse_gain(s)
+    sg, v = vals[0]
+    up, down, same = _VERB[kind]
+    if float(v) == 0:
+        return same
+    t = (up if sg > 0 else down) + (" a further " if further else " ") + v + "%"
+    if rng and len(vals) >= 3:
+        t += f" ({_range_words(vals[1], vals[2])})"
+    return t
+
+
+def _cellword(c):
+    return gain(c, "en") if re.fullmatch(r"[+−-]\d+(?:\.\d+)?%", c.strip()) else minus(c)
+
+
+GAIN_LEGEND = ('<p class="src">How to read the cells: each is the change from the baseline in words, so "saves 55%" means 55% less energy per task, "44% shorter" means tasks finish 44% sooner and "50% cheaper" means '
+               'cost per successful task is 50% lower; "uses 4% more", "longer" and "dearer" are losses. The bracket is the range over the twelve cases (or over the moved inputs), from the worst to the best.</p>')
+
+
 def codes_of(cell):
     return [c.strip("`") for c in re.findall(r"`[^`]+`", cell)]
 
@@ -100,8 +159,9 @@ def where_cell(s):
 
 def robust_cell(s):
     if s == "yes":
-        return "Yes: same sign in every cell and every moved input"
+        return "Yes: helps in every case and under every moved input"
     s = re.sub(r"^no: ", "No: ", s)
+    s = s.replace("(sign changes)", "(helps in some cases, hurts in others)")
     return escape(minus(s))
 
 
@@ -122,7 +182,7 @@ def ranking_table(which):
         note = ""
         if "idle-gate" in c:
             note = ' <span class="asm">saving assumed: no source</span>'
-        out.append(f'<tr><td>{escape(rank)}</td><th scope="row">{name_cell(lever)}{note}</th><td>{escape(minus(en))}</td><td>{escape(minus(lat))}</td><td>{escape(minus(cost))}</td>'
+        out.append(f'<tr><td>{escape(rank)}</td><th scope="row">{name_cell(lever)}{note}</th><td>{escape(gain(en, "en"))}</td><td>{escape(gain(lat, "lat"))}</td><td>{escape(gain(cost, "cost"))}</td>'
                    f'<td>{robust_cell(rob)}</td><td>{depends_cell(dep)}</td><td>{escape(lim)}</td><td>{where_cell(rung)}</td>'
                    + ("<td>n/a: more than one lever</td><td>n/a</td>" if which == "Stacks" else "<td>{}</td><td>{}</td>".format(*hp.amdahl_cells(c))) + '</tr>')
     out.append("</tbody></table></div>")
@@ -132,12 +192,12 @@ def ranking_table(which):
 def marginal_table():
     hdr, rows = _tbl("Marginal value inside a stack")
     out = ['<div class="tw" tabindex="0" role="region" aria-label="What each lever adds, scrolls sideways"><table class="screen"><thead><tr>'
-           '<th scope="col">Lever added</th><th scope="col">To a stack of</th><th scope="col">Energy per task</th><th scope="col">Task latency (median)</th><th scope="col">Cost per successful task</th></tr></thead><tbody>']
+           '<th scope="col">Lever added</th><th scope="col">On top of a stack of</th><th scope="col">Energy per task</th><th scope="col">Task latency (median)</th><th scope="col">Cost per successful task</th></tr></thead><tbody>']
     for lever, to, lat, en, cost in rows:
         note = ' <span class="asm">saving assumed: no source</span>' if "idle-gate" in lever else ""
-        out.append(f'<tr><th scope="row">{name_cell(lever)}{note}</th><td>{escape(stack_name(to.strip("`")))}</td><td>{escape(minus(en))}</td><td>{escape(minus(lat))}</td><td>{escape(minus(cost))}</td></tr>')
+        out.append(f'<tr><th scope="row">{name_cell(lever)}{note}</th><td>{escape(stack_name(to.strip("`")))}</td><td>{escape(gain(en, "en"))}</td><td>{escape(gain(lat, "lat"))}</td><td>{escape(gain(cost, "cost"))}</td></tr>')
     out.append("</tbody></table></div>")
-    return "".join(out)
+    return GAIN_LEGEND + "".join(out)
 
 
 def plain_table(head_start, label, hdr0):
@@ -147,9 +207,9 @@ def plain_table(head_start, label, hdr0):
     h += [f'<th scope="col">{escape(c) if i else "Lever"}</th>' for i, c in enumerate(hdr)]
     h.append("</tr></thead><tbody>")
     for r in rows:
-        h.append("<tr>" + f'<th scope="row">{r[0]}</th>' + "".join(f"<td>{escape(minus(c))}</td>" for c in r[1:]) + "</tr>")
+        h.append("<tr>" + f'<th scope="row">{r[0]}</th>' + "".join(f"<td>{escape(_cellword(c))}</td>" for c in r[1:]) + "</tr>")
     h.append("</tbody></table></div>")
-    return "".join(h)
+    return (GAIN_LEGEND if head_start.startswith("Energy-per-task") else "") + "".join(h)
 
 
 def meta():
@@ -166,7 +226,8 @@ def method_text():
     return (f'Disaggregated_Inference_Sim at commit <code>{m["simulator_commit"]}</code>, sweep of 4 December 2026: {m["jobs"]:,} simulated runs, nothing measured on hardware. '
             f'Twelve cells: Llama-3-8B and Llama-3-70B on an H100, a B200 and the illustrative SRAM chip design (simulated, not a product), each under the assumed agent trace (<code>agent</code>, INV-01) and the measured one '
             f'(<code>agent-measured</code>, INV-03). Two instances at {m["reference_rate_sessions_per_s"]} sessions per second, seed {m["seed"]}. A gain is the change from the baseline of the same scenario '
-            f'(paged KV, KV freed at every tool wait, no cache), positive better, shown as the geometric mean [lowest, highest] over the twelve cells. <b>Robust</b> means better by more than 0.5% in every cell and in every '
+            f'(paged KV, KV freed at every tool wait, no cache), shown in words ("saves", "shorter", "cheaper"; their opposites are losses) as the geometric mean, with the lowest and highest of the twelve cells in brackets. '
+            f'A cell is one combination of model, chip and workload. <b>Robust</b> means better by more than 0.5% in every cell and in every '
             f'one-at-a-time move of an uncertain input. A screen, not a full factorial: two inputs moved together are not measured. Source: {src}.')
 
 
@@ -177,36 +238,36 @@ def caveat_html():
 
 
 def readings():
-    """Plain-headline readings of the screen. Each figure is the screen's own text."""
+    """Plain-headline readings of the screen. Each figure is the screen's own text, said in words (see gain())."""
     st = {r[1].strip("`"): r for r in _tbl("Stacks", "Rank")[1]}
     s = {r[1].strip("`"): r for r in _tbl("Single levers", "Rank")[1]}
     mg = {(r[0].strip("`"), r[1].strip("`")): r for r in _tbl("Marginal value inside a stack")[1]}
     byc = {r[0].strip("`"): r for r in _tbl("Energy-per-task gain by system")[1]}
-    m = minus
-    en = lambda c: m(s[c][3])
+    en = lambda c: gs(s[c][3], "en")
     items = [
         ("Prefix caching and the tool-wait KV policies are one saving, not two.",
-         f'Against the bare baseline prefix caching gives {en("prefix")} energy per task and the adaptive KV policy {en("adaptive")}. Once a prefix cache exists the adaptive policy adds {m(mg[("adaptive", "prefix")][3])} '
-         f'energy per task and keeping the KV pinned adds {m(mg[("keep", "prefix")][3])}; swapping to host memory changes task latency by {m(mg[("swap", "prefix")][2])}, a loss. '
+         f'Keeping a session\'s memory (KV) across a tool wait and reusing a stored prompt prefix both avoid recomputing the same text, so their gains overlap rather than add. Against the bare baseline prefix caching {en("prefix")} and the adaptive KV policy {en("adaptive")}. '
+         f'Once a prefix cache exists the adaptive policy {gs(mg[("adaptive", "prefix")][3], "en", further=True)} '
+         f'and keeping the KV pinned {gs(mg[("keep", "prefix")][3], "en", further=True)}; swapping to host memory {gs(mg[("swap", "prefix")][2], "lat")}, a loss. '
          f'Of the three, only the adaptive policy is robust.'),
         ("Prefix caching is large and robust, and a GPU can check it.",
-         f'Energy per task {en("prefix")}, task latency {m(s["prefix"][2])}, cost per successful task {m(s["prefix"][4])}, with the same sign in every cell and every moved input. '
+         f'It {en("prefix")}, {gs(s["prefix"][2], "lat")} and {gs(s["prefix"][4], "cost")}, in every cell and under every moved input. '
          f'The input it is most sensitive to is the shared-prefix length. It is the first lever checked on GPUs (below).'),
         ("Speculative decoding adds the most after the cache levers, and rests on an assumed acceptance rate.",
-         f'Added to prefix caching, the adaptive policy, chunked prefill and FP8 KV it adds {m(mg[("spec (and fp8 KV already on)", "prefix+adaptive+chunked+kv-fp8")][2])} task latency and '
-         f'{m(mg[("spec (and fp8 KV already on)", "prefix+adaptive+chunked+kv-fp8")][3])} energy per task. Alone, its energy gain ({en("spec")}) changes sign across the moved inputs, '
+         f'Added to prefix caching, the adaptive policy, chunked prefill and FP8 KV it {gs(mg[("spec (and fp8 KV already on)", "prefix+adaptive+chunked+kv-fp8")][2], "lat")} and '
+         f'{gs(mg[("spec (and fp8 KV already on)", "prefix+adaptive+chunked+kv-fp8")][3], "en")}. Alone, it {en("spec")}, but the result helps in some cases and hurts in others across the moved inputs, '
          f'and the acceptance rate (0.7 assumed in the screen, 0.5 and 0.9 tried) is an assumption.'),
         ("Idle gating is never worse, and small on GPUs.",
-         f'Energy per task {en("idle-gate")} over the twelve cells; by system, {m(byc["idle-gate"][1])} on the H100, {m(byc["idle-gate"][2])} on the B200 and {m(byc["idle-gate"][3])} on the illustrative SRAM chip. '
+         f'It {gs(s["idle-gate"][3], "en", rng=True)} over the twelve cells; by system, {gain(byc["idle-gate"][1], "en")} on the H100, {gain(byc["idle-gate"][2], "en")} on the B200 and {gain(byc["idle-gate"][3], "en")} on the illustrative SRAM chip. '
          f'<b>The saving it rests on, 50% of static power while a device is not executing a step (25% to 75% tried), is an assumption with no source</b>; wake-up latency and entry thresholds are not modelled. '
          f'The sweep exists to show how much the assumption matters.'),
         ("Disaggregating prefill and decode loses on its own, and it is not robust with a cache.",
-         f'Alone it gives {m(s["disagg"][2])} task latency and {m(s["disagg"][3])} energy per task, and its sign changes across the moved inputs. A prefix cache added to it adds {m(mg[("prefix", "disagg")][3])} energy per task. '
+         f'Alone it {gs(s["disagg"][2], "lat")} and {gs(s["disagg"][3], "en")}, and the result helps in some cases and hurts in others across the moved inputs. A prefix cache added to it {gs(mg[("prefix", "disagg")][3], "en", further=True)}. '
          f'The negative result is kept.'),
         ("Chunked prefill, the LM-head skip and structured output are near zero at system level.",
-         f'Median energy per task {en("chunked")}, {en("lm-head-last")} and {en("structured")}. The LM-head skip is already in serving stacks; structured output matters for validity, and its figure rests on an assumed parse-failure probability.'),
+         f'Median energy per task: chunked prefill {gain(s["chunked"][3], "en", rng=False)}, the LM-head skip {gain(s["lm-head-last"][3], "en", rng=False)} and structured output {gain(s["structured"][3], "en", rng=False)}. The LM-head skip is already in serving stacks; structured output matters for validity, and its figure rests on an assumed parse-failure probability.'),
         ("Everything stacked removes most of the energy and cost of the bare baseline, and says little about what each lever adds.",
-         f'All levers together give {m(st["all"][3])} energy per task and {m(st["all"][4])} cost per successful task against the bare baseline, robust. It is a ceiling on what the levers together remove, not a sum of their gains.'),
+         f'All levers together {gs(st["all"][3], "en")} and {gs(st["all"][4], "cost")} against the bare baseline, robust. It is a ceiling on what the levers together remove, not a sum of their gains.'),
     ]
     return ('<ol class="finds">' + "".join(f"<li class=\"find\"><b>{h}</b><p>{b}</p></li>" for h, b in items) + "</ol>")
 
@@ -274,8 +335,8 @@ def gpu_table(configs=None, caption=True):
 TAG_MEAS = '<span class="mtag rn">R1-GPU measured</span>'
 TAG_PRED = '<span class="mtag r4">R4 prediction</span>'
 VS_WHY = "GPU run against its committed prediction (inv04_gpu_vs_prediction.json), rounded"
-READING_TEXT = {"like for like": "Like for like", "different mechanism": "Different mechanism: the prediction used a draft head that costs compute, the run n-gram lookup that costs none",
-                "workload changed": "Workload changed: the task asked for less output", "contaminated": "Contaminated: contains structured output, so the task asked for less output"}
+READING_TEXT = {"like for like": "Like for like", "different mechanism": "Different mechanism: the prediction used a small draft network that costs compute, the run n-gram lookup (copying repeated text) that costs none",
+                "workload changed": "Not a fair test: the task asked for less output", "contaminated": "Not a fair test: includes structured output, which shortened the answers"}
 
 
 def vs():
@@ -287,7 +348,10 @@ def _vs_rows(configs=None):
 
 
 def _p(v, why=VS_WHY):
-    return lab.pct(v, 1, why)
+    """A measured or predicted change in joules per task, in words: 15.0% less, 0.1% more."""
+    if round(abs(v), 1) == 0:
+        return "no change"
+    return f'{lab.fnum(abs(v), 1, why)}% {"less" if v < 0 else "more"}'
 
 
 def _pp(v):
@@ -298,7 +362,7 @@ def _pred_cell(r):
     t = _p(r["j_per_task_predicted_pct"]) if r["j_per_task_predicted_pct"] else "No change (no model of it in the simulator)"
     rg = r["j_per_task_predicted_range_pct"]
     if rg:
-        t += f' <span class="asm">[{_p(rg[0])}, {_p(rg[1])} for acceptance 0.7 to 0.3]</span>'
+        t += f' <span class="asm">(from {_p(rg[0])} to {_p(rg[1])} for acceptance 0.7 to 0.3)</span>'
     return t
 
 
@@ -309,8 +373,8 @@ def _out_cell(r):
 
 def _sign_cell(r):
     if r["sign"] == "differs":
-        return '<span class="badge neg">differs</span>'
-    return {"agrees": "Agrees", "not compared": "Not compared"}[r["sign"]]
+        return '<span class="badge neg">No: it moved the other way</span>'
+    return {"agrees": "Yes", "not compared": "Not compared"}[r["sign"]]
 
 
 def _reading_cell(r):
@@ -324,7 +388,7 @@ def gpu_vs_table(configs=None):
     names = dict(CONF)
     h = ['<div class="tw" tabindex="0" role="region" aria-label="First GPU run against its committed predictions, scrolls sideways"><table class="screen pred"><thead><tr>'
          f'<th scope="col">Lever</th><th scope="col">Concurrent sessions</th><th scope="col">Predicted, energy per task {TAG_PRED}</th><th scope="col">Measured, energy per task {TAG_MEAS}</th>'
-         '<th scope="col">Sign</th><th scope="col">Output tokens per task</th><th scope="col">Reading</th></tr></thead><tbody>']
+         '<th scope="col">Does the GPU agree with the simulation\'s direction?</th><th scope="col">Output tokens per task</th><th scope="col">Reading</th></tr></thead><tbody>']
     for r in _vs_rows(configs):
         nm = escape(names[r["config"]])
         h.append(f'<tr><th scope="row">{nm}</th><td>{r["concurrency"]}</td><td>{_pred_cell(r)}</td><td>{_p(r["j_per_task_measured_pct"])}</td><td>{_sign_cell(r)}</td>'
@@ -341,9 +405,9 @@ def gpu_vs_lead():
     sp2, sp8 = rows[("spec_ngram", 2)], rows[("spec_ngram", 8)]
     assert s["sign_differs"] == ["spec_ngram@2", "spec_ngram@8"]
     num = lambda v: lab.fnum(v, 0, VS_WHY)
-    return (f'{TAG_MEAS} against {TAG_PRED}: on the first GPU run the sign of the change in energy per task agreed with the prediction in {s["sign_agrees"]} of {s["sign_compared"]} comparable rows. '
-            f'The two that differed are the n-gram speculation rows: the run measured a saving of {lab.fnum(abs(sp2["j_per_task_measured_pct"]), 1, VS_WHY)}% at 2 concurrent sessions and {lab.fnum(abs(sp8["j_per_task_measured_pct"]), 1, VS_WHY)}% at 8, '
-            f'and the prediction was a rise of {lab.fnum(sp2["j_per_task_predicted_pct"], 1, VS_WHY)}% and {lab.fnum(sp8["j_per_task_predicted_pct"], 1, VS_WHY)}%.')
+    return (f'{TAG_MEAS} against {TAG_PRED}: on the first GPU run, in {s["sign_agrees"]} of {s["sign_compared"]} comparisons between a lever and the unmodified setup, energy per task moved in the direction the simulation predicted. '
+            f'The two that did not are the n-gram speculation rows (guessing the next tokens by copying earlier text): the run measured a saving of {lab.fnum(abs(sp2["j_per_task_measured_pct"]), 1, VS_WHY)}% at 2 concurrent sessions and {lab.fnum(abs(sp8["j_per_task_measured_pct"]), 1, VS_WHY)}% at 8, '
+            f'and the simulation had predicted a rise of {lab.fnum(sp2["j_per_task_predicted_pct"], 1, VS_WHY)}% and {lab.fnum(sp8["j_per_task_predicted_pct"], 1, VS_WHY)}%.')
 
 
 def gpu_vs_read():
@@ -352,7 +416,7 @@ def gpu_vs_read():
     rows = {(r["config"], r["concurrency"]): r for r in d["rows"]}
     pc2, pc8 = rows[("prefix_cache", 2)], rows[("prefix_cache", 8)]
     return (f'<p>Prefix caching is the one lever the run confirms: measured {_p(pc2["j_per_task_measured_pct"])} and {_p(pc8["j_per_task_measured_pct"])} against {_p(pc2["j_per_task_predicted_pct"])} and {_p(pc8["j_per_task_predicted_pct"])} predicted, '
-            f'with the same output as the baseline. FP8 KV cache and chunked prefill agree in sign at changes too small for one repeat to separate from noise. Structured output and the all-levers row changed the task itself, so they are not a clean test. '
+            f'with the same output as the baseline. FP8 KV cache and chunked prefill agree in direction at changes too small for one repeat to separate from noise. Structured output and the all-levers row changed the task itself, so they are not a clean test. '
             f'Median error of the prediction: {lab.fnum(s["median_abs_error_pp_clean_rows"], 1, VS_WHY)} percentage points over the {s["clean_rows"]} prefix-cache, FP8 and chunked-prefill rows, '
             f'{lab.fnum(s["median_abs_error_pp_all_rows"], 1, VS_WHY)} over all {s["rows"]} rows.</p>')
 
@@ -362,7 +426,7 @@ def gpu_vs_method_html():
     return (f'<p class="src">{TAG_MEAS} {TAG_PRED} Predicted: the simulator on the datasheet L4 preset, committed before the run (<code>{PRED}</code>, commit '
             f'<a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/commit/{PRED_COMMIT}"><code>{PRED_COMMIT}</code></a>, {PRED_WHEN}); n-gram speculation and the all-levers row at an assumed acceptance of 0.5, with the bracket for 0.7 to 0.3. '
             f'Measured: {escape(d["model"].split("/")[-1])} in bfloat16 under vLLM on one {escape(d["device"])}, 4 December 2026, closed-loop sessions of the interactive class of INV-03 scaled to a tenth, 6 sessions at 2 concurrent and 24 at 8, '
-            f'energy from the GPU\'s cumulative counter (board power only), one repeat per point. Change in joules per task from the baseline at the same concurrency; a sign is compared only when both changes are at least 0.5% in size. '
+            f'energy from the GPU\'s cumulative counter (board power only), one repeat per point. Change in joules per task from the baseline at the same concurrency; a direction is compared only when both changes are at least 0.5% in size. '
             f'Sources: <a href="{blob_url(VS)}"><code>{VS}</code></a>, generated by <code>scripts/gpu_power/vs_prediction.py</code> from the run\'s analysis; write-up <a href="{blob_url(WRITEUP)}"><code>{WRITEUP}</code></a>.</p>')
 
 
@@ -383,9 +447,9 @@ def gpu_vs_caveats_html():
             '<li>A 1B-parameter model on one L4, an inference part with a low idle power; a larger model or a larger part would behave differently, and so would a real agent session (the workload is synthetic, fitted to INV-03, with tool waits capped at 5 s).</li>'
             f'<li>Structured output changes the workload: the model stops when the JSON is complete, so output tokens per task fell by {f(abs(rows[("structured", 2)]["output_tokens_per_task_vs_baseline_pct"]))}% at 2 sessions and {f(abs(rows[("structured", 8)]["output_tokens_per_task_vs_baseline_pct"]))}% at 8. Its energy per task is a different task, not a speed-up, and whether its output was valid JSON was not checked. '
             'The all-levers row contains it.</li>'
-            f'<li>N-gram speculation: the run measured acceptance of {f(100 * s["ngram_acceptance_measured"])}% of drafted tokens, inside the range assumed for the prediction, so the sign miss is mostly a prediction-model gap (a draft head that costs compute against a lookup that costs none). '
+            f'<li>N-gram speculation: the run measured acceptance of {f(100 * s["ngram_acceptance_measured"])}% of drafted tokens, inside the range assumed for the prediction, so the wrong direction is mostly a prediction-model gap (a draft head that costs compute against a lookup that costs none). '
             'The prompt text of the run repeats more than typical source code, which can raise acceptance; a repeat with less repetitive prompts is pending, and so is a repeat of structured output.</li>'
-            '<li>Negative results are kept: both n-gram speculation rows differ in sign, and the structured prediction of no change missed the change of workload.</li></ul>')
+            '<li>Negative results are kept: both n-gram speculation rows went the other way from the prediction, and the structured prediction of no change missed the change of workload.</li></ul>')
 
 
 # ======================================================================================================================
@@ -498,11 +562,11 @@ def gpu_vs_block(configs):
         by.setdefault(r["config"], []).append(r)
     out = []
     for c, rs in by.items():
-        ph = {"agrees": "agrees", "differs": "differs", "not compared": "not compared"}
+        ph = {"agrees": "the GPU agrees with the simulation\'s direction", "differs": "the GPU disagrees with the simulation\'s direction", "not compared": "no direction compared"}
         sg = f'{ph[rs[0]["sign"]]} at both' if rs[0]["sign"] == rs[1]["sign"] else " and ".join(f'{ph[r["sign"]]} at {r["concurrency"]}' for r in rs)
         pr = ("no predicted change" if not (rs[0]["j_per_task_predicted_pct"] or rs[1]["j_per_task_predicted_pct"])
               else f'{_pp(rs[0]["j_per_task_predicted_pct"])} and {_pp(rs[1]["j_per_task_predicted_pct"])} predicted')
-        out.append(f'<li><b>{escape(names[c])}:</b> measured {_p(rs[0]["j_per_task_measured_pct"])} at 2 concurrent sessions and {_p(rs[1]["j_per_task_measured_pct"])} at 8, against {pr}; sign {sg}. '
+        out.append(f'<li><b>{escape(names[c])}:</b> measured {_p(rs[0]["j_per_task_measured_pct"])} at 2 concurrent sessions and {_p(rs[1]["j_per_task_measured_pct"])} at 8, against {pr}; {sg}. '
                    f'{escape(rs[0]["reading_note"])}</li>')
     return (f'<h3>On real GPUs: predicted against measured</h3><ul>{"".join(out)}</ul>'
             f'{drawer_("Predicted against measured: the table for 2 and 8 concurrent sessions", gpu_vs_table(configs) + gpu_vs_method_html())}'
@@ -514,8 +578,8 @@ def gpu_answer():
     d = vs()
     s = d["summary"]
     assert s["sign_differs"] == ["spec_ngram@2", "spec_ngram@8"]
-    return (f'On the first GPU run (a 1B model on one L4), the sign of the change in energy per task agreed with the prediction in {s["sign_agrees"]} of {s["sign_compared"]} comparable rows; '
-            f'the two that differed are the n-gram speculation rows.')
+    return (f'On a real GPU, {s["sign_agrees"]} of {s["sign_compared"]} measured changes moved energy per task the way the simulation predicted; '
+            f'the two that did not are n-gram speculation.')
 
 
 NO_GPU_RUN = {
@@ -585,9 +649,13 @@ def _gpu_line(slug):
         out = []
         for c, rs in by.items():
             sg = rs[0]["sign"] if rs[0]["sign"] == rs[1]["sign"] else " and ".join(f'{r["sign"]} at {r["concurrency"]}' for r in rs)
-            sg = {"agrees": "sign agrees", "differs": "sign differs", "not compared": "sign not compared"}.get(sg, "sign " + sg)
+            sg = {"agrees": "the GPU agrees with the simulation's direction", "differs": "the GPU disagrees with the simulation's direction", "not compared": "no direction compared"}.get(sg, "direction: " + sg)
             pr = ("no change predicted" if not (rs[0]["j_per_task_predicted_pct"] or rs[1]["j_per_task_predicted_pct"])
                   else f'{_pp(rs[0]["j_per_task_predicted_pct"])} and {_pp(rs[1]["j_per_task_predicted_pct"])} predicted')
+            if any(r["reading"] in ("workload changed", "contaminated") for r in rs):   # the task itself changed: say so on the card, not two drawers down
+                out.append(f'Energy per task measured {_p(rs[0]["j_per_task_measured_pct"])} at 2 concurrent sessions and {_p(rs[1]["j_per_task_measured_pct"])} at 8 on one L4, but the model stopped early and wrote about half as many output tokens, '
+                           f'so the task changed and this is not a measured saving from the mask; the simulation predicted {"no change" if pr.startswith("no change") else pr}. Harness artefact suspected; a repeat is pending.')
+                continue
             out.append(f'Energy per task measured {_p(rs[0]["j_per_task_measured_pct"])} at 2 concurrent sessions and {_p(rs[1]["j_per_task_measured_pct"])} at 8 on one L4, against {pr}; {sg}.')
         if slug == "disaggregation":
             out.insert(0, "Chunked prefill only; separating prefill from decode was not run on a GPU.")
@@ -601,6 +669,18 @@ def _gpu_line(slug):
     return '<span class="mtag rn">R1-GPU</span>', "Not measured on a GPU yet."
 
 
+META = {}   # slug -> facts read by editorial.lever_spec and levers_index (verdict, GPU result), filled as the summary boxes are built
+
+
+def _gpu_status(slug):
+    """none | partial | agrees | differs: what the first GPU run says about this lever (read by the /levers index)."""
+    cfgs = LEVER_GPU.get(slug)
+    if cfgs:
+        signs = {r["sign"] for r in _vs_rows(cfgs)}
+        return "differs" if "differs" in signs else ("agrees" if signs == {"agrees"} else "partial")
+    return "partial" if slug in ("idle-power", "concurrency") else "none"
+
+
 def lever_summary(slug, lv, doc):
     """The short summary box that opens every lever page: what it is, the screen verdict, the GPU result, the test-engine result,
     each with its rung tag. Every figure is a string the page shows again below (tables, bullets, evidence rows)."""
@@ -611,12 +691,14 @@ def lever_summary(slug, lv, doc):
     if sr:
         lines = []
         for rank, lever, lat, en, cost, rob, dep, lim, rung in sr:
-            lines.append(f'{name_cell(lever, False)}: energy per task {escape(minus(en))}, task latency {escape(minus(lat))}, cost per successful task {escape(minus(cost))}; '
-                         + ("robust." if rob == "yes" else "not robust."))
+            lines.append(f'{name_cell(lever, False)}: {escape(gs(en, "en", rng=True))}, {escape(gs(lat, "lat"))}, {escape(gs(cost, "cost"))}; '
+                         + ("helps in every case and under every moved input (robust)." if rob == "yes" else "helps in some cases and hurts in others, or depends on an input (not robust)."))
+            META.setdefault(slug, {}).update(robust=(rob == "yes"), sim_cost=gain(cost, "cost", rng=False), sim_cost_pct=_parse_gain(cost)[0][1] + "%", sim_cost_up=_parse_gain(cost)[0][0] > 0)
         rows.append(("Does it pay in simulation?", lab.mtag("R4"), "<br>".join(lines)))
     else:
         rows.append(("Does it pay in simulation?", lab.mtag("R4"), f"Not in the simulation study as a lever of its own: {SIM_NOTE.get(slug, DEFAULT_SIM_NOTE)}."))
     tg, tx = _gpu_line(slug)
+    META.setdefault(slug, {})["gpu"] = _gpu_status(slug)
     rows.append(("Does it hold on a real GPU?", tg, escape(tx) if "<" not in tx else tx))
     eng = []
     for e in doc.get("evidence", {}).get(slug, []):
@@ -624,10 +706,12 @@ def lever_summary(slug, lv, doc):
             eng.append((lab.mtag("R2"), inline(e["result"])))
     tc, irows = lab.inv01_rows()
     r3 = [irows[i - 1] for i in doc["inv01_rows"].get(slug, [])]
+    META.setdefault(slug, {})["r3"] = [(n, r["d_energy_pct"]) for n, r in r3]
     if r3:
-        eng.append((lab.mtag("R3"), "<br>".join(f'{escape(n)}: energy per task {lab.pct(r["d_energy_pct"])} against no levers (tiny agent traces).' for n, r in r3)))
+        eng.append((lab.mtag("R3"), "<br>".join(f'{escape(n)}: the engine model gives energy per task {lab.lower_higher(r["d_energy_pct"])} than the engine as built, on the lab\'s small test tasks.' for n, r in r3)))
     if not eng:
         eng.append((lab.mtag("R2"), "Not yet measured on the test engine."))
+    META[slug]["eng"] = not (len(eng) == 1 and eng[0][1] == "Not yet measured on the test engine.")
     for tag, tx in eng:
         rows.append(("What does it cost on the test engine?", tag, tx))
     dl = "".join(f'<div><dt>{k}</dt><dd>{t} {x}</dd></div>' for k, t, x in rows)
@@ -648,16 +732,16 @@ def lever_screen(slug):
              '<th scope="col">Task latency (median)</th><th scope="col">Cost per successful task</th><th scope="col">Robust?</th><th scope="col">Input it is most sensitive to</th><th scope="col">Where it is verified</th></tr></thead><tbody>']
         for rank, lever, lat, en, cost, rob, dep, lim, rung in rows:
             note = ' <span class="asm">saving assumed: no source</span>' if "idle-gate" in lever else ""
-            h.append(f'<tr><th scope="row">{name_cell(lever, False)}{note}</th><td>{escape(minus(en))}</td><td>{escape(minus(lat))}</td><td>{escape(minus(cost))}</td><td>{robust_cell(rob)}</td><td>{escape(lim)}</td><td>{where_cell(rung)}</td></tr>')
+            h.append(f'<tr><th scope="row">{name_cell(lever, False)}{note}</th><td>{escape(gain(en, "en"))}</td><td>{escape(gain(lat, "lat"))}</td><td>{escape(gain(cost, "cost"))}</td><td>{robust_cell(rob)}</td><td>{escape(lim)}</td><td>{where_cell(rung)}</td></tr>')
         h.append("</tbody></table></div>")
         out.append(drawer_("This lever in the INV-06 screen: energy, latency, cost, robustness, where it is verified", "".join(h)))
         mg = [m for c in codes for m in _marginals(c)]
         if mg:
             h = ['<p><b>What it adds once other levers are in place</b> (geometric mean [lowest, highest] over the twelve cells):</p>'
-                 '<div class="tw" tabindex="0" role="region" aria-label="Marginal value, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Lever added</th><th scope="col">To a stack of</th><th scope="col">Energy per task</th>'
+                 '<div class="tw" tabindex="0" role="region" aria-label="Marginal value, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Lever added</th><th scope="col">On top of a stack of</th><th scope="col">Energy per task</th>'
                  '<th scope="col">Task latency (median)</th><th scope="col">Cost per successful task</th></tr></thead><tbody>']
             for lever, to, lat, en, cost in mg:
-                h.append(f'<tr><th scope="row">{name_cell(lever, False)}</th><td>{escape(stack_name(to.strip("`")))}</td><td>{escape(minus(en))}</td><td>{escape(minus(lat))}</td><td>{escape(minus(cost))}</td></tr>')
+                h.append(f'<tr><th scope="row">{name_cell(lever, False)}</th><td>{escape(stack_name(to.strip("`")))}</td><td>{escape(gain(en, "en"))}</td><td>{escape(gain(lat, "lat"))}</td><td>{escape(gain(cost, "cost"))}</td></tr>')
             h.append("</tbody></table></div>")
             out.append(drawer_("What it adds once other levers are in place (marginal value)", "".join(h)))
         else:
@@ -691,7 +775,7 @@ def evidence_rows(slug):
             continue
         rank, lever, lat, en, cost, rob, dep, lim, rung = r
         extra = "; the saving is an assumption with no source (50% of static power, 25% to 75% tried)" if c == "idle-gate" else ""
-        out.append((f'{escape(stack_name(c))}: energy per task {escape(minus(en))}, task latency {escape(minus(lat))}, cost per successful task {escape(minus(cost))}, against the bare baseline (geometric mean [lowest, highest] over twelve cells)',
+        out.append((f'{escape(stack_name(c))}: {escape(gs(en, "en", rng=True))}, {escape(gs(lat, "lat"))} and {escape(gs(cost, "cost"))}, against the bare baseline (geometric mean over twelve cells; the bracket is the lowest and highest cell)',
                     "INV-06 screen: " + method_text().split(" Source:")[0],
                     f'{robust_cell(rob)}; most sensitive to {escape(lim)}{extra}', f'<a href="{blob_url(SCREEN_MD)}">source</a>'))
     return out
@@ -704,14 +788,13 @@ def hw_cells():
     s = {r[1].strip("`"): r for r in _tbl("Single levers", "Rank")[1]}
     mg = {(r[0].strip("`"), r[1].strip("`")): r for r in _tbl("Marginal value inside a stack")[1]}
     byc = {r[0].strip("`"): r for r in _tbl("Energy-per-task gain by system")[1]}
-    m = minus
     pf = meta()
-    idle = (f'Energy per task {m(s["idle-gate"][3])} over the twelve cells (geometric mean [lowest, highest]); by system {m(byc["idle-gate"][1])} on the H100, {m(byc["idle-gate"][2])} on the B200 and '
-            f'{m(byc["idle-gate"][3])} on the illustrative SRAM chip, growing with the tool-wait fraction. Never worse than the baseline. '
+    idle = (f'In simulation, stopping the clock while a session waits for a tool {gs(s["idle-gate"][3], "en", rng=True)} over the twelve cells; by system, {gain(byc["idle-gate"][1], "en")} on the H100, {gain(byc["idle-gate"][2], "en")} on the B200 and '
+            f'{gain(byc["idle-gate"][3], "en")} on the illustrative SRAM chip, growing with the tool-wait fraction. It is never worse than the baseline. '
             f'<b>The saving it rests on, 50% of static power while idle (25% to 75% tried), is an assumption with no source.</b>')
-    park = (f'Against the bare baseline: adaptive policy {m(s["adaptive"][3])} energy per task, swap {m(s["swap"][3])}, keep {m(s["keep"][3])}. Once a prefix cache exists, the adaptive policy adds {m(mg[("adaptive", "prefix")][3])} '
-            f'and keep {m(mg[("keep", "prefix")][3])}; swap changes task latency by {m(mg[("swap", "prefix")][2])}, a loss, and is worse than discarding on the SRAM chip. A candidate mostly where device memory is short.')
-    mask = (f'Structured output: energy per task {m(s["structured"][3])}, task latency {m(s["structured"][2])}: a few per cent at most, set by an assumed parse-failure probability '
+    park = (f'Against a system that discards the saved context and recomputes it: the adaptive policy {gs(s["adaptive"][3], "en")}, swapping to slower memory {gs(s["swap"][3], "en")} and keeping it pinned {gs(s["keep"][3], "en")}. Once a prefix cache exists, the adaptive policy {gs(mg[("adaptive", "prefix")][3], "en", further=True)} '
+            f'and keeping it pinned {gs(mg[("keep", "prefix")][3], "en", further=True)}; swapping {gs(mg[("swap", "prefix")][2], "lat")}, a loss, and is worse than discarding on the SRAM chip. A candidate mostly where device memory is short.')
+    mask = (f'Structured output: it {gs(s["structured"][3], "en")} and {gs(s["structured"][2], "lat")}: a few per cent at most, set by an assumed parse-failure probability '
             f'({pf["parse_failure_assumed"]}, range {pf["parse_failure_range"][0]} to {pf["parse_failure_range"][1]}). Its cycle cost is what the engine adds.')
     return {"hwidle": idle, "hwpark": park, "hwmask": mask}
 

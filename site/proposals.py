@@ -136,7 +136,7 @@ def terms_panel():
         d = " ".join((t.get("short") or t["def"]).split())
         items.append(f'<div class="term" id="t-{tid}">{ICONS[tid]}<dt>{escape(t["term"])}</dt><dd>{escape(d)}</dd></div>')
     return ('<div class="termspanel"><dl class="terms">' + "".join(items) + '</dl></div>'
-            '<p class="src">These definitions are the entries of the <a href="/method#g-capacity-first">glossary on the method page</a>; the panel reads them from there.</p>')
+            '<p class="src">These definitions are the entries of the <a href="/glossary#g-capacity-first">glossary page</a>; the panel reads them from there.</p>')
 
 
 # ----------------------------------------------------------------------------------------------------------------------
