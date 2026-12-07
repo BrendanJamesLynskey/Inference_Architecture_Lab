@@ -475,7 +475,7 @@ def card1():
     best = ["reasoning and long-context work", "not depending on fast chip-to-chip links", "cheapest per task with many interactive sessions in flight"]
     weak = f'70B coding work, where speed-first is {pct_cheaper(sp49["raw"])} ({sp49["x"]}, {sp49["seeds"]} seeds), and short interactive turns of a large model (speed-first about {exc_pct})'
     choose = f'proposal 2, cheaper in reasoning work ({rs49["x"]} for speed-first), at 8B ({e8_49["x"]}) and at the interactive knee'
-    hline = 'the many-chip design\'s cost per task in reasoning work, against this one (INV-49)'
+    hline = 'as much per task on reasoning work for the speed-first many-chip design as for this one (0.4 µs links)'
     choose3 = f'proposal 2, cheaper per task in {n_} of {n_} tested 70B cases'
     tkey = f'At 5 microseconds cheaper in {n_} of {n_} tested 70B cases (INV-20); at {l49} speed-first is {sp49["x"]} in the coding corner and capacity-first is cheaper in reasoning ({rs49["x"]}) and at 8B ({e8_49["x"]}) (INV-49)'
 
@@ -540,7 +540,7 @@ def card2():
     pc2 = pct_cheaper(float(exc.rstrip("x")), 1)
     key = (pc2, f'per successful task for speed-first than for capacity-first, on short interactive turns of a 70B model where a person waits ({exc} the cost), at 2026 middle memory prices (assumes 10 s for a first call, {ln}); the two-pool fleet is not yet simulated', tag("R4") + " " + JT)
     best = ["people and agents on one service", "fast answers for people waiting"]
-    hline = f'speed-first costs {exc} capacity-first on short interactive 70B turns; fleet not yet simulated'
+    hline = f'for speed-first on short interactive 70B turns ({exc} the cost, at 5 µs links); the fleet is not yet simulated'
     choose = f'proposal 3, a speed-first pool for the turns a person waits on beside a capacity pool (the fleet is not yet simulated)'
     how = [f'A small speed-first pool: few chips with the weights in on-chip SRAM, sized for the turns a person waits on; its chips form a pipeline, so the links set its token rate (<a href="/links#links">links</a>)',
            'A capacity pool as in proposal 2, for agent sub-calls and unattended work',
@@ -610,7 +610,7 @@ def card3():
     ]
     key = ("No HBM", f'needed: it serves 8B-class models from LPDDR5X, but costs {lo35} to {hi35} what the best GPU does per successful task at 8B at 2026 and 2027 memory prices; at 70B no BF16 variant meets the latency target', tag("R4") + " " + JT)
     best = ["building without HBM", "small models and sub-agents"]
-    hline = f'needs no HBM; costs {lo35} to {hi35} the best GPU per task at 8B'
+    hline = f'needed, but it costs {lo35} to {hi35} what the best GPU does per task at 8B'
     weak = f'cost against a GPU, {lo35} to {hi35} the best GPU at 8B, and 70B models'
     choose = f'proposal 4, the only one that needs no HBM, at {lo35} to {hi35} the cost of the best GPU at 8B'
 
@@ -744,7 +744,7 @@ def card5():
     best = ["fastest answer per user", "coding agents (cheapest per task at the evidenced link latency)"]
     weak = f'reasoning work ({r49["x"]} capacity-first\'s cost per task) and small models ({e49["x"]} at 8B); needs sub-microsecond links'
     choose = f'proposal 1, {m1["x"]} of capacity-first\'s cost on 70B coding, {m1["seeds"]} seeds'
-    hline = f'costs {m1["x"]} of capacity-first per task on 70B coding (0.4 microsecond links)'
+    hline = f'than capacity-first per task for 70B coding agents ({m1["x"]} the cost, 0.4 µs links)'
     choose2 = f'proposal 1, built on the speed-first chip, where one session alone decodes at {alone}'
     tkey = f'{pc5} ({m1["x"]}) than capacity-first on 70B coding at 2% tool share, {m1["seeds"]} seeds; level at 90% tool share ({n90["x"]}); reasoning {r49["x"]} and 8B {e49["x"]} dearer (INV-49)'
 
