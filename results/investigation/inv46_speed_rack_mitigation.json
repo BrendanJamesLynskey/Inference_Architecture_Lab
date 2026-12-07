@@ -1,0 +1,4027 @@
+{
+ "schema": "inv46/1",
+ "rung": "R4 (system-level simulator for the load; first-order price and power models; nothing measured on hardware)",
+ "expectations": [
+  "E1. Staggering stage or tile phases across chips (a) will not change the 1 s swing: the swing of a pipelined instance is session load, which moves every stage at once, not the phase of each stage inside a token step. It only changes the kHz pulse sum, which INV-43 already put at 1.7% of mean when the stages are staggered. The per-chip pulse (141 to 332 A) is unchanged by rack-level staggering; only splitting one chip's tiles into n phase groups divides it by about n.",
+  "E2. A per-instance energy store (b) is the cheapest way to bring 11.8% (70B) and 10.3% (8B) of provisioned power down to about 2.2% to 2.8%. Guess: 0.3 to 1.5 kJ per chip, tens of kJ to about 100 kJ per rack, tens to low hundreds of US dollars per rack, under 0.1% of a device-hour at the 2026 middle price.",
+  "E3. A ramp-rate limit or power floor (c) costs far more energy than on the capacity-first chip (2.15% and 0.49%), because the speed-first chip sits near its 53 W idle most of the time and a floor lifts that idle. Guess: a floor high enough to cut the swing to 2.5% costs tens of percent extra energy; a ramp limit costs a few percent but adds latency (d) when sessions start.",
+  "E4. No INV-40 cell changes winner at the 2026 and 2027 low and middle price points (the smallest ratio there is 1.07). The 5 coding cells at the 2026 high and 2027 high corners, where speed-first is cheaper by 1% to 20%, are the only ones that can flip, and only if the mitigation costs more than the margin; the store should not."
+ ],
+ "assumptions": [
+  [
+   "P1",
+   "The stage log is the simulator's own cost model per step (INV-10 pipeline overlap): micro-batches, period, the busy seconds of a first, a middle and a last stage per micro-batch, and the dynamic watts of a busy stage's chips. The micro-batches of a step are laid out evenly over its period, each entering stage 0 and moving on stage by stage, which is the schedule the step-time formula assumes; the simulator does not place them event by event, and a stage's intervals can overlap by up to one micro-batch where a step changes shape (taken as busy once)",
+   "simulator (INV-46 stage log), judgement",
+   "A different launch spacing moves the phase between stages and leaves each stage's busy fraction unchanged"
+  ],
+  [
+   "P2",
+   "A chip draws its clocked idle power (53 W, INV-27b) when its stage is not working and idle plus the step's dynamic power while it is; core-rail current is power over 0.75 V (INV-32 C1); the rack holds consecutive stages of a pipeline (70B: 10 stages of 7 chips and one spare chip) or three whole instances of 24 chips (8B)",
+   "INV-32, INV-43 S1",
+   "Other stage placements are in section 1 (spread over the pipeline, all in phase)"
+  ],
+  [
+   "P3",
+   "Splitting a chip's tiles into n phase groups is arithmetic on the simulated pulse (each group takes 1 / n of the dynamic current, offset by 1 / n of the stage period); the simulator has no tiles",
+   "judgement",
+   "Groups that cannot be offset (shared clock gating) keep the full pulse"
+  ],
+  [
+   "M1",
+   "The grid-side power of a stored or ramp-limited rack is the demand with its rate of change limited to R per second, R = the target swing (2.5% of the rack's provisioned power, 0.81 kW a second at 32.5 kW), so no 1 s window can swing by more than R. A store makes up the difference: its size is the excursion (largest minus smallest) of the running sum of demand minus grid draw, its power rating the largest difference. The other store holds the grid draw at a first-order low-pass of the demand (INV-42) with the shortest time constant of 0.5 s to 60 s that reaches the target; the smaller of the two is taken for each series. Efficiency, standing losses and the store's own control are not modelled",
+   "judgement; INV-42's low-pass sizing",
+   "A store with losses needs a little more energy and adds the losses to the bill"
+  ],
+  [
+   "M2",
+   "A ramp-limit mitigation without a store limits the rise as well as the fall: chips are held back when demand rises faster than R (a latency cost, counted as the seconds demand is above the allowed draw) and a burner holds the draw up when it falls faster (an energy cost, counted as the burnt energy over the demand's energy). A power floor holds the draw at a share of the rolling 10 s peak (INV-42)",
+   "INV-42, judgement",
+   "Lower efficiency of the burner or floor raises the energy cost"
+  ],
+  [
+   "C1",
+   "Store cost: the larger of the energy price times the energy and the power price times the power (a Li-ion store is sized at no more than 5 C: assumed; a supercapacitor system takes $10,000 a kWh of energy and $40 a kW of power, one source); one store per rack (71 chips); life the shorter of 10 years (assumed) and the cycle life divided by the cycles a day the run's store sees (equivalent full cycles = total variation of the store's energy over twice its size)",
+   "BNEF 2025, Thunder Said Energy",
+   "A cheaper power electronics bill or a longer calendar life lowers the cost; the cycle life of Li-ion at a smoothing duty is the main risk"
+  ],
+  [
+   "C2",
+   "The device-hour price and the energy of a task are INV-40's, at the same six price points; a store adds its cost a chip-hour (cost per rack over 71 chips over its life in hours) to the energy slot of the speed-first design, not scaled with the memory price; extra energy adds to the energy slot in proportion; the capacity-first design is unchanged",
+   "INV-40",
+   "Capacity-first has its own desynchronised swing of 2.2% to 2.8% with no mitigation; if its power system needed more than that the comparison would move the other way"
+  ]
+ ],
+ "not_modelled": [
+  "The micro-batch launch times inside a step (P1): the simulator step-averages power over a step and the log lays the micro-batches out evenly.",
+  "Tiles: a chip is one load; splitting it into phase groups is arithmetic (P3).",
+  "Store losses, the store's converter, its response time and its fit inside a rack (a few hundred joules a chip is small, but the converter and the 12 V or 48 V bus are not designed here).",
+  "A real utility or UPS limit: the 2.5% target is capacity-first's desynchronised level, not a rule from a grid code."
+ ],
+ "stores": [
+  {
+   "name": "stationary Li-ion pack (BNEF 2025 average pack price)",
+   "usd_kwh": 70.0,
+   "usd_kw": null,
+   "cycles": [
+    3000,
+    10000
+   ],
+   "c_max": 5.0,
+   "src": "BloombergNEF, Lithium-Ion Battery Price Survey 2025, 9 Dec 2025: stationary storage packs $70 a kWh",
+   "url": "https://about.bnef.com/insights/clean-transport/lithium-ion-battery-pack-prices/"
+  },
+  {
+   "name": "turnkey Li-ion storage system (BNEF 2025)",
+   "usd_kwh": 117.0,
+   "usd_kw": null,
+   "cycles": [
+    3000,
+    10000
+   ],
+   "c_max": 5.0,
+   "src": "BloombergNEF, Energy Storage Systems Cost Survey 2025: global average turnkey system $117 a kWh (as quoted by energy-storage.news)",
+   "url": "https://www.energy-storage.news/li-ion-battery-pack-prices-fell-8-since-last-year-despite-metals-prices-rising-bloombergnef-says/"
+  },
+  {
+   "name": "supercapacitor system",
+   "usd_kwh": 10000.0,
+   "usd_kw": 40.0,
+   "cycles": [
+    1000000,
+    1000000
+   ],
+   "c_max": null,
+   "src": "Thunder Said Energy: 'A typical supercapacitor stores about 15 seconds of energy, for a capex cost of $10,000/kWh, but just $40/kW of power'; up to 1M cycles against 3,000 to 10,000 for Li-ion",
+   "url": "https://thundersaidenergy.com/?p=71119"
+  }
+ ],
+ "target_pct": 2.5,
+ "targets": [
+  2.2,
+  2.5,
+  2.8
+ ],
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "runs": {
+  "total": 12,
+  "logged_steps": 6450,
+  "window_s": [
+   600.0,
+   605.0
+  ]
+ },
+ "pulses": {
+  "rows": [
+   {
+    "model": "70b",
+    "load": "lo",
+    "stage": "middle",
+    "sessions_in_progress": {
+     "mean": 11.801899165692616,
+     "lo": 11.291728994498744,
+     "hi": 12.083759407839404
+    },
+    "busy_share": {
+     "mean": 0.06826666666666666,
+     "lo": 0.05112,
+     "hi": 0.07688
+    },
+    "pulse_hz": {
+     "mean": 222.33333333333334,
+     "lo": 165.0,
+     "hi": 252.0
+    },
+    "dynamic_w": {
+     "mean": 9.618840595385867,
+     "lo": 9.415450312174816,
+     "hi": 9.846243348982785
+    },
+    "pulse_step_a": {
+     "mean": 12.825120793847821,
+     "lo": 12.55393374956642,
+     "hi": 13.12832446531038
+    },
+    "peak_a": {
+     "mean": 83.49178746051449,
+     "lo": 83.22060041623308,
+     "hi": 83.79499113197704
+    },
+    "free_a": {
+     "A": 160.16967662578963,
+     "B": 525.9329347111574,
+     "C": 1213.4382462520998
+    }
+   },
+   {
+    "model": "70b",
+    "load": "hi",
+    "stage": "middle",
+    "sessions_in_progress": {
+     "mean": 155.3506874049883,
+     "lo": 154.17747012318196,
+     "hi": 156.0188622408695
+    },
+    "busy_share": {
+     "mean": 0.9626333333333333,
+     "lo": 0.9616,
+     "hi": 0.96342
+    },
+    "pulse_hz": {
+     "mean": 79.33333333333333,
+     "lo": 77.0,
+     "hi": 81.0
+    },
+    "dynamic_w": {
+     "mean": 11.85283410886332,
+     "lo": 11.364351580698834,
+     "hi": 12.519388511760186
+    },
+    "pulse_step_a": {
+     "mean": 15.80377881181776,
+     "lo": 15.152468774265111,
+     "hi": 16.692518015680246
+    },
+    "peak_a": {
+     "mean": 86.47044547848442,
+     "lo": 85.81913544093179,
+     "hi": 87.3591846823469
+    },
+    "free_a": {
+     "A": 160.16967662578963,
+     "B": 525.9329347111574,
+     "C": 1213.4382462520998
+    }
+   },
+   {
+    "model": "8b",
+    "load": "lo",
+    "stage": "middle",
+    "sessions_in_progress": {
+     "mean": 11.571212957817004,
+     "lo": 11.289658366390448,
+     "hi": 11.767399927838223
+    },
+    "busy_share": {
+     "mean": 0.46459333333333336,
+     "lo": 0.32654,
+     "hi": 0.60616
+    },
+    "pulse_hz": {
+     "mean": 444.6666666666667,
+     "lo": 321.0,
+     "hi": 577.0
+    },
+    "dynamic_w": {
+     "mean": 8.781239678414213,
+     "lo": 8.17912016904514,
+     "hi": 9.169477314132038
+    },
+    "pulse_step_a": {
+     "mean": 11.70831957121895,
+     "lo": 10.905493558726853,
+     "hi": 12.22596975217605
+    },
+    "peak_a": {
+     "mean": 82.37498623788561,
+     "lo": 81.57216022539352,
+     "hi": 82.89263641884271
+    },
+    "free_a": {
+     "A": 160.16967662578963,
+     "B": 525.9329347111574,
+     "C": 1213.4382462520998
+    }
+   },
+   {
+    "model": "8b",
+    "load": "hi",
+    "stage": "middle",
+    "sessions_in_progress": {
+     "mean": 154.32564160875472,
+     "lo": 153.4961094848239,
+     "hi": 154.8580880479579
+    },
+    "busy_share": {
+     "mean": 0.9648533333333332,
+     "lo": 0.96426,
+     "hi": 0.9655
+    },
+    "pulse_hz": {
+     "mean": 73.0,
+     "lo": 72.0,
+     "hi": 74.0
+    },
+    "dynamic_w": {
+     "mean": 30.375369122666893,
+     "lo": 27.235764515794926,
+     "hi": 34.74145149648435
+    },
+    "pulse_step_a": {
+     "mean": 40.500492163555855,
+     "lo": 36.31435268772657,
+     "hi": 46.3219353286458
+    },
+    "peak_a": {
+     "mean": 111.16715883022253,
+     "lo": 106.98101935439324,
+     "hi": 116.98860199531248
+    },
+    "free_a": {
+     "A": 160.16967662578963,
+     "B": 525.9329347111574,
+     "C": 1213.4382462520998
+    }
+   }
+  ],
+  "rack": {
+   "70b|lo|natural": {
+    "pulse_p2p_pct_mean": {
+     "mean": 3.860044023608721,
+     "lo": 3.736891613714111,
+     "hi": 4.03978001553696
+    },
+    "mean_kw": {
+     "mean": 3.808861156086666,
+     "lo": 3.79823389912,
+     "hi": 3.8146423297599994
+    },
+    "p2p_kw": {
+     "mean": 0.13469866666666683,
+     "lo": 0.13185199999999986,
+     "hi": 0.13788600000000042
+    },
+    "p2p_pct_mean": {
+     "mean": 3.5365831950486686,
+     "lo": 3.45731834469379,
+     "hi": 3.630266162174656
+    },
+    "p2p_pct_rack": {
+     "mean": 0.4144574358974364,
+     "lo": 0.4056984615384611,
+     "hi": 0.4242646153846167
+    },
+    "p2p_10ms_pct_mean": {
+     "mean": 0.3240065548371362,
+     "lo": 0.2799535813801925,
+     "hi": 0.41025103808404295
+    }
+   },
+   "70b|lo|spread": {
+    "pulse_p2p_pct_mean": {
+     "mean": 3.6765369195155557,
+     "lo": 3.635971856963982,
+     "hi": 3.74628878270893
+    },
+    "mean_kw": {
+     "mean": 3.8088807971066667,
+     "lo": 3.7983179155,
+     "hi": 3.8146502930999997
+    },
+    "p2p_kw": {
+     "mean": 0.13469866666666683,
+     "lo": 0.13185199999999986,
+     "hi": 0.13788600000000042
+    },
+    "p2p_pct_mean": {
+     "mean": 3.53656396699977,
+     "lo": 3.457348312486411,
+     "hi": 3.6301858629927106
+    },
+    "p2p_pct_rack": {
+     "mean": 0.4144574358974364,
+     "lo": 0.4056984615384611,
+     "hi": 0.4242646153846167
+    },
+    "p2p_10ms_pct_mean": {
+     "mean": 0.14105911030133397,
+     "lo": 0.11642506231385802,
+     "hi": 0.17972484464081576
+    }
+   },
+   "70b|lo|in phase": {
+    "pulse_p2p_pct_mean": {
+     "mean": 18.295522896286442,
+     "lo": 17.90901995246833,
+     "hi": 18.768308257313542
+    },
+    "mean_kw": {
+     "mean": 3.8088733366,
+     "lo": 3.7982201177999997,
+     "hi": 3.8147162744000003
+    },
+    "p2p_kw": {
+     "mean": 0.6734933333333338,
+     "lo": 0.6592600000000002,
+     "hi": 0.6894300000000012
+    },
+    "p2p_pct_mean": {
+     "mean": 17.68285982954048,
+     "lo": 17.28669879581886,
+     "hi": 18.15139667048396
+    },
+    "p2p_pct_rack": {
+     "mean": 2.072287179487181,
+     "lo": 2.0284923076923085,
+     "hi": 2.1213230769230806
+    },
+    "p2p_10ms_pct_mean": {
+     "mean": 0.6131222646292467,
+     "lo": 0.5993069564156607,
+     "hi": 0.6228718053688164
+    }
+   },
+   "70b|hi|natural": {
+    "pulse_p2p_pct_mean": {
+     "mean": 34.10693065871241,
+     "lo": 9.80575007361536,
+     "hi": 49.66095917688631
+    },
+    "mean_kw": {
+     "mean": 4.555831476266667,
+     "lo": 4.52797776684,
+     "hi": 4.58999377334
+    },
+    "p2p_kw": {
+     "mean": 1.7127040000000011,
+     "lo": 0.3670380000000023,
+     "hi": 3.252858000000001
+    },
+    "p2p_pct_mean": {
+     "mean": 37.488582428417786,
+     "lo": 8.06761519802652,
+     "hi": 70.86846215115874
+    },
+    "p2p_pct_rack": {
+     "mean": 5.2698584615384645,
+     "lo": 1.1293476923076993,
+     "hi": 10.00879384615385
+    },
+    "p2p_10ms_pct_mean": {
+     "mean": 29.420805571804294,
+     "lo": 4.351470139763465,
+     "hi": 60.7980410825121
+    }
+   },
+   "70b|hi|spread": {
+    "pulse_p2p_pct_mean": {
+     "mean": 22.735003682067077,
+     "lo": 5.320812200520423,
+     "hi": 41.94625588861258
+    },
+    "mean_kw": {
+     "mean": 4.560353037413333,
+     "lo": 4.52800175234,
+     "hi": 4.603357222460001
+    },
+    "p2p_kw": {
+     "mean": 1.6348103333333341,
+     "lo": 0.2868390000000018,
+     "hi": 3.174094000000001
+    },
+    "p2p_pct_mean": {
+     "mean": 35.711883391036146,
+     "lo": 6.304569341604978,
+     "hi": 68.9517203773247
+    },
+    "p2p_pct_rack": {
+     "mean": 5.030185641025644,
+     "lo": 0.8825815384615439,
+     "hi": 9.76644307692308
+    },
+    "p2p_10ms_pct_mean": {
+     "mean": 29.64565938072295,
+     "lo": 3.2020953381331356,
+     "hi": 61.80136119177139
+    }
+   },
+   "70b|hi|in phase": {
+    "pulse_p2p_pct_mean": {
+     "mean": 51.88107225247757,
+     "lo": 22.891194776854803,
+     "hi": 84.69241971648222
+    },
+    "mean_kw": {
+     "mean": 4.5540764876,
+     "lo": 4.5279663532,
+     "hi": 4.5847904842
+    },
+    "p2p_kw": {
+     "mean": 2.335853333333334,
+     "lo": 1.008630000000002,
+     "hi": 3.882970000000001
+    },
+    "p2p_pct_mean": {
+     "mean": 51.197864774092494,
+     "lo": 22.170261985284963,
+     "hi": 84.69241971648222
+    },
+    "p2p_pct_rack": {
+     "mean": 7.187241025641028,
+     "lo": 3.103476923076929,
+     "hi": 11.947600000000003
+    },
+    "p2p_10ms_pct_mean": {
+     "mean": 27.3235167649327,
+     "lo": 5.388218375716713,
+     "hi": 57.56948259895364
+    }
+   },
+   "8b|lo|natural": {
+    "pulse_p2p_pct_mean": {
+     "mean": 9.32749115796463,
+     "lo": 9.32749115796461,
+     "hi": 9.327491157964644
+    },
+    "mean_kw": {
+     "mean": 4.05891060724,
+     "lo": 4.05891060724,
+     "hi": 4.05891060724
+    },
+    "p2p_kw": {
+     "mean": 0.4640459999999995,
+     "lo": 0.4640459999999989,
+     "hi": 0.46404599999999985
+    },
+    "p2p_pct_mean": {
+     "mean": 11.432772113095242,
+     "lo": 11.432772113095227,
+     "hi": 11.43277211309525
+    },
+    "p2p_pct_rack": {
+     "mean": 1.4278338461538447,
+     "lo": 1.4278338461538427,
+     "hi": 1.4278338461538456
+    },
+    "p2p_10ms_pct_mean": {
+     "mean": 3.5326052203327496,
+     "lo": 3.5326052203327496,
+     "hi": 3.5326052203327496
+    }
+   },
+   "8b|lo|spread": {
+    "pulse_p2p_pct_mean": {
+     "mean": 9.32749115796463,
+     "lo": 9.32749115796461,
+     "hi": 9.327491157964644
+    },
+    "mean_kw": {
+     "mean": 4.05891060724,
+     "lo": 4.05891060724,
+     "hi": 4.05891060724
+    },
+    "p2p_kw": {
+     "mean": 0.4640459999999995,
+     "lo": 0.4640459999999989,
+     "hi": 0.46404599999999985
+    },
+    "p2p_pct_mean": {
+     "mean": 11.432772113095242,
+     "lo": 11.432772113095227,
+     "hi": 11.43277211309525
+    },
+    "p2p_pct_rack": {
+     "mean": 1.4278338461538447,
+     "lo": 1.4278338461538427,
+     "hi": 1.4278338461538456
+    },
+    "p2p_10ms_pct_mean": {
+     "mean": 3.5326052203327496,
+     "lo": 3.5326052203327496,
+     "hi": 3.5326052203327496
+    }
+   },
+   "8b|lo|in phase": {
+    "pulse_p2p_pct_mean": {
+     "mean": 19.734731968742878,
+     "lo": 19.73473196874287,
+     "hi": 19.734731968742896
+    },
+    "mean_kw": {
+     "mean": 4.0591481924799995,
+     "lo": 4.0591481924799995,
+     "hi": 4.05914819248
+    },
+    "p2p_kw": {
+     "mean": 0.6413999999999996,
+     "lo": 0.6413999999999987,
+     "hi": 0.6414000000000005
+    },
+    "p2p_pct_mean": {
+     "mean": 15.801344754750781,
+     "lo": 15.80134475475076,
+     "hi": 15.801344754750804
+    },
+    "p2p_pct_rack": {
+     "mean": 1.9735384615384604,
+     "lo": 1.9735384615384575,
+     "hi": 1.9735384615384632
+    },
+    "p2p_10ms_pct_mean": {
+     "mean": 3.9339784710456036,
+     "lo": 3.933978471045596,
+     "hi": 3.9339784710456187
+    }
+   },
+   "8b|hi|natural": {
+    "pulse_p2p_pct_mean": {
+     "mean": 37.239400804334075,
+     "lo": 37.23940080433405,
+     "hi": 37.23940080433408
+    },
+    "mean_kw": {
+     "mean": 5.875135219000001,
+     "lo": 5.875135219,
+     "hi": 5.875135219000001
+    },
+    "p2p_kw": {
+     "mean": 2.660382,
+     "lo": 2.6603819999999976,
+     "hi": 2.6603820000000025
+    },
+    "p2p_pct_mean": {
+     "mean": 45.282055660547336,
+     "lo": 45.28205566054731,
+     "hi": 45.28205566054738
+    },
+    "p2p_pct_rack": {
+     "mean": 8.185790769230769,
+     "lo": 8.185790769230762,
+     "hi": 8.185790769230776
+    },
+    "p2p_10ms_pct_mean": {
+     "mean": 30.674698927299715,
+     "lo": 30.67469892729969,
+     "hi": 30.67469892729975
+    }
+   },
+   "8b|hi|spread": {
+    "pulse_p2p_pct_mean": {
+     "mean": 37.239400804334075,
+     "lo": 37.23940080433405,
+     "hi": 37.23940080433408
+    },
+    "mean_kw": {
+     "mean": 5.875135219000001,
+     "lo": 5.875135219,
+     "hi": 5.875135219000001
+    },
+    "p2p_kw": {
+     "mean": 2.660382,
+     "lo": 2.6603819999999976,
+     "hi": 2.6603820000000025
+    },
+    "p2p_pct_mean": {
+     "mean": 45.282055660547336,
+     "lo": 45.28205566054731,
+     "hi": 45.28205566054738
+    },
+    "p2p_pct_rack": {
+     "mean": 8.185790769230769,
+     "lo": 8.185790769230762,
+     "hi": 8.185790769230776
+    },
+    "p2p_10ms_pct_mean": {
+     "mean": 30.674698927299715,
+     "lo": 30.67469892729969,
+     "hi": 30.67469892729975
+    }
+   },
+   "8b|hi|in phase": {
+    "pulse_p2p_pct_mean": {
+     "mean": 79.40780852203669,
+     "lo": 79.40780852203666,
+     "hi": 79.40780852203672
+    },
+    "mean_kw": {
+     "mean": 5.882462723680001,
+     "lo": 5.882462723680001,
+     "hi": 5.882462723680001
+    },
+    "p2p_kw": {
+     "mean": 3.464928,
+     "lo": 3.4649279999999982,
+     "hi": 3.464928000000002
+    },
+    "p2p_pct_mean": {
+     "mean": 58.902676697836874,
+     "lo": 58.90267669783684,
+     "hi": 58.9026766978369
+    },
+    "p2p_pct_rack": {
+     "mean": 10.661316923076923,
+     "lo": 10.661316923076917,
+     "hi": 10.661316923076928
+    },
+    "p2p_10ms_pct_mean": {
+     "mean": 37.51145313878977,
+     "lo": 37.51145313878974,
+     "hi": 37.511453138789804
+    }
+   }
+  },
+  "tiles": [
+   {
+    "model": "70b",
+    "load": "lo",
+    "groups": 1,
+    "pulse_step_a": 12.825120793847821,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "70b",
+    "load": "lo",
+    "groups": 2,
+    "pulse_step_a": 6.412560396923911,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "70b",
+    "load": "lo",
+    "groups": 4,
+    "pulse_step_a": 3.2062801984619553,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "70b",
+    "load": "lo",
+    "groups": 8,
+    "pulse_step_a": 1.6031400992309777,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "70b",
+    "load": "hi",
+    "groups": 1,
+    "pulse_step_a": 15.80377881181776,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "70b",
+    "load": "hi",
+    "groups": 2,
+    "pulse_step_a": 7.90188940590888,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "70b",
+    "load": "hi",
+    "groups": 4,
+    "pulse_step_a": 3.95094470295444,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "70b",
+    "load": "hi",
+    "groups": 8,
+    "pulse_step_a": 1.97547235147722,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "8b",
+    "load": "lo",
+    "groups": 1,
+    "pulse_step_a": 11.70831957121895,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "8b",
+    "load": "lo",
+    "groups": 2,
+    "pulse_step_a": 5.854159785609475,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "8b",
+    "load": "lo",
+    "groups": 4,
+    "pulse_step_a": 2.9270798928047377,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "8b",
+    "load": "lo",
+    "groups": 8,
+    "pulse_step_a": 1.4635399464023688,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "8b",
+    "load": "hi",
+    "groups": 1,
+    "pulse_step_a": 40.500492163555855,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "8b",
+    "load": "hi",
+    "groups": 2,
+    "pulse_step_a": 20.250246081777927,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "8b",
+    "load": "hi",
+    "groups": 4,
+    "pulse_step_a": 10.125123040888964,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   },
+   {
+    "model": "8b",
+    "load": "hi",
+    "groups": 8,
+    "pulse_step_a": 5.062561520444482,
+    "unstaged_ok": {
+     "A": true,
+     "B": true,
+     "C": true
+    }
+   }
+  ],
+  "window_s": [
+   601.0,
+   602.0
+  ],
+  "bin_us": 20.0
+ },
+ "rack_kw": 32.5,
+ "cases": {
+  "70b": {
+   "desync, about a dozen sessions in progress": {
+    "baseline_swing_pct_rack": {
+     "mean": 11.844444444444447,
+     "lo": 11.800000000000002,
+     "hi": 11.933333333333332
+    },
+    "mean_kw": {
+     "mean": 3.814070906692578,
+     "lo": 3.8051804316018787,
+     "hi": 3.8311623541506337
+    },
+    "targets": {
+     "2.2": {
+      "store_joules_slew_limited": {
+       "mean": 4017.6748119657627,
+       "lo": 3506.5851101404714,
+       "hi": 4825.956858084353
+      },
+      "store_joules_lowpass": {
+       "mean": 454.8230709115325,
+       "lo": 363.43014367207076,
+       "hi": 590.8689044403047
+      },
+      "lowpass_tau_s": {
+       "mean": 0.8333333333333334,
+       "lo": 0.6666666666666666,
+       "hi": 1.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 454.8230709115325,
+       "lo": 363.43014367207076,
+       "hi": 590.8689044403047
+      },
+      "store_power_w": {
+       "mean": 3786.7415079339844,
+       "lo": 3741.0189980150667,
+       "hi": 3812.2155611945695
+      },
+      "store_swing_pct_rack": {
+       "mean": 1.5777777777777777,
+       "lo": 1.3666666666666665,
+       "hi": 1.8
+      },
+      "store_cycles_a_day": {
+       "mean": 9.870882369975078,
+       "lo": 6.4435219148669125,
+       "hi": 12.552645221095586
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.0010264474070021045,
+       "lo": 0.0008032853090205071,
+       "hi": 0.0011398909841716274
+      },
+      "ramp_held_share_pct": {
+       "mean": 0.5101851851851852,
+       "lo": 0.40888888888888886,
+       "hi": 0.6811111111111111
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.02850064606048941,
+       "lo": 0.027096172605726738,
+       "hi": 0.029668955501520988
+      },
+      "ramp_held_s_max": {
+       "mean": 0.16333333333333333,
+       "lo": 0.13333333333333333,
+       "hi": 0.22
+      },
+      "ramp_stretches": {
+       "mean": 108.55555555555556,
+       "lo": 85.0,
+       "hi": 151.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 0.38888888888888884,
+       "lo": 0.3333333333333333,
+       "hi": 0.5
+      },
+      "floor_reaches_target_in": "0 of 9 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 11.844444444444445,
+         "lo": 11.8,
+         "hi": 12.2
+        },
+        "extra_energy_pct": {
+         "mean": 0.012965331730044225,
+         "lo": 0.007751190957526206,
+         "hi": 0.03690867713652586
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 11.8,
+         "lo": 11.8,
+         "hi": 11.8
+        },
+        "extra_energy_pct": {
+         "mean": 12.00245109432992,
+         "lo": 9.426216149260963,
+         "hi": 14.28537658695431
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 11.455555555555557,
+         "lo": 10.0,
+         "hi": 11.8
+        },
+        "extra_energy_pct": {
+         "mean": 31.832168676087306,
+         "lo": 25.021418341982127,
+         "hi": 37.801186864560925
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 11.5,
+         "lo": 10.8,
+         "hi": 11.8
+        },
+        "extra_energy_pct": {
+         "mean": 43.901821879759005,
+         "lo": 34.825651847853834,
+         "hi": 52.02520030450925
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 100.20222222869852,
+       "lo": 98.94724876350027,
+       "hi": 102.88047902972485
+      }
+     },
+     "2.5": {
+      "store_joules_slew_limited": {
+       "mean": 4010.0454967215887,
+       "lo": 3500.2431909113,
+       "hi": 4817.711541863944
+      },
+      "store_joules_lowpass": {
+       "mean": 440.2083407431942,
+       "lo": 363.43014367207076,
+       "hi": 590.8689044403047
+      },
+      "lowpass_tau_s": {
+       "mean": 0.7222222222222222,
+       "lo": 0.5,
+       "hi": 1.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 440.2083407431942,
+       "lo": 363.43014367207076,
+       "hi": 590.8689044403047
+      },
+      "store_power_w": {
+       "mean": 3776.100496160201,
+       "lo": 3741.0189980150667,
+       "hi": 3806.9899645923174
+      },
+      "store_swing_pct_rack": {
+       "mean": 1.7999999999999998,
+       "lo": 1.5666666666666667,
+       "hi": 2.033333333333333
+      },
+      "store_cycles_a_day": {
+       "mean": 10.073515414481236,
+       "lo": 6.4435219148669125,
+       "hi": 13.160544354614053
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.0010182467686727366,
+       "lo": 0.0008066357604379352,
+       "hi": 0.001163726313681777
+      },
+      "ramp_held_share_pct": {
+       "mean": 0.5075925925925927,
+       "lo": 0.4083333333333334,
+       "hi": 0.6766666666666667
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.028370320759257956,
+       "lo": 0.02691857462558099,
+       "hi": 0.029486441775503247
+      },
+      "ramp_held_s_max": {
+       "mean": 0.15777777777777777,
+       "lo": 0.13,
+       "hi": 0.21
+      },
+      "ramp_stretches": {
+       "mean": 108.55555555555556,
+       "lo": 85.0,
+       "hi": 151.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 0.41111111111111115,
+       "lo": 0.3666666666666667,
+       "hi": 0.5
+      },
+      "floor_reaches_target_in": "0 of 9 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 11.844444444444445,
+         "lo": 11.8,
+         "hi": 12.2
+        },
+        "extra_energy_pct": {
+         "mean": 0.012965331730044225,
+         "lo": 0.007751190957526206,
+         "hi": 0.03690867713652586
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 11.8,
+         "lo": 11.8,
+         "hi": 11.8
+        },
+        "extra_energy_pct": {
+         "mean": 12.00245109432992,
+         "lo": 9.426216149260963,
+         "hi": 14.28537658695431
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 11.455555555555557,
+         "lo": 10.0,
+         "hi": 11.8
+        },
+        "extra_energy_pct": {
+         "mean": 31.832168676087306,
+         "lo": 25.021418341982127,
+         "hi": 37.801186864560925
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 11.5,
+         "lo": 10.8,
+         "hi": 11.8
+        },
+        "extra_energy_pct": {
+         "mean": 43.901821879759005,
+         "lo": 34.825651847853834,
+         "hi": 52.02520030450925
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 100.20222222869852,
+       "lo": 98.94724876350027,
+       "hi": 102.88047902972485
+      }
+     },
+     "2.8": {
+      "store_joules_slew_limited": {
+       "mean": 4002.229926261068,
+       "lo": 3493.449480200437,
+       "hi": 4808.5276828138885
+      },
+      "store_joules_lowpass": {
+       "mean": 440.2083407431942,
+       "lo": 363.43014367207076,
+       "hi": 590.8689044403047
+      },
+      "lowpass_tau_s": {
+       "mean": 0.7222222222222222,
+       "lo": 0.5,
+       "hi": 1.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 440.2083407431942,
+       "lo": 363.43014367207076,
+       "hi": 590.8689044403047
+      },
+      "store_power_w": {
+       "mean": 3776.100496160201,
+       "lo": 3741.0189980150667,
+       "hi": 3806.9899645923174
+      },
+      "store_swing_pct_rack": {
+       "mean": 1.7999999999999998,
+       "lo": 1.5666666666666667,
+       "hi": 2.033333333333333
+      },
+      "store_cycles_a_day": {
+       "mean": 10.073515414481236,
+       "lo": 6.4435219148669125,
+       "hi": 13.160544354614053
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.0010234482077840477,
+       "lo": 0.0008309206090916241,
+       "hi": 0.0011594597791755971
+      },
+      "ramp_held_share_pct": {
+       "mean": 0.505925925925926,
+       "lo": 0.4083333333333334,
+       "hi": 0.6716666666666667
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.028304044291707603,
+       "lo": 0.02671974522292993,
+       "hi": 0.029486441775503247
+      },
+      "ramp_held_s_max": {
+       "mean": 0.15777777777777777,
+       "lo": 0.13,
+       "hi": 0.21
+      },
+      "ramp_stretches": {
+       "mean": 108.55555555555556,
+       "lo": 85.0,
+       "hi": 151.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 0.45555555555555555,
+       "lo": 0.3666666666666667,
+       "hi": 0.6
+      },
+      "floor_reaches_target_in": "0 of 9 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 11.844444444444445,
+         "lo": 11.8,
+         "hi": 12.2
+        },
+        "extra_energy_pct": {
+         "mean": 0.012965331730044225,
+         "lo": 0.007751190957526206,
+         "hi": 0.03690867713652586
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 11.8,
+         "lo": 11.8,
+         "hi": 11.8
+        },
+        "extra_energy_pct": {
+         "mean": 12.00245109432992,
+         "lo": 9.426216149260963,
+         "hi": 14.28537658695431
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 11.455555555555557,
+         "lo": 10.0,
+         "hi": 11.8
+        },
+        "extra_energy_pct": {
+         "mean": 31.832168676087306,
+         "lo": 25.021418341982127,
+         "hi": 37.801186864560925
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 11.5,
+         "lo": 10.8,
+         "hi": 11.8
+        },
+        "extra_energy_pct": {
+         "mean": 43.901821879759005,
+         "lo": 34.825651847853834,
+         "hi": 52.02520030450925
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 100.20222222869852,
+       "lo": 98.94724876350027,
+       "hi": 102.88047902972485
+      }
+     }
+    }
+   },
+   "desync, about 150 sessions in progress": {
+    "baseline_swing_pct_rack": {
+     "mean": 11.833333333333334,
+     "lo": 11.699999999999998,
+     "hi": 11.9
+    },
+    "mean_kw": {
+     "mean": 4.321010431395776,
+     "lo": 4.216889739737891,
+     "hi": 4.469735897015546
+    },
+    "targets": {
+     "2.2": {
+      "store_joules_slew_limited": {
+       "mean": 40067.37278710647,
+       "lo": 29455.705262617772,
+       "hi": 54491.75036494852
+      },
+      "store_joules_lowpass": {
+       "mean": 2405.5371278371317,
+       "lo": 1722.3906567478996,
+       "hi": 3199.1328885398702
+      },
+      "lowpass_tau_s": {
+       "mean": 2.6666666666666665,
+       "lo": 2.3333333333333335,
+       "hi": 3.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 2405.5371278371317,
+       "lo": 1722.3906567478996,
+       "hi": 3199.1328885398702
+      },
+      "store_power_w": {
+       "mean": 3752.154590783226,
+       "lo": 3683.908305088342,
+       "hi": 3791.9264678941313
+      },
+      "store_swing_pct_rack": {
+       "mean": 1.7555555555555558,
+       "lo": 1.6000000000000003,
+       "hi": 2.0
+      },
+      "store_cycles_a_day": {
+       "mean": 16.625210324771245,
+       "lo": 16.341269052387975,
+       "hi": 16.776696035646573
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.023173318252446246,
+       "lo": 0.010686319623378003,
+       "hi": 0.03971217739202321
+      },
+      "ramp_held_share_pct": {
+       "mean": 5.428148148148149,
+       "lo": 4.075,
+       "hi": 7.357222222222222
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.030384766777928517,
+       "lo": 0.028513573870132147,
+       "hi": 0.03228986621949206
+      },
+      "ramp_held_s_max": {
+       "mean": 0.5622222222222223,
+       "lo": 0.43,
+       "hi": 0.71
+      },
+      "ramp_stretches": {
+       "mean": 1060.3333333333333,
+       "lo": 857.0,
+       "hi": 1367.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 1.288888888888889,
+       "lo": 1.0,
+       "hi": 1.6000000000000003
+      },
+      "floor_reaches_target_in": "0 of 9 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 11.833333333333336,
+         "lo": 11.7,
+         "hi": 12.1
+        },
+        "extra_energy_pct": {
+         "mean": 4.1343526075602027e-05,
+         "lo": 0.0,
+         "hi": 0.00018727991197646713
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 11.100000000000001,
+         "lo": 10.8,
+         "hi": 12.0
+        },
+        "extra_energy_pct": {
+         "mean": 25.568685991903504,
+         "lo": 21.870727520940296,
+         "hi": 29.228274983759047
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 9.344444444444443,
+         "lo": 7.5,
+         "hi": 11.3
+        },
+        "extra_energy_pct": {
+         "mean": 60.458537699068756,
+         "lo": 55.26066529593487,
+         "hi": 65.41388156795198
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 8.688888888888888,
+         "lo": 6.0,
+         "hi": 11.2
+        },
+        "extra_energy_pct": {
+         "mean": 78.1011209823111,
+         "lo": 72.23800600008589,
+         "hi": 83.68025891745225
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 86.36429484133657,
+       "lo": 80.43156992129012,
+       "hi": 93.35734129743787
+      }
+     },
+     "2.5": {
+      "store_joules_slew_limited": {
+       "mean": 39873.8730436143,
+       "lo": 29375.565556569007,
+       "hi": 54151.82355453301
+      },
+      "store_joules_lowpass": {
+       "mean": 2324.159565602682,
+       "lo": 1640.5893622823921,
+       "hi": 3199.1328885398702
+      },
+      "lowpass_tau_s": {
+       "mean": 2.3333333333333335,
+       "lo": 2.0,
+       "hi": 3.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 2324.159565602682,
+       "lo": 1640.5893622823921,
+       "hi": 3199.1328885398702
+      },
+      "store_power_w": {
+       "mean": 3748.1434257131755,
+       "lo": 3683.908305088342,
+       "hi": 3789.6910989790686
+      },
+      "store_swing_pct_rack": {
+       "mean": 2.033333333333333,
+       "lo": 1.8333333333333333,
+       "hi": 2.2666666666666666
+      },
+      "store_cycles_a_day": {
+       "mean": 17.582459971877753,
+       "lo": 16.341269052387975,
+       "hi": 19.01613624122092
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.025380222157813843,
+       "lo": 0.011032509368316977,
+       "hi": 0.044280512301552694
+      },
+      "ramp_held_share_pct": {
+       "mean": 5.367222222222222,
+       "lo": 4.026666666666666,
+       "hi": 7.277777777777779
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.03003909203016636,
+       "lo": 0.028146418023944686,
+       "hi": 0.03191767734475432
+      },
+      "ramp_held_s_max": {
+       "mean": 0.5622222222222223,
+       "lo": 0.43,
+       "hi": 0.71
+      },
+      "ramp_stretches": {
+       "mean": 1060.4444444444446,
+       "lo": 858.0,
+       "hi": 1368.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 1.4555555555555557,
+       "lo": 1.1333333333333335,
+       "hi": 1.8
+      },
+      "floor_reaches_target_in": "0 of 9 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 11.833333333333336,
+         "lo": 11.7,
+         "hi": 12.1
+        },
+        "extra_energy_pct": {
+         "mean": 4.1343526075602027e-05,
+         "lo": 0.0,
+         "hi": 0.00018727991197646713
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 11.100000000000001,
+         "lo": 10.8,
+         "hi": 12.0
+        },
+        "extra_energy_pct": {
+         "mean": 25.568685991903504,
+         "lo": 21.870727520940296,
+         "hi": 29.228274983759047
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 9.344444444444443,
+         "lo": 7.5,
+         "hi": 11.3
+        },
+        "extra_energy_pct": {
+         "mean": 60.458537699068756,
+         "lo": 55.26066529593487,
+         "hi": 65.41388156795198
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 8.688888888888888,
+         "lo": 6.0,
+         "hi": 11.2
+        },
+        "extra_energy_pct": {
+         "mean": 78.1011209823111,
+         "lo": 72.23800600008589,
+         "hi": 83.68025891745225
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 86.36429484133657,
+       "lo": 80.43156992129012,
+       "hi": 93.35734129743787
+      }
+     },
+     "2.8": {
+      "store_joules_slew_limited": {
+       "mean": 39675.50899452631,
+       "lo": 29293.4139691906,
+       "hi": 53804.41435322984
+      },
+      "store_joules_lowpass": {
+       "mean": 2088.809790442353,
+       "lo": 1640.5893622823921,
+       "hi": 2714.3248223167643
+      },
+      "lowpass_tau_s": {
+       "mean": 1.888888888888889,
+       "lo": 1.6666666666666667,
+       "hi": 2.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 2088.809790442353,
+       "lo": 1640.5893622823921,
+       "hi": 2714.3248223167643
+      },
+      "store_power_w": {
+       "mean": 3739.516245426413,
+       "lo": 3665.6566816990544,
+       "hi": 3789.6910989790686
+      },
+      "store_swing_pct_rack": {
+       "mean": 2.388888888888889,
+       "lo": 1.8333333333333333,
+       "hi": 2.7999999999999994
+      },
+      "store_cycles_a_day": {
+       "mean": 18.761307768897627,
+       "lo": 17.38997462202437,
+       "hi": 19.912017113694276
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.027807085597778596,
+       "lo": 0.011490214032989757,
+       "hi": 0.04916550310157308
+      },
+      "ramp_held_share_pct": {
+       "mean": 5.329999999999999,
+       "lo": 4.004444444444444,
+       "hi": 7.213888888888889
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.029843396217242163,
+       "lo": 0.027990429789968227,
+       "hi": 0.03164496262500819
+      },
+      "ramp_held_s_max": {
+       "mean": 0.5622222222222223,
+       "lo": 0.43,
+       "hi": 0.71
+      },
+      "ramp_stretches": {
+       "mean": 1060.3333333333333,
+       "lo": 858.0,
+       "hi": 1367.6666666666667
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 1.6222222222222225,
+       "lo": 1.2666666666666666,
+       "hi": 2.0
+      },
+      "floor_reaches_target_in": "0 of 9 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 11.833333333333336,
+         "lo": 11.7,
+         "hi": 12.1
+        },
+        "extra_energy_pct": {
+         "mean": 4.1343526075602027e-05,
+         "lo": 0.0,
+         "hi": 0.00018727991197646713
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 11.100000000000001,
+         "lo": 10.8,
+         "hi": 12.0
+        },
+        "extra_energy_pct": {
+         "mean": 25.568685991903504,
+         "lo": 21.870727520940296,
+         "hi": 29.228274983759047
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 9.344444444444443,
+         "lo": 7.5,
+         "hi": 11.3
+        },
+        "extra_energy_pct": {
+         "mean": 60.458537699068756,
+         "lo": 55.26066529593487,
+         "hi": 65.41388156795198
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 8.688888888888888,
+         "lo": 6.0,
+         "hi": 11.2
+        },
+        "extra_energy_pct": {
+         "mean": 78.1011209823111,
+         "lo": 72.23800600008589,
+         "hi": 83.68025891745225
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 86.36429484133657,
+       "lo": 80.43156992129012,
+       "hi": 93.35734129743787
+      }
+     }
+    }
+   },
+   "32 aligned sessions on the instance": {
+    "baseline_swing_pct_rack": {
+     "mean": 11.766666666666666,
+     "lo": 11.5,
+     "hi": 12.2
+    },
+    "mean_kw": {
+     "mean": 3.9455112504785537,
+     "lo": 3.9354403989099587,
+     "hi": 3.951783792721051
+    },
+    "targets": {
+     "2.2": {
+      "store_joules_slew_limited": {
+       "mean": 14121.388152757812,
+       "lo": 13278.89900556644,
+       "hi": 14995.370190569824
+      },
+      "store_joules_lowpass": {
+       "mean": 7152.203803394004,
+       "lo": 7142.100405369329,
+       "hi": 7158.142353405312
+      },
+      "lowpass_tau_s": {
+       "mean": 3.0,
+       "lo": 3.0,
+       "hi": 3.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 7152.203803394004,
+       "lo": 7142.100405369329,
+       "hi": 7158.142353405312
+      },
+      "store_power_w": {
+       "mean": 3585.0889849490172,
+       "lo": 3540.4316555804903,
+       "hi": 3623.0176057903213
+      },
+      "store_swing_pct_rack": {
+       "mean": 2.0,
+       "lo": 2.0,
+       "hi": 2.0
+      },
+      "store_cycles_a_day": {
+       "mean": 2.8958878235400376,
+       "lo": 2.7601242308485574,
+       "hi": 3.0259003036809737
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.1705582900659811,
+       "lo": 0.16416632543850646,
+       "hi": 0.17439105414351883
+      },
+      "ramp_held_share_pct": {
+       "mean": 2.685,
+       "lo": 2.6133333333333333,
+       "hi": 2.7416666666666667
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.04291631213532742,
+       "lo": 0.04122807017543861,
+       "hi": 0.04598240469208212
+      },
+      "ramp_held_s_max": {
+       "mean": 3.36,
+       "lo": 3.22,
+       "hi": 3.43
+      },
+      "ramp_stretches": {
+       "mean": 376.6666666666667,
+       "lo": 341.0,
+       "hi": 399.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 2.2,
+       "lo": 2.2,
+       "hi": 2.2
+      },
+      "floor_reaches_target_in": "0 of 3 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 11.766666666666666,
+         "lo": 11.5,
+         "hi": 12.2
+        },
+        "extra_energy_pct": {
+         "mean": 0.0042759481981378905,
+         "lo": 0.0,
+         "hi": 0.01282784459441367
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 10.366666666666667,
+         "lo": 10.2,
+         "hi": 10.5
+        },
+        "extra_energy_pct": {
+         "mean": 14.822211876553546,
+         "lo": 13.923917317940223,
+         "hi": 15.502057392667476
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 10.066666666666668,
+         "lo": 9.8,
+         "hi": 10.4
+        },
+        "extra_energy_pct": {
+         "mean": 42.14619288390265,
+         "lo": 40.518420242293715,
+         "hi": 43.61355163247983
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 9.600000000000001,
+         "lo": 9.3,
+         "hi": 10.1
+        },
+        "extra_energy_pct": {
+         "mean": 57.48761074646736,
+         "lo": 55.779382895497356,
+         "hi": 59.10199427826222
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 94.85785844719516,
+       "lo": 92.72622707553164,
+       "hi": 98.31839350209928
+      }
+     },
+     "2.5": {
+      "store_joules_slew_limited": {
+       "mean": 13925.693974335683,
+       "lo": 13095.448749408723,
+       "hi": 14777.908316921832
+      },
+      "store_joules_lowpass": {
+       "mean": 7152.203803394004,
+       "lo": 7142.100405369329,
+       "hi": 7158.142353405312
+      },
+      "lowpass_tau_s": {
+       "mean": 3.0,
+       "lo": 3.0,
+       "hi": 3.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 7152.203803394004,
+       "lo": 7142.100405369329,
+       "hi": 7158.142353405312
+      },
+      "store_power_w": {
+       "mean": 3585.0889849490172,
+       "lo": 3540.4316555804903,
+       "hi": 3623.0176057903213
+      },
+      "store_swing_pct_rack": {
+       "mean": 2.0,
+       "lo": 2.0,
+       "hi": 2.0
+      },
+      "store_cycles_a_day": {
+       "mean": 2.8958878235400376,
+       "lo": 2.7601242308485574,
+       "hi": 3.0259003036809737
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.1551002768861076,
+       "lo": 0.14868419507142291,
+       "hi": 0.15867779702329857
+      },
+      "ramp_held_share_pct": {
+       "mean": 2.6405555555555558,
+       "lo": 2.5633333333333335,
+       "hi": 2.7016666666666667
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.04207782666297422,
+       "lo": 0.0406265664160401,
+       "hi": 0.044839650145772604
+      },
+      "ramp_held_s_max": {
+       "mean": 2.98,
+       "lo": 2.98,
+       "hi": 2.98
+      },
+      "ramp_stretches": {
+       "mean": 377.6666666666667,
+       "lo": 343.0,
+       "hi": 399.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 2.5,
+       "lo": 2.5,
+       "hi": 2.5
+      },
+      "floor_reaches_target_in": "0 of 3 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 11.766666666666666,
+         "lo": 11.5,
+         "hi": 12.2
+        },
+        "extra_energy_pct": {
+         "mean": 0.0042759481981378905,
+         "lo": 0.0,
+         "hi": 0.01282784459441367
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 10.366666666666667,
+         "lo": 10.2,
+         "hi": 10.5
+        },
+        "extra_energy_pct": {
+         "mean": 14.822211876553546,
+         "lo": 13.923917317940223,
+         "hi": 15.502057392667476
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 10.066666666666668,
+         "lo": 9.8,
+         "hi": 10.4
+        },
+        "extra_energy_pct": {
+         "mean": 42.14619288390265,
+         "lo": 40.518420242293715,
+         "hi": 43.61355163247983
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 9.600000000000001,
+         "lo": 9.3,
+         "hi": 10.1
+        },
+        "extra_energy_pct": {
+         "mean": 57.48761074646736,
+         "lo": 55.779382895497356,
+         "hi": 59.10199427826222
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 94.85785844719516,
+       "lo": 92.72622707553164,
+       "hi": 98.31839350209928
+      }
+     },
+     "2.8": {
+      "store_joules_slew_limited": {
+       "mean": 13727.649676832501,
+       "lo": 12910.731399751103,
+       "hi": 14559.091370584316
+      },
+      "store_joules_lowpass": {
+       "mean": 5784.015109610899,
+       "lo": 5091.675958919494,
+       "hi": 7158.142353405312
+      },
+      "lowpass_tau_s": {
+       "mean": 2.3333333333333335,
+       "lo": 2.0,
+       "hi": 3.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 5784.015109610899,
+       "lo": 5091.675958919494,
+       "hi": 7158.142353405312
+      },
+      "store_power_w": {
+       "mean": 3546.491962861051,
+       "lo": 3456.6777840344357,
+       "hi": 3623.0176057903213
+      },
+      "store_swing_pct_rack": {
+       "mean": 2.533333333333333,
+       "lo": 2.0,
+       "hi": 2.8
+      },
+      "store_cycles_a_day": {
+       "mean": 3.3774836066826577,
+       "lo": 3.0259003036809737,
+       "hi": 3.6379195610299444
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.14398955454698012,
+       "lo": 0.13739735677551554,
+       "hi": 0.14738772698992844
+      },
+      "ramp_held_share_pct": {
+       "mean": 2.6016666666666666,
+       "lo": 2.53,
+       "hi": 2.6550000000000002
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.04102413400970126,
+       "lo": 0.03952853598014889,
+       "hi": 0.04374639769452451
+      },
+      "ramp_held_s_max": {
+       "mean": 2.5300000000000002,
+       "lo": 2.5300000000000002,
+       "hi": 2.5300000000000002
+      },
+      "ramp_stretches": {
+       "mean": 381.6666666666667,
+       "lo": 347.0,
+       "hi": 403.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 2.7999999999999994,
+       "lo": 2.8,
+       "hi": 2.8
+      },
+      "floor_reaches_target_in": "0 of 3 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 11.766666666666666,
+         "lo": 11.5,
+         "hi": 12.2
+        },
+        "extra_energy_pct": {
+         "mean": 0.0042759481981378905,
+         "lo": 0.0,
+         "hi": 0.01282784459441367
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 10.366666666666667,
+         "lo": 10.2,
+         "hi": 10.5
+        },
+        "extra_energy_pct": {
+         "mean": 14.822211876553546,
+         "lo": 13.923917317940223,
+         "hi": 15.502057392667476
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 10.066666666666668,
+         "lo": 9.8,
+         "hi": 10.4
+        },
+        "extra_energy_pct": {
+         "mean": 42.14619288390265,
+         "lo": 40.518420242293715,
+         "hi": 43.61355163247983
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 9.600000000000001,
+         "lo": 9.3,
+         "hi": 10.1
+        },
+        "extra_energy_pct": {
+         "mean": 57.48761074646736,
+         "lo": 55.779382895497356,
+         "hi": 59.10199427826222
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 94.85785844719516,
+       "lo": 92.72622707553164,
+       "hi": 98.31839350209928
+      }
+     }
+    }
+   }
+  },
+  "8b": {
+   "desync, about a dozen sessions in progress": {
+    "baseline_swing_pct_rack": {
+     "mean": 10.277777777777779,
+     "lo": 9.200000000000001,
+     "hi": 12.333333333333334
+    },
+    "mean_kw": {
+     "mean": 3.9492700560216085,
+     "lo": 3.9050405163033486,
+     "hi": 3.985372316062339
+    },
+    "targets": {
+     "2.2": {
+      "store_joules_slew_limited": {
+       "mean": 8387.122512937894,
+       "lo": 5701.337785285193,
+       "hi": 10671.578581500245
+      },
+      "store_joules_lowpass": {
+       "mean": 818.4937595008505,
+       "lo": 327.7938632811233,
+       "hi": 1472.6537476609067
+      },
+      "lowpass_tau_s": {
+       "mean": 0.7222222222222222,
+       "lo": 0.5,
+       "hi": 1.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 818.4937595008505,
+       "lo": 327.7938632811233,
+       "hi": 1472.6537476609067
+      },
+      "store_power_w": {
+       "mean": 3164.2815829157225,
+       "lo": 2859.826674002903,
+       "hi": 3742.626609692548
+      },
+      "store_swing_pct_rack": {
+       "mean": 1.7555555555555555,
+       "lo": 1.4666666666666668,
+       "hi": 2.0
+      },
+      "store_cycles_a_day": {
+       "mean": 19.83215890616493,
+       "lo": 15.607217773554476,
+       "hi": 23.557977497593413
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.03127806305657644,
+       "lo": 0.019509701205374156,
+       "hi": 0.04466809121600244
+      },
+      "ramp_held_share_pct": {
+       "mean": 4.194814814814815,
+       "lo": 3.303888888888889,
+       "hi": 4.890555555555555
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.06743262858448981,
+       "lo": 0.06580570433384857,
+       "hi": 0.06915192495126705
+      },
+      "ramp_held_s_max": {
+       "mean": 0.19333333333333336,
+       "lo": 0.17,
+       "hi": 0.20666666666666667
+      },
+      "ramp_stretches": {
+       "mean": 373.77777777777777,
+       "lo": 294.3333333333333,
+       "hi": 446.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 0.9,
+       "lo": 0.6999999999999998,
+       "hi": 1.2000000000000002
+      },
+      "floor_reaches_target_in": "0 of 9 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 10.277777777777779,
+         "lo": 8.2,
+         "hi": 15.3
+        },
+        "extra_energy_pct": {
+         "mean": 0.0227655340658752,
+         "lo": 0.0,
+         "hi": 0.19261516522370292
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 9.322222222222223,
+         "lo": 8.0,
+         "hi": 13.4
+        },
+        "extra_energy_pct": {
+         "mean": 9.561537554790462,
+         "lo": 8.51971785729115,
+         "hi": 10.908152670885556
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 8.18888888888889,
+         "lo": 6.9,
+         "hi": 10.0
+        },
+        "extra_energy_pct": {
+         "mean": 36.27124370062146,
+         "lo": 33.749231494104976,
+         "hi": 38.74417151693621
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 7.733333333333334,
+         "lo": 7.2,
+         "hi": 8.6
+        },
+        "extra_energy_pct": {
+         "mean": 50.92904183314056,
+         "lo": 47.81643989467344,
+         "hi": 53.847922857871154
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 84.49532559357299,
+       "lo": 68.27213966709922,
+       "hi": 122.37025220073099
+      }
+     },
+     "2.5": {
+      "store_joules_slew_limited": {
+       "mean": 8381.424780979962,
+       "lo": 5701.185079584477,
+       "hi": 10661.834446265862
+      },
+      "store_joules_lowpass": {
+       "mean": 786.8752519246679,
+       "lo": 327.7938632811233,
+       "hi": 1472.6537476609067
+      },
+      "lowpass_tau_s": {
+       "mean": 0.6666666666666666,
+       "lo": 0.5,
+       "hi": 1.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 786.8752519246679,
+       "lo": 327.7938632811233,
+       "hi": 1472.6537476609067
+      },
+      "store_power_w": {
+       "mean": 3134.101428349894,
+       "lo": 2859.826674002903,
+       "hi": 3652.0861459950634
+      },
+      "store_swing_pct_rack": {
+       "mean": 1.8666666666666665,
+       "lo": 1.4666666666666668,
+       "hi": 2.1333333333333333
+      },
+      "store_cycles_a_day": {
+       "mean": 20.417947794157303,
+       "lo": 15.607217773554476,
+       "hi": 23.557977497593413
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.026945627696608826,
+       "lo": 0.016532232633762828,
+       "hi": 0.0387187037822058
+      },
+      "ramp_held_share_pct": {
+       "mean": 3.713518518518519,
+       "lo": 2.9122222222222227,
+       "hi": 4.346111111111111
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.059531609086271746,
+       "lo": 0.05834842324501136,
+       "hi": 0.0608884185580153
+      },
+      "ramp_held_s_max": {
+       "mean": 0.1688888888888889,
+       "lo": 0.15,
+       "hi": 0.18333333333333335
+      },
+      "ramp_stretches": {
+       "mean": 374.6666666666667,
+       "lo": 294.3333333333333,
+       "hi": 447.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 0.9333333333333332,
+       "lo": 0.6999999999999998,
+       "hi": 1.3
+      },
+      "floor_reaches_target_in": "0 of 9 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 10.277777777777779,
+         "lo": 8.2,
+         "hi": 15.3
+        },
+        "extra_energy_pct": {
+         "mean": 0.0227655340658752,
+         "lo": 0.0,
+         "hi": 0.19261516522370292
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 9.322222222222223,
+         "lo": 8.0,
+         "hi": 13.4
+        },
+        "extra_energy_pct": {
+         "mean": 9.561537554790462,
+         "lo": 8.51971785729115,
+         "hi": 10.908152670885556
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 8.18888888888889,
+         "lo": 6.9,
+         "hi": 10.0
+        },
+        "extra_energy_pct": {
+         "mean": 36.27124370062146,
+         "lo": 33.749231494104976,
+         "hi": 38.74417151693621
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 7.733333333333334,
+         "lo": 7.2,
+         "hi": 8.6
+        },
+        "extra_energy_pct": {
+         "mean": 50.92904183314056,
+         "lo": 47.81643989467344,
+         "hi": 53.847922857871154
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 84.49532559357299,
+       "lo": 68.27213966709922,
+       "hi": 122.37025220073099
+      }
+     },
+     "2.8": {
+      "store_joules_slew_limited": {
+       "mean": 8372.639934487965,
+       "lo": 5698.70426282913,
+       "hi": 10647.021071974812
+      },
+      "store_joules_lowpass": {
+       "mean": 599.1309030151507,
+       "lo": 327.7938632811233,
+       "hi": 909.4207009323553
+      },
+      "lowpass_tau_s": {
+       "mean": 0.5555555555555555,
+       "lo": 0.5,
+       "hi": 0.6666666666666666
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 599.1309030151507,
+       "lo": 327.7938632811233,
+       "hi": 909.4207009323553
+      },
+      "store_power_w": {
+       "mean": 3130.1076112158385,
+       "lo": 2847.8452226007357,
+       "hi": 3652.0861459950634
+      },
+      "store_swing_pct_rack": {
+       "mean": 1.9777777777777779,
+       "lo": 1.4666666666666668,
+       "hi": 2.3333333333333335
+      },
+      "store_cycles_a_day": {
+       "mean": 20.717447823570637,
+       "lo": 16.50571786179448,
+       "hi": 23.557977497593413
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.02358929060527118,
+       "lo": 0.014209793501191621,
+       "hi": 0.03408190506743423
+      },
+      "ramp_held_share_pct": {
+       "mean": 3.322037037037037,
+       "lo": 2.583888888888889,
+       "hi": 3.897222222222222
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.053099123002042586,
+       "lo": 0.05228627915574377,
+       "hi": 0.05446415792918722
+      },
+      "ramp_held_s_max": {
+       "mean": 0.15888888888888889,
+       "lo": 0.13333333333333333,
+       "hi": 0.18000000000000002
+      },
+      "ramp_stretches": {
+       "mean": 375.4444444444444,
+       "lo": 295.0,
+       "hi": 447.3333333333333
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 0.9777777777777779,
+       "lo": 0.7333333333333334,
+       "hi": 1.4000000000000001
+      },
+      "floor_reaches_target_in": "0 of 9 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 10.277777777777779,
+         "lo": 8.2,
+         "hi": 15.3
+        },
+        "extra_energy_pct": {
+         "mean": 0.0227655340658752,
+         "lo": 0.0,
+         "hi": 0.19261516522370292
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 9.322222222222223,
+         "lo": 8.0,
+         "hi": 13.4
+        },
+        "extra_energy_pct": {
+         "mean": 9.561537554790462,
+         "lo": 8.51971785729115,
+         "hi": 10.908152670885556
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 8.18888888888889,
+         "lo": 6.9,
+         "hi": 10.0
+        },
+        "extra_energy_pct": {
+         "mean": 36.27124370062146,
+         "lo": 33.749231494104976,
+         "hi": 38.74417151693621
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 7.733333333333334,
+         "lo": 7.2,
+         "hi": 8.6
+        },
+        "extra_energy_pct": {
+         "mean": 50.92904183314056,
+         "lo": 47.81643989467344,
+         "hi": 53.847922857871154
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 84.49532559357299,
+       "lo": 68.27213966709922,
+       "hi": 122.37025220073099
+      }
+     }
+    }
+   },
+   "desync, about 150 sessions in progress": {
+    "baseline_swing_pct_rack": {
+     "mean": 15.555555555555555,
+     "lo": 15.066666666666665,
+     "hi": 15.866666666666665
+    },
+    "mean_kw": {
+     "mean": 5.353232032810122,
+     "lo": 5.271722550424238,
+     "hi": 5.409507741781486
+    },
+    "targets": {
+     "2.2": {
+      "store_joules_slew_limited": {
+       "mean": 92977.23429512138,
+       "lo": 84841.4559697386,
+       "hi": 106601.00328615172
+      },
+      "store_joules_lowpass": {
+       "mean": 3739.063668849208,
+       "lo": 3100.116992699642,
+       "hi": 4229.065358534117
+      },
+      "lowpass_tau_s": {
+       "mean": 2.444444444444444,
+       "lo": 2.0,
+       "hi": 2.6666666666666665
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 3739.063668849208,
+       "lo": 3100.116992699642,
+       "hi": 4229.065358534117
+      },
+      "store_power_w": {
+       "mean": 4756.18838134671,
+       "lo": 4671.1075071408495,
+       "hi": 4828.4876804695
+      },
+      "store_swing_pct_rack": {
+       "mean": 1.9333333333333336,
+       "lo": 1.8,
+       "hi": 2.1333333333333333
+      },
+      "store_cycles_a_day": {
+       "mean": 24.441632803973516,
+       "lo": 22.494312826897172,
+       "hi": 25.982857874500297
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.2275772972249662,
+       "lo": 0.1487650697547329,
+       "hi": 0.3457351197528225
+      },
+      "ramp_held_share_pct": {
+       "mean": 16.000925925925927,
+       "lo": 14.782222222222222,
+       "hi": 18.046666666666667
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.03893910194333287,
+       "lo": 0.03537711340057107,
+       "hi": 0.04446517526077562
+      },
+      "ramp_held_s_max": {
+       "mean": 1.1255555555555554,
+       "lo": 0.9066666666666667,
+       "hi": 1.25
+      },
+      "ramp_stretches": {
+       "mean": 2467.444444444444,
+       "lo": 2391.6666666666665,
+       "hi": 2570.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 2.1,
+       "lo": 1.9666666666666668,
+       "hi": 2.2
+      },
+      "floor_reaches_target_in": "0 of 9 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 15.555555555555555,
+         "lo": 14.7,
+         "hi": 17.3
+        },
+        "extra_energy_pct": {
+         "mean": 0.01302303149670454,
+         "lo": 0.0,
+         "hi": 0.11288797772767337
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 14.377777777777778,
+         "lo": 13.7,
+         "hi": 15.9
+        },
+        "extra_energy_pct": {
+         "mean": 11.85158240563738,
+         "lo": 9.534995536590943,
+         "hi": 13.656636294697083
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 9.766666666666666,
+         "lo": 9.1,
+         "hi": 11.4
+        },
+        "extra_energy_pct": {
+         "mean": 41.69004258411579,
+         "lo": 38.66161259572553,
+         "hi": 43.87509315267699
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 7.877777777777776,
+         "lo": 7.0,
+         "hi": 9.2
+        },
+        "extra_energy_pct": {
+         "mean": 57.208080004357356,
+         "lo": 53.776211175426646,
+         "hi": 59.64482050087223
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 92.95564792535403,
+       "lo": 86.28941959750837,
+       "hi": 101.48592226526165
+      }
+     },
+     "2.5": {
+      "store_joules_slew_limited": {
+       "mean": 91022.21127499087,
+       "lo": 83333.13413046207,
+       "hi": 103583.28767363535
+      },
+      "store_joules_lowpass": {
+       "mean": 3289.229140913882,
+       "lo": 3100.116992699642,
+       "hi": 3542.382418793266
+      },
+      "lowpass_tau_s": {
+       "mean": 2.0,
+       "lo": 2.0,
+       "hi": 2.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 3289.229140913882,
+       "lo": 3100.116992699642,
+       "hi": 3542.382418793266
+      },
+      "store_power_w": {
+       "mean": 4752.939158404926,
+       "lo": 4659.268371861822,
+       "hi": 4828.4876804695
+      },
+      "store_swing_pct_rack": {
+       "mean": 2.222222222222222,
+       "lo": 2.1333333333333333,
+       "hi": 2.3
+      },
+      "store_cycles_a_day": {
+       "mean": 26.685734517229463,
+       "lo": 25.451844864547127,
+       "hi": 28.62250081264097
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.25258841208439825,
+       "lo": 0.16592690765088644,
+       "hi": 0.3866192589728687
+      },
+      "ramp_held_share_pct": {
+       "mean": 15.644444444444446,
+       "lo": 14.403333333333334,
+       "hi": 17.71055555555556
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.038091199428955134,
+       "lo": 0.0345506237666593,
+       "hi": 0.043664332487046875
+      },
+      "ramp_held_s_max": {
+       "mean": 1.1211111111111112,
+       "lo": 0.9066666666666667,
+       "hi": 1.25
+      },
+      "ramp_stretches": {
+       "mean": 2465.555555555555,
+       "lo": 2388.3333333333335,
+       "hi": 2569.6666666666665
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 2.4,
+       "lo": 2.2666666666666666,
+       "hi": 2.5
+      },
+      "floor_reaches_target_in": "0 of 9 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 15.555555555555555,
+         "lo": 14.7,
+         "hi": 17.3
+        },
+        "extra_energy_pct": {
+         "mean": 0.01302303149670454,
+         "lo": 0.0,
+         "hi": 0.11288797772767337
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 14.377777777777778,
+         "lo": 13.7,
+         "hi": 15.9
+        },
+        "extra_energy_pct": {
+         "mean": 11.85158240563738,
+         "lo": 9.534995536590943,
+         "hi": 13.656636294697083
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 9.766666666666666,
+         "lo": 9.1,
+         "hi": 11.4
+        },
+        "extra_energy_pct": {
+         "mean": 41.69004258411579,
+         "lo": 38.66161259572553,
+         "hi": 43.87509315267699
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 7.877777777777776,
+         "lo": 7.0,
+         "hi": 9.2
+        },
+        "extra_energy_pct": {
+         "mean": 57.208080004357356,
+         "lo": 53.776211175426646,
+         "hi": 59.64482050087223
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 92.95564792535403,
+       "lo": 86.28941959750837,
+       "hi": 101.48592226526165
+      }
+     },
+     "2.8": {
+      "store_joules_slew_limited": {
+       "mean": 89081.97025123582,
+       "lo": 81786.70897620868,
+       "hi": 100646.11349513243
+      },
+      "store_joules_lowpass": {
+       "mean": 3289.229140913882,
+       "lo": 3100.116992699642,
+       "hi": 3542.382418793266
+      },
+      "lowpass_tau_s": {
+       "mean": 2.0,
+       "lo": 2.0,
+       "hi": 2.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 3289.229140913882,
+       "lo": 3100.116992699642,
+       "hi": 3542.382418793266
+      },
+      "store_power_w": {
+       "mean": 4752.939158404926,
+       "lo": 4659.268371861822,
+       "hi": 4828.4876804695
+      },
+      "store_swing_pct_rack": {
+       "mean": 2.222222222222222,
+       "lo": 2.1333333333333333,
+       "hi": 2.3
+      },
+      "store_cycles_a_day": {
+       "mean": 26.685734517229463,
+       "lo": 25.451844864547127,
+       "hi": 28.62250081264097
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.27769340372080636,
+       "lo": 0.18351751659388807,
+       "hi": 0.42619997931509074
+      },
+      "ramp_held_share_pct": {
+       "mean": 15.382777777777777,
+       "lo": 14.119444444444445,
+       "hi": 17.473333333333333
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.0374585302494991,
+       "lo": 0.033903199848125,
+       "hi": 0.043132616570838646
+      },
+      "ramp_held_s_max": {
+       "mean": 1.1211111111111112,
+       "lo": 0.9066666666666667,
+       "hi": 1.25
+      },
+      "ramp_stretches": {
+       "mean": 2464.777777777778,
+       "lo": 2388.0,
+       "hi": 2571.3333333333335
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 2.6888888888888887,
+       "lo": 2.533333333333333,
+       "hi": 2.7999999999999994
+      },
+      "floor_reaches_target_in": "0 of 9 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 15.555555555555555,
+         "lo": 14.7,
+         "hi": 17.3
+        },
+        "extra_energy_pct": {
+         "mean": 0.01302303149670454,
+         "lo": 0.0,
+         "hi": 0.11288797772767337
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 14.377777777777778,
+         "lo": 13.7,
+         "hi": 15.9
+        },
+        "extra_energy_pct": {
+         "mean": 11.85158240563738,
+         "lo": 9.534995536590943,
+         "hi": 13.656636294697083
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 9.766666666666666,
+         "lo": 9.1,
+         "hi": 11.4
+        },
+        "extra_energy_pct": {
+         "mean": 41.69004258411579,
+         "lo": 38.66161259572553,
+         "hi": 43.87509315267699
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 7.877777777777776,
+         "lo": 7.0,
+         "hi": 9.2
+        },
+        "extra_energy_pct": {
+         "mean": 57.208080004357356,
+         "lo": 53.776211175426646,
+         "hi": 59.64482050087223
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 92.95564792535403,
+       "lo": 86.28941959750837,
+       "hi": 101.48592226526165
+      }
+     }
+    }
+   },
+   "32 aligned sessions on the instance": {
+    "baseline_swing_pct_rack": {
+     "mean": 23.633333333333336,
+     "lo": 22.5,
+     "hi": 24.4
+    },
+    "mean_kw": {
+     "mean": 4.29334496764808,
+     "lo": 4.2381113277531774,
+     "hi": 4.3333575940193505
+    },
+    "targets": {
+     "2.2": {
+      "store_joules_slew_limited": {
+       "mean": 44493.230982771005,
+       "lo": 41294.11391768591,
+       "hi": 48454.12776833771
+      },
+      "store_joules_lowpass": {
+       "mean": 25211.767650580612,
+       "lo": 25150.808768769937,
+       "hi": 25274.82372024593
+      },
+      "lowpass_tau_s": {
+       "mean": 10.0,
+       "lo": 10.0,
+       "hi": 10.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 25211.767650580612,
+       "lo": 25150.808768769937,
+       "hi": 25274.82372024593
+      },
+      "store_power_w": {
+       "mean": 7503.168369712331,
+       "lo": 7397.31099730982,
+       "hi": 7705.71633517783
+      },
+      "store_swing_pct_rack": {
+       "mean": 1.7,
+       "lo": 1.7,
+       "hi": 1.7
+      },
+      "store_cycles_a_day": {
+       "mean": 2.8251946432916726,
+       "lo": 2.6653934765884895,
+       "hi": 3.0278192454866284
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.2496620621708876,
+       "lo": 0.2425142537160326,
+       "hi": 0.25622075067258
+      },
+      "ramp_held_share_pct": {
+       "mean": 8.816666666666668,
+       "lo": 7.99,
+       "hi": 9.379999999999999
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.13869130718607806,
+       "lo": 0.13688442211055277,
+       "hi": 0.1422551928783383
+      },
+      "ramp_held_s_max": {
+       "mean": 5.1066666666666665,
+       "lo": 5.1000000000000005,
+       "hi": 5.12
+      },
+      "ramp_stretches": {
+       "mean": 382.0,
+       "lo": 337.0,
+       "hi": 411.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 2.2,
+       "lo": 2.2,
+       "hi": 2.2
+      },
+      "floor_reaches_target_in": "0 of 3 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 22.766666666666666,
+         "lo": 21.8,
+         "hi": 24.0
+        },
+        "extra_energy_pct": {
+         "mean": 14.656640459043038,
+         "lo": 14.43687685724934,
+         "hi": 14.845784551880298
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 21.0,
+         "lo": 19.8,
+         "hi": 21.7
+        },
+        "extra_energy_pct": {
+         "mean": 48.805658101871444,
+         "lo": 47.73361513412127,
+         "hi": 50.36007986797066
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 19.8,
+         "lo": 19.8,
+         "hi": 19.8
+        },
+        "extra_energy_pct": {
+         "mean": 87.2182624357528,
+         "lo": 84.50721298768184,
+         "hi": 90.2267344686741
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 20.0,
+         "lo": 19.8,
+         "hi": 20.4
+        },
+        "extra_energy_pct": {
+         "mean": 107.29244986217513,
+         "lo": 103.70087466055789,
+         "hi": 110.84210734744984
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 174.70313389663306,
+       "lo": 170.56959181068143,
+       "hi": 179.83406279764006
+      }
+     },
+     "2.5": {
+      "store_joules_slew_limited": {
+       "mean": 42149.626275378774,
+       "lo": 38946.42487777997,
+       "hi": 46070.97722999445
+      },
+      "store_joules_lowpass": {
+       "mean": 22931.486405906344,
+       "lo": 22876.758191421643,
+       "hi": 22994.128667723904
+      },
+      "lowpass_tau_s": {
+       "mean": 7.0,
+       "lo": 7.0,
+       "hi": 7.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 22931.486405906344,
+       "lo": 22876.758191421643,
+       "hi": 22994.128667723904
+      },
+      "store_power_w": {
+       "mean": 7464.826260903662,
+       "lo": 7307.248299786508,
+       "hi": 7717.387531759796
+      },
+      "store_swing_pct_rack": {
+       "mean": 2.3,
+       "lo": 2.3,
+       "hi": 2.3
+      },
+      "store_cycles_a_day": {
+       "mean": 2.9167244147046145,
+       "lo": 2.7720654971539465,
+       "hi": 3.1155996188076798
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.27934764050134514,
+       "lo": 0.27457196824958147,
+       "hi": 0.28546452353850127
+      },
+      "ramp_held_share_pct": {
+       "mean": 8.026666666666666,
+       "lo": 7.288333333333333,
+       "hi": 8.535
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.12584160490990218,
+       "lo": 0.12385,
+       "hi": 0.1293786982248521
+      },
+      "ramp_held_s_max": {
+       "mean": 5.1066666666666665,
+       "lo": 5.1000000000000005,
+       "hi": 5.12
+      },
+      "ramp_stretches": {
+       "mean": 383.3333333333333,
+       "lo": 338.0,
+       "hi": 412.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 2.5,
+       "lo": 2.5,
+       "hi": 2.5
+      },
+      "floor_reaches_target_in": "0 of 3 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 22.766666666666666,
+         "lo": 21.8,
+         "hi": 24.0
+        },
+        "extra_energy_pct": {
+         "mean": 14.656640459043038,
+         "lo": 14.43687685724934,
+         "hi": 14.845784551880298
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 21.0,
+         "lo": 19.8,
+         "hi": 21.7
+        },
+        "extra_energy_pct": {
+         "mean": 48.805658101871444,
+         "lo": 47.73361513412127,
+         "hi": 50.36007986797066
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 19.8,
+         "lo": 19.8,
+         "hi": 19.8
+        },
+        "extra_energy_pct": {
+         "mean": 87.2182624357528,
+         "lo": 84.50721298768184,
+         "hi": 90.2267344686741
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 20.0,
+         "lo": 19.8,
+         "hi": 20.4
+        },
+        "extra_energy_pct": {
+         "mean": 107.29244986217513,
+         "lo": 103.70087466055789,
+         "hi": 110.84210734744984
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 174.70313389663306,
+       "lo": 170.56959181068143,
+       "hi": 179.83406279764006
+      }
+     },
+     "2.8": {
+      "store_joules_slew_limited": {
+       "mean": 39740.87558041185,
+       "lo": 36544.088734408695,
+       "hi": 43621.3740509506
+      },
+      "store_joules_lowpass": {
+       "mean": 22931.486405906344,
+       "lo": 22876.758191421643,
+       "hi": 22994.128667723904
+      },
+      "lowpass_tau_s": {
+       "mean": 7.0,
+       "lo": 7.0,
+       "hi": 7.0
+      },
+      "lowpass_is_smaller_share": {
+       "mean": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "store_joules": {
+       "mean": 22931.486405906344,
+       "lo": 22876.758191421643,
+       "hi": 22994.128667723904
+      },
+      "store_power_w": {
+       "mean": 7464.826260903662,
+       "lo": 7307.248299786508,
+       "hi": 7717.387531759796
+      },
+      "store_swing_pct_rack": {
+       "mean": 2.3,
+       "lo": 2.3,
+       "hi": 2.3
+      },
+      "store_cycles_a_day": {
+       "mean": 2.9167244147046145,
+       "lo": 2.7720654971539465,
+       "hi": 3.1155996188076798
+      },
+      "ramp_extra_energy_pct": {
+       "mean": 0.3133691329995614,
+       "lo": 0.3100317395856575,
+       "hi": 0.3191074118546622
+      },
+      "ramp_held_share_pct": {
+       "mean": 7.364999999999999,
+       "lo": 6.721666666666666,
+       "hi": 7.8133333333333335
+      },
+      "ramp_held_s_mean": {
+       "mean": 0.11489956982101797,
+       "lo": 0.11296385542168677,
+       "hi": 0.11861764705882352
+      },
+      "ramp_held_s_max": {
+       "mean": 5.1066666666666665,
+       "lo": 5.1000000000000005,
+       "hi": 5.12
+      },
+      "ramp_stretches": {
+       "mean": 385.3333333333333,
+       "lo": 340.0,
+       "hi": 415.0
+      },
+      "ramp_swing_pct_rack": {
+       "mean": 2.7999999999999994,
+       "lo": 2.8,
+       "hi": 2.8
+      },
+      "floor_reaches_target_in": "0 of 3 series",
+      "floor_table": [
+       {
+        "floor_pct": 50,
+        "swing_1s_pct_rack": {
+         "mean": 22.766666666666666,
+         "lo": 21.8,
+         "hi": 24.0
+        },
+        "extra_energy_pct": {
+         "mean": 14.656640459043038,
+         "lo": 14.43687685724934,
+         "hi": 14.845784551880298
+        }
+       },
+       {
+        "floor_pct": 70,
+        "swing_1s_pct_rack": {
+         "mean": 21.0,
+         "lo": 19.8,
+         "hi": 21.7
+        },
+        "extra_energy_pct": {
+         "mean": 48.805658101871444,
+         "lo": 47.73361513412127,
+         "hi": 50.36007986797066
+        }
+       },
+       {
+        "floor_pct": 90,
+        "swing_1s_pct_rack": {
+         "mean": 19.8,
+         "lo": 19.8,
+         "hi": 19.8
+        },
+        "extra_energy_pct": {
+         "mean": 87.2182624357528,
+         "lo": 84.50721298768184,
+         "hi": 90.2267344686741
+        }
+       },
+       {
+        "floor_pct": 100,
+        "swing_1s_pct_rack": {
+         "mean": 20.0,
+         "lo": 19.8,
+         "hi": 20.4
+        },
+        "extra_energy_pct": {
+         "mean": 107.29244986217513,
+         "lo": 103.70087466055789,
+         "hi": 110.84210734744984
+        }
+       }
+      ],
+      "flat_extra_energy_pct": {
+       "mean": 174.70313389663306,
+       "lo": 170.56959181068143,
+       "hi": 179.83406279764006
+      }
+     }
+    }
+   }
+  }
+ },
+ "sizing": {
+  "70b": {
+   "case": "32 aligned sessions on the instance",
+   "joules_rack": {
+    "mean": 7152.203803394004,
+    "lo": 7142.100405369329,
+    "hi": 7158.142353405312
+   },
+   "joules_per_chip": {
+    "mean": 100.73526483653528,
+    "lo": 100.59296345590603,
+    "hi": 100.8189063859903
+   },
+   "power_w": {
+    "mean": 3585.0889849490172,
+    "lo": 3540.4316555804903,
+    "hi": 3623.0176057903213
+   },
+   "joules_per_instance": 28205.874154229878,
+   "chips_per_instance": 280,
+   "cycles_a_day": 417.0078465897654,
+   "costs": [
+    {
+     "name": "stationary Li-ion pack (BNEF 2025 average pack price)",
+     "capex_usd": 50.19124578928624,
+     "sized_kwh": 0.7170177969898035,
+     "life_years": 0.019709888313630363,
+     "life_years_best": 0.06569962771210122,
+     "usd_per_chip_hour": 0.0040915135801846865,
+     "usd_per_chip_hour_best": 0.0012274540740554057
+    },
+    {
+     "name": "turnkey Li-ion storage system (BNEF 2025)",
+     "capex_usd": 83.891082247807,
+     "sized_kwh": 0.7170177969898035,
+     "life_years": 0.019709888313630363,
+     "life_years_best": 0.06569962771210122,
+     "usd_per_chip_hour": 0.006838672698308691,
+     "usd_per_chip_hour_best": 0.0020516018094926067
+    },
+    {
+     "name": "supercapacitor system",
+     "capex_usd": 143.4035593979607,
+     "sized_kwh": 0.0019867232787205568,
+     "life_years": 6.569962771210121,
+     "life_years_best": 6.569962771210121,
+     "usd_per_chip_hour": 3.507011640158303e-05,
+     "usd_per_chip_hour_best": 3.507011640158303e-05
+    }
+   ],
+   "mean_chip_w": 60.859301850644734
+  },
+  "8b": {
+   "case": "32 aligned sessions on the instance",
+   "joules_rack": {
+    "mean": 22931.486405906344,
+    "lo": 22876.758191421643,
+    "hi": 22994.128667723904
+   },
+   "joules_per_chip": {
+    "mean": 322.9786817733288,
+    "lo": 322.20786185100906,
+    "hi": 323.8609671510409
+   },
+   "power_w": {
+    "mean": 7464.826260903662,
+    "lo": 7307.248299786508,
+    "hi": 7717.387531759796
+   },
+   "joules_per_instance": 7751.48836255989,
+   "chips_per_instance": 24,
+   "cycles_a_day": 420.0083157174645,
+   "costs": [
+    {
+     "name": "stationary Li-ion pack (BNEF 2025 average pack price)",
+     "capex_usd": 104.50756765265126,
+     "sized_kwh": 1.4929652521807324,
+     "life_years": 0.01956908416956378,
+     "life_years_best": 0.0652302805652126,
+     "usd_per_chip_hour": 0.008580595389556987,
+     "usd_per_chip_hour_best": 0.0025741786168670968
+    },
+    {
+     "name": "turnkey Li-ion storage system (BNEF 2025)",
+     "capex_usd": 174.67693450514568,
+     "sized_kwh": 1.4929652521807324,
+     "life_years": 0.01956908416956378,
+     "life_years_best": 0.0652302805652126,
+     "usd_per_chip_hour": 0.014341852293973821,
+     "usd_per_chip_hour_best": 0.004302555688192147
+    },
+    {
+     "name": "supercapacitor system",
+     "capex_usd": 298.5930504361465,
+     "sized_kwh": 0.006369857334973985,
+     "life_years": 6.52302805652126,
+     "life_years_best": 6.52302805652126,
+     "usd_per_chip_hour": 7.354796048191706e-05,
+     "usd_per_chip_hour_best": 7.354796048191706e-05
+    }
+   ],
+   "mean_chip_w": 75.3976342649313
+  }
+ },
+ "tokens": {
+  "70b": {
+   "lo": {
+    "mean": 0.5387392857142858,
+    "lo": 0.44068928571428573,
+    "hi": 0.6221714285714286
+   },
+   "hi": {
+    "mean": 5.647509523809524,
+    "lo": 5.523617857142857,
+    "hi": 5.757864285714286
+   }
+  },
+  "8b": {
+   "lo": {
+    "mean": 8.254555555555555,
+    "lo": 7.550375,
+    "hi": 9.456791666666666
+   },
+   "hi": {
+    "mean": 69.34575,
+    "lo": 69.14475,
+    "hi": 69.56104166666667
+   }
+  }
+ },
+ "mitigations": {
+  "70b": {
+   "store": {
+    "name": "supercapacitor system",
+    "usd_per_chip_hour": 3.507011640158303e-05,
+    "capex_usd_rack": 143.4035593979607,
+    "extra_energy_pct": 0.0
+   },
+   "ramp": {
+    "extra_energy_pct": 0.1551002768861076,
+    "case": "32 aligned sessions on the instance",
+    "usd_per_chip_hour": 9.816866350855409e-06
+   },
+   "floor": {
+    "extra_energy_pct": 100.20222222869852,
+    "usd_per_chip_hour": 0.006342166780270617
+   }
+  },
+  "8b": {
+   "store": {
+    "name": "supercapacitor system",
+    "usd_per_chip_hour": 7.354796048191706e-05,
+    "capex_usd_rack": 298.5930504361465,
+    "extra_energy_pct": 0.0
+   },
+   "ramp": {
+    "extra_energy_pct": 0.27934764050134514,
+    "case": "32 aligned sessions on the instance",
+    "usd_per_chip_hour": 2.1904637280543605e-05
+   },
+   "floor": {
+    "extra_energy_pct": 174.70313389663306,
+    "usd_per_chip_hour": 0.013699091114254687
+   }
+  }
+ },
+ "inv40": {
+  "70b|store": {
+   "before": {
+    "2026|low": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.2457392105660108,
+     "ratio_max": 43.89925718507013
+    },
+    "2026|middle": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.1487744629671226,
+     "ratio_max": 40.54313407894254
+    },
+    "2026|high": {
+     "capacity_cheaper_cells": 31,
+     "cells": 36,
+     "ratio_min": 0.8032361851880403,
+     "ratio_max": 28.42833745374677
+    },
+    "2027|low": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.2457392105660108,
+     "ratio_max": 43.89925718507013
+    },
+    "2027|middle": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.0713602675876732,
+     "ratio_max": 37.82020588310083
+    },
+    "2027|high": {
+     "capacity_cheaper_cells": 31,
+     "cells": 36,
+     "ratio_min": 0.8032361851880403,
+     "ratio_max": 28.42833745374677
+    }
+   },
+   "after": {
+    "2026|low": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.2457730800630609,
+     "ratio_max": 43.90045677758661
+    },
+    "2026|middle": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.1487980004358913,
+     "ratio_max": 40.54396794329317
+    },
+    "2026|high": {
+     "capacity_cheaper_cells": 31,
+     "cells": 36,
+     "ratio_min": 0.8032423053509018,
+     "ratio_max": 28.428554366551136
+    },
+    "2027|low": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.2457730800630609,
+     "ratio_max": 43.90045677758661
+    },
+    "2027|middle": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.0713811879634763,
+     "ratio_max": 37.82094707926249
+    },
+    "2027|high": {
+     "capacity_cheaper_cells": 31,
+     "cells": 36,
+     "ratio_min": 0.8032423053509018,
+     "ratio_max": 28.428554366551136
+    }
+   },
+   "winner_changes": []
+  },
+  "70b|ramp": {
+   "before": {
+    "2026|low": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.2457392105660108,
+     "ratio_max": 43.89925718507013
+    },
+    "2026|middle": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.1487744629671226,
+     "ratio_max": 40.54313407894254
+    },
+    "2026|high": {
+     "capacity_cheaper_cells": 31,
+     "cells": 36,
+     "ratio_min": 0.8032361851880403,
+     "ratio_max": 28.42833745374677
+    },
+    "2027|low": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.2457392105660108,
+     "ratio_max": 43.89925718507013
+    },
+    "2027|middle": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.0713602675876732,
+     "ratio_max": 37.82020588310083
+    },
+    "2027|high": {
+     "capacity_cheaper_cells": 31,
+     "cells": 36,
+     "ratio_min": 0.8032361851880403,
+     "ratio_max": 28.42833745374677
+    }
+   },
+   "after": {
+    "2026|low": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.2457576143587012,
+     "ratio_max": 43.89956401881922
+    },
+    "2026|middle": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.1487872526195912,
+     "ratio_max": 40.54334736614093
+    },
+    "2026|high": {
+     "capacity_cheaper_cells": 31,
+     "cells": 36,
+     "ratio_min": 0.8032395107323453,
+     "ratio_max": 28.428392936062377
+    },
+    "2027|low": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.2457576143587012,
+     "ratio_max": 43.89956401881922
+    },
+    "2027|middle": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.0713716351809446,
+     "ratio_max": 37.820395467477276
+    },
+    "2027|high": {
+     "capacity_cheaper_cells": 31,
+     "cells": 36,
+     "ratio_min": 0.8032395107323453,
+     "ratio_max": 28.428392936062377
+    }
+   },
+   "winner_changes": []
+  },
+  "70b|floor": {
+   "before": {
+    "2026|low": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.2457392105660108,
+     "ratio_max": 43.89925718507013
+    },
+    "2026|middle": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.1487744629671226,
+     "ratio_max": 40.54313407894254
+    },
+    "2026|high": {
+     "capacity_cheaper_cells": 31,
+     "cells": 36,
+     "ratio_min": 0.8032361851880403,
+     "ratio_max": 28.42833745374677
+    },
+    "2027|low": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.2457392105660108,
+     "ratio_max": 43.89925718507013
+    },
+    "2027|middle": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.0713602675876732,
+     "ratio_max": 37.82020588310083
+    },
+    "2027|high": {
+     "capacity_cheaper_cells": 31,
+     "cells": 36,
+     "ratio_min": 0.8032361851880403,
+     "ratio_max": 28.42833745374677
+    }
+   },
+   "after": {
+    "2026|low": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.257628922162184,
+     "ratio_max": 44.09748650885873
+    },
+    "2026|middle": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.157037180804597,
+     "ratio_max": 40.6809278431726
+    },
+    "2026|high": {
+     "capacity_cheaper_cells": 31,
+     "cells": 36,
+     "ratio_min": 0.8053846452826388,
+     "ratio_max": 28.46418169208465
+    },
+    "2027|low": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.257628922162184,
+     "ratio_max": 44.09748650885873
+    },
+    "2027|middle": {
+     "capacity_cheaper_cells": 36,
+     "cells": 36,
+     "ratio_min": 1.0787042686780817,
+     "ratio_max": 37.94268648710575
+    },
+    "2027|high": {
+     "capacity_cheaper_cells": 31,
+     "cells": 36,
+     "ratio_min": 0.8053846452826388,
+     "ratio_max": 28.46418169208465
+    }
+   },
+   "winner_changes": []
+  },
+  "8b|store": {
+   "before": {
+    "2026|low": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.157273480563057,
+     "ratio_max": 15.690071934444036
+    },
+    "2026|middle": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.9877781737136768,
+     "ratio_max": 14.54488533807241
+    },
+    "2026|high": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.387745016084686,
+     "ratio_max": 10.263007249797719
+    },
+    "2027|low": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.157273480563057,
+     "ratio_max": 15.690071934444036
+    },
+    "2027|middle": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.8536195685202859,
+     "ratio_max": 13.581351660839777
+    },
+    "2027|high": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.387745016084686,
+     "ratio_max": 10.263007249797719
+    }
+   },
+   "after": {
+    "2026|low": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.1573960728333983,
+     "ratio_max": 15.690970084549456
+    },
+    "2026|middle": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.987863371391595,
+     "ratio_max": 14.545512177006364
+    },
+    "2026|high": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.3877671701772536,
+     "ratio_max": 10.263171424420502
+    },
+    "2027|low": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.1573960728333983,
+     "ratio_max": 15.690970084549456
+    },
+    "2027|middle": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.8536952938093814,
+     "ratio_max": 13.581909407626632
+    },
+    "2027|high": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.3877671701772536,
+     "ratio_max": 10.263171424420502
+    }
+   },
+   "winner_changes": []
+  },
+  "8b|ramp": {
+   "before": {
+    "2026|low": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.157273480563057,
+     "ratio_max": 15.690071934444036
+    },
+    "2026|middle": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.9877781737136768,
+     "ratio_max": 14.54488533807241
+    },
+    "2026|high": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.387745016084686,
+     "ratio_max": 10.263007249797719
+    },
+    "2027|low": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.157273480563057,
+     "ratio_max": 15.690071934444036
+    },
+    "2027|middle": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.8536195685202859,
+     "ratio_max": 13.581351660839777
+    },
+    "2027|high": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.387745016084686,
+     "ratio_max": 10.263007249797719
+    }
+   },
+   "after": {
+    "2026|low": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.1573508747756627,
+     "ratio_max": 15.690318251882067
+    },
+    "2026|middle": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.987831960197767,
+     "ratio_max": 14.545057248490657
+    },
+    "2026|high": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.387759002272767,
+     "ratio_max": 10.263052274646272
+    },
+    "2027|low": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.1573508747756627,
+     "ratio_max": 15.690318251882067
+    },
+    "2027|middle": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.8536673749530044,
+     "ratio_max": 13.58150462275425
+    },
+    "2027|high": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.387759002272767,
+     "ratio_max": 10.263052274646272
+    }
+   },
+   "winner_changes": []
+  },
+  "8b|floor": {
+   "before": {
+    "2026|low": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.157273480563057,
+     "ratio_max": 15.690071934444036
+    },
+    "2026|middle": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.9877781737136768,
+     "ratio_max": 14.54488533807241
+    },
+    "2026|high": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.387745016084686,
+     "ratio_max": 10.263007249797719
+    },
+    "2027|low": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.157273480563057,
+     "ratio_max": 15.690071934444036
+    },
+    "2027|middle": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.8536195685202859,
+     "ratio_max": 13.581351660839777
+    },
+    "2027|high": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.387745016084686,
+     "ratio_max": 10.263007249797719
+    }
+   },
+   "after": {
+    "2026|low": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.2056755771887646,
+     "ratio_max": 15.844118083824988
+    },
+    "2026|middle": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.0214160713347518,
+     "ratio_max": 14.65239757180122
+    },
+    "2026|high": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.3964919340275554,
+     "ratio_max": 10.291165648168926
+    },
+    "2027|low": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 2.2056755771887646,
+     "ratio_max": 15.844118083824988
+    },
+    "2027|middle": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.8835175608619283,
+     "ratio_max": 13.677013560031774
+    },
+    "2027|high": {
+     "capacity_cheaper_cells": 9,
+     "cells": 9,
+     "ratio_min": 1.3964919340275554,
+     "ratio_max": 10.291165648168926
+    }
+   },
+   "winner_changes": []
+  }
+ },
+ "price_hour": {
+  "2026|low": {
+   "speed": 1.2776123081449047,
+   "capacity": 1.8428505756174742
+  },
+  "2026|middle": {
+   "speed": 1.6993528257785295,
+   "capacity": 2.6655902739519224
+  },
+  "2026|high": {
+   "speed": 4.590464734911766,
+   "capacity": 10.341037235584638
+  },
+  "2027|low": {
+   "speed": 1.2776123081449047,
+   "capacity": 1.8428505756174742
+  },
+  "2027|middle": {
+   "speed": 1.7837009293052541,
+   "capacity": 3.002982688058822
+  },
+  "2027|high": {
+   "speed": 4.590464734911766,
+   "capacity": 10.341037235584638
+  }
+ },
+ "per_mtok": {
+  "70b": {
+   "lo": {
+    "tok_s_chip": 0.5387392857142858,
+    "device_hour_usd": 1.6993528257785295,
+    "device_per_mtok": 876.1983098731905,
+    "store_per_mtok": 0.01808239951820801,
+    "ramp_per_mtok": 0.0050616455714132605,
+    "floor_per_mtok": 3.270065950701654
+   },
+   "hi": {
+    "tok_s_chip": 5.647509523809524,
+    "device_hour_usd": 1.6993528257785295,
+    "device_per_mtok": 83.5841798256466,
+    "store_per_mtok": 0.0017249548600793635,
+    "ramp_per_mtok": 0.00048285130076994087,
+    "floor_per_mtok": 0.31194511263634905
+   }
+  },
+  "8b": {
+   "lo": {
+    "tok_s_chip": 8.254555555555555,
+    "device_hour_usd": 1.6993528257785295,
+    "device_per_mtok": 57.18568957809592,
+    "store_per_mtok": 0.0024749956415284846,
+    "ramp_per_mtok": 0.0007371228439697813,
+    "floor_per_mtok": 0.46099430328891416
+   },
+   "hi": {
+    "tok_s_chip": 69.34575,
+    "device_hour_usd": 1.6993528257785295,
+    "device_per_mtok": 6.807085533073723,
+    "store_per_mtok": 0.00029461054243057057,
+    "ramp_per_mtok": 8.774324982883117e-05,
+    "floor_per_mtok": 0.05487435188591902
+   }
+  }
+ },
+ "text_a": "Stage phases do not change the one-second swing: the rack sum on 10 ms bins is the same load whatever the phase, and the swings of section 2 do not depend on it. They change the pulse sum at the stage rate: at 70B and about 150 sessions the rack's pulse swing about its 10 ms mean is 34.11 (9.81 to 49.66)% of the mean with the stages as a pipeline lays them out, 22.74 (5.32 to 41.95)% with the rack's stages spread over the pipeline and 51.88 (22.89 to 84.69)% with every chip in phase. The pulses themselves are small in this instance: the simulator's pipelined instance keeps its stages 96% busy at about 150 sessions (70B), so a chip steps 16 (15 to 17) A, 41 (36 to 46) A at 8B, against the 141 A to 332 A INV-43 computed from INV-18's 34% to 38% busy share; both are under class A's 160 A free step. The two do not conflict about the design but about the model: INV-10's overlap model (which every speed-first run so far used) cycles all micro-batches through the stages back to back, INV-18's per-stage servers leave each stage idle between its micro-batches. The pulse that matters at full load comes from the second, and its per-stage log is the next step (Known gaps).",
+ "text_verdict": "No cell changes winner under any mitigation (0 changes). The store adds $3.5e-05 a chip-hour at 70B against a device-hour of $1.70 at the 2026 middle price, a share of 0.0021%; the smallest margin in INV-40 (the 5 coding cells at the high corners where speed-first is cheaper, ratio 0.803 at the smallest) is far wider. The speed-first design stays 1.07x to 40x dearer per task than capacity-first in all but those 5 cells at the middle and low prices, as INV-40 found. A store that costs this much is a footnote in that comparison; the cost that matters is the one INV-40 already priced, the memory and the die.",
+ "text_outcome": "E1 held: stage phases change the pulse sum and not the one-second swing; the per-chip pulse is smaller than INV-43's arithmetic in the simulator's own pipelined instance and depends on which pipeline model is used. E2 held on the ranking and the cost, and the store came out smaller than guessed: 101 J a chip at 70B and 323 J a chip at 8B in the worst case (guessed 0.3 to 1.5 kJ), $143 and $299 a rack (supercapacitor, one source), well under 0.1% of a device-hour. E3 did not hold: the ramp limit costs under 0.3% extra energy (not a few percent) but holds chips back for up to several seconds at a stretch; the floor cannot reach the target short of a flat draw at the peak, which costs 86 (80 to 93)% extra energy at 70B. E4 held: no INV-40 cell changes winner.",
+ "headline": "The cheapest way to bring a speed-first rack's swing down to capacity-first's desynchronised level is a power store on the rack, not a change to the chip. 70B: the rack swings 11.8% of its 32.5 kW in a second; holding it to 2.5% takes a store of 7 kJ a rack (101 J a chip, 28 kJ an instance of 280 chips) and a power rating of 3.6 kW, which costs, as a supercapacitor system, about $143 a rack, $3.5e-05 a chip-hour and $0.0017 per million tokens at about 150 sessions in progress (the device-hour is $83.6 per million tokens there); 8B: the rack swings 10.3% to 23.6% of its 32.5 kW in a second; holding it to 2.5% takes a store of 23 kJ a rack (323 J a chip, 8 kJ an instance of 24 chips) and a power rating of 7.5 kW, which costs, as a supercapacitor system, about $299 a rack, $7.4e-05 a chip-hour and $0.0003 per million tokens at about 150 sessions in progress (the device-hour is $6.8 per million tokens there). A ramp limit with no store costs almost no energy and holds chips back instead (up to 5.1 s at a stretch); a power floor cannot reach the target short of a flat draw at the peak. Staggering the stages changes the kHz pulse sum and not the one-second swing. None of INV-40's cells changes winner (0 changes over all three mitigations, both sizes, six price points)."
+}

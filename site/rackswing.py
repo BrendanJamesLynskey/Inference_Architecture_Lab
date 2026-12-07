@@ -16,6 +16,7 @@ from charts import wrap
 INV = "results/investigation"
 JD, MD = f"{INV}/inv42_memory_rail_rack_swings.json", f"{INV}/inv42_memory_rail_rack_swings.md"
 J43, M43 = f"{INV}/inv43_memory_staging_speed_rack_draws.json", f"{INV}/inv43_memory_staging_speed_rack_draws.md"
+J46, M46 = f"{INV}/inv46_speed_rack_mitigation.json", f"{INV}/inv46_speed_rack_mitigation.md"
 SZ = {"70b": "70B", "8b": "8B"}
 
 
@@ -27,8 +28,13 @@ def c3(s):
     return calc(s, f"computed from {J43}")
 
 
+def c6(s):
+    return calc(s, f"computed from {J46}")
+
+
 def facts(R=None):
     R = R or J(JD)
+    R6 = J(J46)                       # INV-46: the speed-first rack held to capacity-first's swing
     R3 = J(J43)                       # INV-43: the rack from per-instance session draws, the mitigations re-run, the speed-first rack and the memory-rail staging
     V = R["verdict"]
     rows = V["rows"]
@@ -40,7 +46,7 @@ def facts(R=None):
     m = R3["mitigations"]["70b"]
     sp20 = [R3["mitigations"][s]["staggered_starts"][3] for s in SZ]
     V3 = R3["verdict_rq29"]
-    return dict(R=R, R3=R3, V=V, rk=rk, fo=fo, n=n, m=m, ah=R3["all_hit"], sp=R3["speed"], st=R3["staging"], pu=R3["pulses"], stg=stg_facts(R3),
+    return dict(R=R, R3=R3, R6=R6, V=V, rk=rk, fo=fo, n=n, m=m, ah=R3["all_hit"], sp=R3["speed"], st=R3["staging"], pu=R3["pulses"], stg=stg_facts(R3),
                 pd_mem=(min(r["pd_mem_w"] for r in cap), max(r["pd_mem_w"] for r in cap)), pd_core=(min(r["pd_core_w"] for r in cap), max(r["pd_core_w"] for r in cap)),
                 d2i_mem=(min(r["d2i_mem_w"] for r in d2i), max(r["d2i_mem_w"] for r in d2i)), d2i_core=(min(r["d2i_core_w"] for r in d2i), max(r["d2i_core_w"] for r in d2i)),
                 freq_mem=(min(r["freq5_mem"] for r in rows), max(r["freq5_mem"] for r in rows)), freq_core=(min(r["freq5_core"] for r in rows), max(r["freq5_core"] for r in rows)),
@@ -112,6 +118,8 @@ def rack_html():
             f'<p><b>A speed-first rack.</b> A 70B speed-first instance is {c3(str(F["sp"]["cases"]["70b"]["chips_per_instance"]))} chips in step, so its rack swings as one unit: {c3(f"{F["sp"]["cases"]["70b"]["desync"]["swing_1s_pct_rack"]:.1f}%")} of its {c3(f"{F["sp"]["rack_kw"]:.1f}")} kW with sessions at their own times, against {c3(f"{d0["swing_1s_pct_rack"]:.1f}%")} for the capacity-first rack, '
             f'and waves of aligned sessions add little ({c3(f"{min(v["swing_1s_pct_rack"] for v in F["sp"]["cases"]["70b"]["aligned"].values()):.1f}%")} to {c3(f"{max(v["swing_1s_pct_rack"] for v in F["sp"]["cases"]["70b"]["aligned"].values()):.1f}%")}). At 8B, three instances to a rack, an aligned wave swings it {c3(f"{min(v["swing_1s_pct_rack"] for v in F["sp"]["cases"]["8b"]["aligned"].values()):.1f}%")} to {c3(f"{max(v["swing_1s_pct_rack"] for v in F["sp"]["cases"]["8b"]["aligned"].values()):.1f}%")}. '
             f'The pulses of each chip at about 1.3 kHz sum to {c3(f"{F["pu"]["rack"]["staggered over the stages"]["peak_to_peak_pct_mean"]:.1f}%")} of the rack\'s power when the stages are staggered and {c3(f"{F["pu"]["rack"]["all in phase"]["peak_to_peak_pct_mean"]:.0f}%")} if every chip pulsed together.</p>'
+            f'<p><b>What it costs a speed-first rack to match.</b> To hold a speed-first rack to {c6(str(F["R6"]["target_pct"]))}% of its {c6(f"{F["R6"]["rack_kw"]:.1f}")} kW in any second, a power store of {c6(f"{F["R6"]["sizing"]["70b"]["joules_per_chip"]["mean"]:.0f}")} J a chip (70B) to {c6(f"{F["R6"]["sizing"]["8b"]["joules_per_chip"]["mean"]:.0f}")} J (8B) does it: '
+            f'about ${c6(f"{F["R6"]["mitigations"]["70b"]["store"]["capex_usd_rack"]:.0f}")} to ${c6(f"{F["R6"]["mitigations"]["8b"]["store"]["capex_usd_rack"]:.0f}")} a rack on one published supercapacitor price, a tiny share of a device-hour. Staggering the stages changes the kilohertz pulses and not the one-second swing; a ramp limit costs almost no energy but holds chips back for seconds; a power floor cannot reach it short of a flat draw at the peak. No cost verdict between the two chips changes.</p>'
             f'<p><b>What it costs to remove.</b> Spreading the starts over {c3(f"{F["sp20"][0]["spread_s"]:.0f}")} s leaves {c3(f"{F["sp20"][0]["swing_1s_pct_rack"]:.1f}%")} of 44.4 kW and adds a mean {c3(f"{F["sp20"][0]["added_first_token_s_mean"]:.0f}")} s to the first token; '
             f'capping the rack\'s rise at {c3(str(F["ramp5"]["cap_pct_of_rack_per_s"]))}% a second turns the start into a {c3(f"{F["ramp5"]["ramp_s"]:.1f}")} s ramp and adds {c3(f"{F["ramp5"]["added_first_token_s_mean"]:.1f}")} s on average. '
             f'A rack store that holds the draw to a 10 s low-pass needs {c3(f"{F["store10"]["storage_j_per_chip"]:,.0f}")} J a chip, {c3(f"{F["store10"]["vs_gb300_65j"]:.1f}")} times the 65 J a GPU of one vendor\'s training rack.</p>')

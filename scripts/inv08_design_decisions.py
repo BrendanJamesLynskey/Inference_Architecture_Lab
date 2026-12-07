@@ -757,6 +757,24 @@ def _inv43():
 K43 = _inv43()
 
 
+def _inv46():
+    """Figures of INV-46 (what it costs a speed-first rack to bring its swing to capacity-first's level) for row 9, read from `inv46_speed_rack_mitigation.json`. Empty when the file is not there.
+    The block stays at 60 words or fewer."""
+    path = os.path.join(ROOT, "results", "investigation", "inv46_speed_rack_mitigation.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    s7, s8 = o["sizing"]["70b"], o["sizing"]["8b"]
+    ch = sum(len(v["winner_changes"]) for v in o["inv40"].values())
+    K = {}
+    K["r9"] = (f" INV-46: a power store brings a speed-first rack to {o['target_pct']}% of its {o['rack_kw']:.1f} kW a second, {s7['joules_per_chip']['mean']:.0f} J a chip (70B) to {s8['joules_per_chip']['mean']:.0f} J (8B), "
+               f"about ${o['mitigations']['70b']['store']['capex_usd_rack']:.0f} to ${o['mitigations']['8b']['store']['capex_usd_rack']:.0f} a rack (one price source); no INV-40 cell changes winner ({ch} changes).")
+    return K
+
+
+K46 = _inv46()
+
+
 ROWS = [
     dict(id=1, decision="What the workload looks like to the chip",
          answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes); INV-11 statistics of three published trajectory datasets (second source); INV-23 statistics of TraceLab, a timed public corpus (third source)",
@@ -878,7 +896,7 @@ ROWS = [
          current_answer="Chips per model from the rule: Llama-3-8B 1 (H100, B200, four-stack chip), 2 (one HBM stack), 24 (1 GiB SRAM per chip, KV in HBM), 32 (SRAM only); 70B 4 H100, 2 B200, 3 four-stack chips, 280 or 560 SRAM chips; Mixtral-8x7B 2, 1, 2, 112 or 192. "
                         "The embedding table (first stage) and LM head (last) set the split, which can double an SRAM placement's chips. The chip-to-chip link is the NVLink 5 preset (900 GB/s one way) and the host link PCIe Gen5 x16 per chip, both illustrative and not varied; link time is not broken out. INV-10 (R4) models the activation hop between stages (tokens per micro-batch x hidden x 2 bytes over the chip-to-chip link) and shows that, with pipelining modelled, the stage count of an all-SRAM instance (4 to 80) sets how many sequences must be in flight to keep its chips busy: the stage busy fraction is 2% to 33% across the runs. R4, INV-08 and INV-10. "
                         + K["r9"]
-                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", "") + K37.get("r9", "") + K42.get("r9", "") + K43.get("r9", ""),
+                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", "") + K37.get("r9", "") + K42.get("r9", "") + K43.get("r9", "") + K46.get("r9", ""),
          sources=["results/investigation/inv37_host_cpu.md", "results/investigation/inv32_load_release.md", "results/investigation/inv42_memory_rail_rack_swings.md", "results/investigation/inv43_memory_staging_speed_rack_draws.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
          confidence="assumed", next_step="Vary link bandwidth and latency; report the share of step time in communication (INV-10 charges one activation hop per stage boundary and per-stage busy time, but does not vary the link).",
          rqs=["RQ-17", "RQ-26", "RQ-28", "RQ-29"]),
