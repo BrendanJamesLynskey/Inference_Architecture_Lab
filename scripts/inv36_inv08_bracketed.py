@@ -582,8 +582,16 @@ def findings(res, old=None):
           for k in sorted({(c["model"], c["preset"]) for c in cells}) if pp.get((k[0], k[1], "sram-cache+hbm")) and pp[(k[0], k[1], "sram-cache+hbm")]["usd_per_task_rule"]
           and pp.get((k[0], k[1], "h100")) and pp[(k[0], k[1], "h100")]["usd_per_task_rule"]}
     r8 = sc.get(("llama3-8b", "agent"), float("nan"))
+    seeds_txt = ""
+    pl3 = {(r["model"], r["preset"], r["placement"]): r for r in (res.get("seeds") or {}).get("tables", {}).get("per_placement", []) if r.get("rule")}
+    sc3 = {k: [a / b for a, b in zip(pl3[(k[0], k[1], "sram-cache+hbm")]["rule"]["per_seed"], pl3[(k[0], k[1], "h100")]["rule"]["per_seed"])]
+           for k in sorted({(c["model"], c["preset"]) for c in cells}) if (k[0], k[1], "sram-cache+hbm") in pl3 and (k[0], k[1], "h100") in pl3}
+    if sc3:
+        sc = {k: sum(v) / len(v) for k, v in sc3.items()}
+        r8 = sc.get(("llama3-8b", "agent"), float("nan"))
+        seeds_txt = f"mean of {len(next(iter(sc3.values())))} seeds, "
     add("F3b", "3", "A 0.25 GiB SRAM cache over one HBM stack is at parity with an H100 (8B, assumed trace: $0.0193 against $0.0198)",
-        "0.97x an H100 (8B, `agent`)", "over the cells with a result, " + "; ".join(f"{NAMES[k[0]]} {k[1]} {v:.2f}x" for k, v in sc.items()) + " an H100 (simulator rule)",
+        "0.97x an H100 (8B, `agent`)", "over the cells with a result, " + seeds_txt + "; ".join(f"{NAMES[k[0]]} {k[1]} {v:.2f}x" + (f" ({min(sc3[k]):.2f}x to {max(sc3[k]):.2f}x)" if sc3 else "") for k, v in sc.items()) + " an H100 (simulator rule)",
         "keeps its sign" if abs(r8 - 1) < NOISE else "moves", f"8B `agent` is {r8:.2f}x, {'inside' if abs(r8 - 1) < NOISE else 'outside'} the {NOISE:.0%} noise band; 8B on the 65,000-token trace is dearer")
     mix = res["decision_figures"]["mixtral_over_70b_agent"]
     add("F4", "10", "Mixtral-8x7B costs well under the dense 70B per task (`agent`)", "0.44x on the four-stack chip, 0.41x on B200",

@@ -393,7 +393,7 @@
    "claim": "Where the KV is parked during a tool wait barely changes the cost",
    "decisions": "4",
    "id": "F3",
-   "new": "park-host median +0.9% (mean of the seed medians; +0.9% to +1.1% across 3 seeds; 24 matched pairs, single pairs -14% to +81%); park-lpddr median +0.7% (mean of the seed medians; +0.2% to +1.1% across 3 seeds; 13 matched pairs, single pairs -46% to +17%)",
+   "new": "park-host median +0.4% (mean of the seed medians; +0.1% to +0.5% across 3 seeds; 27 matched pairs, single pairs -14% to +81%); park-lpddr median +0.9% (mean of the seed medians; +0.6% to +1.3% across 3 seeds; 14 matched pairs, single pairs -46% to +102%)",
    "note": "matched pairs exist where both configurations of a placement were run",
    "old": "host DRAM +3.0% (median of 27 pairs), LPDDR5X pool +0.5%",
    "status": "keeps its sign"
@@ -402,8 +402,8 @@
    "claim": "A 0.25 GiB SRAM cache over one HBM stack is at parity with an H100 (8B, assumed trace: $0.0193 against $0.0198)",
    "decisions": "3",
    "id": "F3b",
-   "new": "over the cells with a result, Llama-3-8B agent 1.20x; Llama-3-8B agent-measured 1.59x; Mixtral-8x7B agent 0.83x; Mixtral-8x7B agent-measured 0.92x an H100 (simulator rule)",
-   "note": "8B `agent` is 1.20x, inside the 28% noise band; 8B on the 65,000-token trace is dearer",
+   "new": "over the cells with a result, mean of 3 seeds, Llama-3-8B agent 1.19x (1.19x to 1.20x); Llama-3-8B agent-measured 1.58x (1.52x to 1.64x); Mixtral-8x7B agent 0.84x (0.83x to 0.84x); Mixtral-8x7B agent-measured 0.92x (0.92x to 0.92x) an H100 (simulator rule)",
+   "note": "8B `agent` is 1.19x, inside the 28% noise band; 8B on the 65,000-token trace is dearer",
    "old": "0.97x an H100 (8B, `agent`)",
    "status": "keeps its sign"
   },
@@ -447,7 +447,7 @@
  "gaps": [
   "- The per-placement costs and sessions per chip, the sensitivities, the robustness table, the KV effect, the placement chart and the cells table of the site are the mean of three seeds where every seed has the configurations (INV-41, INV-44); the seed-1 per-placement tables of the cells section (bracket, sessions in progress, chips per model) and the session counts quoted on the site are seed 1. Whether a session count meets the target flips near the threshold and a bracket is up to 12% wide, so a gap below that width is not resolved by more seeds. INV-20's two-seed capacity-first point for the same design (70B, measured trace) is $0.0726 a task against seed 1's $0.0939.",
   "- Task latency of the unloaded system (the light-load run) exists at every seed only for the 70B measured-trace configurations of the six placements on the /approaches map (INV-44); everywhere else it is seed 1.",
-  "- Seeds 2 and 3 have every configuration INV-38 and INV-41 chose, INV-08's reported configuration of each remaining SRAM-weight placement of Llama-3-8B and Mixtral-8x7B, and the placements that met the target at no count of 4 sessions or more (INV-44); 103 of seed 1's 108 configurations have a bracket at every seed and the other 5 do not: Llama-3-8B `agent` sram+lpddr-kv (1 GiB with KV park-host); Llama-3-8B `agent` sram-only (1 GiB with KV park-host); Mixtral-8x7B `agent` sram+hbm-kv (1 GiB with KV park-host); Mixtral-8x7B `agent` sram+lpddr-kv (1 GiB with KV native); Mixtral-8x7B `agent` sram-only (1 GiB with KV native). The per-placement tables use the configurations every seed has, so a placement with none at some seed is labelled with the seeds it has.",
+  "- Every one of seed 1's 108 configurations has a bracket at seeds 2 and 3 (INV-41, INV-44), the 20 that met the target at no count of 4 sessions or more included.",
   "- The ideal-pipeline bound (INV-08 finding 2) is not re-run: a measured capacity has no utilisation-law factor to divide, and INV-10 and INV-18 model the pipeline directly.",
   "- Speculative decoding, the tool-wait sensitivities and the Pareto load ladder of INV-08 are not repeated.",
   "- H100 and B200 keep $3.00 and $5.00 an hour at every memory price; the generic chips are priced with INV-29's die-cost model and INV-33's memory table."
@@ -3589,24 +3589,24 @@
     "sram_placement": "sram-cache+hbm"
    }
   ],
-  "configurations_compared": 103,
+  "configurations_compared": 108,
   "runs": {
    "2": {
-    "brackets": 105,
-    "new_runs": 636,
+    "brackets": 108,
+    "new_runs": 662,
     "new_runs_by_stage": {
      "1": 18,
-     "4": 105,
-     "5": 513
+     "4": 108,
+     "5": 536
     }
    },
    "3": {
-    "brackets": 103,
-    "new_runs": 633,
+    "brackets": 108,
+    "new_runs": 666,
     "new_runs_by_stage": {
      "1": 18,
-     "4": 104,
-     "5": 511
+     "4": 108,
+     "5": 540
     }
    }
   },
@@ -3616,59 +3616,59 @@
    3
   ],
   "tables": {
-   "configurations_compared": 103,
+   "configurations_compared": 108,
    "kv_placement_effect": {
     "park-host": {
      "max": 1.807348924893575,
-     "median_max": 1.0105277838264515,
-     "median_mean": 1.009496493586416,
-     "median_min": 1.0088023483144293,
+     "median_max": 1.0054313364541885,
+     "median_mean": 1.0035909602252258,
+     "median_min": 1.0010390661662607,
      "min": 0.8603727323594949,
-     "pairs": 24,
+     "pairs": 27,
      "per_seed": [
       {
        "max": 1.807348924893575,
-       "median": 1.0091593486183672,
+       "median": 1.0043024780552283,
        "min": 0.9273673431925051,
        "seed": 1
       },
       {
        "max": 1.6356146173850865,
-       "median": 1.0105277838264515,
+       "median": 1.0054313364541885,
        "min": 0.9393581771209121,
        "seed": 2
       },
       {
        "max": 1.4761155460691096,
-       "median": 1.0088023483144293,
+       "median": 1.0010390661662607,
        "min": 0.8603727323594949,
        "seed": 3
       }
      ]
     },
     "park-lpddr": {
-     "max": 1.1656556343818028,
-     "median_max": 1.0105275235815303,
-     "median_mean": 1.0071122617308552,
-     "median_min": 1.0024268104555158,
+     "max": 2.0204406567317004,
+     "median_max": 1.0133901504632359,
+     "median_mean": 1.0094969007625576,
+     "median_min": 1.0062185351367305,
      "min": 0.5393502320134355,
-     "pairs": 13,
+     "pairs": 14,
      "per_seed": [
       {
-       "max": 1.157226924102473,
-       "median": 1.0024268104555158,
+       "max": 1.6832976472954138,
+       "median": 1.0062185351367305,
        "min": 0.5393502320134355,
        "seed": 1
       },
       {
-       "max": 1.1656556343818028,
-       "median": 1.0105275235815303,
+       "max": 1.5505024045879776,
+       "median": 1.0133901504632359,
        "min": 0.6368346765965222,
        "seed": 2
       },
       {
-       "max": 1.1366625334734475,
-       "median": 1.0083824511555195,
+       "max": 2.0204406567317004,
+       "median": 1.0088820166877066,
        "min": 0.8662576138902148,
        "seed": 3
       }
@@ -3817,46 +3817,10 @@
      "park-lpddr"
     ]
    ],
-   "not_run_at_every_seed": [
-    [
-     "llama3-8b",
-     "agent",
-     "sram+lpddr-kv",
-     1.0,
-     "park-host"
-    ],
-    [
-     "llama3-8b",
-     "agent",
-     "sram-only",
-     1.0,
-     "park-host"
-    ],
-    [
-     "mixtral-8x7b",
-     "agent",
-     "sram+hbm-kv",
-     1.0,
-     "park-host"
-    ],
-    [
-     "mixtral-8x7b",
-     "agent",
-     "sram+lpddr-kv",
-     1.0,
-     "native"
-    ],
-    [
-     "mixtral-8x7b",
-     "agent",
-     "sram-only",
-     1.0,
-     "native"
-    ]
-   ],
+   "not_run_at_every_seed": [],
    "per_placement": [
     {
-     "bracket_width_max": 0.1111111111111111,
+     "bracket_width_max": 0.1,
      "config": [
       {
        "kv": "park-lpddr",
@@ -3867,19 +3831,19 @@
        "sram_gib": 1.0
       },
       {
-       "kv": "park-lpddr",
+       "kv": "park-host",
        "sram_gib": 1.0
       }
      ],
      "headline": {
-      "cv": 0.8477280201192368,
+      "cv": 0.901581989190867,
       "max": 1.1454433294180375,
-      "mean": 0.5794444045565172,
+      "mean": 0.5612129660684063,
       "min": 0.2644697544913462,
       "per_seed": [
        0.2644697544913462,
        1.1454433294180375,
-       0.328420129760168
+       0.2737258142958353
       ]
      },
      "latency_p50_light_s": null,
@@ -3887,14 +3851,14 @@
      "placement": "sram-only",
      "preset": "agent",
      "rule": {
-      "cv": 0.8477342506557183,
+      "cv": 0.9015885569119427,
       "max": 1.2243508201866795,
-      "mean": 0.6193590185751134,
+      "mean": 0.599871670294764,
       "min": 0.2826850714611287,
       "per_seed": [
        0.2826850714611287,
        1.2243508201866795,
-       0.3510411640775321
+       0.29257911923648366
       ]
      },
      "seeds_with_result": [
@@ -3903,14 +3867,14 @@
       3
      ],
      "sessions_per_chip": {
-      "cv": 0.5165760374615089,
-      "max": 0.3863837514776149,
-      "mean": 0.284862731442316,
+      "cv": 0.5268082801111867,
+      "max": 0.38673876850635014,
+      "mean": 0.29640797298505606,
       "min": 0.11610139897120313,
       "per_seed": [
        0.3863837514776149,
        0.11610139897120313,
-       0.35210304387812996
+       0.38673876850635014
       ]
      }
     },
@@ -3977,7 +3941,7 @@
      "bracket_width_max": 0.09090909090909091,
      "config": [
       {
-       "kv": "native",
+       "kv": "park-host",
        "sram_gib": 1.0
       },
       {
@@ -3990,12 +3954,12 @@
       }
      ],
      "headline": {
-      "cv": 0.0015717776023984617,
+      "cv": 0.0017005460733078152,
       "max": 0.07854987640108783,
-      "mean": 0.07846175005216563,
-      "min": 0.078320814679024,
+      "mean": 0.07845586660855361,
+      "min": 0.07830316434818795,
       "per_seed": [
-       0.078320814679024,
+       0.07830316434818795,
        0.07851455907638505,
        0.07854987640108783
       ]
@@ -4005,12 +3969,12 @@
      "placement": "sram+lpddr-kv",
      "preset": "agent",
      "rule": {
-      "cv": 0.001568635006820432,
+      "cv": 0.0016979993119212219,
       "max": 0.05124758914717684,
-      "mean": 0.05119008069592207,
-      "min": 0.05109833884395105,
+      "mean": 0.05118622355684035,
+      "min": 0.05108676742670585,
       "per_seed": [
-       0.05109833884395105,
+       0.05108676742670585,
        0.05122431409663833,
        0.05124758914717684
       ]
@@ -5624,30 +5588,30 @@
      }
     },
     {
-     "bracket_width_max": 0.1,
+     "bracket_width_max": 0.058823529411764705,
      "config": [
       {
-       "kv": "park-lpddr",
+       "kv": "native",
        "sram_gib": 1.0
       },
       {
-       "kv": "park-lpddr",
+       "kv": "native",
        "sram_gib": 1.0
       },
       {
-       "kv": "park-lpddr",
+       "kv": "native",
        "sram_gib": 1.0
       }
      ],
      "headline": {
-      "cv": 0.13940962660991807,
-      "max": 0.48940841823358056,
-      "mean": 0.42288792318149165,
-      "min": 0.3771009737086946,
+      "cv": 0.009339272747393396,
+      "max": 0.24322637727576402,
+      "mean": 0.2414642675910554,
+      "min": 0.2389228796336359,
       "per_seed": [
-       0.40215437760219985,
-       0.3771009737086946,
-       0.48940841823358056
+       0.2389228796336359,
+       0.24322637727576402,
+       0.2422435458637663
       ]
      },
      "latency_p50_light_s": null,
@@ -5655,14 +5619,14 @@
      "placement": "sram-only",
      "preset": "agent",
      "rule": {
-      "cv": 0.13941258523730152,
-      "max": 0.5231131198075997,
-      "mean": 0.452010166022585,
-      "min": 0.4030690716627436,
+      "cv": 0.00933937795963838,
+      "max": 0.25996030091282124,
+      "mean": 0.2580771848734626,
+      "min": 0.25536084321632424,
       "per_seed": [
-       0.42984830659741163,
-       0.4030690716627436,
-       0.5231131198075997
+       0.25536084321632424,
+       0.25996030091282124,
+       0.25891041049124225
       ]
      },
      "seeds_with_result": [
@@ -5671,14 +5635,14 @@
       3
      ],
      "sessions_per_chip": {
-      "cv": 0.08479715918847766,
-      "max": 0.4273396576961446,
-      "mean": 0.3993411740324502,
-      "min": 0.36170369501316085,
+      "cv": 0.00501844455586138,
+      "max": 0.3651787980410171,
+      "mean": 0.3631480491180228,
+      "min": 0.3616548403247571,
       "per_seed": [
-       0.40898016938804505,
-       0.4273396576961446,
-       0.36170369501316085
+       0.3651787980410171,
+       0.3626105089882941,
+       0.3616548403247571
       ]
      }
     },
@@ -5690,7 +5654,7 @@
        "sram_gib": 1.0
       },
       {
-       "kv": "native",
+       "kv": "park-host",
        "sram_gib": 1.0
       },
       {
@@ -5699,13 +5663,13 @@
       }
      ],
      "headline": {
-      "cv": 0.0014499273674408834,
+      "cv": 0.0015048984796200311,
       "max": 0.05212154672607051,
-      "mean": 0.05205476108440212,
-      "min": 0.051972877767876076,
+      "mean": 0.052053008553431535,
+      "min": 0.05196762017496432,
       "per_seed": [
        0.05212154672607051,
-       0.051972877767876076,
+       0.05196762017496432,
        0.05206985875925979
       ]
      },
@@ -5714,13 +5678,13 @@
      "placement": "sram+hbm-kv",
      "preset": "agent",
      "rule": {
-      "cv": 0.0014495595814390321,
+      "cv": 0.0015051082672807425,
       "max": 0.048144172709982044,
-      "mean": 0.048082499459786016,
-      "min": 0.048006883584111044,
+      "mean": 0.04808086369989779,
+      "min": 0.04800197630444637,
       "per_seed": [
        0.048144172709982044,
-       0.048006883584111044,
+       0.04800197630444637,
        0.04809644208526495
       ]
      },
@@ -5745,7 +5709,7 @@
      "bracket_width_max": 0.1,
      "config": [
       {
-       "kv": "park-host",
+       "kv": "native",
        "sram_gib": 1.0
       },
       {
@@ -5753,19 +5717,19 @@
        "sram_gib": 1.0
       },
       {
-       "kv": "park-host",
+       "kv": "native",
        "sram_gib": 1.0
       }
      ],
      "headline": {
-      "cv": 0.014010659674109213,
+      "cv": 0.014120607620940475,
       "max": 0.100368093939883,
-      "mean": 0.0995459022433171,
-      "min": 0.09793555696979224,
+      "mean": 0.099539355079932,
+      "min": 0.09791648157872349,
       "per_seed": [
-       0.09793555696979224,
+       0.09791648157872349,
        0.100368093939883,
-       0.10033405582027602
+       0.10033348972118952
       ]
      },
      "latency_p50_light_s": null,
@@ -5773,14 +5737,14 @@
      "placement": "sram+lpddr-kv",
      "preset": "agent",
      "rule": {
-      "cv": 0.014003023471448772,
+      "cv": 0.0141136742015796,
       "max": 0.06548144075876636,
-      "mean": 0.06494534092123279,
-      "min": 0.06389529822159869,
+      "mean": 0.06494102924435852,
+      "min": 0.06388276104210176,
       "per_seed": [
-       0.06389529822159869,
+       0.06388276104210176,
        0.06548144075876636,
-       0.06545928378333334
+       0.06545888593220743
       ]
      },
      "seeds_with_result": [
