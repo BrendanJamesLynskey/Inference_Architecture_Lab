@@ -110,7 +110,7 @@ FP8 weights, AGS-1I interactive turns, seed 1, INV-47's knee rule and burst grid
 | 70B measured agent trace (INV-40): speed-first cost over capacity-first | 1.32x (hybrid 1.03x) | 0.66x (hybrid 0.59x) | 0.79x (hybrid 0.71x) | 0.97x (hybrid 0.82x) | yes: capacity-first cheaper -> speed-first cheaper |
 | 70B reasoning corner (INV-40): speed-first cost over capacity-first | 11.3x (hybrid 7.91x) | 10.3x (hybrid 6.74x) | 7.38x (hybrid 5.17x) | 23.9x (hybrid 15.6x) | no (verdict holds) |
 | 8B coding corner (INV-40): speed-first cost over capacity-first | 3.12x (hybrid 2.94x) | 2.34x (hybrid 2.44x) | not run | not run | no (verdict holds) |
-| 70B coding corner, 90% tool share: one HBM stack decides it by KV capacity (INV-48) | speed-first 1.27x, hybrid 1.06x (seed 1) | speed-first 0.92x, hybrid 0.88x | not run | not run | yes if below 0.78x |
+| 70B coding corner, 90% tool share: one HBM stack decides it by KV capacity (INV-48) | speed-first 1.27x, hybrid 1.06x (seed 1) | speed-first 0.92x, hybrid 0.88x | not run | not run | no: level inside the noise at both (the 5 us figure is at the edge of it) |
 | INV-40: capacity-first is cheaper in 36 of 36 cells of the 70B map at 2026 middle prices | holds at 5 us (as run) | 3 of the 4 70B cells re-run above no longer agree; the other 32 cells were not re-run | | | the claim is now stated as true at 5 us only |
 
 A ratio inside 1/1.28 to 1.28 is not a finding (INV-19's largest seed-to-seed spread of a bracketed ratio, 28%). The 2026 middle price point throughout; at the 2026 high memory price (tables above) the coding-corner ratios are lower still.
@@ -136,7 +136,7 @@ Candidate scale-up (NVLink-class, switched) values per ring step: low 0.17, midd
 - E2: speed-first over capacity-first in the coding corner 0.69x (low, seed 1), 0.72x (middle, 3 seeds), 0.94x (high, seed 1); predicted 0.65x, 0.70x, 0.95x: held.
 - E3: reasoning 7.38x, 10.3x, 23.9x: held (8x or more at middle and high; the low value is 7.38x, under the 8x predicted, still far above parity).
 - E4: 8B 2.34x at the middle value (predicted 2x to 5x): held; low and high not run.
-- E5: hybrid in the coding corner 0.66x (low), 0.67x (middle), 0.80x (high); predicted at most 0.75x at middle and low and about 0.9x at high: held (0.80x at high, better than predicted). At 90% tool share the prediction was level or worse for one stack at middle: 0.88x, contradicted: the faster link also pays at 90%.
+- E5: hybrid in the coding corner 0.66x (low), 0.67x (middle), 0.80x (high); predicted at most 0.75x at middle and low and about 0.9x at high: held (0.80x at high, better than predicted). At 90% tool share the prediction was level or worse for one stack at middle: 0.88x, held (level inside the noise).
 - E6: speed-first sessions at the knee 229 -> 593 (middle), predicted 500 or more: held; capacity-first 36 -> 32 and B200 62 -> 64 (within the knee's bracket width).
 - E7: `links_arithmetic.py` now states 2.4 microseconds for an all-reduce across 4 chips and 4.8 across 7 at the middle value: held (the 5 microsecond requirement of the speed-first row is reachable on 7 chips at the middle value and not at the high one, 21.6).
 
