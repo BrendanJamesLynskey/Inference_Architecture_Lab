@@ -259,6 +259,14 @@
   "def": "Running prefill and decode on separate pools of hardware and moving the KV cache between them."
  },
  {
+  "id": "batching",
+  "term": "Batching",
+  "names": [
+   "Batching"
+  ],
+  "def": "Serving many sessions in one pass so each read of the weights is shared, which raises total tokens a second but slows each user."
+ },
+ {
   "id": "chunked-prefill",
   "term": "Chunked prefill",
   "names": [
@@ -399,5 +407,506 @@
    "Value of waiting time"
   ],
   "def": "The break-even value, in dollars an hour, of the time one task spends waiting: above it the faster design has the lower total cost, below it the cheaper design does."
+ },
+ {
+  "id": "cell",
+  "term": "Cell",
+  "names": [
+   "Cell"
+  ],
+  "def": "One simulated combination of model, chip and workload."
+ },
+ {
+  "id": "the-map",
+  "term": "The map (70B map)",
+  "names": [
+   "The map",
+   "70B map"
+  ],
+  "def": "The grid of 36 simulated workloads, six agent shapes (how much each task reads against how much it writes) by six shares of task time spent waiting for tools, on which a speed-first and a capacity-first design for a 70B model are compared."
+ },
+ {
+  "id": "price-rule",
+  "term": "Price rule, the simulator's price rule",
+  "names": [
+   "Price rule",
+   "the simulator's price rule"
+  ],
+  "def": "The assumed formula that prices a chip per hour from its die area and memory."
+ },
+ {
+  "id": "memory-prices",
+  "term": "2026 middle memory prices, HBM spot price",
+  "names": [
+   "2026 middle memory prices",
+   "HBM spot price"
+  ],
+  "def": "Estimated mid-range 2026 contract prices for memory, against the higher price of buying HBM on the open market."
+ },
+ {
+  "id": "tool-share",
+  "term": "Tool share",
+  "names": [
+   "Tool share"
+  ],
+  "def": "The part of a task's elapsed time spent waiting for tools rather than computing (2% to 90% on the map)."
+ },
+ {
+  "id": "seed",
+  "term": "Seed",
+  "names": [
+   "Seed"
+  ],
+  "def": "One random-number draw of the simulator, which sets the generated tasks and their arrival times."
+ },
+ {
+  "id": "knee",
+  "term": "Knee",
+  "names": [
+   "Knee"
+  ],
+  "def": "The most sessions a design holds in flight while 90% of calls still meet a 2 s first token and a 30 ms token."
+ },
+ {
+  "id": "latency-target",
+  "term": "Latency target, service limits",
+  "names": [
+   "Latency target",
+   "service limits"
+  ],
+  "def": "The speed target used throughout: the first token within 2 s and a new token at least every 30 ms, for 90% of calls."
+ },
+ {
+  "id": "all-reduce",
+  "term": "All-reduce",
+  "names": [
+   "All-reduce"
+  ],
+  "def": "The step in which every chip in a group adds up its partial results and shares the total."
+ },
+ {
+  "id": "ring-step",
+  "term": "Ring step",
+  "names": [
+   "Ring step"
+  ],
+  "def": "The time for one hop of an all-reduce between neighbouring chips in a group."
+ },
+ {
+  "id": "tensor-group",
+  "term": "Tensor group",
+  "names": [
+   "Tensor group"
+  ],
+  "def": "The chips that share every layer of the model, each holding a slice of every weight matrix."
+ },
+ {
+  "id": "scale-up-link",
+  "term": "Scale-up link",
+  "names": [
+   "Scale-up link"
+  ],
+  "def": "The fast link between chips that work on the same model instance, as opposed to the network between servers."
+ },
+ {
+  "id": "colocated",
+  "term": "Colocated, apart",
+  "names": [
+   "Colocated",
+   "apart"
+  ],
+  "def": "Colocated means prefill and decode run on the same chips; apart (disaggregated) means they run on separate pools of chips and the KV is handed over a link between them."
+ },
+ {
+  "id": "regulator-class",
+  "term": "Regulator class A, B, C",
+  "names": [
+   "Regulator class A"
+  ],
+  "def": "The three kinds of voltage regulator in the lab's power model: class A is a 12 V buck regulator, class B a trans-inductor buck and class C a 48 V current multiplier."
+ },
+ {
+  "id": "excursion",
+  "term": "Excursion",
+  "names": [
+   "Excursion"
+  ],
+  "def": "How far a short current peak goes above the limit the supply is set to allow."
+ },
+ {
+  "id": "rail-droop-staging",
+  "term": "Rail, droop, staging",
+  "names": [
+   "Rail",
+   "droop",
+   "staging"
+  ],
+  "def": "A rail is one supply voltage (the core rail powers the compute logic, the memory rails the memory)."
+ },
+ {
+  "id": "rack-swing",
+  "term": "Rack swing",
+  "names": [
+   "Rack swing"
+  ],
+  "def": "The largest change in a rack's power draw within one second, as a share of its rated power."
+ },
+ {
+  "id": "decoupling",
+  "term": "Decoupling",
+  "names": [
+   "Decoupling"
+  ],
+  "def": "Capacitance next to a chip that absorbs sudden changes in current so that the supply voltage does not sag."
+ },
+ {
+  "id": "static-power",
+  "term": "Static power",
+  "names": [
+   "Static power"
+  ],
+  "def": "The power a chip draws just by being powered, even when it is idle."
+ },
+ {
+  "id": "sign",
+  "term": "Direction of a result (sign)",
+  "names": [
+   "Direction of a result",
+   "sign"
+  ],
+  "def": "Whether a lever helps or hurts."
+ },
+ {
+  "id": "robust",
+  "term": "Robust",
+  "names": [
+   "Robust"
+  ],
+  "def": "Better by more than 0.5% in every simulated cell and under every one-at-a-time move of an uncertain input."
+ },
+ {
+  "id": "marginal-gain",
+  "term": "Marginal gain",
+  "names": [
+   "Marginal gain"
+  ],
+  "def": "What a lever adds when other levers are already on, as opposed to its gain against the bare baseline."
+ },
+ {
+  "id": "baseline",
+  "term": "Baseline, bare baseline, best stack",
+  "names": [
+   "Baseline",
+   "bare baseline",
+   "best stack"
+  ],
+  "def": "The reference setup each change is measured against."
+ },
+ {
+  "id": "geometric-mean",
+  "term": "Geometric mean [lowest, highest]",
+  "names": [
+   "Geometric mean [lowest",
+   "highest]"
+  ],
+  "def": "The average used for ratios across cases: multiply them and take the root, so a gain of 2 times and a loss to 0.5 times cancel."
+ },
+ {
+  "id": "noise-band",
+  "term": "Noise band",
+  "names": [
+   "Noise band"
+  ],
+  "def": "The range of cost ratios (0.78 times to 1.28 times) that cannot be told from equal, given the spread between seeds."
+ },
+ {
+  "id": "trace",
+  "term": "Trace (assumed, measured, public)",
+  "names": [
+   "Trace",
+   "assumed",
+   "measured",
+   "public"
+  ],
+  "def": "A recorded or assumed sequence of an agent's calls and tool waits that drives the simulator: the assumed trace is the lab's own guess, the measured one the author's sessions, the public one a published dataset."
+ },
+ {
+  "id": "tracelab",
+  "term": "TraceLab",
+  "names": [
+   "TraceLab"
+  ],
+  "def": "The public dataset of timed coding-agent sessions (52 users) that the lab uses as an independent check on its own traces."
+ },
+ {
+  "id": "percentiles",
+  "term": "p50, p95",
+  "names": [
+   "p50",
+   "p95"
+  ],
+  "def": "The median, and the value that 95% of tasks are below."
+ },
+ {
+  "id": "critical-path",
+  "term": "Critical path",
+  "names": [
+   "Critical path"
+  ],
+  "def": "The chain of steps that sets the finish time of a task."
+ },
+ {
+  "id": "harness",
+  "term": "Harness",
+  "names": [
+   "Harness"
+  ],
+  "def": "The agent software that builds each request to the model and runs the tools."
+ },
+ {
+  "id": "four-stack-sram-chip",
+  "term": "Four-stack HBM chip, SRAM chip",
+  "names": [
+   "Four-stack HBM chip",
+   "SRAM chip"
+  ],
+  "def": "The two illustrative designs the simulations compare: a chip with four HBM stacks, and a chip with its weights in on-chip SRAM."
+ },
+ {
+  "id": "hybrid-design",
+  "term": "Hybrid design",
+  "names": [
+   "Hybrid design"
+  ],
+  "def": "The speed-first chip with its weights in on-chip SRAM and its KV in a larger memory tier; the /proposals page uses a resized version."
+ },
+ {
+  "id": "capacity-probe",
+  "term": "Capacity probe, bracket",
+  "names": [
+   "Capacity probe",
+   "bracket"
+  ],
+  "def": "The search for the highest session count a design can hold while meeting the latency target, by running just below and just above it."
+ },
+ {
+  "id": "corners",
+  "term": "Coding corner, reasoning corner",
+  "names": [
+   "Coding corner",
+   "reasoning corner"
+  ],
+  "def": "The two ends of the map: coding agents read far more than they write, reasoning-heavy agents write about as much as they read."
+ },
+ {
+  "id": "stage-model",
+  "term": "Per-stage model, instance model",
+  "names": [
+   "Per-stage model",
+   "instance model"
+  ],
+  "def": "Two ways of simulating the speed-first chip's pipeline: stage by stage, or as one instance."
+ },
+ {
+  "id": "ags1",
+  "term": "AGS-1",
+  "names": [
+   "AGS-1"
+  ],
+  "def": "The lab's agent benchmark: the largest number of sessions that meets the latency rules, scored as cost per successful task."
+ },
+ {
+  "id": "tool-levers",
+  "term": "Jump-forward, early dispatch, resume priority, wait hint",
+  "names": [
+   "Jump-forward",
+   "early dispatch",
+   "resume priority",
+   "wait hint"
+  ],
+  "def": "The four tool-call changes tested on the tool calls page: not decoding the tokens a call's grammar fixes, starting the tool once the first call is complete, letting a session whose tool has returned jump the queue, and using the median wait of the tool's category as the predicted wait."
+ },
+ {
+  "id": "draft-lookup",
+  "term": "Draft head, n-gram lookup",
+  "names": [
+   "Draft head",
+   "n-gram lookup"
+  ],
+  "def": "Two ways to guess the next tokens in speculative decoding: a small draft network (a draft head), or matching text that repeated earlier in the same request (n-gram or prompt lookup, which uses no extra model)."
+ },
+ {
+  "id": "micro-batch",
+  "term": "Micro-batch",
+  "names": [
+   "Micro-batch"
+  ],
+  "def": "A slice of a batch passed through a pipeline so several stages work at once."
+ },
+ {
+  "id": "weight-placement",
+  "term": "Weight placement",
+  "names": [
+   "Weight placement"
+  ],
+  "def": "Where the model's weights are kept: on-chip SRAM, HBM, or slower LPDDR or DDR memory."
+ },
+ {
+  "id": "parallel-splits",
+  "term": "Tensor, pipeline and expert parallel",
+  "names": [
+   "Tensor",
+   "pipeline and expert parallel"
+  ],
+  "def": "Ways to split one model over chips: each layer's work shared between chips (tensor), different layers on different chips (pipeline), or different experts on different chips (expert)."
+ },
+ {
+  "id": "number-formats",
+  "term": "BF16, FP8, FP4",
+  "names": [
+   "BF16",
+   "FP8",
+   "FP4"
+  ],
+  "def": "Number formats for weights: 16, 8 and 4 bits."
+ },
+ {
+  "id": "interposer",
+  "term": "Interposer",
+  "names": [
+   "Interposer"
+  ],
+  "def": "The silicon layer that joins HBM stacks to a processor; a supply and cost limit for HBM chips."
+ },
+ {
+  "id": "phy",
+  "term": "PHY",
+  "names": [
+   "PHY"
+  ],
+  "def": "The memory-interface circuit on a chip that talks to the DRAM."
+ },
+ {
+  "id": "paged-kv",
+  "term": "Paged KV addressing",
+  "names": [
+   "Paged KV addressing"
+  ],
+  "def": "Finding a session's KV in memory through a table of blocks, not one contiguous region."
+ },
+ {
+  "id": "kv-shapes",
+  "term": "KV shapes",
+  "names": [
+   "KV shapes"
+  ],
+  "def": "The four attention designs the lab tested: dense, sliding-window, latent and mixture-of-experts."
+ },
+ {
+  "id": "fit-mttf",
+  "term": "FIT, MTTF",
+  "names": [
+   "FIT",
+   "MTTF"
+  ],
+  "def": "Failures per billion hours, and mean time to failure."
+ },
+ {
+  "id": "blast-radius",
+  "term": "Blast radius",
+  "names": [
+   "Blast radius"
+  ],
+  "def": "How many sessions are lost when one chip fails."
+ },
+ {
+  "id": "operational-intensity",
+  "term": "Operational intensity, ridge",
+  "names": [
+   "Operational intensity",
+   "ridge"
+  ],
+  "def": "The operations done per byte read from memory."
+ },
+ {
+  "id": "tdp-pue",
+  "term": "TDP, PUE",
+  "names": [
+   "TDP",
+   "PUE"
+  ],
+  "def": "Thermal design power: the heat a chip is designed to shed."
+ },
+ {
+  "id": "uart-ddr",
+  "term": "UART, DDR link",
+  "names": [
+   "UART",
+   "DDR link"
+  ],
+  "def": "The UART is the test board's slow serial link (about 92 kB/s); DDR is ordinary external memory, with a faster link that the lab assumes."
+ },
+ {
+  "id": "fpga-parts",
+  "term": "FPGA, Artix-7, LUT, block RAM, DSP",
+  "names": [
+   "FPGA",
+   "Artix-7",
+   "LUT",
+   "block RAM",
+   "DSP"
+  ],
+  "def": "The target chip and its building blocks: an FPGA is a chip whose logic is programmed after manufacture, the Artix-7 is the family used, a LUT is a logic cell, block RAM is on-chip memory and a DSP block is a multiplier."
+ },
+ {
+  "id": "slack",
+  "term": "Slack, post-route",
+  "names": [
+   "Slack",
+   "post-route"
+  ],
+  "def": "Slack is the timing margin in nanoseconds (positive means the clock is met)."
+ },
+ {
+  "id": "qat",
+  "term": "Quantisation-aware training (QAT)",
+  "names": [
+   "Quantisation-aware training",
+   "QAT"
+  ],
+  "def": "Retraining a model so that it works well in the hardware's number format."
+ },
+ {
+  "id": "greedy-agreement",
+  "term": "Greedy agreement",
+  "names": [
+   "Greedy agreement"
+  ],
+  "def": "The share of positions at which the hardware picks the same next token as the reference model."
+ },
+ {
+  "id": "closed-loop",
+  "term": "Closed-loop session",
+  "names": [
+   "Closed-loop session"
+  ],
+  "def": "A simulated user who waits for the answer before sending the next message."
+ },
+ {
+  "id": "token-position",
+  "term": "Token position",
+  "names": [
+   "Token position"
+  ],
+  "def": "Where a token sits in the context; the first token is position 0."
+ },
+ {
+  "id": "prefix-cache-hit",
+  "term": "Prefix cache, hit rate",
+  "names": [
+   "Prefix cache",
+   "hit rate"
+  ],
+  "def": "Stored results for repeated input, and the share of the input found in that storage."
  }
 ]

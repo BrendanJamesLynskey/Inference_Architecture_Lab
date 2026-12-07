@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
 });
 const LEVERS = fs.readdirSync(path.join(PUB, "levers")).map((f) => "/levers/" + f.replace(/\.html$/, ""));
 const FULL = ["/levers/prefix-reuse", "/levers/park-resume", "/levers/token-mask"];
-const MAIN = ["/", "/method", "/instrument", "/decisions", "/what-pays", "/gpu-check", "/hardware", "/architect", "/levers", "/approaches", "/proposals", "/techniques", "/questions", "/references", "/pitfalls", "/power", "/before-tape-out", "/links"].concat(FULL);
+const MAIN = ["/", "/method", "/instrument", "/decisions", "/what-pays", "/gpu-check", "/hardware", "/architect", "/levers", "/approaches", "/proposals", "/techniques", "/questions", "/references", "/pitfalls", "/power", "/before-tape-out", "/links", "/many-chips"].concat(FULL);
 let fails = 0;
 const bad = (m) => { fails++; console.log("FAIL", m); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -250,6 +250,30 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
     await page.$eval("#" + aid, (e) => e.scrollIntoView({ block: "center" })); await wait(1500);
     if ((await attr(page, "#" + aid, "data-playing")) === "1" || (await attr(page, "#" + aid, "data-frame")) !== "0") bad(`reduced motion: ${lever} animation played by itself`);
     if ((await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)) !== "auto") bad("reduced motion: smooth scrolling still on");
+    await page.close();
+  }
+  // /many-chips: the splitting figure shows its still frame without scripts, steps, scrubs and resets with them (frames equal the model's, embedded beside the figure), and plays nothing by itself with reduced motion
+  for (const reduce of [false, true]) {
+    const page = await browser.newPage(); await page.setViewport({ width: 375, height: 800 });
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" }]);
+    await hook(page, "many-chips-anim" + (reduce ? "-reduced" : ""));
+    await page.goto(base + "/many-chips", { waitUntil: "load" });
+    const fig = "#anim-splitting";
+    await page.$eval(fig, (e) => e.scrollIntoView({ block: "center" })); await wait(300);
+    const info = await page.evaluate((s) => { const f = document.querySelector(s), d = JSON.parse(f.querySelector("script.anim-frames").textContent); return { n: d.frames.length, still: d.still, frames: d.frames.map((x) => x.c), step: f.getAttribute("data-step") }; }, fig);
+    if (info.n < 3) bad("many-chips: the splitting figure has " + info.n + " frames");
+    if (reduce && info.step !== null) bad("many-chips: reduced motion started the splitting figure by itself");
+    if (!reduce) await page.evaluate((s) => { const f = document.querySelector(s); if (f.querySelector(".a-play").getAttribute("aria-label") === "Pause") f.querySelector(".a-play").click(); }, fig);
+    for (const k of [0, Math.floor(info.n / 2), info.n - 1]) {
+      await page.evaluate((s, k) => { const sc = document.querySelector(s + " .a-scrub"); sc.value = k; sc.dispatchEvent(new Event("input", { bubbles: true })); }, fig, k);
+      const cap = await page.$eval(fig + " .anim-cap", (e) => e.textContent);
+      if (cap !== info.frames[k]) bad(`many-chips: splitting figure frame ${k}: caption differs from the model's`); else frameChecks++;
+    }
+    await page.click(fig + " .a-next").catch(() => {}); await page.click(fig + " .a-reset").catch(() => {});
+    const after = await page.$eval(fig + " .anim-cap", (e) => e.textContent);
+    if (after !== info.frames[0]) bad("many-chips: Reset did not return the splitting figure to its first frame");
+    const sw = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+    if (sw[0] > sw[1] + 1) bad(`many-chips: horizontal scroll after the animation ran ${sw[0]} > ${sw[1]}`);
     await page.close();
   }
   console.log(`  ${frameChecks} key frames and ${calcChecks} calculator results matched the Python model`);

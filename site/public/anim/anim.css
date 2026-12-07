@@ -1,0 +1,54 @@
+/* Story animations (site/anim.py). Tokens come from site/style.css; sober, no glow. Colour is never the only cue: waiting is hatched. */
+.anim{margin:18px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);min-width:0}
+.anim-stage svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.anim-cap{margin:8px 0 6px;min-height:3.4em;font-size:15px;line-height:1.45}
+.anim-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.anim-ctl[hidden]{display:none}
+.anim.js .anim-ctl{display:flex}
+.anim-ctl button{min-width:44px;min-height:44px}
+.anim-ctl .a-scrub{flex:1 1 140px;min-width:120px;min-height:44px;accent-color:var(--acc)}
+.anim-ctl .a-spd{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.anim-ctl select{font:inherit;min-height:44px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+.anim-src{margin-top:8px;font-size:12.5px;color:var(--mut)}
+.anim-src code{font-size:11.5px;overflow-wrap:anywhere}
+.chapter{margin:36px 0}
+.chapter .onward{font-size:15px}
+.anim svg text{font-family:var(--sans);fill:var(--fg)}
+.anim svg .mut{fill:var(--mut)}
+.anim svg .onacc{fill:#fff}
+:root[data-theme=dark] .anim svg .onacc{fill:#0c0c0d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .anim svg .onacc{fill:#0c0c0d}}
+.anim svg .box{fill:var(--bg);stroke:var(--line);stroke-width:1}
+.anim svg .box.strong{stroke:var(--fg);stroke-width:1.5}
+.anim svg .chip{fill:var(--bg);stroke:var(--mut);stroke-width:1}
+.anim svg .chip.busy,.anim svg .busy{fill:var(--acc);stroke:none}
+.anim svg .waitfill{fill:url(#hatch);stroke:var(--mut);stroke-width:1}
+.anim svg .chip.waitfill{stroke:var(--mut)}
+.anim svg .hbg{fill:var(--bg)}
+.anim svg .hln{stroke:var(--mut);stroke-width:1.2}
+.anim svg .seg-none{fill:none;stroke:var(--line);stroke-width:1}
+.anim svg .seg-m{fill:var(--acc);stroke:none}
+.anim svg .seg-w{fill:url(#hatch);stroke:var(--mut);stroke-width:1}
+.anim svg .kvfill{fill:var(--mut);stroke:none}
+.anim svg .weights{fill:var(--fg);stroke:none;opacity:.8}
+.anim svg .axis,.anim svg .ln{stroke:var(--mut);stroke-width:1;fill:none}
+.anim svg .marker{stroke:var(--fg);stroke-width:1.2;stroke-dasharray:3 3}
+.anim svg .knee{stroke:var(--mut);stroke-width:1;stroke-dasharray:4 3}
+.anim svg .line-acc{stroke:var(--acc);stroke-width:2.2}
+.anim svg .line-raw{stroke:var(--mut);stroke-width:1.4;stroke-dasharray:4 2}
+.anim svg .dot{fill:var(--acc)}
+.anim svg .totbar{fill:var(--mut);opacity:.45}
+.anim svg .totbar.cur{opacity:.9}
+.anim svg .sess.busy{fill:var(--acc);stroke:none}
+.anim svg .sess.wait{fill:url(#hatch);stroke:var(--mut);stroke-width:1}
+.anim svg .link{stroke:var(--line);stroke-width:2}
+.anim svg .link.on{stroke:var(--acc);stroke-width:3}
+.anim svg .stg{fill:var(--bg);stroke:var(--line)}
+.anim svg .stg.done{fill:var(--mut);stroke:none;opacity:.55}
+.anim svg .stg.cur{fill:var(--acc);stroke:none}
+button.term{all:unset;cursor:help;text-decoration:underline dotted;text-decoration-color:var(--mut);text-underline-offset:3px;min-height:0;min-width:0;display:inline;color:inherit;font:inherit}
+button.term:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#term-tip{position:absolute;z-index:20;max-width:min(320px,calc(100vw - 24px));padding:8px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--mut);border-radius:6px;font-size:14px;line-height:1.4}
+#term-tip[hidden]{display:none}
+#term-tip a{display:inline-block;margin-top:4px;font-size:13px}
+@media (max-width:480px){.anim{padding:8px}.anim-cap{font-size:14.5px}}

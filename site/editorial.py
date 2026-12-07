@@ -52,6 +52,7 @@ NEXT = {
     "proposals.html": ("/approaches", "How do the classes of design bet in the field compare?"),
     "approaches.html": ("/techniques", "How is each answer obtained, and what can it not show?"),
     "techniques.html": ("/method", "How is each figure read, and what are its limits?"),
+    "many-chips.html": ("/approaches", "How do the classes of design bet in the field compare?"),
     "links.html": ("/power", "How is a supply sized for loads that jump, and what stops a step it cannot take?"),
     "power.html": ("/before-tape-out", "Which parts of a chip should be fixed in silicon, and what should be settled before tape-out?"),
     "before-tape-out.html": ("/proposals", "What would a system built from these findings look like?"),

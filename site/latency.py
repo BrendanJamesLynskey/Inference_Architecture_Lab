@@ -182,5 +182,6 @@ def section(n):
     t1, t2 = trace_table(T)
     drawer2 = (f'<details class="drawer" id="lat-trace"><summary>Why one session is not faster on the speed-first chip: where its time per token goes</summary>{trace_text(T)}{t1}{t2}'
                f'<p class="src">{tag("R4")} One session alone on interactive turns; the terms are the simulator\'s own step arithmetic, checked to add up to its step. Only the link latency changes in the second table. Source: {blob(MT)}.</p></details>')
-    nextq = ('<p class="nextinline"><b>Next question.</b> What is the first token and the stream per user worth to a person who waits for them, so that the speed-first design\'s flat latency can be priced against its cost per task?</p>')
+    nextq = ('<p class="nextinline"><b>Many chips.</b> The link, the weights and where each design wins, in five minutes: <a href="/many-chips">many chips joined by fast links</a>.</p>'
+             '<p class="nextinline"><b>Next question.</b> What is the first token and the stream per user worth to a person who waits for them, so that the speed-first design\'s flat latency can be priced against its cost per task?</p>')
     return (f'<section id="latency-concurrency" data-name="latency as sessions rise"><div class="wrap"><h2>{n}. Latency as sessions rise</h2>{lead}{text}{figs}{drawer49}{drawer}{drawer2}{nextq}</div></section>')

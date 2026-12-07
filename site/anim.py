@@ -408,12 +408,12 @@ def anim5():
         o.append(T(20, 238, f"Per token: {n_ar} all-reduces on split layers,", "ink", "start", 11))
         o.append(T(20, 254, f"or {stages - 1} stage hops in a pipeline.", "ink", "start", 11))
         o.append(T(20, 274, f"Links held to 10% of a {target_ms:.0f} ms token: an all-reduce", "mut", "start", 11))
-        o.append(T(20, 290, f"may take {budget_us:.1f} us at most, a stage hop {hop_us:.0f} us.", "mut", "start", 11))
+        o.append(T(20, 290, f"may take {budget_us:.1f} microseconds at most, a stage hop {hop_us:.0f} microseconds.", "mut", "start", 11))
         if k == 0:
             cap = f"One token of a 70B model must pass all {layers} layers. Split over {tp} chips, each layer ends with two all-reduces; split into {stages} stages, the token hops from stage to stage."
         elif k == layers:
             cap = (f"One token done: {n_ar} all-reduces of {msg:,} bytes on the split layers, or {stages - 1} hops in the pipeline. To keep links under 10% of {target_ms:.0f} ms, an all-reduce must "
-                   f"finish in {budget_us:.1f} us and a hop in {hop_us:.0f} us (lab arithmetic).")
+                   f"finish in {budget_us:.1f} microseconds and a hop in {hop_us:.0f} (lab arithmetic).")
         else:
             cap = f"Layer {k}: {2 * k} all-reduces so far on the {tp}-chip split; on the pipeline the token is in stage {cur} of {stages}."
         frames.append({"s": "".join(o), "c": cap, "l": f"layer {k}"})

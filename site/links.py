@@ -218,7 +218,7 @@ def entry():
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/hardware">Hardware</a> \u00b7 chip-to-chip links</p>'
             '<h1>Splitting a model across chips: what the link has to carry</h1>'
             '<p class="lead">Whether chips need a fast link between them, which split each design forces, and what the link carries in decode, in prefill and when the KV moves.</p>'
-            '<nav class="lnav" aria-label="Other pages"><a href="/hardware">The hardware page \u2192</a><a href="/levers/disaggregation">Prefill and decode apart \u2192</a></nav></div></section>')
+            '<nav class="lnav" aria-label="Other pages"><a href="/hardware">The hardware page \u2192</a><a href="/levers/disaggregation">Prefill and decode apart \u2192</a><a href="/many-chips">Many chips: the link and where the weights live \u2192</a></nav></div></section>')
     ask = ('<section id="links-ask" data-name="what to ask"><div class="wrap"><details class="drawer"><summary>What to ask of any multi-chip design</summary><p>' + QUESTIONS +
            ' ' + JT + '</p></details></div></section>')
     return ("Splitting a model across chips: Inference Architecture Lab",

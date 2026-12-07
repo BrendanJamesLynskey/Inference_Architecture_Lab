@@ -1036,3 +1036,11 @@ nav details.ng>*:not(summary){margin-left:0;margin-right:0}
 nav details.ng>*:last-child{margin-bottom:0}
 nav details.ng .ngp{margin:0}
 @media (max-width:760px){nav details.ng>summary{display:flex;width:100%}}
+
+/* /many-chips (site/manychip.py): three designs, four lines; tokens only from the palette above */
+svg.chart.mc .pt.mc1,svg.chart.mc .bar.mc1{fill:var(--c-d)}svg.chart.mc .pt.mc2,svg.chart.mc .bar.mc2{fill:var(--c-a)}svg.chart.mc .pt.mc3,svg.chart.mc .bar.mc3{fill:var(--c-c)}svg.chart.mc .pt.mc4,svg.chart.mc .bar.mc4{fill:var(--c-b)}
+svg.chart.mc .bar.mc0{fill:var(--bg);stroke:var(--line)}svg.chart.mc .bar.lite{opacity:.45}
+svg.chart.mc .ln{fill:none;stroke-width:2.4}svg.chart.mc .ln.mc1{stroke:var(--c-d)}svg.chart.mc .ln.mc2{stroke:var(--c-a)}svg.chart.mc .ln.mc3{stroke:var(--c-c)}svg.chart.mc .ln.mc4{stroke:var(--c-b)}svg.chart.mc .ln.dash{stroke-dasharray:6 4}
+svg.chart.mc .pt{stroke:var(--bg2);stroke-width:1.5}svg.chart.mc text.endl.mc1{fill:var(--c-d)}svg.chart.mc text.endl.mc3{fill:var(--c-c)}svg.chart.mc text.endl.mc4{fill:var(--c-b)}
+.sw.mcsw{display:inline-block;width:14px;height:12px;margin-left:10px}.sw.mcsw.mc1{background:var(--c-d)}.sw.mcsw.mc2{background:var(--c-a)}.sw.mcsw.mc3{background:var(--c-c)}.sw.mcsw.mc4{background:var(--c-b)}
+.mclegend{font-size:13px;color:var(--mut);margin:6px 0}ul.mcneeds,ul.mcunk,ul.mc50,ul.mcverdict{padding-left:20px}ul.mcneeds li,ul.mcunk li,ul.mc50 li,ul.mcverdict li{margin:6px 0}

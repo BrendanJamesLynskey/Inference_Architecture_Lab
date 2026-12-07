@@ -85,6 +85,7 @@ groups:
           The key and value vectors of every token processed so far, kept so that each new token attends to them
           without recomputing them. On this engine a token's KV is 512 bytes (2 layers, keys and values, 64 words of
           2 bytes).
+          Further reading: [KV cache](https://llm-inference-explained.vercel.app/learn/02-kv-cache).
         short: >-
           The key and value vectors of every token processed so far, kept so that each new token attends to them
           without recomputing them. It grows with the context and is held for every live session.
@@ -162,12 +163,19 @@ groups:
         def: >-
           A bound on speed from two limits: peak compute and peak memory bandwidth. Work with few operations per byte
           (decode at small batch) sits under the bandwidth roof; work with many (prefill) under the compute roof.
+          Further reading: [Roofline](https://llm-inference-explained.vercel.app/learn/03-roofline).
       - id: disaggregation
         term: Disaggregation
-        def: Running prefill and decode on separate pools of hardware and moving the KV cache between them.
+        def: >-
+          Running prefill and decode on separate pools of hardware and moving the KV cache between them. Further reading: [Why disaggregate](https://llm-inference-explained.vercel.app/learn/11-why-disaggregate); [Moving the KV cache](https://llm-inference-explained.vercel.app/learn/12-moving-the-kv-cache); [Disaggregation](https://inference-tradeoffs-explained.vercel.app/learn/04-disaggregation); [Heterogeneous pools](https://inference-tradeoffs-explained.vercel.app/learn/05-heterogeneous-pools); [KV hand-off and compression](https://inference-tradeoffs-explained.vercel.app/learn/06-kv-handoff-and-compression).
+      - id: batching
+        term: Batching
+        def: >-
+          Serving many sessions in one pass so each read of the weights is shared, which raises total tokens a second but slows each user. Further reading: [Batching](https://llm-inference-explained.vercel.app/learn/04-batching).
       - id: chunked-prefill
         term: Chunked prefill
-        def: Splitting a long prefill into chunks run between decode steps, so decode does not stall behind it.
+        def: >-
+          Splitting a long prefill into chunks run between decode steps, so decode does not stall behind it. Further reading: [Batching and chunked prefill](https://inference-tradeoffs-explained.vercel.app/learn/01-batching-and-chunked-prefill).
   - name: Method
     terms:
       - id: rung
@@ -291,7 +299,19 @@ groups:
       - id: ring-step
         term: Ring step
         def: >-
-          The time for one hop of an all-reduce between neighbouring chips in a group. It is 5 microseconds by default and the main uncertain input for speed-first chips.
+          The time for one hop of an all-reduce between neighbouring chips in a group. It is 0.4 microseconds by default for a scale-up switch (0.17 low, 1.8 high, from published all-reduce measurements) and the main uncertain input for speed-first chips.
+      - id: tensor-group
+        term: Tensor group
+        def: >-
+          The chips that share every layer of the model, each holding a slice of every weight matrix. After attention and after the feed-forward part of each layer the group adds up its partial results (two all-reduces a layer), so its links are used 160 times for each token of a 70B model.
+      - id: scale-up-link
+        term: Scale-up link
+        def: >-
+          The fast link between chips that work on the same model instance, as opposed to the network between servers. Its latency per ring step, more than its bandwidth, sets how quickly a token is produced.
+      - id: colocated
+        term: Colocated, apart
+        def: >-
+          Colocated means prefill and decode run on the same chips; apart (disaggregated) means they run on separate pools of chips and the KV is handed over a link between them.
       - id: regulator-class
         term: Regulator class A, B, C
         def: >-
@@ -404,6 +424,7 @@ groups:
         term: Tensor, pipeline and expert parallel
         def: >-
           Ways to split one model over chips: each layer's work shared between chips (tensor), different layers on different chips (pipeline), or different experts on different chips (expert).
+          Further reading: [Parallelism](https://llm-inference-explained.vercel.app/learn/09-parallelism); [TP, PP and EP](https://inference-tradeoffs-explained.vercel.app/learn/08-tp-pp-ep).
       - id: number-formats
         term: BF16, FP8, FP4
         def: >-
