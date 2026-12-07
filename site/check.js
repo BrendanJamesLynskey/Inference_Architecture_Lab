@@ -277,6 +277,83 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
     await page.close();
   }
   console.log(`  ${frameChecks} key frames and ${calcChecks} calculator results matched the Python model`);
+
+  // ---- the design selector on /proposals: step through every option and compare the panel with the result files ----
+  {
+    const REPO = path.join(__dirname, "..");
+    const jcache = {};
+    const jf = (p) => (jcache[p] = jcache[p] || JSON.parse(fs.readFileSync(path.join(REPO, p), "utf8")));
+    const walk = (node, p) => { let out = [node]; for (const k of p) { const nx = []; for (const x of out) { if (x && typeof x === "object" && !Array.isArray(x)) { if (k === "*") nx.push(...Object.values(x)); else if (k in x) nx.push(x[k]); } else if (Array.isArray(x) && Number.isInteger(k) && k < x.length) nx.push(x[k]); } out = nx; } return out; };
+    const resolve = (files, pv) => { if (pv.a === "one") return 1; const v = walk(jf(files[pv.f].path), pv.p); if (pv.a === "len") return Object.keys(v[0]).length; if (pv.a === "val") return typeof v[0] === "number" ? v[0] : null; const xs = v.filter((x) => typeof x === "number" && x > 0); return xs.length ? Math.exp(xs.reduce((a, b) => a + Math.log(b), 0) / xs.length) : null; };
+    const dec = (t) => (t.split(".")[1] || "").length;
+    const within = (shown, want, unit = 1) => Math.abs(parseFloat(shown.replace(/,/g, "")) - want * unit) <= 0.5 * Math.pow(10, -dec(shown)) + 1e-12;
+    const page = await browser.newPage(); await page.setViewport({ width: 1280, height: 900 }); await hook(page, "selector");
+    await page.goto(base + "/proposals", { waitUntil: "load" });
+    await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+    const D = await page.evaluate(() => JSON.parse(document.getElementById("ps-data").textContent));
+    if (await page.$eval("#ps-d", (e) => e.form.hidden)) bad("selector: controls still hidden with scripts on");
+    let steps = 0, greyed = 0;
+    const setv = async (id, v) => { await page.select("#" + id, v); };
+    const read = () => page.evaluate(() => { const g = (f) => document.querySelector(`#ps-panel [data-f="${f}"]`).textContent; return { chips: g("chips"), cost: g("cost"), tok: g("tok"), ttft: g("ttft"), sess: g("sess"), energy: g("energy"), verdict: g("verdict"), badge: g("badge"), why: g("why"), binding: g("binding"), knee: g("knee"), prec: g("prec"), ref16: g("ref16"), val: [...document.querySelectorAll("#ps-panel svg.chart text.val")].map((t) => t.textContent), bars: [...document.querySelectorAll("#ps-panel svg.chart rect.bar")].map((r) => +r.getAttribute("width")) }; });
+    for (const dsg of D.designs) {
+      await setv("ps-d", dsg.id);
+      for (const wl of D.workloads) {
+        const wOpt = await page.$eval(`#ps-w option[value="${wl.id}"]`, (o) => ({ dis: o.disabled, t: o.textContent }));
+        const anyRun = D.links.some((l) => D.recs[`${dsg.id}|${wl.id}|${l.id}`]);
+        if (wOpt.dis === anyRun) bad(`selector: ${dsg.id} / ${wl.id}: workload option disabled=${wOpt.dis} but runs exist=${anyRun}`);
+        if (!anyRun) { greyed++; if (!/not run/.test(wOpt.t)) bad(`selector: ${dsg.id}/${wl.id} greyed without "not run"`); continue; }
+        await setv("ps-w", wl.id);
+        for (const lk of D.links) {
+          const key = `${dsg.id}|${wl.id}|${lk.id}`, rec = D.recs[key];
+          const lOpt = await page.$eval(`#ps-l option[value="${lk.id}"]`, (o) => ({ dis: o.disabled, t: o.textContent }));
+          if (lOpt.dis === !!rec) bad(`selector ${key}: link option disabled=${lOpt.dis} but run=${!!rec}`);
+          if (!rec) { greyed++; if (!/not run/.test(lOpt.t)) bad(`selector ${key}: greyed without "not run"`); continue; }
+          await setv("ps-l", lk.id); steps++;
+          const got = await read();
+          for (const f of ["chips", "cost", "tok", "ttft", "sess", "energy", "verdict", "badge", "why", "binding", "knee", "prec", "ref16"]) if (got[f] !== rec.s[f]) bad(`selector ${key}: ${f} shows "${got[f]}", the data says "${rec.s[f]}"`);
+          if (rec.fail != null) continue;
+          // numbers against the result files, resolved here by this script's own reader
+          const me = {}, rf = {};
+          for (const [k, pv] of Object.entries(rec.prov.me)) me[k] = resolve(D.files, pv);
+          for (const [k, pv] of Object.entries(rec.prov.ref)) rf[k] = resolve(D.files, pv);
+          const two = (t) => { const m = t.match(/\d[\d,]*\.?\d*/g); return [m[0], m[m.length - 1]]; };
+          const chk = (name, shown, want, unit) => { if (!within(shown, want, unit)) bad(`selector ${key}: ${name} shows ${shown}, result file gives ${want}`); };
+          let n = two(got.cost); chk("cost", n[0], me.cost); chk("ref cost", n[1], rf.cost);
+          n = two(got.tok); chk("tok", n[0], me.tok); chk("ref tok", n[1], rf.tok);
+          n = two(got.sess); chk("sessions", n[0], me.sess); chk("ref sessions", n[1], rf.sess);
+          n = two(got.chips); chk("chips", n[0], me.chips); chk("ref chips", n[1], rf.chips);
+          if (me.energy) { n = two(got.energy); chk("energy", n[0], me.energy); chk("ref energy", n[1], rf.energy); }
+          const tm = [...got.ttft.matchAll(/(\d[\d.]*) (ms|s)/g)]; if (tm.length !== 2) bad(`selector ${key}: first token text ${got.ttft}`); else { chk("ttft", tm[0][1], me.ttft, tm[0][2] === "ms" ? 1000 : 1); chk("ref ttft", tm[1][1], rf.ttft, tm[1][2] === "ms" ? 1000 : 1); }
+          if (dsg.id !== "capacity") { const rr = got.verdict.match(/\(([\d.]+)x the cost/); if (!rr || !within(rr[1], me.ratio)) bad(`selector ${key}: ratio ${rr && rr[1]} against ${me.ratio}`); }
+          // the bars: text and proportion
+          if (got.val.length !== 6) bad(`selector ${key}: ${got.val.length} bar labels, expected 6`);
+          else for (let i = 0; i < 3; i++) { const mv = [me.cost, me.tok, me.sess][i], rv = [rf.cost, rf.tok, rf.sess][i]; const w1 = got.bars[2 * i], w2 = got.bars[2 * i + 1]; { const vm = Math.max(mv, rv); for (const [w_, v_] of [[w1, mv], [w2, rv]]) { const ex = 220 * v_ / vm; if (ex > 2.01 && Math.abs(w_ - ex) > 0.06) bad(`selector ${key}: bar ${i} width ${w_} against ${ex.toFixed(2)} for value ${v_}`); } } }
+        }
+      }
+    }
+    // the static table lists every simulated combination
+    const rows = await page.$$eval("#ps-table tbody tr", (r) => r.length);
+    if (rows !== Object.keys(D.recs).length) bad(`selector: table has ${rows} rows for ${Object.keys(D.recs).length} combinations`);
+    // no scripts: the default panel and the table are in the HTML
+    const nj = await browser.newPage(); await nj.setJavaScriptEnabled(false); await nj.setViewport({ width: 375, height: 812 });
+    await nj.goto(base + "/proposals", { waitUntil: "load" });
+    const nojs = await nj.evaluate(() => { const f = document.querySelector("#ps-d").form; return { hidden: getComputedStyle(f).display === "none", cost: document.querySelector('#ps-panel [data-f="cost"]').textContent, rows: document.querySelectorAll("#ps-table tbody tr").length }; });
+    if (!nojs.hidden || !/a task/.test(nojs.cost) || nojs.rows !== rows) bad("selector without scripts: " + JSON.stringify(nojs));
+    await nj.close();
+    // narrow screen and dark: no sideways scroll with the panel showing a failed-to-reach-target option, targets at least 44px
+    for (const [w, scheme] of [[375, "light"], [375, "dark"], [1280, "dark"]]) {
+      const p2 = await browser.newPage(); await p2.setViewport({ width: w, height: 900 }); await p2.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }]); await hook(p2, "selector-" + w);
+      await p2.goto(base + "/proposals", { waitUntil: "load" });
+      await p2.evaluate(() => document.querySelectorAll("details").forEach((d) => { if (d.id !== "ps-table") d.open = true; }));
+      await p2.select("#ps-d", "lp4-n4"); await wait(100);
+      const sw2 = await p2.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+      if (sw2[0] > sw2[1] + 1) bad(`selector ${w} ${scheme}: horizontal scroll ${sw2[0]} > ${sw2[1]}`);
+      const el = await p2.$("#psel"); await el.screenshot({ path: `${SHOTS}/selector-${w}-${scheme}.png` });
+      await p2.close();
+    }
+    await page.close();
+    console.log(`  selector: ${steps} options stepped through and matched the result files, ${greyed} unrun combinations greyed "not run"`);
+  }
   if (process.argv.includes("--links")) {
     const urls = new Set();
     for (const f of fs.readdirSync(PUB, { recursive: true }).filter((f) => f.endsWith(".html"))) for (const m of fs.readFileSync(path.join(PUB, f), "utf8").matchAll(/href="(https:[^"]+)"/g)) urls.add(m[1].replace(/#.*/, ""));

@@ -1044,3 +1044,25 @@ svg.chart.mc .ln{fill:none;stroke-width:2.4}svg.chart.mc .ln.mc1{stroke:var(--c-
 svg.chart.mc .pt{stroke:var(--bg2);stroke-width:1.5}svg.chart.mc text.endl.mc1{fill:var(--c-d)}svg.chart.mc text.endl.mc3{fill:var(--c-c)}svg.chart.mc text.endl.mc4{fill:var(--c-b)}
 .sw.mcsw{display:inline-block;width:14px;height:12px;margin-left:10px}.sw.mcsw.mc1{background:var(--c-d)}.sw.mcsw.mc2{background:var(--c-a)}.sw.mcsw.mc3{background:var(--c-c)}.sw.mcsw.mc4{background:var(--c-b)}
 .mclegend{font-size:13px;color:var(--mut);margin:6px 0}ul.mcneeds,ul.mcunk,ul.mc50,ul.mcverdict{padding-left:20px}ul.mcneeds li,ul.mcunk li,ul.mc50 li,ul.mcverdict li{margin:6px 0}
+
+/* Design selector on proposal 1 (propsel.py) */
+.psel{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);margin:10px 0}
+.psel .pselh{font:600 12px/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:0 0 4px}
+.psel .pselp{margin:0 0 8px;font-size:14px}
+.psctl{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}.psctl[hidden]{display:none}
+.psctl label{display:grid;gap:2px;font:600 13px/1.3 var(--sans)}
+.psctl select{width:100%;font:inherit;font-weight:400;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 8px}
+@media (min-width:900px){.psctl{grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.3fr)}}
+.pspanel{margin-top:10px}
+.psbadge{margin:0 0 6px;font:600 12.5px/1.4 var(--mono);padding:4px 8px;border:1px solid var(--line);border-left-width:5px;border-radius:4px}
+.psb-yes{border-left-color:var(--c-ok)}.psb-no,.psb-none{border-left-color:var(--c-a)}.psb-ref{border-left-color:var(--c-c)}
+.psverdict{margin:0 0 6px;font-size:16px}
+.psdl{margin:0;display:grid;gap:0}.psrow{display:grid;gap:0;padding:5px 0;border-top:1px solid var(--line)}.psrow[hidden]{display:none}
+.psdl dt{font-weight:600;font-size:13px;color:var(--mut)}.psdl dd{margin:0;font-size:14px}
+.ps{font-size:12px;color:var(--mut)}.ps a{color:inherit}.ps[hidden]{display:none}
+.pscharts{display:grid;gap:6px;grid-template-columns:minmax(0,1fr);margin-top:8px}
+@media (min-width:1100px){.pscharts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.psfig{margin:0}.psfig figcaption{font-size:13px;font-weight:600}.psfig svg.chart{min-width:0}
+.psmore{margin:8px 0 0;font-weight:600}
+#ps-table{margin-top:8px}
+@media (min-width:900px){.pbody>.psel{grid-column:1 / -1;grid-row:3}.psdl{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}}

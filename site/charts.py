@@ -7,18 +7,18 @@ def wrap(svg, label):
     return f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="{escape(label)}, scrolls sideways on a narrow screen">{svg}</div>'
 
 
-def hbar(rows, vmax, unit, label, target=None, target_label="", width=520, fmt=None):
+def hbar(rows, vmax, unit, label, target=None, target_label="", width=520, fmt=None, left=150, cls=""):
     """Horizontal bars. rows: (label, value, shown text, css class). Optional target line."""
     fmt = fmt or (lambda v: str(v))
-    left, right, bh, gap, top = 150, 80, 26, 12, 8
+    right, bh, gap, top = 80, 26, 12, 8
     h = top + len(rows) * (bh + gap) + (30 if target is not None else 6)
     inner = width - left - right
     x = lambda v: left + inner * v / vmax
-    s = [f'<svg class="chart" viewBox="0 0 {width} {h}" role="img" aria-label="{escape(label)}">']
-    for n, (lab, v, shown, cls) in enumerate(rows):
+    s = [f'<svg class="chart{" " + cls if cls else ""}" viewBox="0 0 {width} {h}" role="img" aria-label="{escape(label)}">']
+    for n, (lab, v, shown, bcls) in enumerate(rows):
         y = top + n * (bh + gap)
         s.append(f'<text x="{left - 8}" y="{y + bh / 2 + 5}" text-anchor="end" class="lab">{escape(lab)}</text>')
-        s.append(f'<rect x="{left}" y="{y}" width="{max(2, x(v) - left):.1f}" height="{bh}" rx="3" class="bar {cls}"/>')
+        s.append(f'<rect x="{left}" y="{y}" width="{max(2, x(v) - left):.1f}" height="{bh}" rx="3" class="bar {bcls}"/>')
         s.append(f'<text x="{x(v) + 8:.1f}" y="{y + bh / 2 + 5}" class="val">{escape(shown)}</text>')
     if target is not None:
         tx = x(target)

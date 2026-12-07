@@ -1,6 +1,6 @@
 """Systems optimised for agentic inference (site-13e): five proposals, each with what it optimises, why, its
 diagram (inline SVG in the site's palette, animated where the animation explains something), its evidence with the rung it rests
-on, and what is not yet known. A terms panel (read from site/glossary.yaml) and a comparison table close the page.
+on, and what is not yet known. A line of glossary links (the definitions are read from site/glossary.yaml and live on /glossary) and a comparison table close the page.
 
 Every figure is read from the lab's result files by this module (nothing is typed in), or is a sentence quoted word for word
 (`quote()` fails the build if the sentence is not in the file it names). The proposals are candidate designs, so
@@ -21,6 +21,7 @@ import arch
 import entrant
 import flow
 import lab
+import propsel
 import rackswing
 import refs
 import repriced
@@ -89,7 +90,7 @@ _USED = set()
 
 
 def T(tid, text=None):
-    """A term on this page: a link to its entry in the terms panel on first use, plain text after that."""
+    """A term on this page: a link to its entry in the glossary page on first use, plain text after that."""
     _, gl = lab.glossary()
     if tid not in gl:
         raise SystemExit(f"proposals.py: no glossary term {tid!r} (site/glossary.yaml)")
@@ -97,48 +98,13 @@ def T(tid, text=None):
     if tid in _USED or tid not in TERMS:
         return text
     _USED.add(tid)
-    return f'<a class="term" href="#t-{tid}">{text}</a>'
+    return f'<a class="term" href="/glossary#g-{tid}">{text}</a>'
 
 
-def _ic(body):
-    return f'<svg class="tic" viewBox="0 0 32 32" aria-hidden="true" focusable="false">{body}</svg>'
-
-
-def _sq(x, y, cls="", w=6):
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{w}" rx="1" class="{cls}"/>'
-
-
-ICONS = {
-    # a wide store with many small blocks: many sessions held
-    "capacity-first": _ic('<rect x="3" y="6" width="26" height="20" rx="3" class="o c"/>' + "".join(_sq(6 + i * 6, 9 + j * 6, "f b") for i in range(4) for j in range(3))),
-    # a small box and a forward arrow: one user, fast
-    "speed-first": _ic('<rect x="3" y="9" width="12" height="14" rx="2" class="o c"/><path d="M18 10 L27 16 L18 22 Z" class="f w"/><path d="M15 16 H20" class="o"/>'),
-    "session": _ic('<rect x="3" y="5" width="26" height="9" rx="3" class="o"/><rect x="3" y="18" width="26" height="9" rx="3" class="o"/><circle cx="8" cy="9.5" r="1.8" class="f b"/><circle cx="8" cy="22.5" r="1.8" class="f g"/>'),
-    "kv-cache": _ic("".join(_sq(4 + i * 7, 6 + j * 7, "f b", 6) for i in range(4) for j in range(3))),
-    # first three blocks are reused: stored, read back with an arrow
-    "prefix-reuse": _ic("".join(_sq(3 + i * 7, 7, "f g", 6) for i in range(3)) + _sq(24, 7, "f b", 6) + '<path d="M6 17 V22 H20" class="o"/><path d="M17 19 L21 22 L17 25" class="o"/>' + "".join(_sq(3 + i * 7, 24, "f g", 5) for i in range(1))),
-    # parked: blocks in a host box, with a down arrow to it
-    "parked-kv": _ic('<rect x="3" y="3" width="26" height="8" rx="2" class="o c"/><path d="M16 12 V19 M12 16 L16 20 L20 16" class="o"/><rect x="3" y="22" width="26" height="8" rx="2" class="o a"/>' + "".join(_sq(6 + i * 7, 24, "f a", 4) for i in range(3))),
-    "tool-wait": _ic('<circle cx="16" cy="16" r="11" class="o"/><path d="M16 9 V16 L21 19" class="o"/>'),
-    "sessions-in-flight": _ic('<circle cx="10" cy="12" r="5" class="o b"/><circle cx="19" cy="12" r="5" class="o g"/><circle cx="15" cy="20" r="5" class="o d"/>'),
-    "cost-per-task": _ic('<circle cx="16" cy="16" r="12" class="o"/><text x="16" y="21" text-anchor="middle" class="ig">$</text>'),
-    "ttft": _ic(_sq(3, 11, "f w", 10) + "".join(_sq(15 + i * 6, 11, "o", 5) for i in range(3)) + '<path d="M3 24 H13" class="o"/><path d="M3 21 V27 M13 21 V27" class="o"/>'),
-    "tpot": _ic("".join(_sq(3 + i * 7, 8, "f b", 5) for i in range(4)) + '<path d="M5 22 H26" class="o"/><path d="M5 19 V25 M12 19 V25" class="o"/><path d="M12 22 H26" class="o d"/>'),
-    "hbm": _ic('<rect x="19" y="8" width="10" height="16" rx="2" class="o c"/>' + "".join(f'<rect x="3" y="{8 + i * 4}" width="13" height="3" rx="1" class="f d"/>' for i in range(4))),
-    "lpddr": _ic('<rect x="6" y="9" width="20" height="14" rx="2" class="o a"/>' + "".join(f'<path d="M{9 + i * 4} 9 V5 M{9 + i * 4} 23 V27" class="o"/>' for i in range(5))),
-    "v-star": _ic('<text x="16" y="23" text-anchor="middle" class="ig big">v*</text>'),
-}
-
-
-def terms_panel():
+def terms_links():
+    """The terms this page leans on, each a link to its entry on the glossary page (the definitions live there, not here)."""
     _, gl = lab.glossary()
-    items = []
-    for tid in TERMS:
-        t = gl[tid]
-        d = " ".join((t.get("short") or t["def"]).split())
-        items.append(f'<div class="term" id="t-{tid}">{ICONS[tid]}<dt>{escape(t["term"])}</dt><dd>{escape(d)}</dd></div>')
-    return ('<div class="termspanel"><dl class="terms">' + "".join(items) + '</dl></div>'
-            '<p class="src">These definitions are the entries of the <a href="/glossary#g-capacity-first">glossary page</a>; the panel reads them from there.</p>')
+    return ", ".join(f'<a href="/glossary#g-{tid}">{escape(gl[tid]["term"])}</a>' for tid in TERMS)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -493,8 +459,13 @@ def card1():
     bk = k47("70b", "AGS-1I", "b200")
     ncheap = cheapest_capacity_cells()
     ev.insert(0, f'INV-49 (R4, {l49}, seed 1 except the coding corner, which has three): speed-first is {sp49["x"]} capacity-first\'s cost per task in the 70B coding corner, {rs49["x"]} in the reasoning corner and {e8_49["x"]} at 8B; at the 70B interactive knee capacity-first is the cheapest of the three designs, speed-first {kn49} ({blob(M49)}).')
-    ev.insert(2, f'INV-47 (R4, three seeds) gives the latency knee, the most sessions in flight with 90% of calls inside a 2 s first token and 30 ms a token: {ck[("70b", "AGS-1I")]["dev"]} chips hold {ck[("70b", "AGS-1I")]["n"]} interactive and {ck[("70b", "AGS-1U")]["n"]} unattended sessions of a 70B model, at {ck[("70b", "AGS-1I")]["usd"]} and {ck[("70b", "AGS-1U")]["usd"]} a task; '
-                 f'{ck[("8b", "AGS-1I")]["dev"]} chips hold {ck[("8b", "AGS-1I")]["n"]} and {ck[("8b", "AGS-1U")]["n"]} at 8B, at {ck[("8b", "AGS-1I")]["usd"]} and {ck[("8b", "AGS-1U")]["usd"]}. It is the cheapest design per task at its knee in {ncheap} of {ncheap} cells ({blob(M47)}, <a href="/levers/speed-vs-capacity#latency-concurrency">latency as sessions rise</a>).')
+    cI, cU, eI, eU = ck[("70b", "AGS-1I")], ck[("70b", "AGS-1U")], ck[("8b", "AGS-1I")], ck[("8b", "AGS-1U")]
+    for i, t in enumerate([
+            f'Capacity at the latency limit (INV-47, three seeds): {cI["dev"]} chips of this design hold {cI["n"]} interactive or {cU["n"]} unattended 70B sessions with 90% of calls inside the targets. The targets are 2 s to first token and 30 ms a token.',
+            f'That is {cI["usd"]} and {cU["usd"]} per finished task.',
+            f'For an 8B model, {eI["dev"]} chips hold {eI["n"]} interactive or {eU["n"]} unattended sessions, at {eI["usd"]} and {eU["usd"]} a task.',
+            f'It is the cheapest design per task at that limit in {ncheap} of {ncheap} cells ({blob(M47)}, <a href="/levers/speed-vs-capacity#latency-concurrency">latency as sessions rise</a>).']):
+        ev.insert(2 + i, t)
     nofix = [f'Short interactive turns of a large model: there speed-first costs {entrant.exc_mid()} at 2026 middle memory prices, {entrant.fx(f["f10"]["cost_ratio"])} at the simulator\'s rule, {linknote()} (proposal 3).',
              f'A faster node per dollar: at 70B interactive turns a B200 node holds {x47(bk["raw"]["sessions_per_usd_hour"], ck[("70b", "AGS-1I")]["raw"]["sessions_per_usd_hour"], 2)} the sessions per dollar-hour of this chip, within the width of a knee (INV-47).',
              'The tail of tool latency and the person\'s think time.',
@@ -547,9 +518,10 @@ def card2():
            'A router that assigns each call by class (a person is waiting, or not), from a flag the harness sets or from the call\'s history',
            'A shared prefix store, so a session can move pools without recomputing its context']
     ev = [f'{vtext} {wages}', f'{full} (INV-20), so the speed pool must be sized to stay busy.',
-          f'INV-47 and INV-47b (R4, {ln}): at its knee a speed-first pool of {sk["dev"]} chips holds {sk["n"]} interactive 70B sessions in flight at {sk["usd"]} a task, against {ck["n"]} sessions on {ck["dev"]} capacity-first chips at {ck["usd"]}, {x47(sk["raw"]["usd_per_task"], ck["raw"]["usd_per_task"])} the cost; '
-          f'one session alone decodes at {L["s"]} tokens per second on speed-first, {L["cf"]} on capacity-first and {L["b"]} on a B200 node, because {L["share"]} of the speed-first token time is all-reduce waiting. '
-          f'With the link at 1 microsecond a step, speed-first alone decodes at {L["s1"]} tokens per second and its cost per task is {L["lo1"]} to {L["hi1"]} the cheapest design\'s, against {L["lod"]} to {L["hid"]} at the default ({blob(M47)}, {blob(M47BM)}).',
+          f'Capacity at the latency limit (INV-47, R4, {ln}): a speed-first pool of {sk["dev"]} chips holds {sk["n"]} interactive 70B sessions at {sk["usd"]} a task.',
+          f'Capacity-first holds {ck["n"]} sessions on {ck["dev"]} chips at {ck["usd"]} a task, so the pool costs {x47(sk["raw"]["usd_per_task"], ck["raw"]["usd_per_task"])} as much per finished task.',
+          f'One session alone decodes at {L["s"]} tokens per second on speed-first, {L["cf"]} on capacity-first and {L["b"]} on a GPU node, because {L["share"]} of the speed-first token time is waiting for chip-to-chip exchanges (all-reduce).',
+          f'With a 1 microsecond link step speed-first alone decodes at {L["s1"]} tokens per second. Its cost per task is then {L["lo1"]} to {L["hi1"]} the cheapest design\'s in the same cell, against {L["lod"]} to {L["hid"]} at the old default ({blob(M47)}, {blob(M47BM)}).',
           f'A speed pool is rack-sized trouble for the supply: one 70B instance is chips in step, so its rack swings {rk["sw70"]} of its {rk["kw"]} kW in a second against {rk["cap"]} for a capacity-first rack of desynchronised sessions (INV-43). '
           f'A power store holds it to {rk["tgt"]}: {rk["j70"]} J a chip at 70B to {rk["j8"]} J at 8B, about {rk["usd_lo"]} to {rk["usd_hi"]} a rack on one published supercapacitor price, and no INV-40 verdict changes ({rk["chg"]} changes; INV-46, {tag("R4")}, {blob(M46)}).',
           f'Published work {LIT}: in a mixed pool, one 128K-token background request raised the decode time per token of short requests by 38.3% and two by 79.7%, a reason not to mix the classes {cite("agentsysbench")}; about 86% to 87% of Copilot\'s calls are agent-initiated inside a turn a person started {cite("copilot")}.']
@@ -621,7 +593,9 @@ def card3():
            'Sessions are small and many, so one read of the weights serves every session in the batch']
     ev = [f'{inv26} {n70}. {bw}',
           f'INV-27 ({FIRST}): an organic substrate with on-package LPDDR5X needs no interposer or HBM allocation; the 8-channel chip does not build on one die; the 4-channel cost against the 8-channel chip is {quote(MD27, "interactive at 2 chips 2.34x")}, {quote(MD27, "interactive at 4 chips 3.20x")} and {quote(MD27, "public at 8 chips 1.31x")} at 8B.',
-          f'INV-47 (R4, FP8 weights, three seeds): at its knee the appliance holds {l70["n"]} interactive 70B sessions on {l70["dev"]} chips at {l70["usd"]} a task ({x47(l70["raw"]["usd_per_task"], c70["raw"]["usd_per_task"])} capacity-first\'s) and {l8["n"]} at 8B at {l8["usd"]} ({x47(l8["raw"]["usd_per_task"], c8["raw"]["usd_per_task"])}); on unattended 8B work it holds the most sessions in flight of any design ({l8u["n"]}), still at {l8u["usd"]} a task ({blob(M47)}).',
+          f'Capacity at the latency limit (INV-47, FP8 weights, three seeds): the appliance holds {l70["n"]} interactive 70B sessions on {l70["dev"]} chips at {l70["usd"]} a task, {x47(l70["raw"]["usd_per_task"], c70["raw"]["usd_per_task"])} capacity-first\'s.',
+          f'At 8B it holds {l8["n"]} interactive sessions at {l8["usd"]} a task, {x47(l8["raw"]["usd_per_task"], c8["raw"]["usd_per_task"])} capacity-first\'s.',
+          f'On unattended 8B work it holds more sessions in flight than any other design ({l8u["n"]}), still at {l8u["usd"]} a task ({blob(M47)}).',
           f'Published work {LIT}: an analytical model puts HBM 12% to 15% ahead of GDDR7 and 25% to 29% ahead of LPDDR5X on tokens per joule at matched bandwidth {cite("tokenjoule")}; community measurements on a 273 GB/s LPDDR5X workstation give about 43 tokens/s for a 120B mixture-of-experts model {cite("gb10llamacpp")}.']
     nofix = ['Bandwidth: it binds in 30 of 30 bracketed cells, so more LPDDR capacity adds nothing.',
              f'A parking tier: across the matched pairs of the bracketed runs, parking KV to a local LPDDR5X pool changed cost per task by a median {pk["pool"]} at three seeds ({pk["np_"]} pairs, INV-45); this design already keeps its KV in LPDDR5X, and the tier is not a lever on the median.',
@@ -772,7 +746,18 @@ def card5():
                 diag=diagram5(), short=('The lab\'s speed-first chip, resized so that the weights fill the SRAM of as few chips as hold them, with a memory tier per chip sized for the KV of sessions that are waiting on tools. '
                                         'It is for coding agents with long tool waits; at the evidenced link latency it is cheaper than capacity-first in the coding corner, and dearer in reasoning work and on 8B models.'),
                 how=how, ev=ev, nofix=nofix, risks=risks, nxt=nxt, dec=(3, 9, 12), rqs=(15, 24), tags=tag("R4") + " " + JT,
-                best=best, weak=weak, choose=choose, choose2=choose2, tkey=tkey, hline=hline, why_full=why_full, key_full=key_full, link=True)
+                best=best, weak=weak, choose=choose, choose2=choose2, tkey=tkey, hline=hline, why_full=why_full, key_full=key_full, link=True, sel=propsel.block(many_chips_link()))
+
+
+def many_chips_link():
+    """The explainer page's address, only when that page (or its generator) exists, so the build's dead-link check never fails on it."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if os.path.exists(os.path.join(here, "public", "many-chips.html")):
+        return "/many-chips"
+    for f in glob.glob(os.path.join(here, "*.py")):
+        if os.path.basename(f) not in ("proposals.py", "propsel.py") and '"many-chips.html"' in open(f, encoding="utf-8").read():
+            return "/many-chips"
+    return None
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -807,7 +792,7 @@ def card_html(c):
             f'<p class="pline"><b class="pl-k">What is optimised</b> {c["opt"]}</p>'
             f'<p class="pline"><b class="pl-k">Why</b> {c["why"]}</p>'
             f'<p class="qkey"><span class="kn">{big}</span><span class="kl">{lab_}</span></p>'
-            f'<p class="qstat">{rung}</p>{c.get("wlive", "")}</div>{c["diag"]}'
+            f'<p class="qstat">{rung}</p>{c.get("wlive", "")}</div>{c.get("sel", "")}{c["diag"]}'
             f'</div>{drawer}</li>')
 
 
@@ -817,16 +802,16 @@ def table(cards):
     rows = [
         ("2. Capacity-first agent server", "Cost per successful task, by holding many sessions' KV cheaply",
          TK[2],
-         "Reasoning and long-context work, with many waiting sessions and no dependence on fast chip-to-chip links", tag("R4") + " " + LIT, "HBM and interposer access; heat and staged power ramps on the core and memory rails (first estimate)", "Simulate keep, park or drop with a measured copy rate"),
+         "Reasoning and long-context work, with many waiting sessions and no dependence on fast chip-to-chip links", tag("R4") + " " + LIT, "Access to HBM and to the interposer (the silicon layer that joins chip and memory); heat; power that must ramp up in steps on the core and memory supply rails (first estimate)", "Simulate keep, park or drop with a measured copy rate"),
         ("3. Split fleet", "Cost per successful task across a mix of people waiting and agents running",
-         f'Speed-first is about {pct_cheaper(float(entrant.exc_mid().rstrip("x")), 1)} ({entrant.exc_mid()} the cost) per task on short interactive 70B turns, capacity-first cheaper elsewhere (INV-24, INV-40)',
+         f'On short interactive turns of a 70B model a speed-first chip costs {entrant.exc_mid()} what capacity-first does per finished task (2026 middle memory prices, INV-24 and INV-40); everywhere else capacity-first is cheaper',
          "A service with people waiting and agents running together", tag("R4") + " " + JT, 'Pools sized for a mix that moves; the fleet is not simulated; rack power swing (INV-46)', "Simulate a routed two-pool fleet"),
         ("4. LPDDR appliance", "Buildability and cost per task of small models without HBM",
-         f'Needs no HBM; the best no-HBM design costs {entrant.fx(entrant.repriced8()["g8"][0], 1, entrant.J35)} to {entrant.fx(entrant.repriced8()["g8"][1], 1, entrant.J35)} what the best GPU does per task at 8B (INV-35)',
+         f'It needs no HBM. For an 8B model the best design without HBM costs {entrant.fx(entrant.repriced8()["g8"][0], 1, entrant.J35)} to {entrant.fx(entrant.repriced8()["g8"][1], 1, entrant.J35)} what the best GPU does per finished task (INV-35)',
          "Sub-agents and small tool-calling models, where no one waits on first-token speed", tag("R4") + " " + JT, "Bandwidth binds; 8 channels do not build on one die", "Simulate the 4-channel chip; the GB10 measurement"),
         ("5. Prefix-reuse cluster", "Cost and energy per task, through reused prefixes",
-         "15% to 36% less energy per task with prefix caching, measured on an L4 GPU (INV-04)",
-         "Repeated long prefixes and many turns per session", R1G + " " + tag("R4"), "A harness that rewrites context drops the hit rate", "Simulate cache-aware routing over several replicas"),
+         "Prefix caching cut the energy of a task by 15% to 36% on a real GPU, an L4 (INV-04)",
+         "Repeated long prefixes and many turns per session", R1G + " " + tag("R4"), "A harness (the agent software that builds each request) that rewrites earlier text lowers the share of input served from the cache", "Simulate cache-aware routing over several replicas"),
     ]
     h2, h1 = h48("70B shape t=0, 90% tool share", "hyb-hbm2"), h48("70B shape t=0, 2% tool share", "hyb-hbm1")
     rows.append(("1. Hybrid: SRAM weights, larger KV tier", "Coding-agent cost and per-user speed, by resizing the speed-first chip",
@@ -842,7 +827,7 @@ def nothing_fixes():
     return ('<p class="callout" id="none-fix"><b>What none of these fix.</b> '
             'The tail of tool latency: no memory or routing choice shortens a slow tool. '
             f'The person\'s think time: the median gap before a person replies is {calc(f"{gap:.0f}", "median human gap in seconds, INV-03 and INV-23 through flow.hero_source")} s in the author\'s interactive sessions. '
-            'A harness that rewrites context: a changed prefix is a miss for every proposal that stores KV.</p>')
+            'A harness (the agent software that builds each request) that rewrites earlier text: the stored KV, the model\'s memory of that text, cannot be reused, so a changed prefix is a miss for every proposal that stores KV.</p>')
 
 
 HOME_CARDS = []
@@ -857,8 +842,9 @@ def home_block():
         f'<ul class="bestfor" aria-label="Best for">{"".join(f"<li class=bf><span class=bfk>Best for:</span> {escape(b)}</li>" for b in c["best"])}</ul>'
         f'<p class="hkey"><span class="kn">{c["key"][0]}</span> <span class="kl">{c["hline"]}</span></p></li>'
         for c in HOME_CARDS)
-    return ('<section class="fiveprops" id="five-proposals"><div class="wrap"><h2>Five proposals for a system built from these findings</h2>'
-            '<p class="hpl">Each says what it is best for, and the figure that supports it. <a class="hpgo" href="/proposals">See the five proposals \u2192</a></p>'
+    mc = f' <a class="hpgo" href="{many_chips_link()}">How many-chip designs work: {many_chips_link()}</a>' if many_chips_link() else ""
+    return (f'<section class="fiveprops" id="five-proposals"><div class="wrap"><h2>Five proposals for a system built from these findings</h2>'
+            f'<p class="hpl">Each says what it is best for, and the figure that supports it. <a class="hpgo" href="/proposals">See the five proposals \u2192</a>{mc}</p>'
             f'<ul class="lgrid hpgrid">{lis}</ul></div></section>')
 
 
@@ -882,7 +868,7 @@ def body():
     sec_choose = ('<section id="choose" data-name="choose by what matters most"><div class="wrap"><h2>Choose by what matters most</h2>'
                   '<p class="src">Figures at the evidenced link step of 0.4 microseconds per ring step unless a line says otherwise.</p><ul class="choose">' + "".join(f'<li><b>{k}</b> {v}</li>' for k, v in rows) + '</ul></div></section>')
     sec_terms = (f'<section id="terms" data-name="terms used on this page"><div class="wrap"><h2>Terms used on this page</h2>'
-                 f'<p>Fourteen terms, each with a small picture. Each is also defined on <a href="/glossary">the glossary page</a>.</p>{terms_panel()}</div></section>')
+                 f'<p>Each term is defined on <a href="/glossary">the glossary page</a>, and its first use below links there: {terms_links()}.</p></div></section>')
     sec_cards = ('<section id="proposals" data-name="the five proposals"><div class="wrap"><h2>Five proposals, each with its evidence</h2>'
                  '<p>These are proposals: candidate designs written from what this lab has measured and simulated. A judgement tag marks a statement that is not a result.</p>'
                  f'<ul class="lgrid pgrid">{"".join(card_html(c) for c in cards)}</ul>'
