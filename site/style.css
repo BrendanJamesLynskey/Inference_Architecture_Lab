@@ -946,6 +946,10 @@ svg.chart.ags .diag{stroke:var(--line);stroke-width:1.5;stroke-dasharray:5 4}
 svg.chart.ags .pt{stroke:var(--bg);stroke-width:1.5}
 svg.chart.ags .pt.ds1{fill:var(--c-c)}svg.chart.ags .pt.ds2{fill:var(--c-a)}svg.chart.ags .pt.ds3{fill:var(--c-d)}svg.chart.ags .pt.ds4{fill:var(--c-ok)}svg.chart.ags .pt.ds5{fill:var(--c-b)}svg.chart.ags .pt.ds6{fill:var(--c-warn)}
 svg.chart.ags text.ptl{fill:var(--fg);font-size:11px}
+svg.chart.lat .ln{fill:none;stroke-width:2.2}svg.chart.lat .ln.ds1{stroke:var(--c-c)}svg.chart.lat .ln.ds2{stroke:var(--c-a)}svg.chart.lat .ln.ds3{stroke:var(--c-d)}svg.chart.lat .ln.ds4{stroke:var(--c-ok)}svg.chart.lat .ln.ds5{stroke:var(--c-b)}
+svg.chart.lat .kn{stroke:var(--bg);stroke-width:1}svg.chart.lat .kn.ds1{fill:var(--c-c)}svg.chart.lat .kn.ds2{fill:var(--c-a)}svg.chart.lat .kn.ds3{fill:var(--c-d)}svg.chart.lat .kn.ds4{fill:var(--c-ok)}svg.chart.lat .kn.ds5{fill:var(--c-b)}
+svg.chart.lat .pt{stroke:var(--bg);stroke-width:1.5}svg.chart.lat .pt.ds1{fill:var(--c-c)}svg.chart.lat .pt.ds2{fill:var(--c-a)}svg.chart.lat .pt.ds3{fill:var(--c-d)}svg.chart.lat .pt.ds4{fill:var(--c-ok)}svg.chart.lat .pt.ds5{fill:var(--c-b)}
+svg.chart.lat text.ptl{fill:var(--fg);font-size:11px}svg.chart.lat .tgt{stroke:var(--mut);stroke-width:1.2;stroke-dasharray:5 4}
 
 /* site-15: each home question once, with its graphic */
 .agrp .anslist.cards .asp{display:block;margin:6px 0 2px;max-width:260px}
