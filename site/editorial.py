@@ -96,8 +96,9 @@ SPEC = {
                ("On a rented DGX Spark the committed prediction held for memory capacity in 16 of 16 cells.", "16 of 16", ("R1",)),
                ("The end of prefill is the largest drop in core current the workload makes: 148 to 153 A a chip.", "148 to 153 A", ("R4", "judg")),
                ("Starting every instance together swings a 71-chip rack 23.8% to 25.8% in a second; sessions at their own times, 2.2%.", "23.8% to 25.8%", ("R4", "judg")),
+               ("Chip-to-chip links are required for any 70B-class design: decode needs each of 160 all-reduces inside 19 microseconds, prefill needs bandwidth.", "160 all-reduces", ("judg",)),
                ("A mask of 5 allowed tokens makes a generated token 27% cheaper on the test engine, bit-exact in RTL simulation.", "27%", ("R2",))],
-        detail="The detail: the three candidates, bottlenecks, what to build for, memory without HBM, the DGX Spark run, the end of prefill as a load release and rack power swings"),
+        detail="The detail: the three candidates, bottlenecks, what to build for, memory without HBM, the DGX Spark run, the end of prefill as a load release, rack power swings and chip-to-chip links"),
     "proposals.html": dict(
         q="What would a system built from these findings look like, and what is each design for?",
         a="Four proposals, each naming what it optimises and the evidence under it: a capacity-first agent server, a split fleet, a small-model appliance on LPDDR "

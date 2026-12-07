@@ -1,0 +1,552 @@
+{
+ "chips": {
+  "hbm1": {
+   "bw": 1200000000000.0,
+   "label": "One-stack HBM chip",
+   "mem": 24.0
+  },
+  "hbm4": {
+   "bw": 4800000000000.0,
+   "label": "Four-stack HBM chip (capacity-first)",
+   "mem": 96.0
+  },
+  "lp4": {
+   "bw": 610000000000.0,
+   "label": "LPDDR5X chip, 4 channels",
+   "mem": 128.0
+  },
+  "lp8": {
+   "bw": 1090000000000.0,
+   "label": "LPDDR5X chip, 8 channels",
+   "mem": 256.0
+  }
+ },
+ "chosen": {
+  "ceiling_tokens_s": {
+   "3": 2083.3333333333335,
+   "8": 781.2500000000001
+  },
+  "kv_gb_one_session": 10.65,
+  "rows": [
+   {
+    "chips": 1,
+    "comm_ms_alpha3": 0.0,
+    "comm_ms_alpha8": 0.0,
+    "memory_ms": 16.927083333333332,
+    "tokens_s_alpha3": 59.07692307692308,
+    "tokens_s_alpha8": 59.07692307692308
+   },
+   {
+    "chips": 2,
+    "comm_ms_alpha3": 0.48,
+    "comm_ms_alpha8": 1.2799999999999998,
+    "memory_ms": 8.463541666666666,
+    "tokens_s_alpha3": 111.81252766195345,
+    "tokens_s_alpha8": 102.63208535568434
+   },
+   {
+    "chips": 4,
+    "comm_ms_alpha3": 0.48,
+    "comm_ms_alpha8": 1.2799999999999998,
+    "memory_ms": 4.231770833333333,
+    "tokens_s_alpha3": 212.23443061481666,
+    "tokens_s_alpha8": 181.42989435488442
+   },
+   {
+    "chips": 8,
+    "comm_ms_alpha3": 0.48,
+    "comm_ms_alpha8": 1.2799999999999998,
+    "memory_ms": 2.1158854166666665,
+    "tokens_s_alpha3": 385.2250155494473,
+    "tokens_s_alpha8": 294.47401113479856
+   }
+  ]
+ },
+ "classes": [
+  {
+   "alpha": 5e-07,
+   "basis": "256 GB/s: 64 lanes x 32 GT/s (arithmetic); latency assumed",
+   "bw": 256000000000.0,
+   "id": "d2d",
+   "label": "In package, die to die (UCIe-class x64 module)"
+  },
+  {
+   "alpha": 8e-06,
+   "basis": "the lab's scale-up preset, illustrative and not varied (decision 9); latency assumed",
+   "bw": 900000000000.0,
+   "id": "preset",
+   "label": "Lab preset: 900 GB/s a chip"
+  },
+  {
+   "alpha": 3e-06,
+   "basis": "about 12.5 GB/s a lane after coding (arithmetic); latency assumed",
+   "bw": 100000000000.0,
+   "id": "serdes",
+   "label": "Board SerDes, 8 lanes at 112G"
+  },
+  {
+   "alpha": 1e-05,
+   "basis": "800 Gb/s = 100 GB/s (arithmetic); latency assumed",
+   "bw": 100000000000.0,
+   "id": "eth800",
+   "label": "Ethernet scale-up, 800G port"
+  },
+  {
+   "alpha": 1e-05,
+   "basis": "400 Gb/s = 50 GB/s (arithmetic); latency assumed",
+   "bw": 50000000000.0,
+   "id": "eth400",
+   "label": "Ethernet, 400G port"
+  }
+ ],
+ "disagg": {
+  "energy_j_per_transfer": 0.425984,
+  "gen5_s": 0.1664,
+  "gen6_s": 0.0832,
+  "ingest_share_hbm4": 0.011093333333333334,
+  "ingest_share_lp8": 0.04885137614678899,
+  "kv_gb": {
+   "70b": {
+    "1950": 0.319488,
+    "27000": 4.42368,
+    "65000": 10.6496
+   },
+   "8b": {
+    "1950": 0.1277952,
+    "27000": 1.769472,
+    "65000": 4.25984
+   },
+   "mixtral": {
+    "1950": 0.1277952,
+    "27000": 1.769472,
+    "65000": 4.25984
+   }
+  },
+  "one_400g_s": 0.212992,
+  "park_each_way_ms": 55.46666666666666,
+  "prefill_chips_for_2s": 15,
+  "prefill_flop_65k": 1.4715792e+16,
+  "prefill_s_1chip_27k": 9.53582976,
+  "prefill_s_1chip_65k": 29.431584,
+  "prefill_s_3chips_65k": 9.810528,
+  "rows": [
+   {
+    "budget_s": 9.810528,
+    "method": "Streamed layer by layer during prefill, prefill on a 3-chip instance",
+    "per_chip_gbs": 0.36184257021300653,
+    "rate_gbs": 1.0855277106390195
+   },
+   {
+    "budget_s": 2.0,
+    "method": "Streamed from a prefill pool that finishes in 2 s",
+    "per_chip_gbs": 1.7749333333333333,
+    "rate_gbs": 5.3248
+   },
+   {
+    "budget_s": 0.2,
+    "method": "Whole KV moved after prefill, within 10% of a 2 s first token",
+    "per_chip_gbs": 17.749333333333333,
+    "rate_gbs": 53.248
+   },
+   {
+    "budget_s": 0.5,
+    "method": "Whole KV moved after prefill, within 25% of a 2 s first token",
+    "per_chip_gbs": 7.099733333333333,
+    "rate_gbs": 21.2992
+   }
+  ],
+  "sessions": 16,
+  "standing_kept_gbs": 0.3407872,
+  "standing_reloaded_5s_gbs": 34.07872,
+  "standing_reloaded_gbs": 11.359573333333334
+ },
+ "fit": {
+  "lp8_chips_70b": 8,
+  "lpddr": {
+   "lp4": {
+    "70b": {
+     "cap_chips": 1,
+     "speed_chips": 4,
+     "weights_ms": 115.73770491803279
+    },
+    "8b": {
+     "cap_chips": 1,
+     "speed_chips": 1,
+     "weights_ms": 13.114754098360656
+    },
+    "mixtral": {
+     "cap_chips": 1,
+     "speed_chips": 3,
+     "weights_ms": 76.55737704918032
+    }
+   },
+   "lp8": {
+    "70b": {
+     "cap_chips": 1,
+     "speed_chips": 3,
+     "weights_ms": 64.77064220183486
+    },
+    "8b": {
+     "cap_chips": 1,
+     "speed_chips": 1,
+     "weights_ms": 7.339449541284404
+    },
+    "mixtral": {
+     "cap_chips": 1,
+     "speed_chips": 2,
+     "weights_ms": 42.84403669724771
+    }
+   }
+  },
+  "rule": {
+   "hbm1": {
+    "70b": {
+     "bf16": 10,
+     "fp8": 5
+    },
+    "8b": {
+     "bf16": 2,
+     "fp8": 1
+    },
+    "mixtral": {
+     "bf16": 6,
+     "fp8": 3
+    }
+   },
+   "hbm4": {
+    "70b": {
+     "bf16": 3,
+     "fp8": 2
+    },
+    "8b": {
+     "bf16": 1,
+     "fp8": 1
+    },
+    "mixtral": {
+     "bf16": 2,
+     "fp8": 1
+    }
+   }
+  },
+  "sram": {
+   "70b": [
+    280,
+    560
+   ],
+   "8b": [
+    24,
+    32
+   ],
+   "mixtral": [
+    112,
+    192
+   ]
+  },
+  "sram_stages_70b": 40,
+  "weights_ms_70b_four_stack_chip": 14.708333333333334
+ },
+ "inputs": {
+  "chunk": 2048,
+  "comm_share": 0.1,
+  "cycle_s": 15.0,
+  "first_s": 2.0,
+  "rule": 0.65,
+  "token_ms": 30.0,
+  "util": 0.5
+ },
+ "link_cost": {
+  "balls_with_ground": 288,
+  "gb10_balls": 2970,
+  "gbs": 450,
+  "lanes_112g": 36,
+  "lp8_interface_w": 43.599999999999994,
+  "power_w_15pj": 10.8,
+  "power_w_5pj": 36.0,
+  "signal_balls": 144
+ },
+ "models": {
+  "70b": {
+   "bf16": 141.1,
+   "d": 8192,
+   "fp8": 70.6,
+   "kv": 163840,
+   "kv_heads": 8,
+   "layers": 80,
+   "name": "Llama-3-70B",
+   "params": 70600000000.0
+  },
+  "8b": {
+   "bf16": 16.1,
+   "d": 4096,
+   "fp8": 8.0,
+   "kv": 65536,
+   "layers": 32,
+   "name": "Llama-3-8B",
+   "params": 8030000000.0
+  },
+  "mixtral": {
+   "bf16": 93.4,
+   "d": 4096,
+   "fp8": 46.7,
+   "kv": 65536,
+   "layers": 32,
+   "name": "Mixtral-8x7B",
+   "params": 46700000000.0
+  }
+ },
+ "moe": {
+  "alltoalls": 64,
+  "collectives": 128,
+  "per_alltoall_kb": 262.144,
+  "step_mb": 16.777216,
+  "step_mb_imbalanced": 20.1326592
+ },
+ "pipeline": {
+  "act_kib": 16.0,
+  "hop64_mb": 1.048576,
+  "hops_40": 39,
+  "ms_at_100gbs": 0.82837504,
+  "ms_at_25gbs": 3.31350016,
+  "prefill_hop_mb": 33.554432,
+  "prefill_hop_ms_at_100gbs": 0.33554432,
+  "stage80_hops": 79
+ },
+ "prefill": {
+  "bf16": {
+   "bytes_per_token": 3495253.333333333,
+   "chips": 3,
+   "chunk_bytes_gb": 7.158278826666666,
+   "chunk_compute_s": 0.19264853333333334,
+   "compute_us": 94.06666666666668,
+   "overlapped_gbs": 37.15719347980155,
+   "unoverlapped_gbs": 371.5719347980155
+  },
+  "fp8": {
+   "bytes_per_token": 2621440.0,
+   "chips": 2,
+   "chunk_bytes_gb": 5.36870912,
+   "chunk_compute_s": 0.2891776,
+   "compute_us": 141.2,
+   "overlapped_gbs": 18.56543909348442,
+   "unoverlapped_gbs": 185.65439093484417
+  }
+ },
+ "sram_stage": {
+  "allreduces_per_stage": 4,
+  "cases": [
+   {
+    "allreduce_us": 5.994575238095237,
+    "alpha_us": 2.0,
+    "bw_gbs": 450.0,
+    "four_us": 23.97830095238095,
+    "label": "450 GB/s, 2 us"
+   },
+   {
+    "allreduce_us": 9.997287619047619,
+    "alpha_us": 8.0,
+    "bw_gbs": 900.0,
+    "four_us": 39.989150476190474,
+    "label": "900 GB/s, 8 us"
+   },
+   {
+    "allreduce_us": 20.97558857142857,
+    "alpha_us": 3.0,
+    "bw_gbs": 100.0,
+    "four_us": 83.90235428571428,
+    "label": "100 GB/s, 3 us"
+   }
+  ],
+  "chips_per_stage": 7,
+  "ratio_high": 13.31028849858357,
+  "ratio_low": 3.8039230972615674,
+  "stage_compute_us": 6.303571428571428,
+  "stages": 40
+ },
+ "tp": {
+  "allreduces": {
+   "70b": 160,
+   "8b": 64,
+   "mixtral": 64
+  },
+  "budget_us": {
+   "70b": 18.75,
+   "8b": 46.875,
+   "mixtral": 23.4375
+  },
+  "classes": [
+   {
+    "alpha_us": 0.5,
+    "basis": "256 GB/s: 64 lanes x 32 GT/s (arithmetic); latency assumed",
+    "bw_gbs": 256.0,
+    "by_batch": {
+     "1": {
+      "ms": 0.09536,
+      "share": 0.0031786666666666664
+     },
+     "16": {
+      "ms": 0.32576000000000005,
+      "share": 0.010858666666666668
+     },
+     "64": {
+      "ms": 1.0630400000000002,
+      "share": 0.03543466666666667
+     }
+    },
+    "id": "d2d",
+    "label": "In package, die to die (UCIe-class x64 module)"
+   },
+   {
+    "alpha_us": 8.0,
+    "basis": "the lab's scale-up preset, illustrative and not varied (decision 9); latency assumed",
+    "bw_gbs": 900.0,
+    "by_batch": {
+     "1": {
+      "ms": 1.2843690666666665,
+      "share": 0.04281230222222222
+     },
+     "16": {
+      "ms": 1.3499050666666668,
+      "share": 0.04499683555555556
+     },
+     "64": {
+      "ms": 1.5596202666666665,
+      "share": 0.05198734222222222
+     }
+    },
+    "id": "preset",
+    "label": "Lab preset: 900 GB/s a chip"
+   },
+   {
+    "alpha_us": 3.0,
+    "basis": "about 12.5 GB/s a lane after coding (arithmetic); latency assumed",
+    "bw_gbs": 100.0,
+    "by_batch": {
+     "1": {
+      "ms": 0.5193215999999999,
+      "share": 0.01731072
+     },
+     "16": {
+      "ms": 1.1091456,
+      "share": 0.03697152
+     },
+     "64": {
+      "ms": 2.9965823999999994,
+      "share": 0.09988607999999999
+     }
+    },
+    "id": "serdes",
+    "label": "Board SerDes, 8 lanes at 112G"
+   },
+   {
+    "alpha_us": 10.0,
+    "basis": "800 Gb/s = 100 GB/s (arithmetic); latency assumed",
+    "bw_gbs": 100.0,
+    "by_batch": {
+     "1": {
+      "ms": 1.6393216,
+      "share": 0.05464405333333334
+     },
+     "16": {
+      "ms": 2.2291456000000003,
+      "share": 0.07430485333333335
+     },
+     "64": {
+      "ms": 4.1165823999999995,
+      "share": 0.13721941333333335
+     }
+    },
+    "id": "eth800",
+    "label": "Ethernet scale-up, 800G port"
+   },
+   {
+    "alpha_us": 10.0,
+    "basis": "400 Gb/s = 50 GB/s (arithmetic); latency assumed",
+    "bw_gbs": 50.0,
+    "by_batch": {
+     "1": {
+      "ms": 1.6786432000000002,
+      "share": 0.05595477333333334
+     },
+     "16": {
+      "ms": 2.8582912,
+      "share": 0.09527637333333333
+     },
+     "64": {
+      "ms": 6.633164799999999,
+      "share": 0.22110549333333335
+     }
+    },
+    "id": "eth400",
+    "label": "Ethernet, 400G port"
+   }
+  ],
+  "message_b": {
+   "1": 16384,
+   "16": 262144,
+   "64": 1048576,
+   "256": 4194304
+  },
+  "rows": [
+   {
+    "batch": 1,
+    "message_b": 16384,
+    "per_chip_b": {
+     "2": 16384.0,
+     "4": 24576.0,
+     "8": 28672.0
+    },
+    "rate_gbs_n4": 1.31072,
+    "step_b": {
+     "2": 2621440.0,
+     "4": 3932160.0,
+     "8": 4587520.0
+    }
+   },
+   {
+    "batch": 16,
+    "message_b": 262144,
+    "per_chip_b": {
+     "2": 262144.0,
+     "4": 393216.0,
+     "8": 458752.0
+    },
+    "rate_gbs_n4": 20.97152,
+    "step_b": {
+     "2": 41943040.0,
+     "4": 62914560.0,
+     "8": 73400320.0
+    }
+   },
+   {
+    "batch": 64,
+    "message_b": 1048576,
+    "per_chip_b": {
+     "2": 1048576.0,
+     "4": 1572864.0,
+     "8": 1835008.0
+    },
+    "rate_gbs_n4": 83.88608,
+    "step_b": {
+     "2": 167772160.0,
+     "4": 251658240.0,
+     "8": 293601280.0
+    }
+   },
+   {
+    "batch": 256,
+    "message_b": 4194304,
+    "per_chip_b": {
+     "2": 4194304.0,
+     "4": 6291456.0,
+     "8": 7340032.0
+    },
+    "rate_gbs_n4": 335.54432,
+    "step_b": {
+     "2": 671088640.0,
+     "4": 1006632960.0,
+     "8": 1174405120.0
+    }
+   }
+  ]
+ }
+}

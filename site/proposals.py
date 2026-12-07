@@ -21,9 +21,10 @@ import arch
 import entrant
 import flow
 import lab
+import rackswing
 import refs
 import repriced
-from arch import J, blob, calc, tag
+from arch import J, blob, calc, sp, tag
 from mdlite import ROOT, blob_url, read
 
 INV = "results/investigation"
@@ -41,6 +42,11 @@ MD4 = f"{INV}/inv04_gpu_energy_l4.md"
 MD6 = f"{INV}/inv06_screening.md"
 MD8 = f"{INV}/inv08_memory_hierarchy.md"
 J24 = entrant.J24
+M36J = "results/investigation/inv36_inv08_bracketed.json"
+M46J = "results/investigation/inv46_speed_rack_mitigation.json"
+M46 = "results/investigation/inv46_speed_rack_mitigation.md"
+M42 = "results/investigation/inv42_memory_rail_rack_swings.md"
+M43 = "results/investigation/inv43_memory_staging_speed_rack_draws.md"
 DOC = "docs/investigation.md"
 
 JT = '<span class="jt">judgement</span>'
@@ -282,6 +288,30 @@ def md_row(path, label):
     raise SystemExit(f"proposals.py: no row {label!r} in {path}")
 
 
+def park3():
+    """INV-45 (three seeds): the cost of parking a session's KV to host DRAM and to a local LPDDR5X pool, matched pairs, median of the three seeds' medians."""
+    k3 = J(M36J)["seeds"]["tables"]["kv_placement_effect"]
+    h, p = k3["park-host"], k3["park-lpddr"]
+    assert h["pairs"] == 27 and p["pairs"] == 14, "INV-36: the pair counts changed; the parking sentence needs rewording"
+    return dict(host=sp(h["median_mean"] - 1, 1, M36J), pool=sp(p["median_mean"] - 1, 1, M36J), host_lo=sp(h["min"] - 1, 0, M36J), host_hi=sp(h["max"] - 1, 0, M36J),
+                pool_lo=sp(p["min"] - 1, 0, M36J), pool_hi=sp(p["max"] - 1, 0, M36J), nh=calc(str(h["pairs"]), M36J), np_=calc(str(p["pairs"]), M36J))
+
+
+def rack46():
+    """INV-42, INV-43 and INV-46: the speed-first rack's swing, what holds it to the capacity-first level and whether any INV-40 verdict moves."""
+    F = rackswing.facts()
+    R6 = F["R6"]
+    c6 = lambda t: calc(t, f"computed from {M46J}")      # noqa: E731
+    c3 = lambda t: calc(t, "computed from results/investigation/inv43_memory_staging_speed_rack_draws.json")   # noqa: E731
+    chg = sum(abs(v["before"][pk]["capacity_cheaper_cells"] - v["after"][pk]["capacity_cheaper_cells"]) for v in R6["inv40"].values() for pk in v["before"])
+    assert chg == 0, "INV-46: a mitigation now changes an INV-40 verdict; the speed-first rack text needs rewording"
+    st = F["stg"]
+    return dict(sw70=c3(f'{F["sp"]["cases"]["70b"]["desync"]["swing_1s_pct_rack"]:.1f}%'), kw=c3(f'{F["sp"]["rack_kw"]:.1f}'), cap=c3(f'{F["desync"][0]["swing_1s_pct_rack"]:.1f}%'),
+                tgt=c6(f'{R6["target_pct"]}%'), usd_lo=c6(f'${R6["mitigations"]["70b"]["store"]["capex_usd_rack"]:.0f}'), usd_hi=c6(f'${R6["mitigations"]["8b"]["store"]["capex_usd_rack"]:.0f}'),
+                j70=c6(f'{R6["sizing"]["70b"]["joules_per_chip"]["mean"]:.0f}'), j8=c6(f'{R6["sizing"]["8b"]["joules_per_chip"]["mean"]:.0f}'), chg=c6(str(chg)),
+                a1=c3(f'{st["a1"]["step_a"]:.0f}'), a1us=c3(f'{st["a1"]["staged_us"]:.1f}'), q=c3(f'{st["q"]["step_a"]:.0f}'), qus=c3(f'{st["q"]["staged_us"]:.1f}'))
+
+
 def f_cap():
     f = entrant.facts24()
     w20 = "cells of the 70B map, " + MD20
@@ -299,6 +329,8 @@ def f_cap():
 
 def card1():
     c = f_cap()
+    pk = park3()
+    rk = rack46()
     f, w20 = c["f"], c["w20"]
     r = f["ratios"]
     n36 = calc("36", c["w20"])
@@ -314,7 +346,7 @@ def card1():
     opt = (f'Cost per successful agent task, by holding many {T("session", "sessions")}\' {T("kv-cache", "KV")} cheaply: a large {T("hbm", "HBM")} memory, a cheap host tier for '
            f'{T("parked-kv", "parked KV")} and a runtime that decides per session whether to keep, park or drop.')
     why = (f'{T("capacity-first", "Capacity-first")} is cheaper per successful task in {n36} of {n36} cells of the 70B map at 2026 middle memory prices, by {rp["mid_lo"]} to {rp["mid_hi"]} ({rp["rule_lo"]} to {rp["rule_hi"]} at the simulator\'s price rule), and in {rp["n_hi"]} of {n36} at the spot price of HBM ({tag("R4")}, INV-40); '
-           f'the KV of waiting sessions grows from {entrant.nm(c["kv"][0])} GB per 100 sessions in flight at 80% interactive to {entrant.nm(c["kv"][1])} to {entrant.nm(c["kv_peak"])} GB once most sessions are unattended.')
+           f'the KV of waiting sessions grows from {entrant.nm(c["kv"][0])} GB per 100 sessions in flight at 80% interactive to {entrant.nm(c["kv_peak"])} GB at today\'s mix and {entrant.nm(c["kv"][1])} GB at 80% unattended.')
     bullets = [
         f'<a href="/levers/speed-vs-capacity">INV-20 and INV-24</a>: capacity-first is cheaper in every one of the {rp["seeds"]} cell-seeds at the simulator\'s price rule; the lead narrows from {entrant.fx(r["mix-int80"])} to {entrant.fx(r["mix-unatt80"])} as sessions move from 80% interactive to 80% unattended.',
         f'<a href="/hardware#bottlenecks">INV-25</a>: HBM bandwidth binds first in {c["bw"]} of {c["nt"]} tested cells and KV capacity also regains the target in {c["kv_also"]}; serial KV swaps cost over 5% of task time in {c["swaps"]} of {c["ncells"]} cells, which an overlapped copy removes.',
@@ -326,7 +358,7 @@ def card1():
            'Paged KV attention and FP8 KV',
            f'Power states that keep the weights and parked KV and gate the logic through a tool wait, with staged tile wake and release ({FIRST})',
            'A session-aware runtime that keeps, parks or drops a session\'s KV from its predicted wait']
-    ev = [f'INV-20 and INV-24 give the cost lead and the interactive exception; INV-25 names the first and second limit; INV-08 puts the cost of parking KV to host memory at {quote(MD25, "+3% median")}; {blob(MD24)} gives the waiting-session KV.',
+    ev = [f'INV-20 and INV-24 give the cost lead and the interactive exception; INV-25 names the first and second limit; INV-45 (three seeds) puts the cost of parking KV to host memory at a median {pk["host"]} and to a local LPDDR5X pool at {pk["pool"]} ({pk["nh"]} and {pk["np_"]} matched pairs), so the parking tier is a small effect on the median, but single placements move by tens of percent ({pk["host_lo"]} to {pk["host_hi"]} to host memory); {blob(MD24)} gives the waiting-session KV.',
           f'{wake} A 12 V buck falls 15 times slower than it rises, so tiles are ramped in turn: {FIRST}.',
           f'Published work {LIT}: InferCept chooses preserve, discard or swap per tool interception {cite("infercept")}; Continuum pins KV for a time-to-live learned from tool durations {cite("continuum")}; MORI keeps the least idle programs in HBM and offloads the rest {cite("mori")}; layer-by-layer overlapped loading from host memory cut time to first token by 87% on ShareGPT, a best case {cite("cachedattention", "pensieve")}; copy layout matters, 4 GB/s at 64 KB messages against 46 to 49 GB/s at 10 to 100 MB {cite("lmcache")}.']
     _mn = arch.memory_numbers()
@@ -338,7 +370,7 @@ def card1():
     pd27 = dict(a=_l8["dI_wake_a"], mf=_l8["scen"]["A"]["envelope release 0.1 µs (peak to parked)"]["c_needed_mf"], have=_l8["c_have_mf"], us=_l8["scen"]["A"]["staged_release_us"])
     risks = [f'HBM and interposer supply are reported committed to a few large buyers, and no public statement says a small buyer is refused or served ({FIRST}, INV-27, {rq(25)}).',
              f'Heat: the four-stack chip reaches 137 W/cm2 at its 481 W limit on 350 mm2, above the 50 to 90 W/cm2 of shipped accelerators, so a cold plate, or a vapour chamber if the limit is not held ({FIRST}, {rq(24)}).',
-             f'Power delivery: an unstaged release at the design-limit envelope of {pd27["a"]} A needs {pd27["mf"]:,.0f} mF of decoupling against about {pd27["have"]} mF on the board; a staged release takes {pd27["us"]} µs at class A ({FIRST}; INV-32 gives the steps the workload makes).',
+             f'Power delivery: an unstaged release at the design-limit envelope of {pd27["a"]} A needs {pd27["mf"]:,.0f} mF of decoupling against about {pd27["have"]} mF on the board; a staged release takes {pd27["us"]} µs at class A ({FIRST}; INV-32 gives the steps the workload makes). On the memory side a tool-wait release is {rk["a1"]} A on the single 1.1 V supply (VDDQ), staged over {rk["a1us"]} µs at class A, or {rk["q"]} A over {rk["qus"]} µs if the 0.4 V driver supply (VDDQL, as the JESD238A feature list names it) is its own rail; VPP and the tolerances are assumed (INV-42, {blob(M43)}).',
              'No independent study compares keep, park and recompute on identical hardware, so the policy is the lab\'s to prove.']
     nxt = ['Next: simulate a keep, park or drop policy with a measured copy rate and layout, against INV-20\'s design (R4).',
            f'Measure a layer-ordered, overlapped copy of parked KV on a GPU host, for the resume time it gives ({R1G}, not yet run).']
@@ -350,6 +382,7 @@ def card1():
 
 def card2():
     f = entrant.facts24()
+    rk = rack46()
     f10, mx = f["f10"], f["mx"]
     w20 = "cells of the 70B map, " + MD20
     vtext = quote(MD20, "The break-even value of time is $1.38 to $71 an hour at 70B and $0.97 to $8.90 at 8B: the faster design has the lower total cost for someone waiting at a developer's wage, and not for an unattended agent.")
@@ -371,12 +404,15 @@ def card2():
            'A router that assigns each call by class (a person is waiting, or not), from a flag the harness sets or from the call\'s history',
            'A shared prefix store, so a session can move pools without recomputing its context']
     ev = [f'{vtext} {wages}', f'{full} (INV-20), so the speed pool must be sized to stay busy.',
+          f'A speed pool is rack-sized trouble for the supply: one 70B instance is chips in step, so its rack swings {rk["sw70"]} of its {rk["kw"]} kW in a second against {rk["cap"]} for a capacity-first rack of desynchronised sessions (INV-43). '
+          f'A power store holds it to {rk["tgt"]}: {rk["j70"]} J a chip at 70B to {rk["j8"]} J at 8B, about {rk["usd_lo"]} to {rk["usd_hi"]} a rack on one published supercapacitor price, and no INV-40 verdict changes ({rk["chg"]} changes; INV-46, {tag("R4")}, {blob(M46)}).',
           f'Published work {LIT}: in a mixed pool, one 128K-token background request raised the decode time per token of short requests by 38.3% and two by 79.7%, a reason not to mix the classes {cite("agentsysbench")}; about 86% to 87% of Copilot\'s calls are agent-initiated inside a turn a person started {cite("copilot")}.']
     nofix = ['A call the router cannot classify: the harness has to say whether a person is waiting.',
              'The first-token target is an assumption; at a longer allowance capacity-first wins again.',
              'Tool latency tails and think time, as for every proposal.']
     risks = [f'Pools sized for a mix that moves: the capacity lead changes by {entrant.fx(r["mix-int80"])} to {entrant.fx(r["mix-unatt80"])} across usage mixes (INV-24).',
              f'The speed pool\'s die is near the reticle limit (814 mm2 of 830 mm2) ({FIRST}, {rq(25)}); its package limit is 458 W at 56 W/cm2, an air-cooled class with a vapour chamber ({FIRST}, {rq(24)}).',
+             f'Rack power: the speed pool swings {rk["sw70"]} of its rack in a second, so it needs a store of about {rk["usd_lo"]} to {rk["usd_hi"]} a rack to match the capacity pool\'s {rk["cap"]}; priced on one published source, first estimate (INV-46, {FIRST}).',
              'The cost of the whole fleet has not been simulated; one seed per mix; one corpus of 52 users.']
     nxt = ['Next: simulate a routed two-pool fleet with INV-24\'s usage mixes, finding the pool split and the break-even mix (R4).',
            'Measure how often a harness can label a call as one a person waits on.']
@@ -387,6 +423,7 @@ def card2():
 
 
 def card3():
+    pk = park3()
     d26 = J(J26)
     r_gpu8 = [c["no_hbm_over_gpu"] for c in d26["verdict"]["cells"] if c["size"] == "8b" and c["no_hbm_over_gpu"] is not None]
     assert len(r_gpu8) == 2 and min(r_gpu8) > 1, "INV-26: a no-HBM design beats the best GPU at 8B; the text needs rewording"
@@ -428,6 +465,7 @@ def card3():
           f'INV-27 ({FIRST}): an organic substrate with on-package LPDDR5X needs no interposer or HBM allocation; the 8-channel chip does not build on one die; the 4-channel cost against the 8-channel chip is {quote(MD27, "interactive at 2 chips 2.34x")}, {quote(MD27, "interactive at 4 chips 3.20x")} and {quote(MD27, "public at 8 chips 1.31x")} at 8B.',
           f'Published work {LIT}: an analytical model puts HBM 12% to 15% ahead of GDDR7 and 25% to 29% ahead of LPDDR5X on tokens per joule at matched bandwidth {cite("tokenjoule")}; community measurements on a 273 GB/s LPDDR5X workstation give about 43 tokens/s for a 120B mixture-of-experts model {cite("gb10llamacpp")}.']
     nofix = ['Bandwidth: it binds in 30 of 30 bracketed cells, so more LPDDR capacity adds nothing.',
+             f'A parking tier: across the matched pairs of the bracketed runs, parking KV to a local LPDDR5X pool changed cost per task by a median {pk["pool"]} at three seeds ({pk["np_"]} pairs, INV-45); this design already keeps its KV in LPDDR5X, and the tier is not a lever on the median.',
              'Interactive 70B-class models, which no BF16 variant serves within the latency target.',
              'Any case where a GPU is available: the best GPU is cheaper at 8B at every memory price tried (1.5x to 2.3x at the simulator\'s rule, 4.6x to 12.3x at 2026 and 2027 prices).']
     risks = [f'Heat: the 4-channel chip is at 98 W/cm2 at its 342 W limit on 350 mm2, above the shipped 50 to 90 W/cm2, with 62 W per device at the simulated load: a cold plate, or a vapour chamber if the limit is not held ({FIRST}, {rq(24)}).',
@@ -508,13 +546,14 @@ def card_html(c):
 
 
 def table(cards):
+    rk = rack46()
     rows = [
         ("1. Capacity-first agent server", "Cost per successful task, by holding many sessions' KV cheaply",
          f'Cheaper in {calc("36", MD20)} of {calc("36", MD20)} cells of the 70B map (INV-20)',
-         "Long and unattended agent work on large models, with many waiting sessions", tag("R4") + " " + LIT, "HBM and interposer access; heat and staged power ramps (first estimate)", "Simulate keep, park or drop with a measured copy rate"),
+         "Long and unattended agent work on large models, with many waiting sessions", tag("R4") + " " + LIT, "HBM and interposer access; heat and staged power ramps on the core and memory rails (first estimate)", "Simulate keep, park or drop with a measured copy rate"),
         ("2. Split fleet", "Cost per successful task across a mix of people waiting and agents running",
          f'Speed-first costs {entrant.exc_mid()} on short interactive 70B turns (INV-24, INV-40)',
-         "A service with people waiting and agents running together", tag("R4") + " " + JT, "Pools sized for a mix that moves; the fleet is not simulated", "Simulate a routed two-pool fleet"),
+         "A service with people waiting and agents running together", tag("R4") + " " + JT, f'Pools sized for a mix that moves; the fleet is not simulated; the speed pool\'s rack swings {rk["sw70"]} in a second and needs a store of {rk["usd_lo"]} to {rk["usd_hi"]} a rack (INV-46)', "Simulate a routed two-pool fleet"),
         ("3. LPDDR appliance", "Buildability and cost per task of small models without HBM",
          f'Best no-HBM design costs {entrant.fx(entrant.repriced8()["g8"][0], 1, entrant.J35)} to {entrant.fx(entrant.repriced8()["g8"][1], 1, entrant.J35)} the best GPU at 8B (INV-35)',
          "Sub-agents and small tool-calling models, where no one waits on first-token speed", tag("R4") + " " + JT, "Bandwidth binds; 8 channels do not build on one die", "Simulate the 4-channel chip; the GB10 measurement"),
@@ -535,6 +574,15 @@ def nothing_fixes():
             'A harness that rewrites context: a changed prefix is a miss for every proposal that stores KV.</p>')
 
 
+def links_note():
+    d = J("results/investigation/links_arithmetic.json")
+    n_ar = calc(str(d["tp"]["allreduces"]["70b"]), "computed from results/investigation/links_arithmetic.json")
+    bud = calc(f'{d["tp"]["budget_us"]["70b"]:.0f}', "computed from results/investigation/links_arithmetic.json")
+    return (f'<p class="callout" id="links-note"><b>What every multi-chip proposal needs.</b> Any design that holds a 70B-class model spans more than one chip, so proposals 1, 2 and 3 all need chip-to-chip links; '
+            f'decode needs {n_ar} all-reduces a token, each inside about {bud} microseconds, and prefill needs bandwidth. Proposal 4 adds no split of the model. '
+            f'<a href="/hardware#links">The links section on the hardware page</a> gives the arithmetic and the verdict per design.</p>')
+
+
 def body():
     _USED.clear()
     cards = [card1(), card2(), card3(), card4()]
@@ -552,7 +600,7 @@ def body():
                  '<p class="src">Every number is read from a result file of the lab or quoted from it word for word; the literature tag marks published work, numbered as on <a href="/references">the references page</a>. '
                  f'Board, cooling and packaging statements are first estimates from INV-27 and INV-27b ({blob(MD27)}, {blob(MD27B)}), pending the owner\'s board review.</p></div></section>')
     sec_cmp = (f'<section id="compare" data-name="comparison"><div class="wrap"><h2>The four side by side</h2><p>Each row repeats what the proposal optimises and why, then its best-fit workload, rung, biggest risk and next test.</p>'
-               f'{table(cards)}{nothing_fixes()}</div></section>')
+               f'{table(cards)}{nothing_fixes()}{links_note()}</div></section>')
     html = hero + sec_terms + sec_cards + sec_cmp
     return html
 

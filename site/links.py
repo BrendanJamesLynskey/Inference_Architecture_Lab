@@ -1,0 +1,184 @@
+"""Chip-to-chip links (RQ-30): a section for /hardware. Are high-speed links between chips required, which split does each design force, and what must the link
+carry in decode, in prefill and when the KV is handed from a prefill pool to a decode pool? Every figure is read from results/investigation/links_arithmetic.json
+(written by scripts/links_arithmetic.py from stated inputs) and registered through `arch.calc`, so the number trace covers it.
+
+  links_html()   the section: answer first, one graphic (the share of a 30 ms token spent in all-reduces, by link class and batch), the verdict per design,
+                 then closed drawers (the arithmetic of each traffic type, the KV hand-off, link classes named by standards bodies, the cost of a link, what the lab does not vary)
+
+The latency of each link class is an assumption, and the section says so; nothing here is simulated or measured. Standard library only.
+"""
+from html import escape
+
+from arch import J, blob, calc
+from charts import wrap
+
+INV = "results/investigation"
+JD, MD = f"{INV}/links_arithmetic.json", f"{INV}/links_arithmetic.md"
+DER = '<span class="mtag rn" title="Arithmetic on the lab\'s inputs and published link figures; nothing is simulated or measured">derived</span>'
+JT = '<span class="jt">judgement</span>'
+SZ = {"8b": "Llama-3-8B", "70b": "Llama-3-70B", "mixtral": "Mixtral-8x7B"}
+
+
+def c(s):
+    return calc(s, f"computed from {JD}")
+
+
+def pub(s, who):
+    """A figure published by a standards body, read from its page (or, where the text says so, from a summary), not computed here."""
+    return calc(s, f"published by {who}; see the drawer on link classes")
+
+
+def table(head, rows, label):
+    th = "".join(f'<th scope="col">{h}</th>' for h in head)
+    body = "".join("<tr>" + "".join(f"<td>{x}</td>" if j else f'<th scope="row">{x}</th>' for j, x in enumerate(r)) + "</tr>" for r in rows)
+    return f'<div class="tw" tabindex="0" role="region" aria-label="{escape(label)}, scrolls sideways"><table class="screen"><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+def figure_svg(D):
+    """Bars: the share of a 30 ms token spent in 160 all-reduces on 4 chips of a 70B model, by link class (rows) and batch (colours); a line at the 10% budget."""
+    W, L, Rm, rh, top = 640, 250, 70, 20, 28
+    vmax = 25.0
+    X = lambda v: L + (W - L - Rm) * v / vmax   # noqa: E731
+    cls = {"1": "rs1", "16": "rs2", "64": "rs3"}
+    rows = D["tp"]["classes"]
+    H = top + len(rows) * (3 * rh + 14) + 40
+    s = [f'<svg class="chart rs" viewBox="0 0 {W} {H}" role="img" aria-label="Share of a 30 millisecond token spent in all-reduces, by link class and batch size, 70B model on 4 chips">']
+    for t in (0, 5, 10, 15, 20, 25):
+        s.append(f'<line class="grid" x1="{X(t):.1f}" x2="{X(t):.1f}" y1="{top - 10}" y2="{H - 34}"/><text x="{X(t):.1f}" y="{H - 20}" text-anchor="middle" class="lab">{t}</text>')
+    s.append(f'<text x="{X(12.5):.1f}" y="{H - 5}" text-anchor="middle" class="lab">share of a 30 ms token spent in all-reduces, %</text>')
+    s.append(f'<line class="tgt" x1="{X(10):.1f}" x2="{X(10):.1f}" y1="{top - 14}" y2="{H - 34}"/><text x="{X(10) + 4:.1f}" y="{top - 16}" class="lab">budget {c("10")}%</text>')
+    for i, r in enumerate(rows):
+        y0 = top + i * (3 * rh + 14)
+        s.append(f'<text x="{L - 8}" y="{y0 + 1.5 * rh + 4}" text-anchor="end" class="lab">{escape(r["label"])}</text>')
+        for j, b in enumerate(("1", "16", "64")):
+            v = r["by_batch"][b]["share"] * 100
+            yy = y0 + j * rh
+            tip = f'{r["label"]}, batch {b}: {r["by_batch"][b]["ms"]:.2f} ms of a 30 ms token'
+            s.append(f'<rect class="bar {cls[b]}" x="{L}" y="{yy + 2}" width="{max(2.0, X(v) - L):.1f}" height="{rh - 4}" rx="2"><title>{escape(c(tip))}</title></rect>')
+            s.append(f'<text x="{X(v) + 6:.1f}" y="{yy + rh - 6}" class="val">{c(f"{v:.1f}%")}</text>')
+    s.append("</svg>")
+    return "".join(s)
+
+
+def links_html():
+    D = J(JD)
+    tp, pre, dis, st, fit = D["tp"], D["prefill"], D["disagg"], D["sram_stage"], D["fit"]
+    rule, lp = fit["rule"], fit["lpddr"]
+    bud = tp["budget_us"]["70b"]
+    n_ar = tp["allreduces"]["70b"]
+    r16 = [r for r in tp["rows"] if r["batch"] == 16][0]["rate_gbs_n4"]
+    r64 = [r for r in tp["rows"] if r["batch"] == 64][0]["rate_gbs_n4"]
+    r1 = tp["rows"][0]
+    ceil3, ceil8 = D["chosen"]["ceiling_tokens_s"]["3"], D["chosen"]["ceiling_tokens_s"]["8"]
+    msg = tp["message_b"]["1"] / 1024
+    serdes = [r for r in tp["classes"] if r["id"] == "serdes"][0]
+    eth400 = [r for r in tp["classes"] if r["id"] == "eth400"][0]
+    d2d = [r for r in tp["classes"] if r["id"] == "d2d"][0]
+    rk4, rk1 = rule["hbm4"], rule["hbm1"]
+    summary = (f'<p>Yes, for any design that holds a 70B-class model. Decode needs each of its {c(str(n_ar))} all-reduces a token inside {c(f"{bud:.0f}")} microseconds; prefill needs {c(f"{pre["bf16"]["overlapped_gbs"]:.0f}")} GB/s a chip if hidden under compute and {c(f"{pre["bf16"]["unoverlapped_gbs"]:.0f}")} if not. '
+               f'The speed-first SRAM design depends on its link most. Moving KV between a prefill and a decode pool needs {c(f"{dis["rows"][0]["rate_gbs"]:.0f}")} to {c(f"{dis["rows"][2]["rate_gbs"]:.0f}")} GB/s, a PCIe or 400G-class link. Llama-3-8B and FP8 Mixtral-8x7B fit one four-stack chip, so for them a link is optional.</p>')
+    _t = (f'<p><b>Yes for 70B, and the reason is speed as much as capacity.</b> At FP8 the 70B weights are {c(f"{D["models"]["70b"]["fp8"]:.1f}")} GB: they fit one four-stack package by raw capacity, but not under the lab\'s '
+            f'{c(f"{D["inputs"]["rule"] * 100:.0f}")}% rule, so the four-stack chip needs {c(str(rk4["70b"]["fp8"]))} chips ({c(str(rk4["70b"]["bf16"]))} at BF16), and the weights take {c(f"{lp["lp8"]["70b"]["weights_ms"]:.0f}")} ms a token to read on one 8-channel LPDDR5X chip '
+            f'against the {c(f"{D["inputs"]["token_ms"]:.0f}")} ms target. Llama-3-8B and FP8 Mixtral-8x7B fit one four-stack chip, so for them a link is optional.</p>'
+            f'<p><b>Decode needs latency, prefill needs bandwidth.</b> Tensor parallelism costs {c(str(n_ar))} all-reduces per decode step at 70B. Each message is small ({c(f"{msg:.0f}")} KiB for one sequence), so the bandwidth is modest, '
+            f'{c(f"{r16:.0f}")} to {c(f"{r64:.0f}")} GB/s a chip for batches of 16 to 64, but each all-reduce must finish in {c(f"{bud:.1f}")} microseconds to keep the links to {c(f"{D["inputs"]["comm_share"] * 100:.0f}")}% of a token. '
+            f'One prefill token moves {c(f"{pre["bf16"]["bytes_per_token"] / 1e6:.1f}")} MB a chip in a 3-chip group: {c(f"{pre["bf16"]["overlapped_gbs"]:.0f}")} GB/s hides it under compute, {c(f"{pre["bf16"]["unoverlapped_gbs"]:.0f}")} GB/s does not.</p>'
+            f'<p><b>The speed-first SRAM design depends on its link most.</b> A stage of {c(str(st["chips_per_stage"]))} chips computes in about {c(f"{st["stage_compute_us"]:.0f}")} microseconds, and its {c(str(st["allreduces_per_stage"]))} all-reduces take '
+            f'{c(f"{min(x["four_us"] for x in st["cases"]):.0f}")} to {c(f"{max(x["four_us"] for x in st["cases"]):.0f}")} microseconds on the three links tried, {c(f"{st["ratio_low"]:.1f}")} to {c(f"{st["ratio_high"]:.0f}")} times the compute: the link, not the SRAM, sets its token rate.</p>'
+            f'<p><b>Moving the KV between a prefill pool and a decode pool needs only a moderate link.</b> A {c("65,000")}-token 70B session is {c(f"{dis["kv_gb"]["70b"]["65000"]:.1f}")} GB of KV at FP8. Streamed layer by layer during prefill it needs about '
+            f'{c(f"{dis["rows"][0]["rate_gbs"]:.0f}")} GB/s into the decode instance; moved after prefill within a tenth of a {c("2")} s first token it needs {c(f"{dis["rows"][2]["rate_gbs"]:.0f}")} GB/s. That is a PCIe Gen5 x16 link or a 400G-class port '
+            f'(one 400G port takes {c(f"{dis["one_400g_s"]:.2f}")} s), not a scale-up fabric. Parking KV off-chip over a tool wait is the same transfer: {c(f"{dis["park_each_way_ms"]:.0f}")} ms each way a chip.</p>')
+    detail = ('<details class="drawer" id="links-detail"><summary>The answer in four parts: why 70B forces a split, decode, the speed-first design, and the KV hand-off</summary>' + _t + '</details>')
+    fig = (f'<figure class="fig" id="links-fig"><figcaption><b>Share of a 30 ms token spent in all-reduces, by link class and batch (70B, 4 chips)</b></figcaption>'
+           f'{wrap(figure_svg(D), "Share of a token spent in all-reduces by link class and batch, scrolls sideways on a narrow screen")}'
+           '<p class="legend xleg"><span><span class="sw rs1"></span> batch of 1</span><span><span class="sw rs2"></span> batch of 16</span><span><span class="sw rs3"></span> batch of 64</span></p>'
+           f'<p class="src">{DER} Time = latency + bytes / bandwidth over {c(str(n_ar))} all-reduces; the latency of each class is an assumption {JT}. Arithmetic and sources: the drawers below, {blob(MD)}.</p></figure>')
+    # verdict table
+    sram = fit["sram"]
+    rows = [
+        ["Four-stack HBM chip (capacity-first)",
+         f'70B: tensor parallel over {c(str(rk4["70b"]["fp8"]))} chips at FP8 ({c(str(rk4["70b"]["bf16"]))} at BF16). Mixtral BF16: expert parallelism over {c(str(rk4["mixtral"]["bf16"]))} chips. 8B and FP8 Mixtral: none',
+         f'Decode: all-reduce within {c("15")} microseconds. Prefill: {c(f"{pre["fp8"]["overlapped_gbs"]:.0f}")} to {c(f"{pre["bf16"]["overlapped_gbs"]:.0f}")} GB/s overlapped. Chips of one tray, so {c("50")} GB/s a direction at least, {c("100")} to {c("200")} comfortable',
+         "<b>Required</b> at 70B and BF16 Mixtral; not needed at 8B or FP8 Mixtral"],
+        ["One-stack HBM chip",
+         f'70B: {c(str(rk1["70b"]["fp8"]))} chips at FP8 ({c(str(rk1["70b"]["bf16"]))} at BF16), tensor with pipeline beyond {c("8")}; Mixtral {c(str(rk1["mixtral"]["fp8"]))} to {c(str(rk1["mixtral"]["bf16"]))} chips with expert parallelism; 8B: {c(str(rk1["8b"]["bf16"]))} chips at BF16, one at FP8',
+         f'About {c("100")} GB/s and {c("10")} microseconds for a tensor group of up to {c("8")} chips on one board',
+         "<b>Required</b> for everything but 8B at FP8"],
+        ["Speed-first SRAM chip (1 GiB each)",
+         f'Pipeline forced: {c(str(sram["70b"][0]))} chips at 70B in {c(str(fit["sram_stages_70b"]))} stages (tensor inside a stage), {c(str(sram["8b"][0]))} to {c(str(sram["8b"][1]))} at 8B, {c(str(sram["mixtral"][0]))} to {c(str(sram["mixtral"][1]))} for Mixtral',
+         f'All-reduce within about {c("5")} microseconds inside a stage; stage-to-stage hop at {c("25")} to {c("50")} GB/s and under {c("2")} microseconds. A stage computes in {c(f"{st["stage_compute_us"]:.0f}")} microseconds',
+         "<b>Required and latency-critical</b>: the link sets the token rate"],
+        ["LPDDR5X chip, 8 channels (small-model appliance)",
+         f'70B: tensor, forced by the {c(f"{D["inputs"]["token_ms"]:.0f}")} ms target and not by capacity: the weights alone need {c(str(lp["lp8"]["70b"]["speed_chips"]))} chips to read in time, and the lab found {c(str(fit["lp8_chips_70b"]))} (INV-26). 8B: none',
+         f'About {c("100")} GB/s a direction and {c("10")} microseconds at {c("8")} chips; a one-shot all-reduce, because an 8-chip ring pays the latency {c("14")} times',
+         "<b>Required</b> at 70B and Mixtral; not needed at 8B"],
+        ["Disaggregated prefill and decode (any design)",
+         "No split of the model; the KV built at prefill moves to the decode pool",
+         f'{c(f"{dis["rows"][0]["rate_gbs"]:.0f}")} GB/s streamed during prefill, {c(f"{dis["rows"][3]["rate_gbs"]:.0f}")} to {c(f"{dis["rows"][2]["rate_gbs"]:.0f}")} GB/s moved after it, per decode instance (65,000-token 70B session)',
+         "<b>Optional</b> for capacity-first, not needed for speed-first, plausible but unproven for the LPDDR5X appliance"],
+    ]
+    vt = (f'<details class="drawer" id="links-verdict"><summary>The verdict per design: which split is forced and what the link must carry</summary>' + table(["Design", "Which split is forced", "What the link must carry (70B, batch up to 64)", "Links"], rows, "Chip-to-chip link verdict per design")
+          + f'<p class="src">The chip counts and the bytes are arithmetic on the lab\'s rule and inputs; the minimum link figures in the third column are the lab\'s judgement from that arithmetic, with the comfortable margin where one is given, and are not a specification. {JT}</p></details>')
+    # drawers: tensor parallelism
+    r_tp = []
+    for r in tp["rows"]:
+        r_tp.append([c(str(r["batch"])), c(f"{r['message_b'] / 1024:,.0f}") + " KiB" if r["message_b"] < 1e6 else c(f"{r['message_b'] / 1e6:.2f}") + " MB",
+                     c(f"{r['per_chip_b']['4'] / 1e3:,.0f}") + " KB", c(f"{r['step_b']['4'] / 1e6:,.0f}") + " MB", c(f"{r['rate_gbs_n4']:.0f}") + " GB/s"])
+    t1 = table(["Batch", "Message (one all-reduce)", "Per chip per all-reduce, 4 chips", "Per decode step (160)", "Link rate to keep the all-reduces to 10% of a token"], r_tp, "Tensor parallelism: bytes per decode step")
+    ch = D["chosen"]["rows"]
+    t2 = table(["Chips", "Memory time a token", "Tokens/s a user at 3 microseconds", "Tokens/s a user at 8 microseconds"],
+               [[c(str(r["chips"])), c(f'{r["memory_ms"]:.1f}') + " ms", c(f'{r["tokens_s_alpha3"]:.0f}'), c(f'{r["tokens_s_alpha8"]:.0f}')] for r in ch], "Tensor parallelism chosen for speed")
+    pl = D["pipeline"]
+    mo = D["moe"]
+    d_tp = (f'<details class="drawer" id="links-tp"><summary>Decode and prefill: the arithmetic of tensor parallelism, pipeline hops and expert all-to-all</summary>'
+            f'<p>Each bar of the figure is {c(str(n_ar))} all-reduces of a batch x {c("8,192")} values at BF16, a ring over 4 chips, time = latency + bytes / bandwidth; the bandwidth of each class is arithmetic from its lane count and rate and the latency of one small, synchronised all-reduce step is an assumption {JT}: at a batch of 1 every class is bound by latency, not bandwidth, and from a batch of 64 anything below about {c("100")} GB/s a chip starts to eat the token. Two all-reduces per layer; a ring over N chips moves 2(N-1)/N of the message through each chip. The message is the batch times {c("8,192")} values times {c("2")} bytes. 70B has {c("80")} layers, so {c(str(n_ar))} all-reduces a step; '
+            f'8B and Mixtral have {c("32")} layers and {c(str(tp["allreduces"]["8b"]))} each, so one sixth of the bytes and a latency budget of {c(f"{tp["budget_us"]["8b"]:.0f}")} microseconds against {c(f"{bud:.1f}")} at 70B.</p>{t1}'
+            f'<p><b>Prefill</b> moves {c(f"{pre["bf16"]["bytes_per_token"] / 1e6:.2f}")} MB a token a chip for the 3-chip BF16 instance and {c(f"{pre["fp8"]["bytes_per_token"] / 1e6:.2f}")} MB for the 2-chip FP8 one, against {c(f"{pre["bf16"]["compute_us"]:.0f}")} and {c(f"{pre["fp8"]["compute_us"]:.0f}")} microseconds of compute a token '
+            f'(half of {c("1,000")} TFLOP/s). Fully overlapped that is {c(f"{pre["bf16"]["overlapped_gbs"]:.0f}")} and {c(f"{pre["fp8"]["overlapped_gbs"]:.0f}")} GB/s; with no overlap, limited to {c("10")}% extra prefill time, {c(f"{pre["bf16"]["unoverlapped_gbs"]:.0f}")} and {c(f"{pre["fp8"]["unoverlapped_gbs"]:.0f}")} GB/s. '
+            f'Prefill sets the bandwidth of a tensor group; decode sets its latency.</p>'
+            f'<p><b>Pipeline hops</b> are the cheapest on the link: one activation vector is {c(f"{pl["act_kib"]:.0f}")} KiB a sequence, {c(f"{pl["hop64_mb"]:.2f}")} MB at a batch of 64; {c(str(pl["stage80_hops"]))} hops at {c("25")} GB/s cost {c(f"{pl["ms_at_25gbs"]:.1f}")} ms and at {c("100")} GB/s {c(f"{pl["ms_at_100gbs"]:.2f}")} ms; a prefill chunk of {c("2,048")} tokens is {c(f"{pl["prefill_hop_mb"]:.0f}")} MB a hop. '
+            f'The cost of a pipeline is its stage count, not its link: a token crosses every stage.</p>'
+            f'<p><b>Mixture-of-experts all-to-all</b> (Mixtral, top 2, over 2 chips, batch {c("64")}): {c(f"{mo["per_alltoall_kb"]:.0f}")} KB a chip each, {c(str(mo["alltoalls"]))} of them a step, {c(f"{mo["step_mb"]:.0f}")} MB, {c(f"{mo["step_mb_imbalanced"]:.0f}")} MB with the lab\'s {c("1.2")} expert imbalance. The bytes are small and the latency is not: '
+            f'{c(str(mo["alltoalls"]))} more collectives sit on top of the {c(str(mo["alltoalls"]))} all-reduces, and the busiest expert sets the time.</p>'
+            f'<p><b>When tensor parallelism is chosen, not forced.</b> Cutting one user\'s latency by multiplying bandwidth: 70B at FP8 on four-stack chips with {c("10.65")} GB of KV for one session:</p>{t2}'
+            f'<p class="src">The ceiling is the link: one over ({c(str(n_ar))} x the all-reduce latency) is {c(f"{ceil3:,.0f}")} tokens/s at {c("3")} microseconds and {c(f"{ceil8:,.0f}")} at {c("8")}, however many chips. N chips cost N times as much for the same sessions, so this is bought where a person is waiting '
+            f'(INV-17, INV-40). {DER} {blob(MD)}.</p></details>')
+    # disaggregation
+    dr = [[escape(r["method"]), c(f"{r['budget_s']:.1f}") + " s", c(f"{r['rate_gbs']:.1f}") + " GB/s", c(f"{r['per_chip_gbs']:.1f}") + " GB/s"] for r in dis["rows"]]
+    dr.append(["Parking round trip over PCIe Gen5 x16 (KV sharded over 3 chips)", c(f"{dis['park_each_way_ms']:.0f}") + " ms each way", "n/a", c("64") + " GB/s a chip"])
+    t3 = table(["Method", "Time allowed", "Link rate into the decode instance", "Per chip of a 3-chip decode instance"], dr, "KV hand-off and parking")
+    d_dis = (f'<details class="drawer" id="links-disagg"><summary>Prefill and decode on separate pools: how big the KV hand-off is, streamed or after prefill</summary>'
+             f'<p>The KV of one 70B session is {c(f"{dis["kv_gb"]["70b"]["27000"]:.1f}")} GB at {c("27,000")} tokens (a first call in the lab\'s coding trace) and {c(f"{dis["kv_gb"]["70b"]["65000"]:.1f}")} GB at {c("65,000")}; for 8B and Mixtral {c(f"{dis["kv_gb"]["8b"]["65000"]:.1f}")} GB at {c("65,000")}. '
+             f'Prefilling {c("65,000")} tokens takes {c(f"{dis["prefill_s_1chip_65k"]:.0f}")} s on one chip and {c(f"{dis["prefill_s_3chips_65k"]:.1f}")} s on a 3-chip instance (half of peak), so the {c("2")} s first-token target needs about {c(str(dis["prefill_chips_for_2s"]))} chips of prefill; '
+             f'the lab finds the capacity-first design cannot meet it on cold first calls at 70B (INV-24).</p>{t3}'
+             f'<p>Streaming the KV of each layer as soon as it is computed hides the transfer under prefill; without it the {c(f"{dis["rows"][2]["rate_gbs"]:.0f}")} GB/s row applies, and writing it costs the decode chip {c(f"{dis["ingest_share_hbm4"] * 100:.1f}")}% of a four-stack chip\'s memory bandwidth and {c(f"{dis["ingest_share_lp8"] * 100:.1f}")}% of the 8-channel LPDDR5X chip\'s. '
+             f'If the decode node keeps a session\'s KV between calls, a call moves only its new tokens: {c(str(dis["sessions"]))} sessions on a 3-chip instance every {c("15")} s is {c(f"{dis["standing_kept_gbs"]:.2f}")} GB/s; if it parks or evicts the KV over each tool wait and reloads it, '
+             f'{c(f"{dis["standing_reloaded_gbs"]:.0f}")} GB/s, and {c(f"{dis["standing_reloaded_5s_gbs"]:.0f}")} GB/s on a {c("5")} s cycle. Moving {c(f"{dis["kv_gb"]["70b"]["65000"]:.1f}")} GB at {c("5")} pJ/bit is {c(f"{dis["energy_j_per_transfer"]:.2f}")} J: the cost is the port, the balls and the control path, not the energy.</p>'
+             f'<p><b>Which designs favour it.</b> Capacity-first: optional. Prefill is {c("19")}% to {c("48")}% of device time on interactive and public traces (INV-25), the decode instance is KV-capacity-limited and misses {c("2")} s on cold first calls, so a prefill pool with layer streaming would help, '
+             f'but with prefix caching the lab\'s simulation finds disaggregation alone loses (INV-06, not robust), and chunked prefill gains with no link. Speed-first: not needed, the pipeline is at most {c("38")}% busy and its own hops already need links. '
+             f'LPDDR5X appliance: plausible, since decode is bandwidth-starved and prefill is compute-bound, but unsimulated and its cost case already fails without HBM (INV-26, INV-35).</p>'
+             f'<p class="src">{DER} {blob(MD)}.</p></details>')
+    # standards
+    d_std = (f'<details class="drawer" id="links-classes"><summary>Link classes named by standards bodies, and what each gives</summary>'
+             + table(["Class", "Published figure", "Source", "Use here"], [
+                 ["In-package die to die (UCIe)", f'A x64 module at {pub("32", "the UCIe consortium")} GT/s gives {d2d["bw_gbs"]:.0f} GB/s a direction (arithmetic); the latest specification is version {pub("4.0", "the UCIe consortium")}, with a die-edge density of about {pub("2.5", "the UCIe consortium")} TB/s per mm', '<a href="https://www.uciexpress.org/specifications">uciexpress.org</a>',
+                  "Two dies of one package: a two-die chip gets tensor parallelism over 2 at a latency near the assumed one, which is why the 8-channel LPDDR5X chip that needs two dies gets it as a by-product"],
+                 ["Open scale-up fabric (UALink)", f'Version 1.0, {pub("200", "the UALink consortium")} GT/s a lane, up to {pub("1,024", "the UALink consortium")} accelerators; no per-hop latency is mandated', '<a href="https://ualinkconsortium.org/specification/">ualinkconsortium.org</a>',
+                  "Switch silicon was reported to follow in 2026 and 2027, so a design today cannot assume it"],
+                 ["Scale-up Ethernet", f'{c("800")}G ports are {c("100")} GB/s a direction (arithmetic); the scale-up Ethernet work is in the Open Compute Project (ESUN) and the scale-out specification is Ultra Ethernet {pub("1.0", "the Ultra Ethernet Consortium")}', '<a href="https://www.opencompute.org/">opencompute.org</a>, <a href="https://www.linuxfoundation.org/press/uec-launches-spec-1.0">linuxfoundation.org</a>',
+                  "The nearest to commodity for a switched fabric; its per-hop latency has to be measured, and the table assumes it"],
+                 ["Host and memory (PCIe, CXL)", f'PCIe Gen5 x16 is {c("64")} GB/s a direction (arithmetic); Gen6 is {pub("64", "PCI-SIG")} GT/s, {c("128")} GB/s a direction. CXL-attached memory is reported at {pub("170", "secondary reports")} to {pub("210", "secondary reports")} ns against about {pub("100", "secondary reports")} ns for local DDR', '<a href="https://computeexpresslink.org/">computeexpresslink.org</a>',
+                  f'Parking a session\'s KV and the disaggregated hand-off ({c(f"{dis["gen5_s"]:.2f}")} s for {c("10.7")} GB over Gen5, {c(f"{dis["gen6_s"]:.2f}")} s over Gen6); not for tensor parallelism, which needs the lower latency'],
+             ], "Link classes named by standards bodies")
+             + f'<p class="src">The Gen6 and CXL latency figures were read from secondary summaries and not from the standards; every other figure in this row was read on the body\'s own page on 7 December 2026. No class publishes the latency of one small all-reduce, which is why the figure above assumes one and shows the result for each.</p></details>')
+    lc = D["link_cost"]
+    d_cost = (f'<details class="drawer" id="links-cost"><summary>What a link costs the chip, and what the lab does not vary</summary>'
+              f'<p>A {c(str(lc["gbs"]))} GB/s link each way is {c(str(lc["lanes_112g"]))} lanes of 112G, {c(str(lc["signal_balls"]))} signal balls and about {c(str(lc["balls_with_ground"]))} with equal ground balls, against the {c("2,970")} balls of a workstation-class package (INV-27): about {c("10")}% of the balls, competing with the memory channels for the same edge. '
+              f'At the lab\'s {c("5")} pJ/bit that is {c(f"{lc["power_w_5pj"]:.0f}")} W at full rate in both directions, about what the 8-channel LPDDR5X interface takes ({c(f"{lc["lp8_interface_w"]:.0f}")} W); published figures for 112G are lower, and at {c("1.5")} pJ/bit it is {c(f"{lc["power_w_15pj"]:.0f}")} W {JT}. '
+              f'A failed link takes a whole tensor group down (INV-29), and the bring-up of a group (training, equalisation, test) is work the memory interface does not have.</p>'
+              f'<p><b>What the lab does not vary.</b> The simulator charges one preset link ({c("900")} GB/s a chip, illustrative) and does not vary it or break out the time spent in it (decision 9); INV-25 recorded the scale-up link at most {c("25")}% of device time on its reference cells. The section above is therefore arithmetic, not a simulation: '
+              f'the next test is a sweep of link bandwidth ({c("25")} to {c("900")} GB/s) and per-all-reduce latency ({c("1")} to {c("20")} microseconds) on the capacity-first 70B instance and the 8-chip LPDDR5X instance, reporting the share of step time in communication. '
+              f'The FP8 chip counts above are derived from the lab\'s rule, not run.</p></details>')
+    return (f'<section id="links" data-name="chip-to-chip links"><div class="wrap"><h2>Chip-to-chip links are required for any design that holds a 70B-class model; decode needs their latency, prefill their bandwidth</h2>'
+            f'<p class="lead qline"><b>Question.</b> Are high-speed links between chips required, which split does each design force, and what must the link carry? {DER}</p>'
+            f'{summary}{fig}{vt}{detail}{d_tp}{d_dis}{d_std}{d_cost}</div></section>')
