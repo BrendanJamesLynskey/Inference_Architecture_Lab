@@ -52,7 +52,7 @@ def facts(R=None):
 
 def stg_facts(R3):
     rows = {(r["event"], r["stat"], r["rail"], r["cls"]): r for r in R3["staging"]["rows"]}
-    return dict(a1=rows[("decode_to_idle_wait", "largest seen", "single 1.1 V supply", "A")], q=rows[("decode_to_idle_wait", "largest seen", "VDDQ 0.4 V", "A")])
+    return dict(a1=rows[("decode_to_idle_wait", "largest seen", "single 1.1 V supply", "A")], q=rows[("decode_to_idle_wait", "largest seen", "VDDQL 0.4 V", "A")])
 
 
 def card_facts():

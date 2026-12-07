@@ -37,7 +37,8 @@ EDGE_S = i32.EDGE_S
 TOL = pdn.TOL
 DC_SHARE = 0.2                  # share of the tolerance window kept for DC accuracy, ripple and ageing (INV-27b B13: 9 of 45 mV)
 DYN_SHARE = (1 - DC_SHARE) / 2  # the dynamic excursion's share of the window (18 of 45 mV on the core rail)
-V_IO = 0.4                      # IO supply (VDDQ) taken equal to the 0.4 V signalling swing (N2)
+V_IO = 0.4                      # the 0.4 V Tx-driver supply (JEDEC VDDQL; JESD238A feature list) (N2)
+DRIVER_SHARE = 0.3 / 3.92        # interposer IO-wire energy over total HBM2 access energy (O'Connor et al., MICRO 2017): the share a driver-only 0.4 V supply carries
 A_PER_PHASE = 426.0 / 13        # INV-27b: 13 phases at 426 A
 C_PER_A = pdn.C_PER_A
 SPEED_IDLE_W = 53.0
@@ -52,16 +53,18 @@ KS = (1, 4, 8)
 SOURCES_MEM = [
     dict(rail="HBM3 and HBM3E core supply (VDDC), 1.1 V", status="cited", src="Synopsys, What Designers Need to Know About HBM3: 'HBM3 decreases the core voltage to 1.1V compared to HBM2E's 1.2V core voltage'; Siemens EDA, HBM3E and HBM4 IC design guide (24 Apr 2026): 'Core voltage drops to 1.05V from 1.1V in HBM3/3e' (HBM4)",
          url="https://www.synopsys.com/designware-ip/technical-bulletin/hbm3-ip-dwtb.html"),
-    dict(rail="IO signalling (VDDQ), 0.4 V swing", status="cited as a signalling level; the supply value is assumed equal", src="Synopsys, same page: 'reduces the IO signaling down to 400mV from HBM2E's 1.2V'; a JEDEC press release describes 0.4 V low-swing signalling on the host interface (the page does not state the VDDQ supply)",
+    dict(rail="HBM3 I/O supply (VDDQ) 1.1 V and Tx driver supply (VDDQL) 0.4 V", status="cited", src="JEDEC JESD238A (HBM3, 2023), feature list, read from the public preview pages (read 7 Dec 2026): 'I/O voltage 1.1 V, Tx driver voltage 0.4 V' and 'DRAM core voltage 1.1 V, independent of I/O voltage'; the power-up text names the four supplies VDDC, VDDQ, VDDQL and VPP. The lab's 0.4 V memory supply is therefore VDDQL; VDDQ is at 1.1 V",
+         url="https://www.jedec.org/standards-documents/docs/jesd238a"),
+    dict(rail="IO signalling swing, 0.4 V", status="cited", src="Synopsys, same page: 'reduces the IO signaling down to 400mV from HBM2E's 1.2V'; a JEDEC press release describes 0.4 V low-swing signalling on the host interface",
          url="https://www.businesswire.com/news/home/20220127005320/en"),
-    dict(rail="VPP (wordline pump), 1.8 V", status="assumed (not found in any public page read; carried from memory of the HBM3 standard, unverified)", src="none read; the JEDEC standard (JESD238) is the place to confirm it", url="https://www.jedec.org/standards-documents/docs/jesd238a"),
-    dict(rail="Tolerance of every HBM rail, +-3%", status="assumed (no public tolerance found)", src="the core-rail value of INV-27b B13 carried over", url=""),
+    dict(rail="VPP (wordline pump), 1.8 V", status="assumed (the value is in the JESD238A recommended-DC-operating-condition table, which the public preview does not include; no other page read states it for HBM3)", src="JESD238A preview names VPP as a supply (it must ramp no later than VDDC and VDDQ and stay above them) but gives no value", url="https://www.jedec.org/standards-documents/docs/jesd238a"),
+    dict(rail="Tolerance of the HBM rails, +-3%", status="the staged times keep +-3% (INV-27b B13). Found for HBM3E core and IO at 1.1 V only as a range, 1.067 V to 1.177 V (-3% and +7%), quoted second-hand; none found for VDDQL or VPP", src="Olgun et al., Understanding the Power Consumption of Modern High Bandwidth Memory, arXiv 2610.14244 (9 Oct 2026), section 6.2: 'within HBM3E\'s specified supply voltage range (1.067 V - 1.177 V)', citing JESD238; the paper does not say which of VDDC or VDDQ the range applies to", url="https://arxiv.org/pdf/2610.14244"),
 ]
 
 ASSUMPTIONS = [
     ("N1", "The memory rail is taken first as one 1.1 V supply for the whole stack (INV-42 M1) and then as two supplies: VDDC at 1.1 V carrying 60% of the memory dynamic and standing power, and VDDQ at 0.4 V carrying 40% (INV-42 M2 split; the standing power is split the same way)", "INV-42 M1 and M2", "A different split moves the two rails' currents in proportion"),
-    ("N2", "VDDQ supply 0.4 V, taken equal to the 0.4 V signalling swing of HBM3 (Synopsys); the supply value itself was not found. At 0.4 V the same watts are 2.75 times the amps of a 1.1 V rail", "Synopsys (swing), judgement", "A 1.1 V IO supply would make its step equal to the VDDC fraction and the tolerance window 2.75 times wider"),
-    ("N3", "Tolerance +-3% on every HBM rail and the INV-27b B13 split of the window (20% DC accuracy, ripple and ageing; 40% load-line; 40% dynamic excursion): 26 mV dynamic at 1.1 V, 9.6 mV at 0.4 V", "INV-27b B13, no source for HBM", "+-5% widens the dynamic band by two thirds and shortens every staged time"),
+    ("N2", "The 0.4 V supply is JEDEC's VDDQL (the Tx driver supply; JESD238A): cited. How much of the memory energy sits on it is not: the 40% of INV-42 M2 puts all IO energy on it and is an upper bound, since JEDEC puts the IO circuits on a 1.1 V VDDQ. At 0.4 V the same watts are 2.75 times the amps of a 1.1 V rail", "JEDEC JESD238A (supplies); judgement (the split)", "A driver-only share of 7.7% (the interposer wire energy in an HBM2 model, 0.3 of 3.92 pJ per bit, O'Connor et al., MICRO 2017) is in the sensitivity table: the 0.4 V step falls from 83.5 A to 16 A but the class A staged time barely moves (6.0 against 6.3 microseconds), because the ramp is slew-limited"),
+    ("N3", "Tolerance +-3% on every HBM rail and the INV-27b B13 split of the window (20% DC accuracy, ripple and ageing; 40% load-line; 40% dynamic excursion): 26 mV dynamic at 1.1 V, 9.6 mV at 0.4 V", "INV-27b B13; HBM3E range -3% and +7% second-hand (arXiv 2610.14244)", "+-5% widens the dynamic band by two thirds and shortens every staged time; the +7% upper limit, if usable for a release overshoot, is in the sensitivity table"),
     ("N4", "Regulators are INV-27b's three classes (A: 12 V buck, 150 nH per phase, 150 kHz; B: trans-inductor, 30 nH, 500 kHz; C: 48 V current multiplier, 1,000 A per microsecond) at the same amps per phase as the core rail (32.8 A); the output voltage sets the fall slew (phases x Vout / L), so a 0.4 V rail falls 2.75 times slower than a 1.1 V rail", "INV-27b B15, B16", "A regulator sized with more phases per ampere shortens every staged time in proportion"),
     ("N5", "Decoupling allowance 25 microfarads per ampere of the rail's full-scale current, as the core rail (INV-27b B18); an HBM rail shares the interposer and package with the die, so this is generous for the IO rail, which has the smallest allowance in watts", "INV-27b B18, judgement", "Half the allowance doubles the staged time"),
     ("N6", "An unstaged release is a 1 microsecond edge (INV-32 C6); a staged release is the shortest linear ramp the regulator and decoupling take within the dynamic band (INV-27b B16, first-order, not a circuit simulation)", "INV-27b, INV-32", "A slower natural edge shortens every staged time"),
@@ -83,7 +86,7 @@ def mem_rail_defs():
     """The memory supplies of the capacity-first chip: full-scale current, phases, decoupling allowance and the dynamic band, for the one-supply and the two-supply reading."""
     tot_w = i42.MEM_BG_W + i42.MEM_FULL_W
     rails = {}
-    for name, v, share in (("single 1.1 V supply", V_MEM, 1.0), ("VDDC 1.1 V", V_MEM, 0.6), ("VDDQ 0.4 V", V_IO, 0.4)):
+    for name, v, share in (("single 1.1 V supply", V_MEM, 1.0), ("VDDC 1.1 V", V_MEM, 0.6), ("VDDQL 0.4 V", V_IO, 0.4)):
         fs = share * tot_w / v
         rails[name] = dict(vout=v, share=share, full_scale_a=round(fs, 1), phases=max(1, math.ceil(fs / A_PER_PHASE)), c_have_mf=round(C_PER_A * fs * 1e3, 2),
                            window_mv=round(2 * TOL * v * 1e3, 1), dyn_mv=round(DYN_SHARE * 2 * TOL * v * 1e3, 1), amps_per_memory_amp=share * V_MEM / v)
@@ -168,12 +171,24 @@ def staging_analysis():
     big = steps["decode_to_idle_wait"]["max"]
     sens = []
     for label, tol_x, c_x in (("as assumed (+-3%, 25 uF per A)", 1.0, 1.0), ("tolerance +-5%", 5 / 3, 1.0), ("half the decoupling allowance", 1.0, 0.5)):
-        for rname in ("single 1.1 V supply", "VDDQ 0.4 V"):
+        for rname in ("single 1.1 V supply", "VDDQL 0.4 V"):
             rail = dict(rails[rname])
             rail["dyn_mv"] = rail["dyn_mv"] * tol_x
             rail["c_have_mf"] = rail["c_have_mf"] * c_x
             di = big * rail["amps_per_memory_amp"]
             sens.append(dict(case=label, rail=rname, step_a=round(di, 1), staged_us={c: round(staged_us(c, rail, di), 2) for c in "ABC"}))
+    # found values (7 Dec 2026): HBM3E upper limit +7% (as overshoot headroom for a release) and a driver-only share on the 0.4 V supply (7.7% of the memory energy)
+    tot_w = rails["single 1.1 V supply"]["full_scale_a"] * V_MEM
+    drv = dict(rails["VDDQL 0.4 V"])
+    fs = DRIVER_SHARE * tot_w / V_IO
+    drv.update(share=DRIVER_SHARE, full_scale_a=round(fs, 1), phases=max(1, math.ceil(fs / A_PER_PHASE)), c_have_mf=round(C_PER_A * fs * 1e3, 2), amps_per_memory_amp=DRIVER_SHARE * V_MEM / V_IO)
+    for label, rname, rail0, tol_x in (("upper limit +7% as release headroom (HBM3E range)", "single 1.1 V supply", rails["single 1.1 V supply"], 7 / 3),
+                                       ("upper limit +7% as release headroom (HBM3E range)", "VDDQL 0.4 V", rails["VDDQL 0.4 V"], 7 / 3),
+                                       ("driver-only share on the 0.4 V supply (7.7%)", "VDDQL 0.4 V, 7.7% share", drv, 1.0)):
+        rail = dict(rail0)
+        rail["dyn_mv"] = rail["dyn_mv"] * tol_x
+        di = big * rail["amps_per_memory_amp"]
+        sens.append(dict(case=label, rail=rname, step_a=round(di, 1), staged_us={c: round(staged_us(c, rail, di), 2) for c in "ABC"}))
     out["sensitivity"] = sens
     return out
 
@@ -561,19 +576,19 @@ def texts(R):
 
     d_single = {c: pick("decode_to_idle_wait", "largest seen", "single 1.1 V supply", c) for c in "ABC"}
     d_vddc = {c: pick("decode_to_idle_wait", "largest seen", "VDDC 1.1 V", c) for c in "ABC"}
-    d_vddq = {c: pick("decode_to_idle_wait", "largest seen", "VDDQ 0.4 V", c) for c in "ABC"}
+    d_vddq = {c: pick("decode_to_idle_wait", "largest seen", "VDDQL 0.4 V", c) for c in "ABC"}
     R["staging_facts"] = dict(single=d_single, vddc=d_vddc, vddq=d_vddq)
     s_a, vq_a, vq_b = d_single["A"], d_vddq["A"], d_vddq["B"]
-    pd_vq = pick("prefill_to_decode", "largest seen", "VDDQ 0.4 V", "A")
-    env_vq = pick("envelope (standing to full bandwidth)", "largest seen", "VDDQ 0.4 V", "A")
+    pd_vq = pick("prefill_to_decode", "largest seen", "VDDQL 0.4 V", "A")
+    env_vq = pick("envelope (standing to full bandwidth)", "largest seen", "VDDQL 0.4 V", "A")
     sens = {(r["case"], r["rail"]): r["staged_us"] for r in S["sensitivity"]}
     R["staging_text"] = (f"Yes, at a 12 V regulator (class A), and only for microseconds. The largest tool-wait release seen on the memory rail is {s_a['step_a']} A on one 1.1 V supply, against the {s_a['free_a']} A a class A regulator takes unstaged over a 1 us edge: it needs a staged ramp of {s_a['staged_us']} us "
                          f"({d_single['B']['staged_us']} us at class B, {d_single['C']['staged_us']} us at class C, which take it unstaged), costing {s_a['energy_mj']} mJ a release and {s_a['share_of_token_pct']}% of a 30 ms token's time. "
-                         f"Read as two supplies, the 1.1 V VDDC share ({d_vddc['A']['step_a']} A) needs {d_vddc['A']['staged_us']} us at class A, and the 0.4 V VDDQ ({vq_a['step_a']} A: the same watts at 2.75 times the amps, a {S['rails']['VDDQ 0.4 V']['dyn_mv']} mV dynamic band and a fall slew of {S['rails']['VDDQ 0.4 V']['phases']} phases x 0.4 V over 150 nH) needs {vq_a['staged_us']} us at class A and {vq_b['staged_us']} us at class B, none at class C. "
-                         f"The end-of-prefill step on VDDQ ({pd_vq['step_a']} A) needs {pd_vq['staged_us']} us at class A and the standing-to-full-bandwidth envelope ({env_vq['step_a']} A) {env_vq['staged_us']} us. "
+                         f"Read as two supplies, the 1.1 V VDDC share ({d_vddc['A']['step_a']} A) needs {d_vddc['A']['staged_us']} us at class A, and the 0.4 V VDDQL ({vq_a['step_a']} A: the same watts at 2.75 times the amps, a {S['rails']['VDDQL 0.4 V']['dyn_mv']} mV dynamic band and a fall slew of {S['rails']['VDDQL 0.4 V']['phases']} phases x 0.4 V over 150 nH) needs {vq_a['staged_us']} us at class A and {vq_b['staged_us']} us at class B, none at class C. "
+                         f"The end-of-prefill step on VDDQL ({pd_vq['step_a']} A) needs {pd_vq['staged_us']} us at class A and the standing-to-full-bandwidth envelope ({env_vq['step_a']} A) {env_vq['staged_us']} us. "
                          f"The core rail's release at the same instant ({S['core_tool_wait_a_p50_range'][0]} to {S['core_tool_wait_a_p50_range'][1]} A) needs none on any class. "
-                         f"The ramp is slew-limited on VDDQ, so +-5% tolerance or half the decoupling changes it little ({sens[('tolerance +-5%', 'VDDQ 0.4 V')]['A']} and {sens[('half the decoupling allowance', 'VDDQ 0.4 V')]['A']} us at class A); +-5% removes the need on the single 1.1 V supply. "
-                         "A ramp this short fits inside a tool wait, so the cost is a regulator choice (class B or C, or a staged-ramp command in the memory controller), not time. Every figure is first order (INV-27b B16); the HBM tolerance and the VDDQ supply are assumed (N2, N3).")
+                         f"The ramp is slew-limited on VDDQL, so +-5% tolerance or half the decoupling changes it little ({sens[('tolerance +-5%', 'VDDQL 0.4 V')]['A']} and {sens[('half the decoupling allowance', 'VDDQL 0.4 V')]['A']} us at class A); +-5% removes the need on the single 1.1 V supply. "
+                         "A ramp this short fits inside a tool wait, so the cost is a regulator choice (class B or C, or a staged-ramp command in the memory controller), not time. Values found on 7 Dec 2026 change little: VDDQ is 1.1 V and the 0.4 V supply is VDDQL (JESD238A), and a driver-only share on it cuts its step from 83.5 A to 16 A but leaves 6.0 microseconds at class A; the HBM3E upper limit of +7%, if usable as release headroom, removes the need on the single 1.1 V supply (as +-5% does) and leaves VDDQL at 6.3 microseconds at class A. Every figure is first order (INV-27b B16); the VDDQL value and the VDDQ value are cited (N2); the split of memory energy between the supplies, the VDDQL tolerance and VPP are assumed, and the HBM3E range of -3% to +7% is second-hand (N3).")
 
 
 def figure(R):
@@ -583,9 +598,9 @@ def figure(R):
     fig, ax = plt.subplots(1, 3, figsize=(14, 4.2))
     S = R["staging"]
     rows = [r for r in S["rows"] if r["event"] == "decode_to_idle_wait" and r["stat"] == "largest seen" and r["rail"] != "VDDC 1.1 V"]
-    for rail, col in (("single 1.1 V supply", "#2a6f97"), ("VDDQ 0.4 V", "#c1666b")):
+    for rail, col in (("single 1.1 V supply", "#2a6f97"), ("VDDQL 0.4 V", "#c1666b")):
         v = [r for r in rows if r["rail"] == rail]
-        ax[0].bar([i + (0.2 if rail.startswith("VDDQ") else -0.2) for i in range(3)], [r["staged_us"] for r in v], 0.4, label=rail, color=col)
+        ax[0].bar([i + (0.2 if rail.startswith("VDDQL") else -0.2) for i in range(3)], [r["staged_us"] for r in v], 0.4, label=rail, color=col)
     ax[0].set_xticks(range(3))
     ax[0].set_xticklabels(["class A", "class B", "class C"])
     ax[0].set_ylabel("staged ramp of the largest tool-wait release, us")

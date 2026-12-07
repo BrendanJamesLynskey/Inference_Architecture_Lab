@@ -743,7 +743,7 @@ def _inv43():
         return {}
     o = json.load(open(path))
     st = {(r["event"], r["stat"], r["rail"], r["cls"]): r for r in o["staging"]["rows"]}
-    one, io = st[("decode_to_idle_wait", "largest seen", "single 1.1 V supply", "A")], st[("decode_to_idle_wait", "largest seen", "VDDQ 0.4 V", "A")]
+    one, io = st[("decode_to_idle_wait", "largest seen", "single 1.1 V supply", "A")], st[("decode_to_idle_wait", "largest seen", "VDDQL 0.4 V", "A")]
     sp = o["speed"]["cases"]
     al = [v["swing_1s_pct_rack"] for s in sp.values() for v in s["aligned"].values()]
     K = {}

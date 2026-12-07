@@ -472,6 +472,16 @@ panels:
       flags: [unchecked]
       says: "LPDDR5X supply rails: VDD2H 1.05 V, VDD2L 0.90 V, VDDQ 0.50 V typical. HBM3: core voltage 1.1 V (HBM2E 1.2 V), IO signalling swing 400 mV."
       lab: "The lab takes the HBM memory rail at 1.1 V; a 0.5 V LPDDR5X IO rail carries more current for the same power, 34.4 A against 21.1 A on the 1.05 V rail at full bandwidth of the 8-channel chip."
+    - refs: [jesd238a]
+      verdict: adds
+      flags: [secondary]
+      says: "HBM3 features: I/O voltage 1.1 V, Tx driver voltage 0.4 V, DRAM core voltage 1.1 V independent of the I/O voltage; the power-up sequence names four supplies, VDDC, VDDQ, VDDQL and VPP."
+      lab: "The lab's 0.4 V memory supply is the Tx driver supply (VDDQL), not VDDQ. Putting all the IO energy on it is an upper bound; with only the driver on it the step falls from 83.5 A to 16 A, but the class A staged time stays near 6 microseconds. VPP's value and every tolerance are still assumed."
+    - refs: [hbmrange]
+      verdict: adds
+      flags: [single, secondary]
+      says: "HBM3E is modelled within its specified supply voltage range of 1.067 V to 1.177 V (nominal 1.1 V), quoted from the HBM3 standard, in a model checked against three H200 systems to within 2.4% on read power at nominal supply."
+      lab: "The range is minus 3% and plus 7%. The lab keeps plus or minus 3% for the staged times; taking the plus 7% as headroom for a release overshoot removes the need to stage on a single 1.1 V supply, as plus or minus 5% does."
   rq28:
     - refs: [vllmperf, vllmv1]
       verdict: agrees

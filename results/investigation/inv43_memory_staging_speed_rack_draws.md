@@ -4,7 +4,7 @@ Rung R4: INV-42's step model and rack sums with three additions; nothing is meas
 
 ## Result
 
-Memory-rail staging: Yes, at a 12 V regulator (class A), and only for microseconds. The largest tool-wait release seen on the memory rail is 75.9 A on one 1.1 V supply, against the 55.9 A a class A regulator takes unstaged over a 1 us edge: it needs a staged ramp of 2.48 us (0.0 us at class B, 0.0 us at class C, which take it unstaged), costing 0.1033 mJ a release and 0.0083% of a 30 ms token's time. Read as two supplies, the 1.1 V VDDC share (45.5 A) needs 1.97 us at class A, and the 0.4 V VDDQ (83.5 A: the same watts at 2.75 times the amps, a 9.6 mV dynamic band and a fall slew of 5 phases x 0.4 V over 150 nH) needs 6.26 us at class A and 1.08 us at class B, none at class C. The end-of-prefill step on VDDQ (83.0 A) needs 6.22 us at class A and the standing-to-full-bandwidth envelope (112.9 A) 8.46 us. The core rail's release at the same instant (41.44 to 51.88 A) needs none on any class. The ramp is slew-limited on VDDQ, so +-5% tolerance or half the decoupling changes it little (6.26 and 6.26 us at class A); +-5% removes the need on the single 1.1 V supply. A ramp this short fits inside a tool wait, so the cost is a regulator choice (class B or C, or a staged-ramp command in the memory controller), not time. Every figure is first order (INV-27b B16); the HBM tolerance and the VDDQ supply are assumed (N2, N3).
+Memory-rail staging: Yes, at a 12 V regulator (class A), and only for microseconds. The largest tool-wait release seen on the memory rail is 75.9 A on one 1.1 V supply, against the 55.9 A a class A regulator takes unstaged over a 1 us edge: it needs a staged ramp of 2.48 us (0.0 us at class B, 0.0 us at class C, which take it unstaged), costing 0.1033 mJ a release and 0.0083% of a 30 ms token's time. Read as two supplies, the 1.1 V VDDC share (45.5 A) needs 1.97 us at class A, and the 0.4 V VDDQL (83.5 A: the same watts at 2.75 times the amps, a 9.6 mV dynamic band and a fall slew of 5 phases x 0.4 V over 150 nH) needs 6.26 us at class A and 1.08 us at class B, none at class C. The end-of-prefill step on VDDQL (83.0 A) needs 6.22 us at class A and the standing-to-full-bandwidth envelope (112.9 A) 8.46 us. The core rail's release at the same instant (41.44 to 51.88 A) needs none on any class. The ramp is slew-limited on VDDQL, so +-5% tolerance or half the decoupling changes it little (6.26 and 6.26 us at class A); +-5% removes the need on the single 1.1 V supply. A ramp this short fits inside a tool wait, so the cost is a regulator choice (class B or C, or a staged-ramp command in the memory controller), not time. Values found on 7 Dec 2026 change little: VDDQ is 1.1 V and the 0.4 V supply is VDDQL (JESD238A), and a driver-only share on it cuts its step from 83.5 A to 16 A but leaves 6.0 microseconds at class A; the HBM3E upper limit of +7%, if usable as release headroom, removes the need on the single 1.1 V supply (as +-5% does) and leaves VDDQL at 6.3 microseconds at class A. Every figure is first order (INV-27b B16); the VDDQL value and the VDDQ value are cited (N2); the split of memory energy between the supplies, the VDDQL tolerance and VPP are assumed, and the HBM3E range of -3% to +7% is second-hand (N3).
 
 Speed-first rack: Speed-first: 70b desynchronised, 11.8 sessions in progress per instance: 11.8% of the 32.5 kW rack, and with 155.0 in progress: 11.88%; 8b desynchronised, 11.6 sessions in progress per instance: 10.28% of the 32.5 kW rack, and with 154.2 in progress: 17.14%. Aligned waves: 70b 8 aligned sessions on the instance: 10.78% of the 32.5 kW rack (91.96% of its mean 3.81 kW); 70b 32 aligned sessions on the instance: 11.52% of the 32.5 kW rack (94.98% of its mean 3.95 kW); 70b 128 aligned sessions on the instance: 11.02% of the 32.5 kW rack (80.84% of its mean 4.43 kW); 8b 8 aligned sessions on the instance: 20.6% of the 32.5 kW rack (170.7% of its mean 3.91 kW); 8b 32 aligned sessions on the instance: 21.6% of the 32.5 kW rack (163.46% of its mean 4.3 kW); 8b 128 aligned sessions on the instance: 21.22% of the 32.5 kW rack (126.42% of its mean 5.45 kW).
 
@@ -19,9 +19,10 @@ Rail voltages (HBM3 and HBM3E):
 | rail | status | source | link |
 |---|---|---|---|
 | HBM3 and HBM3E core supply (VDDC), 1.1 V | cited | Synopsys, What Designers Need to Know About HBM3: 'HBM3 decreases the core voltage to 1.1V compared to HBM2E's 1.2V core voltage'; Siemens EDA, HBM3E and HBM4 IC design guide (24 Apr 2026): 'Core voltage drops to 1.05V from 1.1V in HBM3/3e' (HBM4) | https://www.synopsys.com/designware-ip/technical-bulletin/hbm3-ip-dwtb.html |
-| IO signalling (VDDQ), 0.4 V swing | cited as a signalling level; the supply value is assumed equal | Synopsys, same page: 'reduces the IO signaling down to 400mV from HBM2E's 1.2V'; a JEDEC press release describes 0.4 V low-swing signalling on the host interface (the page does not state the VDDQ supply) | https://www.businesswire.com/news/home/20220127005320/en |
-| VPP (wordline pump), 1.8 V | assumed (not found in any public page read; carried from memory of the HBM3 standard, unverified) | none read; the JEDEC standard (JESD238) is the place to confirm it | https://www.jedec.org/standards-documents/docs/jesd238a |
-| Tolerance of every HBM rail, +-3% | assumed (no public tolerance found) | the core-rail value of INV-27b B13 carried over |  |
+| HBM3 I/O supply (VDDQ) 1.1 V and Tx driver supply (VDDQL) 0.4 V | cited | JEDEC JESD238A (HBM3, 2023), feature list, read from the public preview pages (read 7 Dec 2026): 'I/O voltage 1.1 V, Tx driver voltage 0.4 V' and 'DRAM core voltage 1.1 V, independent of I/O voltage'; the power-up text names the four supplies VDDC, VDDQ, VDDQL and VPP. The lab's 0.4 V memory supply is therefore VDDQL; VDDQ is at 1.1 V | https://www.jedec.org/standards-documents/docs/jesd238a |
+| IO signalling swing, 0.4 V | cited | Synopsys, same page: 'reduces the IO signaling down to 400mV from HBM2E's 1.2V'; a JEDEC press release describes 0.4 V low-swing signalling on the host interface | https://www.businesswire.com/news/home/20220127005320/en |
+| VPP (wordline pump), 1.8 V | assumed (the value is in the JESD238A recommended-DC-operating-condition table, which the public preview does not include; no other page read states it for HBM3) | JESD238A preview names VPP as a supply (it must ramp no later than VDDC and VDDQ and stay above them) but gives no value | https://www.jedec.org/standards-documents/docs/jesd238a |
+| Tolerance of the HBM rails, +-3% | the staged times keep +-3% (INV-27b B13). Found for HBM3E core and IO at 1.1 V only as a range, 1.067 V to 1.177 V (-3% and +7%), quoted second-hand; none found for VDDQL or VPP | Olgun et al., Understanding the Power Consumption of Modern High Bandwidth Memory, arXiv 2610.14244 (9 Oct 2026), section 6.2: 'within HBM3E's specified supply voltage range (1.067 V - 1.177 V)', citing JESD238; the paper does not say which of VDDC or VDDQ the range applies to | https://arxiv.org/pdf/2610.14244 |
 
 The memory supplies of the capacity-first chip (4 HBM3e stacks; M1 to M3 of INV-42, N1 to N5 here):
 
@@ -29,7 +30,7 @@ The memory supplies of the capacity-first chip (4 HBM3e stacks; M1 to M3 of INV-
 |---|---|---|---|---|---|---|---|
 | single 1.1 V supply | 1.1 | 1.0 | 128.3 | 4 | 3.21 | 66.0 | 26.4 |
 | VDDC 1.1 V | 1.1 | 0.6 | 77.0 | 3 | 1.92 | 66.0 | 26.4 |
-| VDDQ 0.4 V | 0.4 | 0.4 | 141.1 | 5 | 3.53 | 24.0 | 9.6 |
+| VDDQL 0.4 V | 0.4 | 0.4 | 141.1 | 5 | 3.53 | 24.0 | 9.6 |
 
 Step sizes (amps on the single 1.1 V supply, as INV-42 defines them; over the capacity-first cells of INV-42):
 
@@ -50,27 +51,27 @@ Staging of the tool-wait release (decode to idle) by supply and regulator class:
 | median, lowest cell | VDDC 1.1 V | A | 38.0 | 36.5 | yes | 1.18 | 2.05 | 1.92 | 0.0247 | 0.0039 |
 | median, lowest cell | VDDC 1.1 V | B | 38.0 | 127.5 | no | 0.0 | 0.15 | 1.92 | 0.0 | 0.0 |
 | median, lowest cell | VDDC 1.1 V | C | 38.0 | 1000.0 | no | 0.0 | 0.01 | 1.92 | 0.0 | 0.0 |
-| median, lowest cell | VDDQ 0.4 V | A | 69.6 | 23.5 | yes | 5.22 | 23.01 | 3.53 | 0.0727 | 0.0174 |
-| median, lowest cell | VDDQ 0.4 V | B | 69.6 | 80.4 | no | 0.0 | 2.47 | 3.53 | 0.0 | 0.0 |
-| median, lowest cell | VDDQ 0.4 V | C | 69.6 | 1000.0 | no | 0.0 | 0.07 | 3.53 | 0.0 | 0.0 |
+| median, lowest cell | VDDQL 0.4 V | A | 69.6 | 23.5 | yes | 5.22 | 23.01 | 3.53 | 0.0727 | 0.0174 |
+| median, lowest cell | VDDQL 0.4 V | B | 69.6 | 80.4 | no | 0.0 | 2.47 | 3.53 | 0.0 | 0.0 |
+| median, lowest cell | VDDQL 0.4 V | C | 69.6 | 1000.0 | no | 0.0 | 0.07 | 3.53 | 0.0 | 0.0 |
 | median, highest cell | single 1.1 V supply | A | 75.6 | 55.9 | yes | 2.46 | 5.3 | 3.21 | 0.1022 | 0.0082 |
 | median, highest cell | single 1.1 V supply | B | 75.6 | 186.5 | no | 0.0 | 0.29 | 3.21 | 0.0 | 0.0 |
 | median, highest cell | single 1.1 V supply | C | 75.6 | 1000.0 | no | 0.0 | 0.03 | 3.21 | 0.0 | 0.0 |
 | median, highest cell | VDDC 1.1 V | A | 45.4 | 36.5 | yes | 1.95 | 2.74 | 1.92 | 0.0486 | 0.0065 |
 | median, highest cell | VDDC 1.1 V | B | 45.4 | 127.5 | no | 0.0 | 0.17 | 1.92 | 0.0 | 0.0 |
 | median, highest cell | VDDC 1.1 V | C | 45.4 | 1000.0 | no | 0.0 | 0.02 | 1.92 | 0.0 | 0.0 |
-| median, highest cell | VDDQ 0.4 V | A | 83.2 | 23.5 | yes | 6.24 | 31.88 | 3.53 | 0.1038 | 0.0208 |
-| median, highest cell | VDDQ 0.4 V | B | 83.2 | 80.4 | yes | 1.07 | 3.83 | 3.53 | 0.0178 | 0.0036 |
-| median, highest cell | VDDQ 0.4 V | C | 83.2 | 1000.0 | no | 0.0 | 0.09 | 3.53 | 0.0 | 0.0 |
+| median, highest cell | VDDQL 0.4 V | A | 83.2 | 23.5 | yes | 6.24 | 31.88 | 3.53 | 0.1038 | 0.0208 |
+| median, highest cell | VDDQL 0.4 V | B | 83.2 | 80.4 | yes | 1.07 | 3.83 | 3.53 | 0.0178 | 0.0036 |
+| median, highest cell | VDDQL 0.4 V | C | 83.2 | 1000.0 | no | 0.0 | 0.09 | 3.53 | 0.0 | 0.0 |
 | largest seen | single 1.1 V supply | A | 75.9 | 55.9 | yes | 2.48 | 5.33 | 3.21 | 0.1033 | 0.0083 |
 | largest seen | single 1.1 V supply | B | 75.9 | 186.5 | no | 0.0 | 0.29 | 3.21 | 0.0 | 0.0 |
 | largest seen | single 1.1 V supply | C | 75.9 | 1000.0 | no | 0.0 | 0.03 | 3.21 | 0.0 | 0.0 |
 | largest seen | VDDC 1.1 V | A | 45.5 | 36.5 | yes | 1.97 | 2.75 | 1.92 | 0.0492 | 0.0066 |
 | largest seen | VDDC 1.1 V | B | 45.5 | 127.5 | no | 0.0 | 0.17 | 1.92 | 0.0 | 0.0 |
 | largest seen | VDDC 1.1 V | C | 45.5 | 1000.0 | no | 0.0 | 0.02 | 1.92 | 0.0 | 0.0 |
-| largest seen | VDDQ 0.4 V | A | 83.5 | 23.5 | yes | 6.26 | 32.1 | 3.53 | 0.1045 | 0.0209 |
-| largest seen | VDDQ 0.4 V | B | 83.5 | 80.4 | yes | 1.08 | 3.86 | 3.53 | 0.018 | 0.0036 |
-| largest seen | VDDQ 0.4 V | C | 83.5 | 1000.0 | no | 0.0 | 0.09 | 3.53 | 0.0 | 0.0 |
+| largest seen | VDDQL 0.4 V | A | 83.5 | 23.5 | yes | 6.26 | 32.1 | 3.53 | 0.1045 | 0.0209 |
+| largest seen | VDDQL 0.4 V | B | 83.5 | 80.4 | yes | 1.08 | 3.86 | 3.53 | 0.018 | 0.0036 |
+| largest seen | VDDQL 0.4 V | C | 83.5 | 1000.0 | no | 0.0 | 0.09 | 3.53 | 0.0 | 0.0 |
 
 The other events (end of prefill, wake into prefill, the envelope step) on the same supplies:
 
@@ -82,27 +83,27 @@ The other events (end of prefill, wake into prefill, the envelope step) on the s
 | prefill_to_decode | VDDC 1.1 V | A | 45.3 | 36.5 | yes | 1.94 | 0.0483 |
 | prefill_to_decode | VDDC 1.1 V | B | 45.3 | 127.5 | no | 0.0 | 0.0 |
 | prefill_to_decode | VDDC 1.1 V | C | 45.3 | 1000.0 | no | 0.0 | 0.0 |
-| prefill_to_decode | VDDQ 0.4 V | A | 83.0 | 23.5 | yes | 6.22 | 0.1033 |
-| prefill_to_decode | VDDQ 0.4 V | B | 83.0 | 80.4 | yes | 1.06 | 0.0177 |
-| prefill_to_decode | VDDQ 0.4 V | C | 83.0 | 1000.0 | no | 0.0 | 0.0 |
+| prefill_to_decode | VDDQL 0.4 V | A | 83.0 | 23.5 | yes | 6.22 | 0.1033 |
+| prefill_to_decode | VDDQL 0.4 V | B | 83.0 | 80.4 | yes | 1.06 | 0.0177 |
+| prefill_to_decode | VDDQL 0.4 V | C | 83.0 | 1000.0 | no | 0.0 | 0.0 |
 | wake_into_prefill | single 1.1 V supply | A | 75.7 | 55.9 | yes | 2.46 | 0.1025 |
 | wake_into_prefill | single 1.1 V supply | B | 75.7 | 186.5 | no | 0.0 | 0.0 |
 | wake_into_prefill | single 1.1 V supply | C | 75.7 | 1000.0 | no | 0.0 | 0.0 |
 | wake_into_prefill | VDDC 1.1 V | A | 45.4 | 36.5 | yes | 1.95 | 0.0488 |
 | wake_into_prefill | VDDC 1.1 V | B | 45.4 | 127.5 | no | 0.0 | 0.0 |
 | wake_into_prefill | VDDC 1.1 V | C | 45.4 | 1000.0 | no | 0.0 | 0.0 |
-| wake_into_prefill | VDDQ 0.4 V | A | 83.2 | 23.5 | yes | 6.24 | 0.1039 |
-| wake_into_prefill | VDDQ 0.4 V | B | 83.2 | 80.4 | yes | 1.07 | 0.0178 |
-| wake_into_prefill | VDDQ 0.4 V | C | 83.2 | 1000.0 | no | 0.0 | 0.0 |
+| wake_into_prefill | VDDQL 0.4 V | A | 83.2 | 23.5 | yes | 6.24 | 0.1039 |
+| wake_into_prefill | VDDQL 0.4 V | B | 83.2 | 80.4 | yes | 1.07 | 0.0178 |
+| wake_into_prefill | VDDQL 0.4 V | C | 83.2 | 1000.0 | no | 0.0 | 0.0 |
 | envelope (standing to full bandwidth) | single 1.1 V supply | A | 102.6 | 55.9 | yes | 3.5 | 0.1974 |
 | envelope (standing to full bandwidth) | single 1.1 V supply | B | 102.6 | 186.5 | no | 0.0 | 0.0 |
 | envelope (standing to full bandwidth) | single 1.1 V supply | C | 102.6 | 1000.0 | no | 0.0 | 0.0 |
 | envelope (standing to full bandwidth) | VDDC 1.1 V | A | 61.6 | 36.5 | yes | 2.8 | 0.0947 |
 | envelope (standing to full bandwidth) | VDDC 1.1 V | B | 61.6 | 127.5 | no | 0.0 | 0.0 |
 | envelope (standing to full bandwidth) | VDDC 1.1 V | C | 61.6 | 1000.0 | no | 0.0 | 0.0 |
-| envelope (standing to full bandwidth) | VDDQ 0.4 V | A | 112.9 | 23.5 | yes | 8.46 | 0.1911 |
-| envelope (standing to full bandwidth) | VDDQ 0.4 V | B | 112.9 | 80.4 | yes | 1.69 | 0.0382 |
-| envelope (standing to full bandwidth) | VDDQ 0.4 V | C | 112.9 | 1000.0 | no | 0.0 | 0.0 |
+| envelope (standing to full bandwidth) | VDDQL 0.4 V | A | 112.9 | 23.5 | yes | 8.46 | 0.1911 |
+| envelope (standing to full bandwidth) | VDDQL 0.4 V | B | 112.9 | 80.4 | yes | 1.69 | 0.0382 |
+| envelope (standing to full bandwidth) | VDDQL 0.4 V | C | 112.9 | 1000.0 | no | 0.0 | 0.0 |
 
 For comparison the core rail's tool-wait release (median 41.44 to 51.88 A, INV-42) stages in 0.0 us at class A, 0.0 us at class B, 0.0 us at class C (INV-32's regulator model); both rails release at the same instant, so the release is the longer of the two ramps.
 
@@ -111,13 +112,16 @@ Sensitivity of the largest tool-wait release (N3 and N5), staged ramp in us at c
 | case | supply | step A | class A | class B | class C |
 |---|---|---|---|---|---|
 | as assumed (+-3%, 25 uF per A) | single 1.1 V supply | 75.9 | 2.48 | 0.0 | 0.0 |
-| as assumed (+-3%, 25 uF per A) | VDDQ 0.4 V | 83.5 | 6.26 | 1.08 | 0.0 |
+| as assumed (+-3%, 25 uF per A) | VDDQL 0.4 V | 83.5 | 6.26 | 1.08 | 0.0 |
 | tolerance +-5% | single 1.1 V supply | 75.9 | 0.0 | 0.0 | 0.0 |
-| tolerance +-5% | VDDQ 0.4 V | 83.5 | 6.26 | 0.0 | 0.0 |
+| tolerance +-5% | VDDQL 0.4 V | 83.5 | 6.26 | 0.0 | 0.0 |
 | half the decoupling allowance | single 1.1 V supply | 75.9 | 2.59 | 0.0 | 0.0 |
-| half the decoupling allowance | VDDQ 0.4 V | 83.5 | 6.26 | 1.25 | 0.0 |
+| half the decoupling allowance | VDDQL 0.4 V | 83.5 | 6.26 | 1.25 | 0.0 |
+| upper limit +7% as release headroom (HBM3E range) | single 1.1 V supply | 75.9 | 0.0 | 0.0 | 0.0 |
+| upper limit +7% as release headroom (HBM3E range) | VDDQL 0.4 V | 83.5 | 6.26 | 0.0 | 0.0 |
+| driver-only share on the 0.4 V supply (7.7%) | VDDQL 0.4 V, 7.7% share | 16.0 | 5.99 | 1.02 | 0.0 |
 
-Yes, at a 12 V regulator (class A), and only for microseconds. The largest tool-wait release seen on the memory rail is 75.9 A on one 1.1 V supply, against the 55.9 A a class A regulator takes unstaged over a 1 us edge: it needs a staged ramp of 2.48 us (0.0 us at class B, 0.0 us at class C, which take it unstaged), costing 0.1033 mJ a release and 0.0083% of a 30 ms token's time. Read as two supplies, the 1.1 V VDDC share (45.5 A) needs 1.97 us at class A, and the 0.4 V VDDQ (83.5 A: the same watts at 2.75 times the amps, a 9.6 mV dynamic band and a fall slew of 5 phases x 0.4 V over 150 nH) needs 6.26 us at class A and 1.08 us at class B, none at class C. The end-of-prefill step on VDDQ (83.0 A) needs 6.22 us at class A and the standing-to-full-bandwidth envelope (112.9 A) 8.46 us. The core rail's release at the same instant (41.44 to 51.88 A) needs none on any class. The ramp is slew-limited on VDDQ, so +-5% tolerance or half the decoupling changes it little (6.26 and 6.26 us at class A); +-5% removes the need on the single 1.1 V supply. A ramp this short fits inside a tool wait, so the cost is a regulator choice (class B or C, or a staged-ramp command in the memory controller), not time. Every figure is first order (INV-27b B16); the HBM tolerance and the VDDQ supply are assumed (N2, N3).
+Yes, at a 12 V regulator (class A), and only for microseconds. The largest tool-wait release seen on the memory rail is 75.9 A on one 1.1 V supply, against the 55.9 A a class A regulator takes unstaged over a 1 us edge: it needs a staged ramp of 2.48 us (0.0 us at class B, 0.0 us at class C, which take it unstaged), costing 0.1033 mJ a release and 0.0083% of a 30 ms token's time. Read as two supplies, the 1.1 V VDDC share (45.5 A) needs 1.97 us at class A, and the 0.4 V VDDQL (83.5 A: the same watts at 2.75 times the amps, a 9.6 mV dynamic band and a fall slew of 5 phases x 0.4 V over 150 nH) needs 6.26 us at class A and 1.08 us at class B, none at class C. The end-of-prefill step on VDDQL (83.0 A) needs 6.22 us at class A and the standing-to-full-bandwidth envelope (112.9 A) 8.46 us. The core rail's release at the same instant (41.44 to 51.88 A) needs none on any class. The ramp is slew-limited on VDDQL, so +-5% tolerance or half the decoupling changes it little (6.26 and 6.26 us at class A); +-5% removes the need on the single 1.1 V supply. A ramp this short fits inside a tool wait, so the cost is a regulator choice (class B or C, or a staged-ramp command in the memory controller), not time. Values found on 7 Dec 2026 change little: VDDQ is 1.1 V and the 0.4 V supply is VDDQL (JESD238A), and a driver-only share on it cuts its step from 83.5 A to 16 A but leaves 6.0 microseconds at class A; the HBM3E upper limit of +7%, if usable as release headroom, removes the need on the single 1.1 V supply (as +-5% does) and leaves VDDQL at 6.3 microseconds at class A. Every figure is first order (INV-27b B16); the VDDQL value and the VDDQ value are cited (N2); the split of memory energy between the supplies, the VDDQL tolerance and VPP are assumed, and the HBM3E range of -3% to +7% is second-hand (N3).
 
 ## 2. Speed-first rack
 
@@ -373,8 +377,8 @@ RQ-29's contradiction clause reads 'rack swings exceed 30% of rack power at a su
 | # | assumption | basis | if wrong |
 |---|---|---|---|
 | N1 | The memory rail is taken first as one 1.1 V supply for the whole stack (INV-42 M1) and then as two supplies: VDDC at 1.1 V carrying 60% of the memory dynamic and standing power, and VDDQ at 0.4 V carrying 40% (INV-42 M2 split; the standing power is split the same way) | INV-42 M1 and M2 | A different split moves the two rails' currents in proportion |
-| N2 | VDDQ supply 0.4 V, taken equal to the 0.4 V signalling swing of HBM3 (Synopsys); the supply value itself was not found. At 0.4 V the same watts are 2.75 times the amps of a 1.1 V rail | Synopsys (swing), judgement | A 1.1 V IO supply would make its step equal to the VDDC fraction and the tolerance window 2.75 times wider |
-| N3 | Tolerance +-3% on every HBM rail and the INV-27b B13 split of the window (20% DC accuracy, ripple and ageing; 40% load-line; 40% dynamic excursion): 26 mV dynamic at 1.1 V, 9.6 mV at 0.4 V | INV-27b B13, no source for HBM | +-5% widens the dynamic band by two thirds and shortens every staged time |
+| N2 | The 0.4 V supply is JEDEC's VDDQL (the Tx driver supply; JESD238A): cited. How much of the memory energy sits on it is not: the 40% of INV-42 M2 puts all IO energy on it and is an upper bound, since JEDEC puts the IO circuits on a 1.1 V VDDQ. At 0.4 V the same watts are 2.75 times the amps of a 1.1 V rail | JEDEC JESD238A (supplies); judgement (the split) | A driver-only share of 7.7% (the interposer wire energy in an HBM2 model, 0.3 of 3.92 pJ per bit, O'Connor et al., MICRO 2017) is in the sensitivity table: the 0.4 V step falls from 83.5 A to 16 A but the class A staged time barely moves (6.0 against 6.3 microseconds), because the ramp is slew-limited |
+| N3 | Tolerance +-3% on every HBM rail and the INV-27b B13 split of the window (20% DC accuracy, ripple and ageing; 40% load-line; 40% dynamic excursion): 26 mV dynamic at 1.1 V, 9.6 mV at 0.4 V | INV-27b B13; HBM3E range -3% and +7% second-hand (arXiv 2610.14244) | +-5% widens the dynamic band by two thirds and shortens every staged time; the +7% upper limit, if usable for a release overshoot, is in the sensitivity table |
 | N4 | Regulators are INV-27b's three classes (A: 12 V buck, 150 nH per phase, 150 kHz; B: trans-inductor, 30 nH, 500 kHz; C: 48 V current multiplier, 1,000 A per microsecond) at the same amps per phase as the core rail (32.8 A); the output voltage sets the fall slew (phases x Vout / L), so a 0.4 V rail falls 2.75 times slower than a 1.1 V rail | INV-27b B15, B16 | A regulator sized with more phases per ampere shortens every staged time in proportion |
 | N5 | Decoupling allowance 25 microfarads per ampere of the rail's full-scale current, as the core rail (INV-27b B18); an HBM rail shares the interposer and package with the die, so this is generous for the IO rail, which has the smallest allowance in watts | INV-27b B18, judgement | Half the allowance doubles the staged time |
 | N6 | An unstaged release is a 1 microsecond edge (INV-32 C6); a staged release is the shortest linear ramp the regulator and decoupling take within the dynamic band (INV-27b B16, first-order, not a circuit simulation) | INV-27b, INV-32 | A slower natural edge shortens every staged time |

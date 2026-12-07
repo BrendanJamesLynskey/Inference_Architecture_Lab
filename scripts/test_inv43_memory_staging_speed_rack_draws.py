@@ -15,18 +15,18 @@ RES = os.path.join(HERE, "..", "results", "investigation")
 
 def test_vddq_carries_the_same_watts_at_a_lower_voltage_so_more_amps():
     r = m.mem_rail_defs()
-    assert abs(r["VDDQ 0.4 V"]["amps_per_memory_amp"] - 0.4 * 1.1 / 0.4) < 1e-12
+    assert abs(r["VDDQL 0.4 V"]["amps_per_memory_amp"] - 0.4 * 1.1 / 0.4) < 1e-12
     assert abs(r["VDDC 1.1 V"]["amps_per_memory_amp"] - 0.6) < 1e-12
     # the two supplies carry the whole memory power: watts add up
-    tot = r["VDDC 1.1 V"]["full_scale_a"] * 1.1 + r["VDDQ 0.4 V"]["full_scale_a"] * 0.4
+    tot = r["VDDC 1.1 V"]["full_scale_a"] * 1.1 + r["VDDQL 0.4 V"]["full_scale_a"] * 0.4
     assert abs(tot - r["single 1.1 V supply"]["full_scale_a"] * 1.1) < 0.2
     # tolerance window scales with the voltage: the 0.4 V rail has the smaller band
-    assert r["VDDQ 0.4 V"]["dyn_mv"] < r["single 1.1 V supply"]["dyn_mv"]
+    assert r["VDDQL 0.4 V"]["dyn_mv"] < r["single 1.1 V supply"]["dyn_mv"]
     assert abs(r["single 1.1 V supply"]["dyn_mv"] - 0.4 * 2 * 0.03 * 1.1 * 1e3) < 1e-6
 
 
 def test_a_step_below_the_free_step_needs_no_staging_and_a_faster_class_stages_less():
-    rail = m.mem_rail_defs()["VDDQ 0.4 V"]
+    rail = m.mem_rail_defs()["VDDQL 0.4 V"]
     fa = m.free_a("A", rail)
     assert m.staged_us("A", rail, 0.9 * fa) == 0.0
     big = 3 * fa
