@@ -18,12 +18,13 @@ E6. Parking and rack swing: the hybrid keeps the speed-first chip (53 W idle, sa
 
 ## Answer
 
-**The hybrid is already the lab's speed-first chip; what is new is its sizing and its KV tier, and one coding corner moves.** Speed-first (INV-08 `sram+hbm-kv`) holds the weights in SRAM over 280 chips at 70B and the KV in one HBM3e stack a chip; sized by SRAM capacity (the embedding table in the DRAM tier) the same chip needs 160 chips at 70B and 20 at 8B (speed-first: 24). Against capacity-first at 2026 middle prices (cost per successful task, three seeds where run) the hybrid with one HBM stack is 0.93x in the 70B coding corner at 2% tool share and 1.11x at 90%, 8.24x and 25.2x in the reasoning corners, 1.02x on the measured workload, and 2.26x and 5.00x at 8B. Speed-first itself is 1.18x, 1.17x, 12.0x, 40.5x, 1.31x, 2.25x and 6.05x (a value under 1 is cheaper than capacity-first; 0.78 to 1.28 is inside the seed noise of INV-19).
-- **Where it wins.** Cells cheaper than capacity-first at 2026 middle, by design: hybrid HBM 1 of 7 (t=0, 2%); hybrid LPDDR 1 of 6 (t=0, 90%); hybrid 2 HBM 2 of 2 (t=0, 2%, t=0, 90%); speed-first 0 of 7.
-- **What decides the coding corner.** At 2% tool share the hybrid and capacity-first are level (0.93x with one stack, 0.97x with two, 1.01x with four): more KV bandwidth buys little because the stack is not the limit. At 90% tool share the sessions are parked in tool waits with their KV pinned, so the KV tier's capacity per chip sets how many sessions a chip holds: 1.11x with 24 GB (one stack), 0.73x with 48 GB (two stacks) and 0.76x with 64 GB of LPDDR5X at half the bandwidth.
+**The hybrid is already the lab's speed-first chip. At the simulator's default link it ties capacity-first in the 70B coding corner, wins that corner clearly only with more KV capacity per chip (90% tool share) or a faster link, and loses everywhere else.** Speed-first (INV-08 `sram+hbm-kv`) holds the weights in SRAM over 280 chips at 70B and the KV in one HBM3e stack a chip; sized by SRAM capacity (the embedding table in the DRAM tier) the same chip needs 160 chips at 70B and 20 at 8B (speed-first: 24). Against capacity-first at 2026 middle prices (cost per successful task, three seeds where run) the hybrid with one HBM stack is 0.93x in the 70B coding corner at 2% tool share and 1.08x at 90%, 8.24x and 25.2x in the reasoning corners, 1.02x on the measured workload, and 2.26x and 5.00x at 8B. Speed-first itself is 1.18x, 1.13x, 12.0x, 40.5x, 1.31x, 2.25x and 6.05x (a value under 1 is cheaper than capacity-first; 0.78 to 1.28 is inside the seed noise of INV-19).
+- **Where it wins.** Cells cheaper than capacity-first at 2026 middle (a geometric mean under 1; clearly cheaper means under 0.78), by design: hybrid HBM 1 of 7 (t=0, 2%); hybrid LPDDR 1 of 6 (t=0, 90%); hybrid 2 HBM 2 of 2 (t=0, 2%, t=0, 90%); speed-first 0 of 7.
+- **What decides the coding corner.** At 2% tool share the hybrid and capacity-first are level (0.93x with one stack, 0.97x with two, 1.01x with four): more KV bandwidth buys little because the stack is not the limit. At 90% tool share most sessions are in a tool wait with their KV pinned, so the KV tier's capacity per chip sets how many sessions a chip holds: 1.08x with 24 GB (one stack), 0.73x with 48 GB (two stacks) and 0.80x with 64 GB of LPDDR5X at half the bandwidth.
 - **Speed.** Per-user speed is 88% to 119% of speed-first's at light load (fewer, wider stages), and the first token comes in tens of milliseconds, against capacity-first's tens to ninety milliseconds, in every cell (table below).
+- **What it would need to win the coding corner.** Not KV bandwidth: one stack (1.2 TB/s) already ties capacity-first at 2% tool share and more bandwidth adds nothing. At 90% tool share, 48 GB of KV tier per chip (two HBM3e stacks, 0.73x); at 2% tool share, a link step of 1 microsecond instead of 5 (0.73x). Neither wins the reasoning corner or 8B.
 - **What it does not change.** Reasoning cells (t = 1) stay 8.24x to 25.2x dearer than capacity-first and 8B stays 2.26x to 5.00x: the hybrid trims speed-first's gap, it does not remove it where the work is decode-heavy.
-- **The link term comes first.** At the simulator's 5 microseconds per ring step the hybrid's step is 11.2 ms of 12.3 ms all-reduce latency (91%; tp x pp = 8 x 20, 160 all-reduces a token), the chip's own roofline 0.5 ms. With 1 microsecond a step (INV-47b's sensitivity, all three designs) the hybrid is 0.73x of capacity-first in the 70B coding corner (speed-first 0.81x), 0.66x on the measured workload, 10.1x in the reasoning corner and 2.41x at 8B: a clear win of the coding corner and the measured workload at 70B that the 5 microsecond default hides.
+- **The link term comes first.** At the simulator's 5 microseconds per ring step 11.2 ms of the hybrid's 12.3 ms step is all-reduce latency (91%; tp x pp = 8 x 20, 160 all-reduces a token), the chip's own roofline 0.5 ms. With 1 microsecond a step (INV-47b's sensitivity, all three designs) the hybrid is 0.73x of capacity-first in the 70B coding corner (speed-first 0.81x), 0.66x on the measured workload, 10.1x in the reasoning corner and 2.41x at 8B: a clear win of the coding corner and the measured workload at 70B that the 5 microsecond default hides.
 
 ## The hybrid as a hardware configuration
 
@@ -46,7 +47,7 @@ Cost per successful task at 2026 middle prices, geometric mean of three seeds (c
 | Cell | capacity-first | speed-first | hybrid, HBM | hybrid, LPDDR5X | seeds where hybrid HBM is cheaper than capacity-first |
 |---|---|---|---|---|---|
 | 70B shape t=0, 2% tool share | $0.0377 | $0.0444 (1.18x) | $0.0350 (0.93x) | $0.0654 (1.44x) | 2 of 3 |
-| 70B shape t=0, 90% tool share | $0.113 | $0.132 (1.17x) | $0.126 (1.11x) | $0.0862 (0.76x) | 0 of 2 |
+| 70B shape t=0, 90% tool share | $0.105 | $0.119 (1.13x) | $0.114 (1.08x) | $0.0837 (0.80x) | 0 of 3 |
 | 70B shape t=1, 2% tool share | $0.0070 | $0.0838 (12.0x) | $0.0577 (8.24x) | $0.0838 (11.2x) | 0 of 3 |
 | 70B shape t=1, 90% tool share | $0.0249 | $1.01 (40.5x) | $0.618 (25.2x) | n/a | 0 of 1 |
 
@@ -73,27 +74,27 @@ Cells where the design is cheaper than capacity-first (cells with a cost), and t
 
 | Price point | Design | Cells cheaper | Clearly cheaper | Ratio range |
 |---|---|---|---|---|
-| simulator rule | speed-first | 0 of 7 | 0 | 1.34x to 46.7x |
+| simulator rule | speed-first | 0 of 7 | 0 | 1.30x to 46.7x |
 | simulator rule | hybrid HBM | 0 of 7 | 0 | 1.07x to 29.0x |
-| simulator rule | hybrid LPDDR | 1 of 6 | 1 | 0.62x to 9.06x |
-| 2026 low | speed-first | 0 of 7 | 0 | 1.27x to 43.9x |
+| simulator rule | hybrid LPDDR | 1 of 6 | 1 | 0.65x to 9.06x |
+| 2026 low | speed-first | 0 of 7 | 0 | 1.23x to 43.9x |
 | 2026 low | hybrid HBM | 0 of 7 | 0 | 1.01x to 27.3x |
-| 2026 low | hybrid LPDDR | 1 of 6 | 0 | 0.96x to 14.0x |
-| 2026 middle | speed-first | 0 of 7 | 0 | 1.17x to 40.5x |
+| 2026 low | hybrid LPDDR | 0 of 6 | 0 | 1.01x to 14.0x |
+| 2026 middle | speed-first | 0 of 7 | 0 | 1.13x to 40.5x |
 | 2026 middle | hybrid HBM | 1 of 7 | 0 | 0.93x to 25.2x |
-| 2026 middle | hybrid LPDDR | 1 of 6 | 1 | 0.76x to 11.2x |
-| 2026 high | speed-first | 3 of 7 | 0 | 0.81x to 28.4x |
+| 2026 middle | hybrid LPDDR | 1 of 6 | 0 | 0.80x to 11.2x |
+| 2026 high | speed-first | 3 of 7 | 0 | 0.79x to 28.4x |
 | 2026 high | hybrid HBM | 3 of 7 | 3 | 0.65x to 17.7x |
-| 2026 high | hybrid LPDDR | 3 of 6 | 2 | 0.31x to 4.52x |
-| 2027 low | speed-first | 0 of 7 | 0 | 1.27x to 43.9x |
+| 2026 high | hybrid LPDDR | 3 of 6 | 2 | 0.32x to 4.52x |
+| 2027 low | speed-first | 0 of 7 | 0 | 1.23x to 43.9x |
 | 2027 low | hybrid HBM | 0 of 7 | 0 | 1.01x to 27.3x |
-| 2027 low | hybrid LPDDR | 0 of 6 | 0 | 1.01x to 14.8x |
-| 2027 middle | speed-first | 0 of 7 | 0 | 1.09x to 37.8x |
+| 2027 low | hybrid LPDDR | 0 of 6 | 0 | 1.06x to 14.8x |
+| 2027 middle | speed-first | 0 of 7 | 0 | 1.05x to 37.8x |
 | 2027 middle | hybrid HBM | 2 of 7 | 0 | 0.87x to 23.5x |
-| 2027 middle | hybrid LPDDR | 1 of 6 | 1 | 0.73x to 10.8x |
-| 2027 high | speed-first | 3 of 7 | 0 | 0.81x to 28.4x |
+| 2027 middle | hybrid LPDDR | 1 of 6 | 1 | 0.77x to 10.8x |
+| 2027 high | speed-first | 3 of 7 | 0 | 0.79x to 28.4x |
 | 2027 high | hybrid HBM | 3 of 7 | 3 | 0.65x to 17.7x |
-| 2027 high | hybrid LPDDR | 2 of 6 | 2 | 0.36x to 5.27x |
+| 2027 high | hybrid LPDDR | 2 of 6 | 2 | 0.37x to 5.27x |
 
 ## Speed, first token, sessions held, energy
 
@@ -105,10 +106,10 @@ Light load (0.1 sessions a second, 12 sessions): per-user tokens a second and ti
 | 70B shape t=0, 2% tool share | speed-first | 11.2 | 16 ms | 965 | 560 | 1.72 | 11.1 |
 | 70B shape t=0, 2% tool share | hybrid HBM | 12.6 | 19 ms | 858 | 320 | 2.68 | 9.9 |
 | 70B shape t=0, 2% tool share | hybrid LPDDR | 13.2 | 20 ms | 640 | 320 | 2.00 | 11.5 |
-| 70B shape t=0, 90% tool share | capacity-first | 16.5 | 87 ms | 61 | 6 | 10.14 | 34.6 |
-| 70B shape t=0, 90% tool share | speed-first | 11.2 | 12 ms | 3302 | 560 | 5.90 | 27.9 |
-| 70B shape t=0, 90% tool share | hybrid HBM | 12.6 | 14 ms | 1930 | 320 | 6.03 | 26.0 |
-| 70B shape t=0, 90% tool share | hybrid LPDDR | 13.3 | 14 ms | 3487 | 320 | 10.90 | 13.6 |
+| 70B shape t=0, 90% tool share | capacity-first | 16.4 | 85 ms | 65 | 6 | 10.90 | 33.2 |
+| 70B shape t=0, 90% tool share | speed-first | 11.2 | 12 ms | 3503 | 560 | 6.26 | 24.4 |
+| 70B shape t=0, 90% tool share | hybrid HBM | 12.6 | 14 ms | 2072 | 320 | 6.48 | 23.9 |
+| 70B shape t=0, 90% tool share | hybrid LPDDR | 13.3 | 14 ms | 3545 | 320 | 11.08 | 13.3 |
 | 70B shape t=1, 2% tool share | capacity-first | 16.1 | 33 ms | 223 | 6 | 37.18 | 5.0 |
 | 70B shape t=1, 2% tool share | speed-first | 10.9 | 16 ms | 541 | 560 | 0.97 | 12.9 |
 | 70B shape t=1, 2% tool share | hybrid HBM | 12.3 | 16 ms | 518 | 320 | 1.62 | 9.4 |
@@ -137,7 +138,7 @@ Cost ratio to capacity-first at 2026 middle prices for each KV tier of the hybri
 | Cell | LPDDR5X pool, 64 GB, 0.6 TB/s | 1 HBM stack, 24 GB, 1.2 TB/s | 2 stacks, 48 GB, 2.4 TB/s | 4 stacks, 96 GB, 4.8 TB/s | Cheapest tier |
 |---|---|---|---|---|---|
 | 70B shape t=0, 2% tool share | 1.44x | 0.93x | 0.97x | 1.01x | hybrid HBM (0.93x) |
-| 70B shape t=0, 90% tool share | 0.76x | 1.11x | 0.73x | n/a | hybrid 2 HBM (0.73x) |
+| 70B shape t=0, 90% tool share | 0.80x | 1.08x | 0.73x | n/a | hybrid 2 HBM (0.73x) |
 
 ## Link latency: which term sets the hybrid's step, and the cells at 1 microsecond a ring step
 
@@ -192,18 +193,18 @@ Read from INV-43 and INV-46, not run again: the hybrid is the speed-first chip (
 ## What it means for an architect
 
 1. The configuration the question describes, weights resident in SRAM across a pipeline of chips and the KV in an attached DRAM tier read by attention, is the lab's speed-first design. Its cost gap to capacity-first is not caused by KV traffic overrunning the tier's bandwidth; the simulator's single-user step is set by the all-reduce latency of spreading each layer over 7 to 8 chips, so the first question is the link (round trip per ring step and how many chips share a layer), and the second is the KV tier's capacity per chip.
-2. Sizing the chip count by SRAM capacity, rather than by the heaviest stage with the embedding table in it, cuts the 70B instance from 280 to 160 chips and the cost per task by about a fifth against speed-first, with per-user speed within 12% (slower at 70B, faster at 8B).
-3. In the tool-wait-heavy coding corner the sessions' pinned KV sets how many a chip holds: 48 GB of HBM3e (two stacks) or 64 GB of LPDDR5X per chip turns the hybrid from level with capacity-first to a clear win, where four stacks (96 GB, 4.8 TB/s) do not pay for themselves. Parking to host memory is not a substitute at this tool share (table above).
+2. Sizing the chip count by SRAM capacity, rather than by the heaviest stage with the embedding table in it, cuts the 70B instance from 280 to 160 chips and the cost per task by about a fifth against speed-first in the 2% coding cell and on the measured workload (not at 90% tool share), with per-user speed within 12% (slower at 70B, faster at 8B).
+3. In the tool-wait-heavy coding corner the sessions' pinned KV sets how many a chip holds: 48 GB of HBM3e (two stacks) or 64 GB of LPDDR5X per chip moves the hybrid from level with capacity-first (1.08x with one stack) to 0.73x with two stacks (two seeds) and 0.80x with LPDDR5X (three seeds, at the edge of the noise); four stacks (96 GB, 4.8 TB/s) do not pay for themselves. Parking to host memory is not a substitute at this tool share (table above).
 4. Nothing in the KV tier moves the reasoning column (t = 1) or the 8B cells: those stay several times dearer, as INV-40 found.
 
 ## Expectations against the result
 
 - **E1 held.** The hybrid is speed-first's chip; chips 160 against 280 at 70B and 20 against 24 at 8B (`examples/inv48_hybrid.py`).
-- **E2 held in part.** Held: no reasoning or 8B cell is won, and the two coding corners end at 0.93x and 1.11x (expected 0.85x to 1.25x). Not held: the hybrid is 0.79x of speed-first's cost in the 2% coding cell, outside the 15% I expected, because it holds nearly as many sessions (89% of speed-first's) on 160 chips instead of 280: sessions held did not scale with chips.
-- **E3 contradicted.** The LPDDR5X variant is 1.44x at 2% tool share but 0.76x at 90%, a win; at 8B it is 2.06x the HBM variant (expected within 25%).
+- **E2 held in part.** Held: no reasoning or 8B cell is won, and the two coding corners end at 0.93x and 1.08x (expected 0.85x to 1.25x). Not held: the hybrid is 0.79x of speed-first's cost in the 2% coding cell, outside the 15% expected, because it holds nearly as many sessions (89% of speed-first's) on 160 chips instead of 280: sessions held did not scale with chips.
+- **E3 contradicted in part.** The LPDDR5X variant is 1.44x at 2% tool share but 0.80x at 90% (three seeds: 0.69x, 0.84x, 0.87x, at the edge of the noise), not a loss; at 8B it is 2.06x the HBM variant (expected within 25%), and at 70B on the measured workload 2.32x.
 - **E4 held on speed, not on sessions.** Per-user speed 88% to 119% of speed-first's and first-token times no worse; sessions in flight are 89% of speed-first's, not the chip count's 57%.
 - **E5 contradicted.** More KV bandwidth does not win the 2% coding corner (0.97x with two stacks, 1.01x with four); KV capacity wins the 90% corner (0.73x with two stacks). Four stacks cost more than they return, as expected, and the reasoning column is out of reach, as expected.
-- **E6 held in part.** The swing reading stands. Parking is not under 1%: 70B shape t=0, 2% tool share: 1.00x, 70B shape t=0, 90% tool share: 1.31x, 8B shape t=0, 2% tool share: 0.88x.
+- **E6 held in part.** The swing reading stands. Parking is not under 1% everywhere: 70B shape t=0, 2% tool share: 1.00x, 70B shape t=0, 90% tool share: 1.31x, 8B shape t=0, 2% tool share: 0.88x.
 
 ## Limits
 

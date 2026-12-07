@@ -777,6 +777,26 @@ def _inv46():
 K46 = _inv46()
 
 
+def _inv48():
+    """Figures of INV-48 (a hybrid design point: SRAM weights with a DRAM KV tier) for rows 9 and 12, read from `inv48_hybrid_sram_kv.json`. Empty when the file is not there."""
+    path = os.path.join(ROOT, "results", "investigation", "inv48_hybrid_sram_kv.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    cl = {c["cell"]: c["at"]["2026|middle"] for c in o["cells"]}
+    c2, c9 = "70B shape t=0, 2% tool share", "70B shape t=0, 90% tool share"
+    K = {}
+    K["r9"] = (f" INV-48: sized by SRAM capacity (embedding table in the DRAM tier) the speed-first chip needs {o['chips']['hyb-hbm1']['70b']} chips at 70B instead of {o['chips']['speed']['70b']} and {o['chips']['hyb-hbm1']['8b']} at 8B instead of {o['chips']['speed']['8b']}; "
+               f"{o['trace']['70b/hyb-hbm1/5us']['allreduce_latency_ms'] / o['trace']['70b/hyb-hbm1/5us']['step_mixed_ms'] * 100:.0f}% of its 70B step is all-reduce latency at 5 microseconds a ring step.")
+    K["r12"] = (f" INV-48 (R4, RQ-31): SRAM weights with the KV in a DRAM tier is the speed-first chip. Against capacity-first at 2026 middle prices the hybrid is {cl[c2]['hyb-hbm1']['ratio_to_capacity']:.2f}x in the 70B coding corner at 2% tool share and "
+                f"{cl[c9]['hyb-hbm1']['ratio_to_capacity']:.2f}x at 90% ({cl[c9]['hyb-hbm2']['ratio_to_capacity']:.2f}x with two HBM stacks); with a 1 microsecond link step {cl[c2]['hyb-hbm1-l1']['ratio_to_capacity']:.2f}x at 2%. "
+                f"Reasoning and 8B cells stay {cl['70B shape t=1, 2% tool share']['hyb-hbm1']['ratio_to_capacity']:.1f}x or more.")
+    return K
+
+
+K48 = _inv48()
+
+
 ROWS = [
     dict(id=1, decision="What the workload looks like to the chip",
          answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes); INV-11 statistics of three published trajectory datasets (second source); INV-23 statistics of TraceLab, a timed public corpus (third source)",
@@ -841,7 +861,7 @@ ROWS = [
          current_answer="KV per token at FP8 is 65.5 kB (Llama-3-8B, Mixtral-8x7B) and 164 kB (Llama-3-70B): a 65,000-token context is 4.3 GB and 10.7 GB. "
                         + K36.get("kv_sram", "") + "Host memory for parking is assumed unlimited and each chip has its own link. "
                         + K36.get("r4", "") + K["r4"] + K24.get("r4", "") + K26.get("r4", "") + K33.get("r4", ""),
-         sources=["results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv06_screening.md", "results/investigation/inv16_model_churn.md"],
+         sources=["results/investigation/inv48_hybrid_sram_kv.md", "results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv06_screening.md", "results/investigation/inv16_model_churn.md"],
          confidence="partial", next_step="A finite parking tier with eviction; a second seed for the cells where the parking tier changes the cost by more than 10%.",
          rqs=["RQ-2", "RQ-5", "RQ-6", "RQ-15", "RQ-19", "RQ-27"]),
     dict(id=5, decision="Which levers go in silicon and which stay in software",
@@ -898,8 +918,8 @@ ROWS = [
          current_answer="Chips per model from the rule: Llama-3-8B 1 (H100, B200, four-stack chip), 2 (one HBM stack), 24 (1 GiB SRAM per chip, KV in HBM), 32 (SRAM only); 70B 4 H100, 2 B200, 3 four-stack chips, 280 or 560 SRAM chips; Mixtral-8x7B 2, 1, 2, 112 or 192. "
                         "The embedding table (first stage) and LM head (last) set the split, which can double an SRAM placement's chips. The chip-to-chip link is the NVLink 5 preset (900 GB/s one way) and the host link PCIe Gen5 x16 per chip, both illustrative and not varied; link time is not broken out. INV-10 (R4) models the activation hop between stages (tokens per micro-batch x hidden x 2 bytes over the chip-to-chip link) and shows that, with pipelining modelled, the stage count of an all-SRAM instance (4 to 80) sets how many sequences must be in flight to keep its chips busy: the stage busy fraction is 2% to 33% across the runs. R4, INV-08 and INV-10. "
                         + K["r9"]
-                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", "") + K37.get("r9", "") + K42.get("r9", "") + K43.get("r9", "") + K46.get("r9", ""),
-         sources=["results/investigation/inv37_host_cpu.md", "results/investigation/inv32_load_release.md", "results/investigation/inv42_memory_rail_rack_swings.md", "results/investigation/inv43_memory_staging_speed_rack_draws.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
+                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", "") + K37.get("r9", "") + K42.get("r9", "") + K43.get("r9", "") + K46.get("r9", "") + K48.get("r9", ""),
+         sources=["results/investigation/inv48_hybrid_sram_kv.md", "results/investigation/inv37_host_cpu.md", "results/investigation/inv32_load_release.md", "results/investigation/inv42_memory_rail_rack_swings.md", "results/investigation/inv43_memory_staging_speed_rack_draws.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
          confidence="assumed", next_step="Vary link bandwidth and latency; report the share of step time in communication (INV-10 charges one activation hop per stage boundary and per-stage busy time, but does not vary the link).",
          rqs=["RQ-17", "RQ-26", "RQ-28", "RQ-29"]),
     dict(id=10, decision="Model mix: dense or mixture-of-experts",
@@ -930,7 +950,7 @@ ROWS = [
          rungs=["R4"],
          current_answer=K36.get("r12", "")
                         + K["r12a"]
-                        + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", "") + K28.get("r12", "") + K29.get("r12", "") + K33.get("r12", "") + K35.get("r12", "") + K40.get("r12", ""),
+                        + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", "") + K28.get("r12", "") + K29.get("r12", "") + K33.get("r12", "") + K35.get("r12", "") + K40.get("r12", "") + K48.get("r12", ""),
          sources=["results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv17_value_of_latency.md", "results/investigation/inv20_crossover_map.md",
                   "results/investigation/inv28_agentic_scenario.md", "results/investigation/inv29_die_cost.md"],

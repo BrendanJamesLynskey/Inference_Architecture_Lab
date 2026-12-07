@@ -37,6 +37,7 @@ MD36 = f"{INV}/inv36_inv08_bracketed.md"
 MD4 = f"{INV}/inv04_gpu_energy_l4.md"
 MD3 = f"{INV}/inv03_real_traces.md"
 MD19 = f"{INV}/inv19_probe_audit.md"
+M48 = f"{INV}/inv48_hybrid_sram_kv.json"
 PRESET = "agent-measured"
 MODEL = "llama3-70b"
 
@@ -66,6 +67,12 @@ def pct(v, nd=0, why=None):
 def times(v, nd=None, why=None):
     nd = (1 if v < 10 else 0) if nd is None else nd
     return calc(f"{v:,.{nd}f}x", why or "ratio of two figures in " + M20)
+
+
+def r48(cell, design, key="2026|middle"):
+    """INV-48: a design's cost ratio to capacity-first (geometric mean of the seeds run) in a cell of the INV-40 map."""
+    c = [x for x in J(M48)["cells"] if x["cell"] == cell][0]
+    return c["at"][key][design]["ratio_to_capacity"]
 
 
 def row36(placement, preset=PRESET, model=MODEL):
@@ -351,7 +358,10 @@ def classes():
         place=(f'The lab\'s speed-first design (SRAM weights over {n(p["chips_per_instance_speed"], 0)} chips per instance, KV in HBM) costs {usd(p["usd_speed"])} a task against {usd(p["usd_capacity"])} for capacity-first on the measured trace, '
                f'{times(p["cost_ratio"], 1)} dearer, and finishes the task {pct(1 - p["latency_ratio"])} sooner at light load ({tag("R4")}, INV-20). Over all {n(s20["cells"])} cells of the 70B map the gap is {times(s20["cost_ratio_min"], 1)} to {times(s20["cost_ratio_max"], 0)} dearer at the simulator\'s rule ({repriced.c(repriced.xr(repriced.facts()["mid"]["ratio_min"]))} to {repriced.c(repriced.xr(repriced.facts()["mid"]["ratio_max"]))} at 2026 middle memory prices) and the tasks are always faster. '
                f'Splitting prefill from decode on identical devices made the median agent task {calc(f"{-dis_lat}%", "INV-06 ranking row of disagg, " + S6)} slower (geometric mean over 12 cells; {tag("R4")}, INV-06, rank 23; the screen marks it not robust, because the sign changes in some scenarios).'),
-        need=(f'To win on cost it must run its decode part nearly full of sessions and put prefill where the prefix cache is: the split lost on identical devices because agent calls reuse a long cached prefix. '
+        need=(f'INV-48 sized the same chip by SRAM capacity ({n(J(M48)["chips"]["hyb-hbm1"]["70b"], 0, M48)} chips at 70B instead of {n(J(M48)["chips"]["speed"]["70b"], 0, M48)}) and varied its KV tier: against capacity-first in the 70B coding corner it is '
+              f'{times(r48("70B shape t=0, 2% tool share", "hyb-hbm1"), 2, M48)} at 2% tool share and {times(r48("70B shape t=0, 90% tool share", "hyb-hbm1"), 2, M48)} at 90% with one HBM stack, {times(r48("70B shape t=0, 90% tool share", "hyb-hbm2"), 2, M48)} with two, '
+              f'and {times(r48("70B shape t=0, 2% tool share", "hyb-hbm1-l1"), 2, M48)} at 2% with a 1 microsecond link step; the 70B reasoning corner stays {times(r48("70B shape t=1, 2% tool share", "hyb-hbm1"), 1, M48)} (R4, INV-48). '
+              f'To win on cost it must run its decode part nearly full of sessions and put prefill where the prefix cache is: the split lost on identical devices because agent calls reuse a long cached prefix. '
               f'A cost win also needs a price per hour far under the lab\'s rule: parity at {pct(s20["parity_price_fraction_min"])} to {pct(s20["parity_price_fraction_max"])} of it. {JT}'),
         no="Prefill on a different kind of device from decode (the lab splits identical devices only); a link between the two parts other than the lab's one preset; the HBM part's own cost and supply.",
     ))
