@@ -154,7 +154,7 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
       const ids = await page.$$eval(".pdiag", (a) => a.map((e) => e.id));
       if (ids.length !== 5) bad(`${tag}: ${ids.length} diagrams, expected 5`);
       for (const id of ids) {
-        await page.$eval("#" + id, (e) => e.scrollIntoView({ block: "center" })); await wait(900);
+        await page.$eval("#" + id, (e) => e.scrollIntoView({ block: "center", behavior: "instant" })); await wait(900);
         const st = await page.$eval("#" + id, (e) => ({ run: e.classList.contains("pa-run"), btn: !e.querySelector(".preplay").hidden && getComputedStyle(e.querySelector(".preplay")).display !== "none", anim: e.getAnimations({ subtree: true }).length }));
         if (reduced) {
           if (st.run || st.btn || st.anim) bad(`${tag}: ${id}: reduced motion: animations ${st.anim}, run ${st.run}, Replay shown ${st.btn}`);

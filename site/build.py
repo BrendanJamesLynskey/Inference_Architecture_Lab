@@ -273,7 +273,7 @@ def build():
     LEVER_SLUGS = {lv["slug"] for lv in doc["levers"]}
     for path, (title, desc, body, script) in bodies.items():
         if path == "index.html":
-            body = (body.replace("{{answers}}", drawers.answers()).replace("{{herograph}}", flow.hero_graphic(doc)))
+            body = (body.replace("{{answers}}", drawers.answers()).replace("{{herograph}}", flow.hero_graphic(doc)).replace("{{proposals}}", proposals.home_block()))
         if path == "levers.html":
             body, editorial.LEVERS_INDEX[0] = levers_index.build(doc)
         body = drawers.drawerise(body)

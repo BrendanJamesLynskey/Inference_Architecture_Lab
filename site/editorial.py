@@ -102,13 +102,13 @@ SPEC = {
         detail="The detail: the three candidates, bottlenecks, what to build for, memory without HBM, the DGX Spark run, the end of prefill as a load release, rack power swings and chip-to-chip links"),
     "proposals.html": dict(
         q="What would a system built from these findings look like, and what is each design for?",
-        a="Five proposals, each naming what it optimises and the evidence under it: a capacity-first agent server, a split fleet, a small-model appliance on LPDDR, "
-          "a prefix-reuse cluster and speed-first chips resized to the model with a larger memory tier for waiting sessions. They are candidate designs, not results.",
-        finds=[("A capacity-first agent server: cheaper in 36 of 36 map cells at 5 microseconds a link step; 0.72x for speed-first at 0.4.", "0.72x", ("R4",)),
-               ("A split fleet: speed-first costs 0.7x on short interactive 70B turns; the two-pool fleet is not yet simulated.", "0.7x", ("R4", "judg")),
-               ("A small-model appliance on LPDDR: 4.6x to 12.3x the cost of the best GPU at 8B, so only for buyers without HBM.", "4.6x to 12.3x", ("R4", "judg")),
-               ("A prefix-reuse cluster: prefix caching cut a measured GPU task's energy by 15% to 36%.", "15% to 36%", ("R1", "R4")),
-               ("SRAM-weights chips sized to the model: level with capacity-first at 2% tool share on 70B coding (0.93x), 0.73x with two HBM stacks at 90% tool share on two seeds, dearer on reasoning and 8B.", "0.73x", ("R4", "judg"))],
+        a="Five proposals, each naming what it optimises and the evidence under it: many chips joined by fast links, with a larger memory tier for waiting sessions, "
+          "a capacity-first agent server, a split fleet, a small-model appliance on LPDDR and a prefix-reuse cluster. They are candidate designs, not results.",
+        finds=[("Best for coding agents and the fastest answer per user: many chips joined by fast links cost 0.67x capacity-first per task on 70B coding at 0.4 microseconds per ring step (evidenced default; 1.8 high: 0.80x, inside the noise band); reasoning work and small models cost more.", "33% cheaper", ("R4", "judg")),
+               ("Best for reasoning and long-context work, and for not depending on fast chip-to-chip links: a capacity-first server is cheaper in 36 of 36 tested 70B cases at 5 microseconds per ring step; at 0.4 speed-first is 0.72x in the coding corner and 10.3x in reasoning.", "36 of 36 at 5 microseconds", ("R4",)),
+               ("Best for people and agents on one service: a speed-first pool is about 30% cheaper (0.7x the cost) on short interactive 70B turns; the two-pool fleet is not yet simulated.", "30% cheaper", ("R4", "judg")),
+               ("Best for building without HBM: a small-model appliance on LPDDR costs 4.6x to 12.3x what the best GPU does per task at 8B, so it is only for buyers without HBM.", "No HBM", ("R4", "judg")),
+               ("Best for energy per task: in a prefix-reuse cluster, prefix caching cut a measured GPU task's energy by 15% to 36%.", "15% to 36%", ("R1", "R4"))],
         detail="The detail: terms, the five proposals with their evidence, and the comparison", graphic=None),
     "approaches.html": dict(
         q="How do the classes of design bet in the field compare on this lab's results?",
@@ -415,5 +415,10 @@ def frame(body, path):
     cards = sp.get("cards", "")
     if path.startswith("levers/") and path[len("levers/"):-len(".html")] in LEVER_Q:
         cards += LEVER_KEY
+    if path == "proposals.html":      # the "Choose by what matters most" box stays visible, above the closed drawer that holds the cards
+        mc = re.search(r'<section id="choose".*?</section>', rest, re.S)
+        if mc:
+            cards += mc.group(0)
+            rest = rest[:mc.start()] + rest[mc.end():]
     detail = f'<details class="drawer detail" id="detail"><summary>{html.escape(sp["detail"])}</summary>{rest}</details>'
     return body[:m.start()] + hero + f'<section class="keyfind" id="key-findings"><div class="wrap">{fig}{raw_findings(sp["finds"]) if path.startswith("levers/") else findings(sp["finds"])}</div></section>' + cards + detail + next_question(path)
