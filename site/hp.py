@@ -222,8 +222,8 @@ def amdahl_html():
                     f'<td>{"none" if sob is None else pc(sob, 0)}</td><td>{stack}</td></tr>')
     table = ('<div class="tw" tabindex="0" role="region" aria-label="Amdahl table, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Lever</th><th scope="col">Amdahl bound, baseline</th><th scope="col">Simulated gain</th>'
              '<th scope="col">Share of the bound reached</th><th scope="col">Bound on a further gain after the stack</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>')
-    text = (f'<p>A lever that speeds up a share <i>p</i> of the task cannot gain more than 1 / (1 - <i>p</i>) {refs.cite(["hp"])}. In the baseline the tool wait is {pc(min(x["tool_share"] for x in A["baseline_cells"].values()))} to '
-            f'{pc(max(x["tool_share"] for x in A["baseline_cells"].values()))} of task time, so no lever is near its bound of {fx(B["prefix"]["bound_time"]["gmean"])} (geometric mean): the baseline is queue-bound. '
+    text = (f'<p>A lever that speeds up a share <i>p</i> of the task cannot gain more than 1 / (1 - <i>p</i>) {refs.cite(["hp"])}: if tools take half of a task, even an infinitely fast chip can at best halve its time. In the baseline the tool wait is {pc(min(x["tool_share"] for x in A["baseline_cells"].values()))} to '
+            f'{pc(max(x["tool_share"] for x in A["baseline_cells"].values()))} of task time, so no lever is near its bound of {fx(B["prefix"]["bound_time"]["gmean"])} (geometric mean): the baseline is limited by queueing, not by what a lever can speed up. '
             f'Once the stack is on, what remains is decode and the tool wait: a lever touching decode alone can add at most {fx(spec["min"], 1)} to {fx(spec["max"], 1)}, one touching prefill alone {fx(lm["min"], 2)} to {fx(lm["max"], 2)}. '
             f'Energy has its own bound: at capacity load the static energy burnt in tool waits is {pc(0)}, so idle gating has nothing to touch there.</p>')
     drawer = (f'<details class="drawer" id="amdahl-table"><summary>The Amdahl table: bound, simulated gain and the share of the bound reached, per lever</summary>{table}'

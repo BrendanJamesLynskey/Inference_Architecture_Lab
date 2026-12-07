@@ -492,8 +492,8 @@ def ngram_block():
     cen = "%g" % sc["central_share"]
     cells = sc["cells"]
     t = ['<div class="tw" tabindex="0" role="region" aria-label="N-gram speculation on the first L4 run: committed prediction, calibrated simulator drafter, measured, scrolls sideways"><table class="screen pred"><thead><tr>'
-         '<th scope="col">Quantity</th><th scope="col">Concurrent sessions</th><th scope="col">Committed prediction, draft head</th><th scope="col">Simulator, prompt lookup, calibrated on this run</th>'
-         '<th scope="col">Measured</th><th scope="col">Lookup minus measured, points</th></tr></thead><tbody>']
+         '<th scope="col">Quantity</th><th scope="col">Concurrent sessions</th><th scope="col">Predicted before the run (a small draft network)</th><th scope="col">Simulator for the speculation actually run (matching repeated text), fitted to this run</th>'
+         '<th scope="col">Measured</th><th scope="col">Gap between simulator and measured, in percentage points</th></tr></thead><tbody>']
     for r in l4:
         v, m = r["variants"], r["measured"]
         for lab_, k in (("Energy per task", "j_per_task_pct"), ("Tokens per second per user", "tokens_per_s_per_user_pct"), ("Task latency, median", "task_latency_p50_pct")):

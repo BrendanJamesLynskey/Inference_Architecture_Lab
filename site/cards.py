@@ -164,7 +164,7 @@ def screen_h1():
 def screen_h2():
     rows = screen._tbl("Single levers", "Rank")[1]
     k = sum(1 for r in rows if r[5] == "yes")
-    return f"{NUMW[k]} of the {NUMW[len(rows)].lower()} single levers hold their sign in every cell and under every moved input"
+    return f"{NUMW[k]} of the {NUMW[len(rows)].lower()} single levers help in every simulated case, even when the uncertain inputs move"
 
 
 def gpu_sign():

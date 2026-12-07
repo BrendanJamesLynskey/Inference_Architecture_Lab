@@ -27,7 +27,7 @@ LEVER_Q = {
     "park-resume": "What should happen to a session's KV cache while its tool runs: keep it, swap it or recompute it?",
     "token-mask": "Does skipping the tokens a grammar forbids make tool-call decoding cheaper?",
     "prefill-mode": "Does leaving out the LM head for prompt tokens save work?",
-    "precision": "What do INT8 weights and activations save compared with Q8.8?",
+    "precision": "What does storing numbers in 8-bit integers (INT8) save compared with the 16-bit fixed-point format (Q8.8) the test engine uses?",
     "kv-precision": "Does a lower-precision KV cache pay when sessions keep it across tool waits?",
     "concurrency": "Can one engine serve other sessions while one waits for a tool?",
     "speculative": "Does speculative decoding pay for agent workloads?",
