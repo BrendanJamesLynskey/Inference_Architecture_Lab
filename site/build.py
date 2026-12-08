@@ -52,6 +52,7 @@ import manychip  # noqa: E402
 import levers_index  # noqa: E402
 import power  # noqa: E402
 import firstchip  # noqa: E402
+import heroes  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
@@ -252,7 +253,7 @@ def build():
                             "A two-layer decoder on an Artix-7 that measures what one mechanism costs in cycles and power: first results, number formats, LayerNorm designs and agent features, with the specification, verification, defects and the evidence behind each figure.",
                             fill(read("site/src/instrument.html"), {**parts, **lab.engine_results(doc)}), False),
         "decisions.html": ("How the test engine was built: decision log: Inference Architecture Lab", "Every decision and investigation behind the small decoder test engine: what was asked, which options were weighed, what was chosen and by whom, and the evidence.",
-                           fill(read("site/src/decisions.html"), parts), False),
+                           fill(read("site/src/decisions.html"), {**parts, "decisionschart": heroes.decisions()}), False),
     }
     bodies["approaches.html"] = approaches.entry()
     bodies["techniques.html"] = techniques.entry()
@@ -298,6 +299,7 @@ def build():
         if path != "glossary.html" and costdef.needs_definition(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", "", body, flags=re.S))):
             hm = editorial.HERO.search(body)      # what "cost" counts, once, under the hero (brief PROP-FLOW, 8 Dec)
             body = body[:hm.end()] + costdef.definition() + body[hm.end():] if hm else costdef.definition() + body
+        body = drawers.plain_cells(body)         # "cell" reads "case" outside hardware terms (brief APPEAL-FIX-2)
         body = drawers.plain_ids(body)           # no INV-, DEC- or REQ- identifiers outside closed drawers or in a drawer's title line (brief APPEAL-FIX-1)
         scr = '<script src="/app.js"></script>'
         if path == "approaches.html":

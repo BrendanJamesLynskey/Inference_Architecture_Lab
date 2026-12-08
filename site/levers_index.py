@@ -78,8 +78,19 @@ def figure(items):
     aria = "The fourteen levers by verdict and by the evidence each has: " + "; ".join(label)
     svg = f'<svg class="spark lvgraph" viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(aria)}" preserveAspectRatio="xMinYMin meet">{"".join(out)}</svg>'
     leg = ('<p class="src">Filled dot: the lever has evidence at that rung. Green on the GPU column: the GPU moved in the direction the simulation predicted; red: it moved the other way; '
-           'lightly filled: measured, with no direction to compare; hollow: none. The large figure on a card is the simulated change in cost per finished task, in words: cheaper or dearer than the baseline.</p>')
+           'lightly filled: measured, with no direction to compare; hollow: none. The large figure on a card is the simulated change in hardware cost per finished task, against the same system without the lever.</p>')
     return f'<figure class="fig"><figcaption><b>The fourteen levers: whether the simulated gain holds, and how far each has been checked on a real GPU and on the test engine</b></figcaption>{svg}{leg}</figure>'
+
+
+def cost_parts(key):
+    """The big figure of a card and the line under it: "50% cheaper" reads "50%" over "lower hardware cost per task"; "7% dearer" reads "7%" over "higher hardware cost per task".
+    The note above the cards says what is counted and against what."""
+    m = re.fullmatch(r"(\d+(?:\.\d+)?%) (cheaper|dearer)", key)
+    if m:
+        return m.group(1), ("lower" if m.group(2) == "cheaper" else "higher") + " hardware cost per task"
+    if key == "no change":
+        return "no change", "in hardware cost per task"
+    return key, ""
 
 
 def card(slug, name, v, sp, key, what, sim, gpu, eng):
@@ -90,7 +101,8 @@ def card(slug, name, v, sp, key, what, sim, gpu, eng):
     else:
         gline = {"none": "No GPU run.", "agrees": "GPU agrees.", "differs": "GPU moved the other way.", "partial": "GPU measured, no direction."}[gpu]
         text = f"{simline} {gline}"
-    big = f'<span class="kn" title="{html.escape(what)}">{html.escape(key)}</span>' if key else ""
+    num, unit = cost_parts(key) if slug not in editorial.LEVER_H2 else (key, "")
+    big = (f'<span class="kn" title="{html.escape(what)}">{html.escape(num)}</span>' + (f'<span class="ku">{html.escape(unit)}</span>' if unit else "")) if key else ""
     tags = [("r4", "R4 system sim")] if sim else []
     if gpu != "none":
         tags.append(("r1", "R1 GPU measured"))
@@ -118,7 +130,9 @@ def build(doc):
     for title, desc, slugs in WHERE:
         lis = "".join(card(s, name_of(s, doc), info[s][0], info[s][6], info[s][4], info[s][5], info[s][1], info[s][2], info[s][3]) for s in slugs)
         groups += f'<div class="agrp"><h3 class="agh">{html.escape(title)} <span>{html.escape(desc)}</span></h3><ol class="anslist cards">{lis}</ol></div>'
-    cards_html = f'<section class="answers lvcards" id="lever-cards"><div class="wrap"><h2 class="h-sm">One card for each lever</h2>{groups}</div></section>'
+    cards_html = (f'<section class="answers lvcards" id="lever-cards"><div class="wrap"><h2 class="h-sm">One card for each lever</h2>'
+                  '<p class="src cardnote">Large figure on a card: hardware cost per finished task in simulation, against the same system without that lever (typical of twelve simulated cases). '
+                  f'Electricity is a small part of it.</p>{groups}</div></section>')
     n = {k: sum(1 for i in items if i[2] == k) for k, _, _ in VERDICTS}
     names = lambda k: [name_of(i[0], doc) for i in items if i[2] == k]   # noqa: E731
     cnt = len(items)

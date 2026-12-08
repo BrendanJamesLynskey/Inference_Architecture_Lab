@@ -70,7 +70,7 @@ SPEC = {
         finds=[("Prefix reuse cuts energy per task by 55%: typical over twelve simulated combinations, and 25% to 75% in each.", "55% less energy per task", ("R4",)),
                ("Unattended coding agents wait for tools 7.1 times as long as the model computes (1.1 times in interactive coding), so idle power matters more than speed.", "7.1 times as long", ("trace",)),
                ("Of twelve levers tested one at a time, only two help in every simulated case, even when the uncertain inputs move.", "2 of 12 levers", ("R4",))],
-        detail="The detail: the workload, the twelve levers, stacks and sensitivity", graphic=None),
+        detail="The detail: the workload, the twelve levers, stacks and sensitivity"),
     "gpu-check.html": dict(
         q="Do real GPU runs match what the simulation predicted?",
         a="On the first GPU run (a 1B model on one L4), 7 of 9 measured changes moved energy per task in the direction the simulation predicted. "
@@ -116,7 +116,7 @@ SPEC = {
         a="On the lab's main test (a 70B model, a measured coding-agent trace, light load) a capacity-first (HBM) chip costs $0.073 per finished task and takes 292 s; a speed-first chip (many chips, weights in on-chip SRAM) costs $0.110 and takes 177 s. "
           "Six classes of design bet, not companies, are placed on the lab's results; where the lab has no model of a class, the page says so.",
         finds=[("Of six classes of design, the lab can place three on a cost-and-speed map, has part of a model for two and none for one.", "3 of 6 classes", ("R4",)),
-               ("Waiting for tools is 66% to 89% of an 8B task (assumed trace) and 15% to 25% of the 70B measured-trace task, so faster model work shortens only the rest.", "66% to 89% waiting", ("R4",))],
+               ("Waiting for tools is 66% to 89% of an 8B task on an assumed coding agent and 15% to 25% of a 70B task on real agent sessions, so faster model work shortens only the rest.", "66% to 89% waiting", ("R4",))],
         detail="The detail: the map, the six classes, questions to put to a vendor and method"),
 }
 
@@ -128,7 +128,7 @@ SPEC["links.html"] = dict(
            ("Reading in a long prompt across four-stack-HBM chips needs 19 to 37 GB/s of link per chip if the exchange overlaps the computing, and 186 to 372 GB/s if not.", "19 to 37 GB/s per chip", ("judg",)),
            ("The design that keeps all weights in on-chip memory depends most on its links: they, not the memory, set its token rate.", "most link-dependent design", ("judg",)),
            ("Handing a 65,000-token conversation from reading chips to generating chips needs about 1 GB/s if sent during reading, or 53 GB/s if sent afterwards within a tenth of the 2 s first-token target.", "1 or 53 GB/s", ("judg",))],
-    detail="The detail: the verdict per design, the arithmetic, the KV hand-off, link classes and what the lab does not vary", graphic=None)
+    detail="The detail: the verdict per design, the arithmetic, the KV hand-off, link classes and what the lab does not vary")
 
 SPEC["power.html"] = dict(
     q="How should a chip's power supply be sized for agent loads, and what stops a step the supply cannot take?",
@@ -138,7 +138,7 @@ SPEC["power.html"] = dict(
            ("When a chip finishes reading a prompt its current falls by about 150 A: 3.0 to 3.7 times the fall at a tool wait, and 1.17 to 1.21 times what a standard 12 V regulator takes unaided, so the fall must be ramped.", "150 A fall", ("R4",)),
            ("Ramping the current costs 0.037% to 0.039% of the time to generate a 30 ms token.", "under 0.04% of a token", ("R4", "judg")),
            ("A 2026 study of a GPU saw voltage dips above 100 mV, 2.2 times the 45 mV margin assumed here; it is a different chip, so the risk must be checked on a real design.", "2.2 times the margin", ("judg",))],
-    detail="The detail: provisioning, the layers, what is special about agent loads, twelve hazards, rail noise and DC drop", graphic=None)
+    detail="The detail: provisioning, the layers, what is special about agent loads, twelve hazards, rail noise and DC drop")
 
 SPEC["before-tape-out.html"] = dict(
     q="Which parts of an inference chip are stable enough to fix in silicon, and what should be settled before tape-out?",
@@ -148,7 +148,7 @@ SPEC["before-tape-out.html"] = dict(
            ("Four model releases in about fifteen months changed the attention form, the expert count or the KV size, so a block fixed to one attention design could be obsolete within a year.", "4 releases in 15 months", ("judg",)),
            ("With four different attention designs the capacity-first chip kept the lowest hardware cost per task in all 9 cases each, so a KV copy engine that ignores the KV layout should survive model changes.", "9 of 9 cases, 4 designs", ("R4",)),
            ("A bit-for-bit reference model found 12 bugs in the test engine's starting hardware code; fixing the arithmetic ones raised agreement with full-precision output from 59.9% to 93.2%.", "12 bugs found", ("R2",))],
-    detail="The detail: the split, the five blocks, what has changed, verification and a checklist", graphic=None)
+    detail="The detail: the split, the five blocks, what has changed, verification and a checklist")
 
 SPEC["techniques.html"] = dict(
     q="How is each answer on this site obtained, and what can each technique not show?",
@@ -377,7 +377,7 @@ def pitfalls_spec():
     import hp
     return dict(q="Which numbers mislead when a chip, or a system, is judged for agent workloads?",
                 a="Nine traps, from quoting throughput without a user count to ignoring that a 280-chip model instance fails 93 times as often as a 3-chip one.",
-                finds=hp.pitfalls_findings(), detail="The detail: the evidence for each item, with the literature", graphic=None)
+                finds=hp.pitfalls_findings(), detail="The detail: the evidence for each item, with the literature")
 
 
 LEVER_KEY = ('<p class="inshort"><b>In short.</b> A cell is one combination of model, chip and workload.</p>'
@@ -506,14 +506,19 @@ def frame(body, path):
     hero = LEAD.sub(lambda _: qa, hero, count=1)
     if path == "proposals.html":      # no outer drawer: the answer, the choose box, the five cards, then the comparison and the terms in their own drawers
         return body[:m.start()] + hero + rest + next_question(path)
+    slug = path[len("levers/"):-len(".html")] if path.startswith("levers/") else ""
+    import heroes
     if sp.get("graphic") == "gpu":
         fig = gpu_graphic()
+    elif path in heroes.HERO:               # a hero figure drawn from the result files (brief APPEAL-FIX-2)
+        fig = heroes.HERO[path]()
     elif "graphic" in sp and sp["graphic"] is None:
         fig = ""
     else:
         fig, rest = first_visible_figure(rest)
+        if not fig and slug in heroes.LEVER:
+            fig = heroes.LEVER[slug]()
     cards = sp.get("cards", "")
-    slug = path[len("levers/"):-len(".html")] if path.startswith("levers/") else ""
     if slug in LEVER_Q or slug == "speed-vs-capacity":
         # lever pages: the framing line, the figure key and the evidence legend go in a closed drawer; the other-levers links sit under the findings;
         # the detail is one closed drawer per section instead of one long one

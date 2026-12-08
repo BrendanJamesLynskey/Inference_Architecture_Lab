@@ -247,7 +247,7 @@ def tl_rows():
 
 def tl_svg():
     rows = tl_rows()
-    groups = {"8b": "Llama-3-8B, assumed trace, every lever on, median task (INV-02)", "70b": "Llama-3-70B, measured trace, light load (INV-20)"}
+    groups = {"8b": "Small model (8B), assumed coding agent, every lever on, median task (INV-02)", "70b": "70B model, real agent sessions (measured trace), light load (INV-20)"}
     nm = [("none2", 2, "Hard-wired to one model: not modelled"), ("none5", 5, "Large DRAM: partly modelled, as the KV tier only"), ("none6", 6, "Tiered KV: the wait is unchanged, the KV leaves the chip")]
     x0, x1 = TL_L, TW - TL_R
     sc = (x1 - x0) / TL_MAX
@@ -310,7 +310,7 @@ def tl_figure():
            '<button type="button" id="ap-tl-reset">Show all</button>'
            '<label class="sr" for="ap-tl-t">Seconds into the task</label><input type="range" id="ap-tl-t" min="0" max="1000" value="1000" aria-describedby="ap-tl-out"><output class="fcount" id="ap-tl-out" for="ap-tl-t"></output></div>')
     r2 = {r["system"]: r for r in rows if r["group"] == "8b"}
-    src = (f'<p class="src">{tag("R4")} {blob(I2)}: median of each part of a task, Llama-3-8B, assumed trace, all levers on; INV-20 ({blob(M20)}): time split along the critical path, Llama-3-70B, measured trace, light load. '
+    src = (f'<p class="src">{tag("R4")} {blob(I2)}: median of each part of a task, small model (8B), assumed coding agent, all levers on; INV-20 ({blob(M20)}): time split along the critical path, Llama-3-70B, measured trace, light load. '
            f'The tool wait is the same on every design in a group; the bar is the sum of the three medians.</p>')
     return (f'<figure class="fig"><figcaption><b>One agent task, one bar per class: model work, queueing and tool wait</b></figcaption>{ctl}'
             f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="One agent task for each class, scrolls sideways on a narrow screen">{svg}</div>{legend}{src}</figure>'), rows
@@ -345,7 +345,7 @@ def classes():
     cl.append(dict(
         n=1, name="SRAM-first or wafer-scale", status="R4", head="modelled as many small SRAM chips; a wafer is not",
         opt="Speed for one user: every weight (and the KV) sits in on-chip SRAM, so a decoded token never waits for DRAM.",
-        place=(f'On the illustrative SRAM chip design (simulated) (Llama-3-8B, assumed trace, every lever on) a user decodes at {n(r_sram["tok_s_user_p50"], 0, I2)} tokens a second against {n(r_h100["tok_s_user_p50"], 0, I2)} on an H100 '
+        place=(f'On the illustrative SRAM chip design (simulated) (small model (8B), assumed coding agent, every lever on) a user decodes at {n(r_sram["tok_s_user_p50"], 0, I2)} tokens a second against {n(r_h100["tok_s_user_p50"], 0, I2)} on an H100 '
                f'({times(r_sram["tok_s_user_p50"] / r_h100["tok_s_user_p50"], 1, I2)}), yet a task costs {usd(r_sram["trace"]["usd_per_successful_task"], 3, I2)} against {usd(r_h100["trace"]["usd_per_successful_task"], 3, I2)} because '
                f'{n(r_sram["trace"]["tool_s"]["p50"], 0, I2)} s of its {n(r_sram["trace"]["latency_s"]["p50"], 0, I2)} s are tool waiting ({tag("R4")}, INV-02, {blob(I2)}). '
                f'At 70B with all weights and KV in SRAM over {n(sram_only["devices"], 0, M36)} chips the task cost {usd(sram_only["usd_per_task"], 2, M36)} against {usd(hbm4["usd_per_task"], 2, M36)} for the four-stack chip, {n(sram_only["lat"], 0, M36)} s against {n(hbm4["lat"], 0, M36)} s ({tag("R4")}, INV-36, mean of three seeds, measured capacity, latency of seed 1; the SRAM cost is a floor on what pipelining could save, because the simulator does not overlap pipeline stages).'),
@@ -456,7 +456,7 @@ def method_drawer():
     return (f'<details class="drawer" id="method-approaches"><summary>How the classes were placed, and what the page does not claim</summary>'
             f'<p><b>Classes, not companies.</b> A class is a design bet (where the weights and the KV live, and what the chip is built to be fast at). The lab models a device family, not any real part: its numbers describe the bet under the lab\'s assumptions, and no real product is placed.</p>'
             f'<p><b>Two sets of markers.</b> Every marker is a measured capacity (INV-19\'s bracketing probe: the most sessions that meet the latency target, a run on each side) and the task latency of the unloaded system, at the lab\'s price rule. '
-            f'The two INV-20 markers ({blob(M20)}) are the means of two seeds; the others ({blob(M36)}) are the means of three seeds (the short vertical line through a marker spans the cheapest to the dearest seed), with the task latency of the unloaded system also the mean of three seeds (the short horizontal line spans the fastest to the slowest seed). A session count near the threshold can flip between seeds and a bracket is up to 12% wide, so a gap under about 12% between two markers is not a finding. {tag("R4")}</p>'
+            f'The two INV-20 markers ({blob(M20)}) are the means of two seeds; the others ({blob(M36)}) are the means of three seeds (the short vertical line through a marker spans the seed with the lowest cost to the seed with the highest), with the task latency of the unloaded system also the mean of three seeds (the short horizontal line spans the fastest to the slowest seed). A session count near the threshold can flip between seeds and a bracket is up to 12% wide, so a gap under about 12% between two markers is not a finding. {tag("R4")}</p>'
             f'<p><b>Judgement.</b> A line marked judgement is the page\'s reading of the lab\'s numbers, not a result. The lab\'s cost rests on an assumed price per hour for every device ({quote(MD8, "an assumption, no source")}), '
             f'the workload is one author\'s coding agent plus assumed traces, and nothing here was measured on a chip or at agent scale on a GPU ({tag("R4")}).</p>'
             f'<p><b>Sources.</b> {blob(M20)}, {blob(M36)}, {blob(M8)}, {blob(I2)}, {blob(S6)}, {blob(MD2)}, {blob(MD4)}, {blob(MD3)}, {blob(MD19)}.</p></details>')
@@ -465,13 +465,13 @@ def method_drawer():
 def body():
     p = D("70b")["presets"][PRESET]
     cls = classes()
-    fig_map = (f'<figure class="fig"><figcaption><b>Where each class of bet lands (Llama-3-70B, measured trace)</b></figcaption>'
+    fig_map = (f'<figure class="fig"><figcaption><b>The speed-first (SRAM) design finishes sooner but costs more per task</b></figcaption>'
                f'<div class="controls apctl" role="group" aria-label="Map reveal controls"><button type="button" class="play" id="ap-play" aria-pressed="false">Play</button><button type="button" id="ap-step">Step</button><button type="button" id="ap-all">Show all</button>'
                f'<span class="fcount" id="ap-count">6 of 6 classes shown</span></div>'
                f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="Map of the field, scrolls sideways on a narrow screen">{map_svg()}</div>'
                f'<ol class="apleg" id="ap-leg">{map_legend()}</ol>'
-               f'<p class="legend xleg"><span><span class="sw mks"></span> solid: the mean of three simulation runs (seeds), the line their spread; the two INV-20 markers are two runs</span></p>'
-               f'<p class="src">{tag("R4")} cost per successful task and task latency p50 from {blob(M20)} and {blob(M36)}; the measured trace, Llama-3-70B. Nothing was measured on a chip.</p></figure>')
+               f'<p class="legend xleg"><span><span class="sw mks"></span> solid: mean of three simulation runs, line: their spread; other markers: single runs</span></p>'
+               f'<p class="src">{tag("R4")} Cost per successful task against median task time; 70B model, real agent sessions, light load. Nothing was measured on a chip. Sources: {blob(M20, 'crossover map')}, {blob(M36, 'bracketed run')}.</p></figure>')
     fig_tl, rows = tl_figure()
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/#architect">Design decisions</a> 3, 4, 6, 8, 12</p>'
             '<h1>Approaches in the field</h1>'
@@ -483,7 +483,7 @@ def body():
     shares8 = [r["tool"] / (r["model"] + r["queue"] + r["tool"]) for r in rows if r["group"] == "8b"]
     shares70 = [r["tool"] / (r["model"] + r["queue"] + r["tool"]) for r in rows if r["group"] == "70b"]
     sec_tl = (f'<section id="task"><div class="wrap"><h2>2. One task, six bets</h2>'
-              f'<p>Waiting is {pct(min(shares8))} to {pct(max(shares8))} of the 8B task and {pct(min(shares70))} to {pct(max(shares70))} of the 70B measured-trace task. Faster model work shortens only the rest, while idle power runs through every wait.</p>{fig_tl}</div></section>')
+              f'<p>Waiting is {pct(min(shares8))} to {pct(max(shares8))} of the 8B task and {pct(min(shares70))} to {pct(max(shares70))} of the 70B task on real agent sessions. Faster model work shortens only the rest, while idle power runs through every wait.</p>{fig_tl}</div></section>')
     sec_cl = (f'<section id="classes"><div class="wrap"><h2>3. The six classes</h2><p>Each class: what it optimises, where the lab places it, what it needs, what is untested.</p>'
               + "".join(class_drawer(c) for c in cls) + refs.panel_drawer("approaches") + '</div></section>')
     sec_q = (f'<section id="ask"><div class="wrap"><h2>4. What to ask a vendor</h2><p>Each question comes with the lab result that makes it matter.</p>{question_cards()}{method_drawer()}</div></section>')

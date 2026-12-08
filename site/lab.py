@@ -361,17 +361,17 @@ def hero_prefix():
 def hero_park():
     return """<svg class="diagram hero" viewBox="0 0 520 300" role="img" aria-label="Three ways to handle the KV cache over a tool wait: keep it in the engine, swap it out and back over a link, or drop it and recompute the context on resume">
 <defs><pattern id="hk-w" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch"/></pattern></defs>
-<text x="10" y="18" class="t-m">call k</text><text x="196" y="18" class="t-m">tool wait</text><text x="380" y="18" class="t-m">call k + 1</text>
+<text x="100" y="18" class="t-m">call k</text><text x="196" y="18" class="t-m">tool wait</text><text x="330" y="18" class="t-m">call k + 1</text>
 <text x="10" y="58" class="t-h">Keep</text>
-<rect x="80" y="40" width="80" height="26" rx="3" class="ev prompt"/><rect x="160" y="40" width="150" height="26" class="ev wait" fill="url(#hk-w)"/><rect x="310" y="40" width="60" height="26" rx="3" class="ev prompt"/>
-<rect x="160" y="70" width="150" height="10" rx="2" class="kvheld"/><text x="320" y="80" class="t-s">KV stays in the engine: memory held</text>
+<rect x="100" y="40" width="70" height="26" rx="3" class="ev prompt"/><rect x="170" y="40" width="140" height="26" class="ev wait" fill="url(#hk-w)"/><rect x="310" y="40" width="55" height="26" rx="3" class="ev prompt"/>
+<rect x="170" y="70" width="140" height="10" rx="2" class="kvheld"/><text x="170" y="98" class="t-s">KV stays in the engine: memory held</text>
 <text x="10" y="138" class="t-h">Swap</text>
-<rect x="80" y="120" width="80" height="26" rx="3" class="ev prompt"/><rect x="160" y="120" width="40" height="26" class="ev link"/><rect x="200" y="120" width="110" height="26" class="ev wait" fill="url(#hk-w)"/><rect x="310" y="120" width="40" height="26" class="ev link"/><rect x="350" y="120" width="60" height="26" rx="3" class="ev prompt"/>
-<text x="160" y="164" class="t-s">KV out and back over the link: link time</text>
+<rect x="100" y="120" width="70" height="26" rx="3" class="ev prompt"/><rect x="170" y="120" width="35" height="26" class="ev link"/><rect x="205" y="120" width="105" height="26" class="ev wait" fill="url(#hk-w)"/><rect x="310" y="120" width="35" height="26" class="ev link"/><rect x="345" y="120" width="55" height="26" rx="3" class="ev prompt"/>
+<text x="170" y="164" class="t-s">KV out and back over the link: link time</text>
 <text x="10" y="218" class="t-h">Recompute</text>
-<rect x="80" y="200" width="80" height="26" rx="3" class="ev prompt"/><rect x="160" y="200" width="150" height="26" class="ev wait" fill="url(#hk-w)"/><rect x="310" y="200" width="130" height="26" rx="3" class="ev redo"/><rect x="440" y="200" width="60" height="26" rx="3" class="ev prompt"/>
-<text x="310" y="244" class="t-s">whole context processed again: engine time</text>
-<text x="80" y="284" class="t-c">idle power is paid through every wait, whichever option is chosen</text>
+<rect x="100" y="200" width="70" height="26" rx="3" class="ev prompt"/><rect x="170" y="200" width="140" height="26" class="ev wait" fill="url(#hk-w)"/><rect x="310" y="200" width="120" height="26" rx="3" class="ev redo"/><rect x="430" y="200" width="55" height="26" rx="3" class="ev prompt"/>
+<text x="230" y="244" class="t-s">whole context processed again: engine time</text>
+<text x="100" y="284" class="t-c">idle power is paid through every wait, whichever option is chosen</text>
 </svg>"""
 
 

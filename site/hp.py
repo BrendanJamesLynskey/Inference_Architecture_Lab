@@ -353,14 +353,15 @@ def pitfalls_items():
     l4 = J(f"{INV}/inv04_gpu_vs_prediction.json")["summary"]
     ridges = [max(d["ridge_flop_per_byte"].values()) for d in R["designs"] if d["kind"] == "sim"]
     ridges = [min(d["ridge_flop_per_byte"].values()) for d in R["designs"] if d["kind"] == "sim" and d["id"] != "speed"] + [max(ridges)]
+    assert X20["cost_capacity_wins"] == X20["cells"] == X20["latency_speed_wins"], "INV-20: the speed-first chip no longer costs more in every case; the pitfall's claim needs rewording"
     return [
         dict(id="peak-tokens", kind="Pitfall", kn=c(f"{tot16:.1f}x", JS) + " throughput",
              claim=f"On a real GPU, 16 users together get {c(f'{tot16:.1f}', JS)} times the tokens per second of one user, but each gets only {c(f'{per16:.2f}', JS)} times their single-user speed.", title="Quoting peak tokens per second without a session count", num=c(f"{tot16:.1f}x", JS),
              line=f"On a measured DGX Spark, 16 sessions raise total tokens per second {c(f'{tot16:.1f}x', JS)} while each user's speed falls to {c(f'{per16:.2f}x', JS)} of its one-session value.",
              tag=("R1",), ev=f'<p>On the rented DGX Spark (Llama-3-8B, BF16) total throughput rose {c(f"{tot16:.1f}x", JS)} from one session to sixteen, and the speed each user saw fell from {c(f"{pu[1]:.1f}", JS)} to {c(f"{pu[16]:.1f}", JS)} tokens per second. A figure with no session count hides which one it is. See <a href="/hardware">the GB10 run</a>.</p>',
              lit=["tracelab", "aaagentperf"]),
-        dict(id="per-user-speed", kind="Pitfall", kn=f"{c(str(X20['cost_capacity_wins']), JS)} of {c(str(X20['cells']), JS)} dearer",
-             claim=f"The speed-first chip finishes sooner in {c(str(X20['latency_speed_wins']), JS)} of {c(str(X20['cells']), JS)} simulated cases but costs more per task in {c(str(X20['cost_capacity_wins']), JS)}.", title="Tokens per second per user as the only metric for agents", num=c(f"{X20['cost_capacity_wins']} of {X20['cells']}", JS),
+        dict(id="per-user-speed", kind="Pitfall", kn=f"{c(str(X20['cost_capacity_wins']), JS)} of {c(str(X20['cells']), JS)} cost more",
+             claim=f"The speed-first (SRAM) chip finishes sooner in {c(str(X20['latency_speed_wins']), JS)} of {c(str(X20['cells']), JS)} simulated 70B cases but costs more per task in all {c(str(X20['cost_capacity_wins']), JS)}.", title="Tokens per second per user as the only metric for agents", num=c(f"{X20['cost_capacity_wins']} of {X20['cells']}", JS),
              line=f"The speed-first design finishes tasks sooner in {c(str(X20['latency_speed_wins']), JS)} of {c(str(X20['cells']), JS)} map cells and costs more per successful task in {c(str(X20['cost_capacity_wins']), JS)} at the simulator's price rule.",
              tag=("R4",), ev=f'<p>In the 70B map the speed-first design shortens the task by {pc(1 - X20["latency_ratio_max"], 0, JS)} to {pc(1 - X20["latency_ratio_min"], 0, JS)} and costs {c(f"{X20["cost_ratio_min"]:.1f}x", JS)} to {c(f"{X20["cost_ratio_max"]:.0f}x", JS)} as much per successful task at the simulator\'s price rule. A buyer pays for finished tasks, not for tokens per second. See <a href="/levers/speed-vs-capacity">speed or capacity</a>.</p>',
              lit=["trtllmblog", "aaagentperf"]),
@@ -390,7 +391,7 @@ def pitfalls_items():
              tag=("R1", "R4"), ev=f'<p>The simulator\'s GB10 prediction was committed before the run. It held for KV capacity in {c(str(kv_in), JS)} of {c(str(kv_n), JS)} cells and for tokens per second per user in {c(str(sp_in), JS)} of {c(str(sp_n), JS)}; the L4 run agreed in sign on {c(str(l4["sign_agrees"]), JS)} of {c(str(l4["sign_compared"]), JS)} comparable rows. A model is a hypothesis until its sign and size are scored on hardware. See <a href="/gpu-check">the GPU check</a>.</p>',
              lit=["hp"]),
         dict(id="node-first", kind="Pitfall", kn=c(f"{V['node_effect_ratio']['gmean']:.2f}x", JD) + " from node",
-             claim=f"Moving from 7 nm to 3 nm changes cost by {c(f'{V['node_effect_ratio']['gmean']:.2f}', JD)} times; the memory choice changes it {c(f'{V['memory_choice_simulated']['gmean']:.1f}', JD)} times.", title="Choosing the process node before the memory", num=c(f"{V['node_effect_ratio']['gmean']:.2f}x", JD),
+             claim=f"Moving from 7 nm to 3 nm changes hardware cost per task by {c(f'{V['node_effect_ratio']['gmean']:.2f}', JD)} times; the memory choice changes it {c(f'{V['memory_choice_simulated']['gmean']:.1f}', JD)} times.", title="Choosing the process node before the memory", num=c(f"{V['node_effect_ratio']['gmean']:.2f}x", JD),
              line=f"The node moves cost per task by {c(f'{V['node_effect_ratio']['gmean']:.2f}x', JD)}; the memory choice moves it {c(f'{V['memory_choice_simulated']['gmean']:.1f}x', JD)}.",
              tag=("R4",), ev=f'<p>With the die-cost model, a 3 nm die costs {c(f"{V["cost_3nm_over_7nm"]["gmean"]:.2f}x", JD)} the cost per task of a 7 nm die while its dynamic energy per operation falls to {c(f"{V["energy_3nm_over_7nm"]:.2f}x", JD)} (assumed). HBM at its spot price raises the chip\'s cost per task by {c(f"{V["hbm_spot_over_long_term"]:.2f}x", JD)}, against {c(f"{V['memory_choice_simulated']['gmean']:.1f}x", JD)} for the choice between HBM at its 2026 middle price and LPDDR5X. See <a href="/questions#rq21">RQ-21</a>.</p>',
              lit=["hp"]),

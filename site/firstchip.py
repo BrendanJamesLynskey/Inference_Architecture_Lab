@@ -49,21 +49,15 @@ CHECK = [
 
 
 def figure_placement():
-    cols = [("Fix in silicon", ["KV copy and park/resume", "Paged KV addresses", "Low-precision MAC array", "Power states", "Vocabulary mask"], "bar c1"),
-            ("Programmable core", ["Attention variant", "Expert routing", "Norms, activations", "Positional encoding", "KV layout"], "bar c2"),
-            ("Software", ["Keep, park, drop policy", "Prefix index, routing", "Session scheduling", "Speculation drafts", "Grammar automata"], "bar c3")]
-    W, cw, top = 600, 188, 8
-    s = [f'<svg class="chart" viewBox="0 0 {W} 200" role="img" aria-label="Three columns: what to fix in silicon, what to keep on a programmable core, what to leave to software">']
-    for i, (t, items, cls) in enumerate(cols):
-        x = 8 + i * (cw + 8)
-        s.append(f'<text x="{x + cw / 2}" y="{top + 14}" text-anchor="middle" class="lab"><tspan font-weight="bold">{escape(t)}</tspan></text>')
-        for j, it in enumerate(items):
-            y = top + 24 + j * 32
-            s.append(f'<rect x="{x}" y="{y}" width="{cw}" height="26" rx="3" class="{cls}"/><text x="{x + 8}" y="{y + 17}" class="lab">{escape(it)}</text>')
-    s.append("</svg>")
-    return ('<figure class="fig"><figcaption><b>Fix data movement, memory structure, low-precision arithmetic and power states; keep what defines the model programmable</b></figcaption>'
-            + wrap("".join(s), "What to fix in silicon, keep programmable or leave to software")
-            + '<p class="src"><span class="mtag rn">judgement</span> The split follows how fast each part has changed since 2024 (the table of changes below) and what the lab\'s results say each part is worth. Not a measurement.</p></figure>')
+    """Hero of /before-tape-out: three columns, drawn as HTML so that on a phone they stack and the text keeps its size."""
+    cols = [("Fix in silicon", ["KV copy and park/resume", "Paged KV addresses", "Low-precision MAC array", "Power states", "Vocabulary mask"], "c1"),
+            ("Programmable core", ["Attention variant", "Expert routing", "Norms, activations", "Positional encoding", "KV layout"], "c2"),
+            ("Software", ["Keep, park, drop policy", "Prefix index, routing", "Session scheduling", "Speculation drafts", "Grammar automata"], "c3")]
+    body = "".join(f'<div class="pcol {cls}"><p class="ph">{escape(t)}</p><ul>' + "".join(f"<li>{escape(i)}</li>" for i in items) + "</ul></div>" for t, items, cls in cols)
+    return ('<figure class="fig place3"><figcaption><b>Fix data movement, memory structure, low-precision arithmetic and power states; keep what defines the model programmable</b></figcaption>'
+            f'<div class="pcols">{body}</div>'
+            '<p class="src"><span class="mtag rn">judgement</span> The split follows how fast each part has changed since 2024 (the table of changes below) '
+            'and what the lab\'s results say each part is worth. Not a measurement.</p></figure>')
 
 
 def figure_timeline():

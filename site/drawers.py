@@ -404,3 +404,43 @@ def plain_ids(body):
             pending.setdefault("ids", []).extend(ids)
         out.append(new)
     return "".join(out)
+
+
+# "Cell" in visible text is the lab's word for one combination of model, chip and workload; the reader's word is "case" (brief APPEAL-FIX-2,
+# rule 4 of SITE-CLARITY). Hardware cells (logic cells, a 7 nm cell library, spare cells) keep their name.
+_CELL = re.compile(r"\b(Cells?|cells?)\b")
+_CELL_KEEP_BEFORE = re.compile(r"(?:logic|nm|spare|standard|memory|sram|bit|dram|unit)\s*$", re.I)
+_CELL_KEEP_AFTER = re.compile(r"\s*(?:library|libraries)\b", re.I)
+
+
+def _case_word(m, text):
+    if _CELL_KEEP_BEFORE.search(text[:m.start()]) or _CELL_KEEP_AFTER.match(text[m.end():]):
+        return m.group(0)
+    w = m.group(1)
+    new = "case" + ("s" if w.lower().endswith("s") else "")
+    return new.capitalize() if w[0] == "C" else new
+
+
+_PHRASES = [(re.compile(r"\bcoding corner\b"), "coding-agent case"), (re.compile(r"\bCoding corner\b"), "Coding-agent case"),
+            (re.compile(r"\breasoning corner\b"), "reasoning case"), (re.compile(r"\bcoding[- ]shape\b"), "coding-agent")]
+
+
+def plain_cells(body):
+    """Replace the word cell(s) by case(s) in every text node (not in attributes, scripts or styles); the ids and links are untouched."""
+    parts = TOK.split(body)
+    out, skip = [], 0
+    for i, t in enumerate(parts):
+        if i % 2:
+            low = t.lower()
+            if re.match(r"<(script|style)\b", low):
+                skip += 1
+            elif re.match(r"</(script|style)\b", low):
+                skip -= 1
+            out.append(t)
+        else:
+            if not skip:
+                t = _CELL.sub(lambda m, t=t: _case_word(m, t), t)
+                for rx, rep in _PHRASES:
+                    t = rx.sub(rep, t)
+            out.append(t)
+    return "".join(out)

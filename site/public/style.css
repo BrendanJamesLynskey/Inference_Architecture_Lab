@@ -1100,3 +1100,37 @@ ul.choose.chq .cq{display:block;font-size:13px;color:var(--mut)}ul.choose.chq .c
 .pcard .pdraws details.drawer>summary{font-size:14.5px}
 .pbody>.ptop{align-self:start}
 li.fi{margin:0;padding:2px 0}
+
+
+/* APPEAL-FIX-2: hero figures (site/heroes.py). Labels above bars, 360-unit drawings: the text stays near 11 px on a phone and nothing scrolls sideways. */
+svg.chart.h2{min-width:0;max-width:500px}
+svg.chart.h2 text{font:12.5px var(--sans);fill:var(--mut)}
+svg.chart.h2 text.rl{fill:var(--fg);font-weight:600;paint-order:stroke;stroke:var(--bg2);stroke-width:5px;stroke-linejoin:round}
+svg.chart.h2 text.val{fill:var(--fg);font-weight:650;paint-order:stroke;stroke:var(--bg2);stroke-width:4px;stroke-linejoin:round}
+svg.chart.h2 text.rf{fill:var(--fg);font-weight:600}
+svg.chart.h2 text.inb{fill:#fff;font-size:11.5px;font-weight:600}
+svg.chart.h2 .grid{stroke:var(--line);stroke-width:1}
+.bar.c5{fill:var(--c-a)}
+.bar.lt{opacity:.38}
+.sw.c5{background:var(--c-a)}
+.sw.lt{opacity:.38}
+.hero2 svg.chart.h2+svg.chart.h2{margin-top:14px}
+.hero2 .legend{justify-content:center}
+.dtiles{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-width:none}
+.dtiles a.dt{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-left:6px solid var(--c-ok);border-radius:8px;background:var(--bg);color:var(--fg);text-decoration:none}
+.dtiles a.dt.not{border-left-color:var(--c-a)}
+.dtiles a.dt.pend{border-left-color:var(--mut)}
+.dtiles a.dt:hover{border-color:var(--mut)}
+.dtiles .dn{font:650 20px var(--mono);grid-row:1/3}
+.dtiles .dl{font-weight:600;font-size:15px;line-height:1.25}
+.dtiles .ds{font-size:13px;color:var(--mut)}
+.pcols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.pcol{border:1px solid var(--line);border-top:6px solid var(--c-b);border-radius:8px;background:var(--bg);padding:6px 12px 10px}
+.pcol.c2{border-top-color:var(--c-c)}.pcol.c3{border-top-color:var(--c-ok)}
+.pcol .ph{font-size:16px;font-weight:650;margin:8px 0 6px}
+.pcol ul{margin:0;padding:0;list-style:none;max-width:none}
+.pcol li{padding:5px 0;border-top:1px solid var(--line);font-size:15px}
+@media (max-width:640px){.pcols{grid-template-columns:1fr}}
+
+.cards .ku{display:block;font-size:14px;color:var(--mut);margin:-4px 0 8px}
+.cardnote{max-width:72ch}
