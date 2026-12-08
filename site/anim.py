@@ -392,23 +392,24 @@ def anim5():
     frames = []
     for k in range(0, layers + 1, 4):
         cur = min(stages, (k + 1) // 2) if k else 0
-        o = [T(20, 16, f"Top: {tp} chips share every layer. Bottom: {stages} stages in a line.", "mut", "start", 11)]
+        o = [T(14, 16, f"Top: {tp} chips share every layer.", "mut", "start", 11)]
         for i in range(tp):
-            cx = 70 + i * 140
-            o += [R(cx - 40, 30, 80, 36, "box"), T(cx, 52, f"chip {i + 1}", "ink", "middle", 12)]
+            cx = 62 + i * 118
+            o += [R(cx - 38, 24, 76, 34, "box"), T(cx, 46, f"chip {i + 1}", "ink", "middle", 12)]
         for i in range(tp - 1):
-            o.append(L(110 + i * 140, 48, 170 + i * 140, 48, "link on" if k else "link"))
-        o.append(T(210, 86, f"layer {k} of {layers}: {2 * k} all-reduces, {num(2 * k * ring(tp) / 1024)} KiB sent per chip", "ink", "middle", 11))
-        o.append(T(20, 120, f"{stages} stages of {per_stage} chips; the token moves on every 2 layers", "mut", "start", 11))
+            o.append(L(100 + i * 118, 41, 142 + i * 118, 41, "link on" if k else "link"))
+        o.append(T(180, 80, f"layer {k} of {layers}: {2 * k} all-reduces, {num(2 * k * ring(tp) / 1024)} KiB sent per chip", "ink", "middle", 11))
+        o.append(T(14, 106, f"Bottom: {stages} stages of {per_stage} chips; one stage per 2 layers.", "mut", "start", 11))
         for s in range(stages):
             row, col = divmod(s, 20)
-            o.append(R(20 + col * 19, 130 + row * 24, 16, 18, "stg cur" if s + 1 == cur else ("stg done" if s + 1 < cur else "stg"), 1))
-        o.append(T(210, 194, f"{max(cur - 1, 0)} stage hops, {num(max(cur - 1, 0) * msg / 1024)} KiB across them", "ink", "middle", 11))
-        o.append(T(20, 220, f"A message: {msg:,} bytes ({hidden} values x {bytes_el} bytes).", "mut", "start", 11))
-        o.append(T(20, 238, f"Per token: {n_ar} all-reduces on split layers,", "ink", "start", 11))
-        o.append(T(20, 254, f"or {stages - 1} stage hops in a pipeline.", "ink", "start", 11))
-        o.append(T(20, 274, f"Links held to 10% of a {target_ms:.0f} ms token: an all-reduce", "mut", "start", 11))
-        o.append(T(20, 290, f"may take {budget_us:.1f} microseconds at most, a stage hop {hop_us:.0f} microseconds.", "mut", "start", 11))
+            o.append(R(14 + col * 17, 114 + row * 22, 14, 16, "stg cur" if s + 1 == cur else ("stg done" if s + 1 < cur else "stg"), 1))
+        o.append(T(180, 172, f"{max(cur - 1, 0)} stage hops, {num(max(cur - 1, 0) * msg / 1024)} KiB across them", "ink", "middle", 11))
+        o.append(T(14, 202, f"A message: {msg:,} bytes ({hidden} values x {bytes_el} bytes).", "mut", "start", 11))
+        o.append(T(14, 220, f"Per token: {n_ar} all-reduces on split layers,", "ink", "start", 11))
+        o.append(T(14, 236, f"or {stages - 1} stage hops in a pipeline.", "ink", "start", 11))
+        o.append(T(14, 258, f"Links held to 10% of a {target_ms:.0f} ms token:", "mut", "start", 11))
+        o.append(T(14, 274, f"an all-reduce may take {budget_us:.1f} microseconds at most,", "mut", "start", 11))
+        o.append(T(14, 290, f"a stage hop {hop_us:.0f} microseconds.", "mut", "start", 11))
         if k == 0:
             cap = f"One token of a 70B model must pass all {layers} layers. Split over {tp} chips, each layer ends with two all-reduces; split into {stages} stages, the token hops from stage to stage."
         elif k == layers:
@@ -417,9 +418,69 @@ def anim5():
         else:
             cap = f"Layer {k}: {2 * k} all-reduces so far on the {tp}-chip split; on the pipeline the token is in stage {cur} of {stages}."
         frames.append({"s": "".join(o), "c": cap, "l": f"layer {k}"})
-    return dict(id="splitting", title="Splitting a model across chips", frames=frames, still=len(frames) - 1,
+    return dict(id="splitting", title="Splitting a model across chips", frames=frames, still=0, auto=False, play_label="Play one token", w=360,
+                note="Dataflow sketch, not a hardware block diagram. Each step is computed from the lab's results files.",
                 alt=f"A token crosses {layers} layers: {n_ar} all-reduces of {msg:,} bytes on a {tp}-chip split, or {stages - 1} stage hops in a {stages}-stage pipeline.",
                 sources=[J47, J46, J16], facts=dict(layers=layers, hidden=hidden, msg=msg, n_ar=n_ar, tp=tp, stages=stages, per_stage=per_stage, budget_us=budget_us, hop_us=hop_us, ring3=ring(tp), ring7=ring(per_stage), target_ms=target_ms))
+
+
+def anim6():
+    """The prefill-to-decode hand-off (brief APPEAL-FIX-3): the KV cache of a first call is built on the prefill chips, streamed to the decode chips, and each
+    later tool result is a small prefill appended where the KV already sits. Sizes are the lab's own arithmetic (links_arithmetic.json: KV of a 70B session,
+    the streamed rate) and the INV-03 trace medians (first call, tokens a tool result adds); the asserts stop the build if those stop agreeing.
+    Not in ANIMS: it is drawn on /many-chips only, and the story demo and its tests stay at five."""
+    D = J(f"{INV}/links_arithmetic.json")["disagg"]
+    kv70 = D["kv_gb"]["70b"]
+    per_tok = kv70["65000"] * 1e9 / 65000
+    assert abs(per_tok - kv70["27000"] * 1e9 / 27000) < 1, "links_arithmetic: KV bytes a token differ between the 27,000 and 65,000 token rows"
+    tr = J(J03)["classes"]["interactive"]
+    first_tok, new_tok = tr["first_step_total_input"]["p50"], tr["new_input_tokens_per_step"]["p50"]
+    assert abs(first_tok - 65000) / 65000 < 0.01, "INV-03: the median first call is no longer about 65,000 tokens"
+    kv_first, kv_new = kv70["65000"], new_tok * per_tok / 1e9
+    row = D["rows"][0]
+    assert row["method"].startswith("Streamed layer by layer") and abs(row["rate_gbs"] * row["budget_s"] - kv_first) < 0.05, "links_arithmetic: the streamed row no longer carries the 65,000-token KV"
+    first_r = round(first_tok, -3)                              # "about 65,000": the median is 64,831
+    top = kv_first + kv_new
+    BW = 120
+    frames = []
+
+    def frame(pre, dec, pkt, tool, busy, cap, lab):
+        o = []
+        for x, name, gb, hot in ((10, "Prefill chips", pre, busy == "pre"), (210, "Decode chips", dec, busy == "dec")):
+            o += [T(x + 70, 28, name, "ink", "middle", 13), R(x, 36, 140, 110, "box strong" if hot else "box")]
+            o += [R(x + 10 + c * 20, 48, 14, 16, "chip busy" if hot else "chip", 2) for c in range(6)]
+            o += [R(x + 10, 96, BW, 14, "seg-none", 2), R(x + 10, 96, BW * gb / top, 14, "kvfill", 2), T(x + 70, 130, f"KV here: {gb:.1f} GB", "ink", "middle", 12)]
+        on = pkt is not None
+        o += [L(150, 91, 210, 91, "link on" if on else "link"), T(180, 76, "hand-off", "mut", "middle", 12), T(180, 112, "link", "mut", "middle", 12)]
+        if on:
+            o += [R(150 + (210 - 150 - 14) * pkt, 84, 14, 14, "busy", 2)]
+        if tool:
+            o += [R(241, 168, 78, 22, "box strong"), T(280, 183, "tool result", "ink", "middle", 12)]
+            if tool == 2:
+                o += [L(280, 168, 280, 148, "link on")]
+        o += [T(10, 222, f"First call: about {first_r:,.0f} tokens (median).", "ink", "start", 12),
+              T(10, 240, f"Each tool result: about {new_tok:,.0f} tokens (median).", "ink", "start", 12),
+              T(10, 258, "KV sizes: lab arithmetic, 70B model.", "mut", "start", 12),
+              T(10, 276, "Dataflow sketch, not a hardware block diagram.", "mut", "start", 12)]
+        frames.append({"s": "".join(o), "c": cap, "l": lab})
+
+    frame(0, 0, None, 0, "pre", f"A new task arrives. Its first call carries about {first_r:,.0f} tokens. The prefill chips read it.", "task arrives")
+    for j in range(1, 6):
+        pre, dec = kv_first * j / 5, kv_first * (j - 1) / 5
+        cap = ("The prefill chips build the KV cache layer by layer and send each finished slice on at once." if j == 1
+               else f"Streamed this way over a {row['budget_s']:.1f} s prefill, the link carries {row['rate_gbs']:.1f} GB a second for the instance." if j == 3
+               else f"{pre:.1f} GB of KV built, {dec:.1f} GB handed over.")
+        frame(pre, dec, None if j == 1 else (j - 1) / 5 * 0.8 + 0.1, 0, "pre", cap, f"prefill {j} of 5")
+    frame(0, kv_first, 0.95, 0, "dec", f"The last slice lands. The decode chips hold all {kv_first:.1f} GB; the prefill chips are free for the next task.", "hand-off done")
+    frame(0, kv_first, None, 0, "dec", "The decode chips write the answer one token at a time from that KV cache. The hand-off link is idle.", "decoding")
+    frame(0, kv_first, None, 1, "dec", f"The agent calls a tool and its result comes back: about {new_tok:,.0f} tokens.", "tool result arrives")
+    frame(0, top, None, 2, "dec", f"It is prefilled where the KV already sits: {kv_new:.2f} GB is appended and the hand-off link is not used.", "tool result added")
+    frame(0, top, None, 0, "dec", f"Apart, only the first call's {kv_first:.1f} GB crosses the link; each later tool result adds {kv_new:.2f} GB on the decode chips.", "summary")
+    return dict(id="handoff", title="Prefill to decode hand-off", frames=frames, still=0, auto=False, play_label="Play the hand-off", w=360,
+                note="Dataflow sketch, not a hardware block diagram. Sizes are the lab's arithmetic and the trace medians.",
+                alt=f"The KV cache of a {first_r:,.0f}-token first call ({kv_first:.1f} GB) is built on the prefill chips, streamed to the decode chips, and each tool result of about {new_tok:,.0f} tokens is then added where the KV already sits.",
+                sources=[f"{INV}/links_arithmetic.json", J03],
+                facts=dict(first_tok=first_tok, new_tok=new_tok, kv_first=kv_first, kv_new=kv_new, rate=row["rate_gbs"], budget_s=row["budget_s"]))
 
 
 ANIMS = [anim1, anim2, anim3, anim4, anim5]
@@ -430,22 +491,27 @@ DEFS = ('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceO
         '<rect width="6" height="6" class="hbg"/><line x1="0" y1="0" x2="0" y2="6" class="hln"/></pattern></defs>')
 
 
-def figure(a):
+def figure(a, paths=True):
+    """One figure. `paths=False` (the /many-chips page) swaps the file list in the caption for the figure's own one-line note; the page lists the files in its Source drawer.
+    A figure with `auto` False never starts by itself (it opens on its first step, paused); `play_label` is the visible words on its play button."""
     i, fr = a["id"], a["frames"]
     still = fr[a["still"]]
     data = json.dumps({"frames": fr, "still": a["still"]}, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     src = ", ".join(f"<code>{e(s)}</code>" for s in a["sources"])
-    return (f'<figure class="anim" id="anim-{i}" data-anim="{i}" data-frames="{len(fr)}" data-still="{a["still"]}" role="group" aria-label="{e(a["title"])}">\n'
-            f'<div class="anim-stage"><svg viewBox="0 0 {W} {H}" role="img" aria-label="{e(a["alt"])}" focusable="false">{DEFS}<g class="dyn">{still["s"]}</g></svg></div>\n'
+    cap = f'{e(a["title"])}. Source: {src}. Each step is computed from those files.' if paths or not a.get("note") else e(a["note"])
+    extra = (' data-auto="0"' if not a.get("auto", True) else "") + (f' data-play-label="{e(a["play_label"])}"' if a.get("play_label") else "")
+    play = "&#9654;" + (f' {e(a["play_label"])}' if a.get("play_label") else "")
+    return (f'<figure class="anim" id="anim-{i}" data-anim="{i}" data-frames="{len(fr)}" data-still="{a["still"]}"{extra} role="group" aria-label="{e(a["title"])}">\n'
+            f'<div class="anim-stage"><svg viewBox="0 0 {a.get("w", W)} {H}" role="img" aria-label="{e(a["alt"])}" focusable="false">{DEFS}<g class="dyn">{still["s"]}</g></svg></div>\n'
             f'<p class="anim-cap" aria-live="polite">{e(still["c"])}</p>\n'
             f'<div class="anim-ctl" hidden>'
             f'<button type="button" class="a-prev" aria-label="Previous step">&#9664;</button>'
-            f'<button type="button" class="a-play" aria-label="Play">&#9654;</button>'
+            f'<button type="button" class="a-play" aria-label="Play">{play}</button>'
             f'<button type="button" class="a-next" aria-label="Next step">&#9654;&#124;</button>'
             f'<input type="range" class="a-scrub" min="0" max="{len(fr) - 1}" value="{a["still"]}" aria-label="{e(a["title"])}: step">'
             f'<label class="a-spd">Speed <select class="a-speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select></label>'
-            f'<button type="button" class="a-reset" aria-label="Reset to the first step">Reset</button></div>\n'
-            f'<figcaption class="anim-src">{e(a["title"])}. Source: {src}. Each step is computed from those files.</figcaption>\n'
+            f'<button type="button" class="a-reset" aria-label="Back to the first step">Replay</button></div>\n'
+            f'<figcaption class="anim-src">{cap}</figcaption>\n'
             f'<script type="application/json" class="anim-frames">{data}</script>\n</figure>\n')
 
 
@@ -539,6 +605,7 @@ TAIL = '\n</div></main><script src="anim.js"></script><script src="terms.js"></s
 def build():
     anims = [f() for f in ANIMS]
     files = {f"{a['id']}.html": figure(a) for a in anims}
+    files["handoff.html"] = HEAD.format(title="Prefill to decode hand-off (draft)") + '<h1>Prefill to decode hand-off</h1>\n' + figure(anim6()) + TAIL     # drawn on /many-chips; this page is the draft the frame test opens
     files["glossary.json"] = json.dumps(glossary(), indent=1, ensure_ascii=False) + "\n"
     demo = HEAD.format(title="Story animations (draft)") + '<h1>Story animations</h1><p class="lead">The five animations in story order. Each is computed from the lab\'s results files.</p>\n'
     demo += "".join(f'<section><h2>{e(a["title"])}</h2>{figure(a)}</section>\n' for a in anims) + TAIL

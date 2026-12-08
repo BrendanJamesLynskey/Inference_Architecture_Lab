@@ -1,6 +1,9 @@
 """Many chips joined by fast links (INV-47b, INV-48, INV-49, INV-51, INV-50 when it lands): the page /many-chips.
 
-The page is one story in seven steps, answer first, one picture per step, three plain sentences each, detail in closed drawers. Every figure is
+The page follows the site's lead pattern (APPEAL-FIX-3, 8 Dec): headline, a short answer, five key rows, one hero chart (hardware cost per task against capacity-first,
+with a phone drawing), then closed drawers with plain labels: why the model is split (the token walk), how link time sets one user's speed, cost by workload and where the
+weights live, why a builder would prefer capacity-first, what it needs from the hardware, prefill and decode (the hand-off animation and the dataflow sketch), what is not
+known, and a Sources drawer that holds every results-file path the chart captions used to carry. Every figure is
 read from the results JSON and registered through `arch.calc`, so the number trace covers it, and the link basis (microseconds a ring step)
 stands beside every cost or speed. Nothing here is simulated or measured by this file.
 
@@ -162,28 +165,32 @@ def word(r):
 # ------------------------------------------------------------------------------------------------ pictures
 
 
-def chart_link(T, K49, steps):
-    """One chart, two panels: the share of a token's time spent waiting on links at two ring steps, and one user's tokens a second against the ring step."""
-    W, H = 520, 470
+def chart_link(T, K49, steps, narrow=False):
+    """One chart, two panels: the share of a token's time spent waiting on links at two ring steps, and one user's tokens a second against the ring step.
+    `narrow` is the phone variant: 360 units wide (about 1:1 on a 375 px screen, so labels stay at 11 px or more), the design name above its bars."""
     lo, mid_, hi, five = steps
     names = [("speed", "speed-first, SRAM weights", "mc1"), ("capacity", "capacity-first, 3 HBM chips", "mc3"), ("b200", "B200, 2 chips", "mc4")]
-    s = [f'<svg class="chart mc" viewBox="0 0 {W} {H}" role="img" aria-label="Left panel: share of a token\'s time spent waiting on links, at {five:g} and {mid_:g} microseconds a ring step, three designs. Right panel: tokens a second for one user against the ring step.">']
+    if narrow:
+        W, H, k, bx, y0, grp, ox, pw, oy, ph = 360, 440, 2.0, 8, 30, 70, 38, 300, 290, 110
+    else:
+        W, H, k, bx, y0, grp, ox, pw, oy, ph = 520, 470, 3.5, 150, 28, 62, 62, 420, 250, 170
+    s = [f'<svg class="chart mc{" narrow" if narrow else ""}" viewBox="0 0 {W} {H}" role="img" aria-label="Left panel: share of a token\'s time spent waiting on links, at {five:g} and {mid_:g} microseconds a ring step, three designs. Right panel: tokens a second for one user against the ring step.">']
     s.append(f'<text x="8" y="16" class="glab">Share of each token spent waiting on links</text>')
-    y0, bh = 28, 18
+    bh = 16 if narrow else 18
     for i, (d, lab, cls) in enumerate(names):
-        yy = y0 + i * 62
-        s.append(f'<text x="8" y="{yy + 12}" class="lab">{escape(lab)}</text>')
+        yy = y0 + i * grp
+        s.append(f'<text x="8" y="{yy + 10}" class="lab">{escape(lab)}</text>' if narrow else f'<text x="8" y="{yy + 12}" class="lab">{escape(lab)}</text>')
         for j, us in enumerate((five, mid_)):
             v = share_waiting(T, d, us) * 100
-            w = 3.5 * v
+            w = k * v
+            by = yy + (16 if narrow else -2) + j * (bh + 2)
             t = f"{lab}: {v:.0f}% of a token's time is link waiting at {us:g} microseconds a ring step"
-            s.append(f'<rect class="bar {cls}{" lite" if j else ""}" x="150" y="{yy + j * (bh + 2) - 2}" width="{max(2.0, w):.1f}" height="{bh}" rx="2"><title>{escape(calc(t, "computed from " + J47))}</title></rect>')
-            s.append(f'<text x="{150 + max(2.0, w) + 6:.1f}" y="{yy + j * (bh + 2) + 12}" class="val">{calc(f"{v:.0f}%", "computed from " + J47)} at {calc(f"{us:g}", "the ring step, " + J49)} µs</text>')
+            s.append(f'<rect class="bar {cls}{" lite" if j else ""}" x="{bx}" y="{by}" width="{max(2.0, w):.1f}" height="{bh}" rx="2"><title>{escape(calc(t, "computed from " + J47))}</title></rect>')
+            s.append(f'<text x="{bx + max(2.0, w) + 6:.1f}" y="{by + 13}" class="val">{calc(f"{v:.0f}%", "computed from " + J47)} at {calc(f"{us:g}", "the ring step, " + J49)} µs</text>')
     # right panel: tokens a second against the ring step, log x
-    ox, oy, pw, ph = 62, 250, 420, 170
     xs = [lo, mid_, hi, five]
     X = lambda v: ox + (math.log10(v) - math.log10(0.1)) / (math.log10(10) - math.log10(0.1)) * pw   # noqa: E731
-    vals = [K49[k][d]["alone_tok_s"] for k in K49 for d in ("speed", "capacity", "b200") if k in ("low", "middle", "high", "5us")]
+    vals = [K49[kk][d]["alone_tok_s"] for kk in K49 for d in ("speed", "capacity", "b200") if kk in ("low", "middle", "high", "5us")]
     vmax = 10 ** math.ceil(math.log10(max(vals)))
     Y = lambda v: oy + ph - v / vmax * ph   # noqa: E731
     s.append(f'<text x="8" y="{oy - 14}" class="glab">One user alone: tokens a second against the ring step</text>')
@@ -199,77 +206,117 @@ def chart_link(T, K49, steps):
         for a, b in pts:
             s.append(f'<circle class="pt {cls}" cx="{X(a):.1f}" cy="{Y(b):.1f}" r="4"><title>{escape(calc(f"{lab}: {b:.0f} tokens a second for one user at {a:g} microseconds a ring step", "read from " + J49))}</title></circle>')
         a, b = pts[0]
-        s.append(f'<text x="{X(a) + 6:.1f}" y="{Y(b) - 6:.1f}" class="endl {cls}">{calc(f"{b:.0f}", "read from " + J49)}</text>')
+        dy = 16 if cls == "mc3" else -6        # the capacity-first and B200 end values sit close together: one above its point, one below
+        s.append(f'<text x="{X(a) + 6:.1f}" y="{Y(b) + dy:.1f}" class="endl {cls}">{calc(f"{b:.0f}", "read from " + J49)}</text>')
     s.append(f'<line class="tgt" x1="{X(mid_):.1f}" y1="{oy}" x2="{X(mid_):.1f}" y2="{oy + ph}"/><text x="{X(mid_) + 4:.1f}" y="{oy + 10}" class="lab">evidenced default</text>')
     s.append("</svg>")
     return "".join(s)
 
 
-def chart_cost(rows):
+def chart_dots(rows, series, ticks, lo, hi, xlabel, xl_narrow, aria, ttl, src, narrow=False):
+    """Hardware cost per task of each many-chip design divided by capacity-first's (the line at 1), one row a workload, log scale. rows: (label, [value or None per series]);
+    series: (css class, name); a design without a value has no point. `narrow` is the phone variant: 360 units wide, the workload name above its dots, labels 12 px."""
+    X = lambda v, a, b: a + (math.log10(min(max(v, lo), hi)) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)) * (b - a)   # noqa: E731
+    m = len(series)
+    if narrow:
+        W, left, right, top = 360, 12, 48, 26
+        heights = [22 + sum(v is not None for v in vals) * 15 + 6 for _, vals in rows]
+        H = top + sum(heights) + 56
+        x = lambda v: X(v, left, W - right)   # noqa: E731
+    else:
+        W, left, top = 560, 190, 24
+        rh = 50 if m == 2 else 70
+        H = top + len(rows) * rh + 44
+        x = lambda v: X(v, left, W - 24)   # noqa: E731
+    s = [f'<svg class="chart mc{" narrow" if narrow else ""}" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(aria)}">']
+    for v in ticks:
+        s.append(f'<line class="grid" x1="{x(v):.1f}" y1="{top - 6}" x2="{x(v):.1f}" y2="{H - 34 if not narrow else H - 50}"/><text x="{x(v):.1f}" y="{H - 20 if not narrow else H - 36}" text-anchor="middle" class="lab">{v:g}</text>')
+    if narrow:
+        s.append(f'<text x="{W / 2:.0f}" y="{H - 18}" text-anchor="middle" class="lab">{escape(xl_narrow[0])}</text><text x="{W / 2:.0f}" y="{H - 3}" text-anchor="middle" class="lab">{escape(xl_narrow[1])}</text>')
+    else:
+        s.append(f'<text x="{(left + W - 24) / 2:.0f}" y="{H - 4}" text-anchor="middle" class="lab">{escape(" ".join(xlabel))}</text>')
+    yb = H - 34 if not narrow else H - 50
+    s.append(f'<line class="tgt" x1="{x(1):.1f}" y1="{top - 10}" x2="{x(1):.1f}" y2="{yb}"/><text x="{x(1) + 4:.1f}" y="{top - 12}" class="lab">1.0 = same cost as capacity-first</text>')
+    cy = top
+    for i, (label, vals) in enumerate(rows):
+        if narrow:
+            s.append(f'<text x="{left}" y="{cy + 12}" class="glab">{escape(label)}</text>')
+            dy = cy + 22
+            for j, v in enumerate(vals):
+                if v is None:
+                    continue
+                cls, nm = series[j]
+                s.append(f'<circle class="pt {cls}" cx="{x(v):.1f}" cy="{dy + 7:.1f}" r="5"><title>{escape(calc(ttl(label, nm, v), src))}</title></circle>')
+                s.append(f'<text x="{x(v) + 9:.1f}" y="{dy + 11:.1f}" class="val">{calc(fx(v), src)}</text>')
+                dy += 15
+            cy += heights[i]
+        else:
+            y = top + i * rh + rh / 2
+            s.append(f'<text x="{left - 10}" y="{y + 4:.1f}" text-anchor="end" class="lab">{escape(label)}</text>')
+            for j, v in enumerate(vals):
+                if v is None:
+                    continue
+                cls, nm = series[j]
+                d = (j - (m - 1) / 2) * (16 if m == 2 else 13)
+                s.append(f'<circle class="pt {cls}" cx="{x(v):.1f}" cy="{y + d:.1f}" r="{5 if m == 2 else 4.5}"><title>{escape(calc(ttl(label, nm, v), src))}</title></circle>')
+                s.append(f'<text x="{x(v) + (9 if m == 2 else 8):.1f}" y="{y + d + 4:.1f}" class="val">{calc(fx(v), src)}</text>')
+    s.append("</svg>")
+    return "".join(s)
+
+
+def wlabel(r):
+    return r["label"].replace(", ", ": ", 1) if r["key"] != "measured" else "70B measured agent trace"
+
+
+def chart_cost(rows, narrow=False):
     """Cost per task of each many-chip design against capacity-first at the SAME weight precision (the line at 1), five workloads, log scale."""
-    W, left, top, rh = 560, 190, 24, 50
-    H = top + len(rows) * rh + 44
-    lo, hi = 0.25, 32.0
-    X = lambda v: left + (math.log10(v) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)) * (W - left - 24)   # noqa: E731
-    s = [f'<svg class="chart mc" viewBox="0 0 {W} {H}" role="img" aria-label="Cost per successful task of each many-chip design against capacity-first at the same weight precision, five workloads, on a log scale">']
-    for v in (0.25, 0.5, 1, 2, 4, 8, 16, 32):
-        s.append(f'<line class="grid" x1="{X(v):.1f}" y1="{top - 6}" x2="{X(v):.1f}" y2="{H - 34}"/><text x="{X(v):.1f}" y="{H - 20}" text-anchor="middle" class="lab">{v:g}</text>')
-    s.append(f'<text x="{(left + W - 24) / 2:.0f}" y="{H - 4}" text-anchor="middle" class="lab">hardware cost per task divided by capacity-first\'s, same weight precision (1 = same cost; log scale; left is lower)</text>')
-    s.append(f'<line class="tgt" x1="{X(1):.1f}" y1="{top - 10}" x2="{X(1):.1f}" y2="{H - 34}"/><text x="{X(1) + 4:.1f}" y="{top - 12}" class="lab">1.0 = same cost as capacity-first</text>')
-    for i, r in enumerate(rows):
-        y = top + i * rh + rh / 2
-        s.append(f'<text x="{left - 10}" y="{y + 4:.1f}" text-anchor="end" class="lab">{escape(r["label"].replace(", ", ": ", 1) if r["key"] != "measured" else "70B measured agent trace")}</text>')
-        for dy, v, cls, nm in ((-8, r["sram"], "mc1", f'many chips, SRAM weights ({r["sram_prec"]}) against capacity-first ({r["sram_prec"]})'), (8, r["dram"], "mc2", f'many chips, DRAM weights ({r["dram_prec"]}) against capacity-first ({r["dram_prec"]})')):
-            t = f'{r["label"]}: {nm}: {v:.2f} times'
-            s.append(f'<circle class="pt {cls}" cx="{X(v):.1f}" cy="{y + dy:.1f}" r="5"><title>{escape(calc(t, "read from " + J49 + " and " + J51))}</title></circle>')
-            s.append(f'<text x="{X(v) + 9:.1f}" y="{y + dy + 4:.1f}" class="val">{calc(fx(v), "read from " + J49 + " and " + J51)}</text>')
-    s.append("</svg>")
-    return "".join(s)
+    ser = [("mc1", "SRAM"), ("mc2", "DRAM")]
+    data = [(wlabel(r), [r["sram"], r["dram"]]) for r in rows]
+    prec = {id(r): (r["sram_prec"], r["dram_prec"]) for r in rows}
+    byl = {wlabel(r): r for r in rows}
+
+    def ttl(label, nm, v):
+        r = byl[label]
+        sp_, dp_ = prec[id(r)]
+        what = f'many chips, SRAM weights ({sp_}) against capacity-first ({sp_})' if nm == "SRAM" else f'many chips, DRAM weights ({dp_}) against capacity-first ({dp_})'
+        return f'{r["label"]}: {what}: {v:.2f} times'
+    return chart_dots(data, ser, (0.25, 0.5, 1, 2, 4, 8, 16, 32), 0.25, 32.0, ("hardware cost per task divided by capacity-first's, same weight precision", "(1 = same cost; log scale; left is lower)"), ("hardware cost per task divided by", "capacity-first's (1 = same cost; log scale)"),
+                      "Cost per successful task of each many-chip design against capacity-first at the same weight precision, five workloads, on a log scale", ttl, "read from " + J49 + " and " + J51, narrow)
 
 
-def chart_cost8(rows):
+def chart_cost8(rows, narrow=False):
     """INV-52: cost per task of each many-chip design against capacity-first at 8-bit weights (the line at 1), five workloads, log scale; a design not run at 8 bits in a workload has no point."""
-    W, left, top, rh = 560, 190, 24, 70
-    H = top + len(rows) * rh + 44
-    lo, hi = 0.5, 16.0
-    X = lambda v: left + (math.log10(v) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)) * (W - left - 24)   # noqa: E731
-    s = [f'<svg class="chart mc" viewBox="0 0 {W} {H}" role="img" aria-label="Cost per successful task of each many-chip design against capacity-first at 8-bit weights, five workloads, on a log scale">']
-    for v in (0.5, 1, 2, 4, 8, 16):
-        s.append(f'<line class="grid" x1="{X(v):.1f}" y1="{top - 6}" x2="{X(v):.1f}" y2="{H - 34}"/><text x="{X(v):.1f}" y="{H - 20}" text-anchor="middle" class="lab">{v:g}</text>')
-    s.append(f'<text x="{(left + W - 24) / 2:.0f}" y="{H - 4}" text-anchor="middle" class="lab">hardware cost per task divided by capacity-first\'s, 8-bit weights (1 = same cost; log scale; left is lower)</text>')
-    s.append(f'<line class="tgt" x1="{X(1):.1f}" y1="{top - 10}" x2="{X(1):.1f}" y2="{H - 34}"/><text x="{X(1) + 4:.1f}" y="{top - 12}" class="lab">1.0 = same cost as capacity-first</text>')
-    series = (("spd", "mc1", "SRAM weights, speed-first"), ("hyb", "mc3", "SRAM weights, hybrid"), ("lp", "mc2", "DRAM weights, LPDDR5X, 16 chips"), ("gd", "mc4", "DRAM weights, GDDR6, 16 chips"))
-    for i, r in enumerate(rows):
-        y = top + i * rh + rh / 2
-        s.append(f'<text x="{left - 10}" y="{y + 4:.1f}" text-anchor="end" class="lab">{escape(r["label"].replace(", ", ": ", 1) if r["key"] != "measured" else "70B measured agent trace")}</text>')
-        for j, (k, cls, nm) in enumerate(series):
-            v = r[k]
-            if v is None:
-                continue
-            dy = (j - 1.5) * 13
-            t = f'{r["label"]}: {nm} (8-bit) against capacity-first (8-bit): {v:.2f} times'
-            s.append(f'<circle class="pt {cls}" cx="{X(min(max(v, lo), hi)):.1f}" cy="{y + dy:.1f}" r="4.5"><title>{escape(calc(t, "read from " + J52 + " and " + J51))}</title></circle>')
-            s.append(f'<text x="{X(min(max(v, lo), hi)) + 8:.1f}" y="{y + dy + 4:.1f}" class="val">{calc(fx(v), "read from " + J52 + " and " + J51)}</text>')
-    s.append("</svg>")
-    return "".join(s)
+    keys = (("spd", "mc1", "SRAM weights, speed-first"), ("hyb", "mc3", "SRAM weights, hybrid"), ("lp", "mc2", "DRAM weights, LPDDR5X, 16 chips"), ("gd", "mc4", "DRAM weights, GDDR6, 16 chips"))
+    ser = [(c, n) for _k, c, n in keys]
+    data = [(wlabel(r), [r[k] for k, _c, _n in keys]) for r in rows]
+    byl = {wlabel(r): r for r in rows}
+    return chart_dots(data, ser, (0.5, 1, 2, 4, 8, 16), 0.5, 16.0, ("hardware cost per task divided by capacity-first's, 8-bit weights", "(1 = same cost; log scale; left is lower)"), ("hardware cost per task divided by", "capacity-first's (1 = same cost; log scale)"),
+                      "Cost per successful task of each many-chip design against capacity-first at 8-bit weights, five workloads, on a log scale",
+                      lambda label, nm, v: f'{byl[label]["label"]}: {nm} (8-bit) against capacity-first (8-bit): {v:.2f} times', "read from " + J52 + " and " + J51, narrow)
 
 
 def legend(items):
     return '<p class="mclegend">' + " ".join(f'<span class="sw mcsw {cls}"></span> {escape(t)}' for cls, t in items) + "</p>"
 
 
+def both(maker, label, *a):
+    """A chart in its wide drawing (scrolls sideways inside its frame on a narrow screen) and its phone drawing (shown below 640 px)."""
+    return f'<div class="only-wide">{wrap(maker(*a), label)}</div><div class="only-narrow">{maker(*a, True)}</div>'
+
+
 def diagram_modes():
-    """Static diagram, no numbers: prefill and decode on the same chips, on separate chips, and one system that can do either."""
-    W, H = 520, 250
-    s = [f'<svg class="chart mc narrow" viewBox="0 0 {W} {H}" role="img" aria-label="Three arrangements: prefill and decode on the same chips, on separate pools joined by a hand-off link, and one system that runs either way with the hand-off links slowed or powered down when together">']
+    """Static dataflow sketch, no numbers: prefill and decode on the same chips, on separate chips, and one system that can do either. 360 units wide, so it reads at 12 px on a phone."""
+    W, H = 360, 262
+    s = [f'<svg class="chart mc narrow modes" viewBox="0 0 {W} {H}" role="img" aria-label="Dataflow sketch of three arrangements: prefill and decode on the same chips, on separate pools joined by a hand-off link, and one system that runs either way with the hand-off links slowed or powered down when together">']
+
     def box(x, y, w, h, t, cls="mc0"):
         return f'<rect class="bar {cls}" x="{x}" y="{y}" width="{w}" height="{h}" rx="4"/><text x="{x + w / 2}" y="{y + h / 2 + 4}" text-anchor="middle" class="glab">{escape(t)}</text>'
-    s.append('<text x="8" y="16" class="lab">Together (colocated)</text>' + box(8, 24, 200, 36, "prefill and decode, same chips"))
-    s.append('<text x="8" y="92" class="lab">Apart (disaggregated)</text>' + box(8, 100, 92, 36, "prefill chips", "mc1") + box(160, 100, 92, 36, "decode chips", "mc2")
-             + '<line class="ln mc3" x1="100" y1="118" x2="160" y2="118"/><text x="130" y="96" text-anchor="middle" class="lab">KV hand-off</text>')
-    s.append('<text x="8" y="168" class="lab">Configurable (proposal): the same chips, either way</text>' + box(8, 176, 92, 36, "chips A", "mc1") + box(160, 176, 92, 36, "chips B", "mc2")
-             + '<line class="ln mc3 dash" x1="100" y1="194" x2="160" y2="194"/><text x="130" y="172" text-anchor="middle" class="lab">links on or slowed</text>'
-             + '<text x="276" y="190" class="lab">Together: every chip does both, hand-off links idle.</text><text x="276" y="206" class="lab">Apart: A reads prompts, B generates.</text>')
+    s.append('<text x="8" y="16" class="glab">Together (colocated)</text>' + box(8, 24, 344, 34, "prefill and decode on the same chips"))
+    s.append('<text x="8" y="84" class="glab">Apart (disaggregated)</text>' + box(8, 92, 120, 36, "prefill chips", "mc1") + box(232, 92, 120, 36, "decode chips", "mc2")
+             + '<line class="ln mc3" x1="128" y1="110" x2="232" y2="110"/><text x="180" y="104" text-anchor="middle" class="lab">KV hand-off</text>')
+    s.append('<text x="8" y="154" class="glab">Configurable (proposal): either way</text>' + box(8, 162, 120, 36, "chips A", "mc1") + box(232, 162, 120, 36, "chips B", "mc2")
+             + '<line class="ln mc3 dash" x1="128" y1="180" x2="232" y2="180"/><text x="180" y="174" text-anchor="middle" class="lab">links on</text><text x="180" y="196" text-anchor="middle" class="lab">or slowed</text>'
+             + '<text x="8" y="222" class="lab">Together: every chip does both, hand-off links idle.</text><text x="8" y="240" class="lab">Apart: A reads prompts, B generates.</text>')
     s.append("</svg>")
     return "".join(s)
 
@@ -323,34 +370,54 @@ def entry():
     c = R["coding"]
     TW90 = "coding agents that spend 90% of their time in tool waits"
 
-    # ---- 1. answer
+    # ---- the lead: headline, short answer, key rows, one hero chart (brief APPEAL-FIX-3)
     dr = [R[k]["dram"] for k in ("coding", "measured", "reasoning")]
+    allv = [v for r in rows8_ for v in (r["spd"], r["hyb"], r["lp"], r["gd"]) if v is not None]
+    assert min(allv) > 1, "capacity-first is no longer the lowest hardware cost per task in every workload run; the hero chart's title needs rewording"
     answer = P(f'At 8-bit weights capacity-first (HBM), with three chips a copy, has the lowest hardware cost per task in every workload run. Many chips with the weights in on-chip SRAM serve one user alone '
-               f'{R8["coding"]["spd_speed"] / R8["coding"]["ref_speed"]:.1f} times faster, for {fx(R8["coding"]["spd"])} and {fx(R8["coding"]["hyb"])} of its hardware cost per task at full load (coding agent, 70B model). '
-               f'The chips must be joined by links, and for decode the <b>latency</b> of those links, not their bandwidth, sets the speed.')
-    answer2 = P(f'Many chips with the weights in DRAM on each chip cost about the same hardware as capacity-first at best ({fx(R["coding90"]["dram"])} for agents mostly waiting on tools (90%), 8-bit) and {min(dr):.1f} to {max(dr):.1f} times as much for the coding agent (70B), real agent sessions (measured trace) and reasoning (8-bit).')
-    hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/proposals">Designs</a> · many chips</p>'
+               f'{R8["coding"]["spd_speed"] / R8["coding"]["ref_speed"]:.1f} times faster, for {fx(R8["coding"]["spd"])} and {fx(R8["coding"]["hyb"])} of its hardware cost per task at full load (coding agent, 70B model).')
+    hero = ('<section class="hero lhero mchero" id="top"><div class="wrap"><p class="kicker"><a href="/proposals">Designs</a> · many chips</p>'
             '<h1>Many chips (SRAM) joined by fast links: faster per user, at more hardware cost per task</h1>'
             '<p class="lead qline"><b>Question.</b> When a model is too big for one chip, how should the chips be joined, and where should the weights live?</p>'
-            f'<p class="answer"><b>Answer.</b> {answer}</p><p class="answer2">{answer2}</p>'
+            f'<p class="answer"><b>Answer.</b> {answer}</p>'
             '</div></section>')
+    rows_key = [
+        (f'{R8["coding"]["spd_speed"] / R8["coding"]["ref_speed"]:.1f}x faster',
+         f'One user alone, many chips (SRAM) against capacity-first: {R8["coding"]["spd_speed"]:.0f} against {R8["coding"]["ref_speed"]:.0f} tokens a second (coding agent, 70B model, 8-bit weights).'),
+        (f'{fx(R8["coding"]["spd"])} and {fx(R8["coding"]["hyb"])}',
+         'Hardware cost per task of the two SRAM designs against capacity-first (1x), at full load: as many sessions as meet the latency targets.'),
+        (f'{fx(R["coding90"]["dram"])} to {max(dr):.1f}x',
+         f'Weights in DRAM on each chip, against capacity-first: {fx(R["coding90"]["dram"])} for agents mostly waiting on tools (90%), {min(dr):.1f} to {max(dr):.1f} times as much for the coding agent (70B), real agent sessions (measured trace) and reasoning (8-bit).'),
+        (f'{mid_:g} µs',
+         f'The link time per ring step the designs assume. Its latency, not its bandwidth, sets decode speed: one user alone gets {tok("middle", "speed"):.0f} tokens a second at {mid_:g} µs and {tok("5us", "speed"):.0f} at {five:g} µs (speed-first, 70B).'),
+        (f'{sw5 * 100:.0f}% to {sw04 * 100:.0f}%',
+         f'of each token is spent waiting on links on the speed-first design, at {five:g} µs and {mid_:g} µs a ring step.')]
+    keyrows = P('<ul class="keyfinds">' + "".join(f'<li><span class="kn">{k}</span><span class="kt">{t}</span></li>' for k, t in rows_key) + '</ul>')
+    fig_hero = (f'<figure class="fig mcfig" id="mc-fig-cost8"><figcaption><b>{P(f"Capacity-first has the lowest hardware cost per task in all five workloads; the many-chip designs cost {fx(min(allv))} to {fx(max(allv))} as much")}</b></figcaption>'
+                + both(chart_cost8, "Cost against capacity-first at 8-bit weights by workload and design", rows8_)
+                + legend([("mc1", "SRAM weights, speed-first"), ("mc3", "SRAM weights, hybrid"), ("mc2", "DRAM weights, LPDDR5X, 16 chips"), ("mc4", "DRAM weights, GDDR6, 16 chips")])
+                + P(f'<p class="src">{tag("R4")} Hardware cost per task divided by capacity-first\'s (1 = same cost), 8-bit weights, {mid_:g} µs a ring step, 2026 middle prices.</p>') + '</figure>')
+    lead = f'<section class="keyfind" id="key-findings"><div class="wrap">{keyrows}{fig_hero}</div></section>'
+
+    def drawer(did, summary, inner):
+        return f'<details class="drawer detail" id="{did}"><summary>{summary}</summary>{inner}</details>'
 
     # ---- 2. why the model is split
-    fig_split = anim.figure(anim.anim5())
+    fig_split = anim.figure(anim.anim5(), paths=False)
     s2 = P(f'At 16-bit precision a 70B model\'s weights are about {70 * 2} GB. A chip with four HBM stacks holds {D51["chips"]["hbm-4"]["mem_gb"]:.0f} GB and a chip that keeps its weights in on-chip SRAM holds {sp["device"]["sram_gib"]:.0f} GiB, '
            f'so the model is spread over {ch48["capacity"]["70b"]} to {ch48["speed"]["70b"]} chips. '
            f'There are two ways to spread it: different layers on different chips ({g("parallel-splits", "pipeline stages")}), or a {g("tensor-group", "tensor group")} of chips that share every layer. '
            f'A tensor group adds up its partial results twice in every layer, after attention and after the feed-forward part, so each token of a 70B model costs {n_ar} {g("all-reduce", "all-reduces")}; a pipeline of {af["stages"]} stages costs {af["stages"] - 1} hand-offs instead.')
-    sec2 = (f'<section id="why-split" data-name="why the model is split"><div class="wrap"><h2>1. Why the model is split</h2><p>{s2}</p>{fig_split}{bg("split")}</div></section>')
+    sec2 = drawer("mc-split", "Why the model is split across chips: one token's path (animation)", f'<p>{s2}</p>{fig_split}{bg("split")}')
 
     # ---- 3. the link decides
     steps = (lo, mid_, hi, five)
     s3 = P(f'A user alone on the speed-first design spends {sw5 * 100:.0f}% of each token waiting on links at {five:g} microseconds a ring step and {sw04 * 100:.0f}% at {mid_:g}; capacity-first, with {ch48["capacity"]["70b"]} chips in its group, spends {share_waiting(T, "capacity", five) * 100:.0f}% and {share_waiting(T, "capacity", mid_) * 100:.0f}%. '
            f'That user gets {tok("5us", "speed"):.0f}, {tok("high", "speed"):.0f}, {tok("middle", "speed"):.0f} and {tok("low", "speed"):.0f} tokens a second at {five:g}, {hi:g}, {mid_:g} and {lo:g} microseconds, against {tok("middle", "capacity"):.0f} on capacity-first and {tok("middle", "b200"):.0f} on B200 at {mid_:g}. '
            f'The default of {mid_:g} microseconds comes from published all-reduce measurements on eight-GPU and four-GPU systems (a default library ring on four GPUs takes 11.0 microseconds in all, {hi:g} a step); no chip of this kind exists to measure.')
-    fig3 = (f'<figure class="fig" id="mc-fig-link"><figcaption><b>Link time per ring step sets how long one token waits, and so one user\'s speed</b></figcaption>{wrap(chart_link(T, K49, steps), "Link waiting and one-user speed against the ring step")}'
+    fig3 = (f'<figure class="fig mcfig" id="mc-fig-link"><figcaption><b>Link time per ring step sets how long one token waits, and so one user\'s speed</b></figcaption>{both(chart_link, "Link waiting and one-user speed against the ring step", T, K49, steps)}'
             + legend([("mc1", "speed-first, SRAM weights"), ("mc3", "capacity-first, 3 HBM chips"), ("mc4", "B200, 2 chips")])
-            + f'<p class="src">{tag("R4")} Llama-3-70B, one session alone, interactive turns. Left: the lab\'s own per-token arithmetic ({blob(M47)}); the lighter bar is {mid_:g} microseconds. Right: {blob(M49)}, seed 1 at {lo:g}, {mid_:g} and {hi:g}, three seeds at {five:g}.</p></figure>')
+            + P(f'<p class="src">{tag("R4")} Llama-3-70B, one session alone, interactive turns; the lighter bar is {mid_:g} µs a ring step.</p>') + '</figure>')
     rows_ar = "".join(
         f'<tr><th scope="row">{escape(lab)}</th><td>{calc(f"{D49["step_us"][k]["low"]:g}", "read from " + J49)}</td><td>{calc(f"{D49["step_us"][k]["middle"]:g}", "read from " + J49)}</td><td>{calc(f"{D49["step_us"][k]["high"]:g}", "read from " + J49)}</td>'
         f'<td>{calc(f"{D49["allreduce_us"][k]["middle"]["4"]:g}", "read from " + J49)}</td><td>{basis}</td></tr>'
@@ -362,7 +429,7 @@ def entry():
           + P(f'<p class="src">An all-reduce on n chips takes 2 (n - 1) ring steps ({calc("4.8", "2 x 6 x 0.4, " + J49)} microseconds on 7 chips at the middle value). The scale-up switch row is calibrated to published all-reduce measurements on rack-scale GPU systems: '
               f'a best-case 8-byte all-reduce of about 2.3 microseconds in all across eight GPUs ({calc("0.17", J49)} a step), a tuned four-GPU measurement of 2.37 microseconds in all ({calc("0.4", J49)} a step) and a default library ring on four GPUs of 11.0 microseconds ({calc("1.8", J49)} a step); '
               f'the other rows have no measured collective step. {DER} Sources: {blob(M49)}, {blob(ML)}.</p>') + '</details>')
-    sec3 = f'<section id="link-decides" data-name="the link decides"><div class="wrap"><h2>2. The link decides how fast one user is served</h2><p>{s3}</p>{fig3}{bg("link")}{d3}</div></section>'
+    sec3 = drawer("mc-link", "How link time sets one user's speed", f'<p>{s3}</p>{fig3}{bg("link")}{d3}')
 
     # ---- 4. where the weights live
     def verdict(r):
@@ -376,11 +443,11 @@ def entry():
         return t
     vrows = "".join(f'<li><b>{escape(r["label"])}.</b> {P(verdict(r))}</li>' for r in rows)
     s4_16 = (f'At 16-bit weights each SRAM design is compared with capacity-first at 16-bit weights, and the DRAM design (8-bit at 70B, 16-bit at 8B) with capacity-first at its own precision. '
-             f'The SRAM designs ({ch48["speed"]["70b"]} chips a copy at 70B) beat capacity-first for the coding agent at 16 bits ({fx(c["sram"])}); at 8 bits they do not (the figure above).')
-    s4 = P('Every design is compared only with capacity-first (three HBM chips) at the same weight precision, here 8-bit weights, at the evidenced link and 2026 middle prices. The 16-bit comparison is in the first drawer.')
-    fig4 = (f'<figure class="fig" id="mc-fig-cost"><figcaption><b>Hardware cost per task divided by that of capacity-first (1 = same cost), by workload and where the weights live</b></figcaption>{wrap(chart_cost(rows), "Cost against capacity-first by workload and placement")}'
+             f'The SRAM designs ({ch48["speed"]["70b"]} chips a copy at 70B) beat capacity-first for the coding agent at 16 bits ({fx(c["sram"])}); at 8 bits they do not (the chart at the top of the page).')
+    s4 = P('Every design is compared only with capacity-first (three HBM chips) at the same weight precision, here 8-bit weights, at the evidenced link and 2026 middle prices. The 16-bit comparison is in a drawer below.')
+    fig4 = (f'<figure class="fig mcfig" id="mc-fig-cost"><figcaption><b>Hardware cost per task divided by that of capacity-first (1 = same cost), by workload and where the weights live</b></figcaption>{both(chart_cost, "Cost against capacity-first by workload and placement", rows)}'
             + legend([("mc1", "many chips, SRAM weights, 16-bit"), ("mc2", "many chips, DRAM weights, 8-bit (8B: 16-bit)")])
-            + f'<p class="src">{tag("R4")} Link {mid_:g} microseconds a ring step, 2026 middle prices; each design against capacity-first at its own weight precision; seeds as in the drawer; the seed noise is {calc(f"{NOISE * 100:.0f}", J49)}%. Sources: {blob(M49)}, {blob(M51)}.</p></figure>')
+            + P(f'<p class="src">{tag("R4")} Link {mid_:g} µs a ring step, 2026 middle prices; each design against capacity-first at its own weight precision; seed noise {NOISE * 100:.0f}%.</p>') + '</figure>')
     tbl = f'<ul class="mcverdict">{vrows}</ul>'
     drows = "".join(
         f'<tr><th scope="row">{escape(r["label"])}</th><td>{calc(fx(r["sram"]), "read from " + J49)} ({calc(str(r["sram_seeds"]), J49)} seed{"s" if r["sram_seeds"] > 1 else ""})</td><td>{calc(f"{r["sram_speed"]:.0f}", "read from " + J51)} against {calc(f"{r["sram_ref_speed"]:.0f}", "read from " + J51)}</td>'
@@ -401,9 +468,6 @@ def entry():
     assert all(R8[k]["lp"] < min(R8[k]["spd"], R8[k]["hyb"]) for k in ("coding90", "reasoning")) and all(R8[k]["lp"] > max(R8[k]["spd"], R8[k]["hyb"]) for k in ("coding", "measured")), "DRAM against SRAM ordering changed"
     _cd = costdef.facts()
     s8 = P(f'Capacity-first has the lowest hardware cost per task in every workload run. Electricity is only about {_cd["s_lo"]} to {_cd["s_hi"]} of cost per task for the coding agent (70B), and energy per task is close ({_cd["cap_kj"]} kJ against {_cd["spd_kj"]} kJ for speed-first; see energy). The LPDDR5X design costs more than both SRAM designs for the coding agent and real agent sessions (measured trace), and less than both for agents mostly waiting on tools (90%) ({fx(R8["coding90"]["lp"])}) and for reasoning.')
-    fig8 = (f'<figure class="fig" id="mc-fig-cost8"><figcaption><b>At 8-bit weights: hardware cost per task of each many-chip design divided by that of capacity-first (1 = same cost)</b></figcaption>{wrap(chart_cost8(rows8_), "Cost against capacity-first at 8-bit weights by workload and design")}'
-            + legend([("mc1", "SRAM weights, speed-first"), ("mc3", "SRAM weights, hybrid"), ("mc2", "DRAM weights, LPDDR5X, 16 chips"), ("mc4", "DRAM weights, GDDR6, 16 chips")])
-            + f'<p class="src">{tag("R4")} Link {mid_:g} microseconds a ring step, 2026 middle prices, 8-bit weights in every design and in the reference; a point is missing where a design was not run at 8 bits in that workload (8B for the DRAM designs); seed noise {calc(f"{NOISE * 100:.0f}", J49)}%. Sources: {blob(M52)}, {blob(M51)}.</p></figure>')
     cnt = lambda n: f'{n} seed' + ('s' if n > 1 else '')   # noqa: E731
     cell8 = lambda v, n: (calc(fx(v), "read from " + J52 + " and " + J51) + f' ({cnt(n)})') if v is not None else "not run at 8 bits"
     d8rows = "".join(f'<tr><th scope="row">{escape(r["label"])}</th><td>{cell8(r["spd"], r["spd_seeds"])}</td><td>{cell8(r["hyb"], r["hyb_seeds"])}</td><td>{cell8(r["lp"], r["lp_seeds"])}</td><td>{cell8(r["gd"], r["gd_seeds"])}</td>'
@@ -415,8 +479,7 @@ def entry():
           + P(f'<p class="src">Cost per task against capacity-first at 8-bit weights ({calc("1", J52)} by definition), 2026 middle prices. SRAM designs: the speed-first chip over {R8["coding"]["spd_chips"]} chips and the hybrid over {R8["coding"]["hyb_chips"]} chips a copy at 70B (INV-52), '
               f'each with its own capacity-first 8-bit reference run in the same file; DRAM designs: INV-51. Ratios of a different precision are not shown. {DER} {blob(M52)}, {blob(M51)}.</p>') + '</details>')
     d16 = ('<details class="drawer" id="mc-cost16"><summary>The same comparison at 16-bit weights for the SRAM designs, and what changed</summary>' + P(s4_16) + fig4 + tbl + '</details>')
-    sec4 = f'<section id="weights-live" data-name="where the weights live"><div class="wrap"><h2>3. At 8-bit weights capacity-first (HBM) has the lowest hardware cost per task, wherever the weights live</h2><p>{s4}</p>{fig8}<p>{s8}</p>{d8}{d16}{d4}</div></section>'
-    sec4b = ""
+    sec4 = drawer("mc-weights", "Cost by workload and where the weights live", f'<p>{s4}</p><p>{s8}</p>{d8}{d16}{d4}')
 
 
     # ---- 5. what it needs
@@ -430,7 +493,7 @@ def entry():
         f'<li><b>KV room per chip for waiting sessions.</b> For {TW90} the hybrid SRAM-weights design goes from {fx(kv48[0][1])} with {kv48[0][0] / 1.2 * 24:.0f} GB of KV tier a chip to {fx(kv48[1][1])} with {kv48[1][0] / 1.2 * 24:.0f} GB, at the {five:g}-microsecond link ({blob(M48)}).</li>'
         f'<li><b>DRAM bandwidth, for the DRAM form.</b> {lp8["bw_tb_s"]:.2f} TB/s a chip over {lp8["mem_gb"]:.0f} GB is bandwidth-bound in every workload tried: doubling it clears every one, doubling capacity gains nothing, and {calc("77", J51)}% to {calc("94", J51)}% of the memory sits unused in the workloads with 2% tool waits ({blob(M51)}).</li>'
         '</ul>')
-    sec5 = f'<section id="needs" data-name="what it needs from the hardware"><div class="wrap"><h2>5. What it needs from the hardware</h2>{needs}{bg("cost")}</div></section>'
+    sec5 = drawer("mc-needs", "What the design needs from the hardware", f'{needs}{bg("cost")}')
 
     # ---- 6. prefill and decode
     i50 = inv50()
@@ -445,8 +508,10 @@ def entry():
     d6 = (f'<details class="drawer" id="mc-handoff"><summary>What the hand-off has to carry</summary>'
           + P(f'<p>A 70B session\'s KV is {DL["disagg"]["kv_gb"]["70b"]["27000"]:.1f} GB at 27,000 tokens and {DL["disagg"]["kv_gb"]["70b"]["65000"]:.1f} GB at 65,000. Streamed layer by layer during a prefill that takes {DL["disagg"]["rows"][0]["budget_s"]:.1f} s, it needs {DL["disagg"]["rows"][0]["rate_gbs"]:.1f} GB/s '
               f'for the instance; moved whole after prefill within 25% of a 2 s first token it needs {DL["disagg"]["rows"][3]["rate_gbs"]:.0f} GB/s. {DER} Source: {blob(ML)}. The single-lever result is {blob(f"{INV}/inv06_screening.md")}.</p>') + '</details>')
-    sec6 = (f'<section id="prefill-decode" data-name="prefill and decode"><div class="wrap"><h2>6. Prefill and decode: together, apart, or configurable</h2><p>{s6}</p>'
-            f'<figure class="fig" id="mc-fig-modes"><figcaption><b>Three ways to run prefill and decode</b></figcaption>{wrap(diagram_modes(), "Together, apart, configurable")}</figure>{body50}{d6}{bg("pd")}</div></section>')
+    fig_hand = anim.figure(anim.anim6(), paths=False)
+    sec6 = drawer("mc-prefill-decode", "Prefill and decode: together, apart or configurable (animation)",
+                  f'<p>{s6}</p>{fig_hand}<figure class="fig mcfig" id="mc-fig-modes"><figcaption><b>Three ways to run prefill and decode</b></figcaption>{diagram_modes()}'
+                  f'<p class="src">Dataflow sketch, not a hardware block diagram; it carries no numbers.</p></figure>{body50}{d6}{bg("pd")}')
 
     # ---- 7. not known
     unk = P('<ul class="mcunk">'
@@ -456,11 +521,15 @@ def entry():
             '<li><b>Past 8 chips.</b> The ring all-reduce is extended past 8 chips for the 16- and 32-chip designs, with no layout check.</li>'
             '<li><b>Assumed prices.</b> The GDDR6 chip is priced like LPDDR5X per GB; its link and energy figures are assumed.</li>'
             '<li><b>The chip itself.</b> The link value is a calibration to rack-scale GPU systems, not a measurement of a chip that is not built.</li></ul>')
-    sec7 = f'<section id="unknown" data-name="what is not known yet"><div class="wrap"><h2>7. What is not known yet</h2>{unk}</div></section>'
+    sec7 = drawer("mc-unknown", "What is not known yet", unk)
 
     secw, _w = why_section()
+    secw = drawer("why-capacity-first", "Why a builder would prefer capacity-first", secw)
+    srcs = [("The 8-bit and 16-bit cost charts", [M52, M51, M49]), ("The link chart", [M47, M49]), ("The token walk", anim.anim5()["sources"]), ("The hand-off animation", anim.anim6()["sources"]),
+            ("Why capacity-first", [M52, M51, M49, M47, f"{INV}/inv16_model_churn.md", f"{INV}/inv27_physical_feasibility.md"]), ("Prefill and decode", ([i50[0]] if i50 else []) + [ML])]
+    sec8 = drawer("mc-sources", "Sources", '<ul class="mcsrc">' + "".join(f'<li><b>{t}:</b> ' + ", ".join(blob(x) for x in xs) + '</li>' for t, xs in srcs) + '</ul>')
     css = '<link rel="stylesheet" href="/anim/anim.css">'
-    body = css + hero + sec2 + sec3 + sec4 + sec4b + secw + sec5 + sec6 + sec7
+    body = css + hero + lead + sec2 + sec3 + sec4 + secw + sec5 + sec6 + sec7 + sec8
     return ("Many chips (SRAM) joined by fast links: Inference Architecture Lab",
             "When a model is too big for one chip: why decode speed and cost are set by the latency of the links between chips, and where the weights should live (on-chip SRAM across many chips, DRAM on each chip, or a few chips with HBM).",
             body, False)
@@ -573,9 +642,7 @@ def why_section():
     drawer = ('<details class="drawer" id="mc-why-detail"><summary>Each reason with its number, its workload and its source</summary>'
               f'<p class="inshort"><b>In short.</b> Six reasons, each read from the results files named below; every cost is per successful task against capacity-first at the same 8-bit weights unless a figure says 16-bit.</p><ul class="mcneeds">{lis}</ul>'
               f'<p class="src">{tag("R4")} Sources: {blob(M52)}, {blob(M51)}, {blob(M49)}, {blob(M47)}, {blob(f"{INV}/inv16_model_churn.md")}, {blob(f"{INV}/inv27_physical_feasibility.md")}.</p></details>')
-    return (f'<section id="why-capacity-first" data-name="why capacity-first"><div class="wrap"><h2>4. Why a builder would pick capacity-first</h2>'
-            f'<p><b>Answer.</b> {answer}</p>{drawer}'
-            f'<h3>When speed-first is still right</h3><p>{still}</p></div></section>'), w
+    return (f'<p><b>Answer.</b> {answer}</p>{drawer}<p><b>When speed-first is still right.</b> {still}</p>'), w
 
 
 def why_card():

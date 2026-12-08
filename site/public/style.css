@@ -1167,3 +1167,12 @@ ul.golinks{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;ma
   #five-proposals ul.hpgrid>li,#answers ol.anslist.cards>li{flex:0 0 82%;scroll-snap-align:start;min-width:0}
   ul.golinks{grid-template-columns:minmax(0,1fr)}
 }
+/* /many-chips (brief APPEAL-FIX-3): the framing line is a one-line grey note, not a box in the reading line; phone drawings of the charts and the sketch; the play button carries words */
+.mchero .viewpoint{border:0;background:none;padding:0;margin:.6rem 0 0;font-size:13px;color:var(--mut)}
+.mchero .viewpoint a{color:inherit}
+.mcfig .only-narrow svg.chart.mc{max-width:420px}
+svg.chart.mc.modes{max-width:520px}
+ul.mcsrc{padding-left:20px}ul.mcsrc li{margin:6px 0}
+.anim-ctl .a-play{padding:0 14px}
+svg.chart.mc.narrow:not(.modes) text.glab{paint-order:stroke;stroke:var(--bg2);stroke-width:4px;stroke-linejoin:round}
+@media (max-width:640px){svg.chart.mc.narrow text{font-size:13px}svg.chart.mc.narrow text.glab{font-size:13.5px}}

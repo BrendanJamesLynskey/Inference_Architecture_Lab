@@ -20,7 +20,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await new Promise((r) => srv.listen(0, "127.0.0.1", r));
   const base = "http://127.0.0.1:" + srv.address().port + "/anim/";
   const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox"] });
-  const ids = ["task", "batching", "families", "rackswing", "splitting"];
+  const ids = ["task", "batching", "families", "rackswing", "splitting"], NOAUTO = ["splitting"];   // the splitting figure opens on its first step and waits for Play (brief APPEAL-FIX-3)
   for (const [w, h] of [[375, 800], [1280, 900]]) {
     for (const reduce of [false, true]) {
       const page = await browser.newPage(); await page.setViewport({ width: w, height: h });
@@ -41,7 +41,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           ok(await page.evaluate((s) => document.querySelector(s + " .a-play").hidden, fig), `${tag} ${id}: no play button with reduced motion`);
         } else {
           const started = await page.evaluate((s) => document.querySelector(s).getAttribute("data-step") !== null, fig);
-          ok(started, `${tag} ${id}: autoplay starts when visible`);
+          ok(NOAUTO.includes(id) ? !started : started, `${tag} ${id}: ${NOAUTO.includes(id) ? "stays on its first step until Play" : "autoplay starts when visible"}`);
           await page.click(fig + " .a-play").catch(() => {}); // pause or resume; either way the controls respond
         }
         // pause, then compare frames to the embedded model at first, middle and last
@@ -72,6 +72,23 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   { const page = await browser.newPage(); await page.setJavaScriptEnabled(false); await page.goto(base + "demo.html");
     for (const id of ids) ok(await page.evaluate((s) => { const f = document.querySelector(s); return f.querySelector("g.dyn").children.length > 5 && f.querySelector(".anim-cap").textContent.length > 20 && f.querySelector(".anim-ctl").hidden; }, "#anim-" + id), `no scripts ${id}: still frame, caption, controls hidden`);
     await page.close(); }
+  // the hand-off figure of /many-chips (handoff.html): opens on step 0, paused, with a visible play label; Replay goes back to step 0 and stays paused
+  for (const [w, h] of [[375, 800], [1280, 900]]) {
+    const page = await browser.newPage(); await page.setViewport({ width: w, height: h });
+    const errs = []; page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errs.push(m.text()); }); page.on("pageerror", (e) => errs.push(String(e)));
+    await page.goto(base + "handoff.html", { waitUntil: "networkidle0" });
+    const f = "#anim-handoff";
+    await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: "center" }), f); await wait(1500);
+    ok(await page.evaluate((s) => document.querySelector(s).getAttribute("data-step") === null && document.querySelector(s + " .a-play").textContent.includes("Play the hand-off"), f), `handoff ${w}: opens on its first step, paused, with a visible play label`);
+    await page.click(f + " .a-next"); await page.click(f + " .a-next"); await page.click(f + " .a-reset"); await wait(1500);
+    ok(await page.evaluate((s) => document.querySelector(s).getAttribute("data-step") === "0" && document.querySelector(s + " .a-play").getAttribute("aria-label") === "Play", f), `handoff ${w}: Replay goes to step 0 and stays paused`);
+    await page.evaluate((s) => { const x = document.querySelector(s); x.querySelector(".a-speed").value = "4"; x.querySelector(".a-play").click(); }, f); await wait(2200);
+    const adv = await page.evaluate((s) => +document.querySelector(s).getAttribute("data-step"), f);
+    ok(adv >= 3, `handoff ${w}: play advances (step ${adv})`);
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `handoff ${w}: no horizontal scroll`);
+    ok(errs.length === 0, `handoff ${w}: no console errors ${errs.join(" | ")}`);
+    await page.close();
+  }
   // the start-here draft and the term pop-up
   for (const [w, h] of [[375, 800], [1280, 900]]) {
     const page = await browser.newPage(); await page.setViewport({ width: w, height: h });
