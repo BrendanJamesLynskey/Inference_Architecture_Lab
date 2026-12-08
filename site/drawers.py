@@ -13,6 +13,28 @@ def drawer(summary, inner, did=None):
     return f'<details class="drawer"{i}><summary>{summary}</summary>{inner}</details>'
 
 
+def kinds_label(inner):
+    """One label scheme for every folded drawer: a plain noun phrase saying what is inside (never "More:" or "Detail:" plus the
+    heading above it, which repeated the heading). "Explanation, chart and method"; "Further explanation" when it is text only."""
+    kinds = []
+    if re.search(r"<p\b(?![^>]*class=\"(?:src|caveat))", inner):
+        kinds.append("explanation")
+    if re.search(r"<figure\b|<svg\b", inner):
+        kinds.append("chart")
+    if re.search(r"<table\b", inner):
+        kinds.append("table")
+    if re.search(r'class="src|class="mrows|class="dsub"', inner):
+        kinds.append("method")
+    if re.search(r'class="caveat', inner):
+        kinds.append("caveats")
+    if not kinds:
+        kinds = ["further detail"]
+    if kinds == ["explanation"]:
+        return "Further explanation"
+    t = ", ".join(kinds[:-1]) + (" and " if len(kinds) > 1 else "") + kinds[-1]
+    return t[0].upper() + t[1:]
+
+
 def plain(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", s))).strip()
 
@@ -118,7 +140,7 @@ def fold_sections(body, min_chars=2500):
         p = re.match(r"\s*(<p\b[^>]*>.*?</p>)", rest, re.S)
         head = p.group(1) if p else ""
         tail = rest[p.end():] if p else rest
-        return pre + h2 + head + drawer("Detail: " + plain(h2)[:120], tail, "d-" + sid) + post
+        return pre + h2 + head + drawer(kinds_label(tail), tail, "d-" + sid) + post
     return SECT.sub(one, body)
 
 
@@ -303,3 +325,82 @@ def structure(body):
                 out.append(b)
         return "".join(out)
     return proc(body)
+
+
+# ---- internal identifiers stay out of text a reader sees with the drawers closed --------------------------------------------
+IDTOK = r"(?:INV-\d+[a-z]?|DEC-\d+|REQ-[A-Z]+(?:-\d+)?(?:\.\.\d+)?)"
+ID_RE = re.compile(r"\b" + IDTOK)
+ID_PAREN = re.compile(r"\s*\(\s*" + IDTOK + r"(?:\s*(?:,|and|\+)\s*" + IDTOK + r")*(?:\s+progress)?\s*\)")
+ID_NAME = {"INV-06": "the simulation study", "INV-03": "the trace fit", "INV-08": "the memory hierarchy study",
+           "INV-36": "the memory-without-HBM study", "INV-20": "the crossover map", "INV-25": "the reference bottleneck study"}
+ID_LIST = re.compile(r"\b" + IDTOK + r"(?:(?:,\s*|\s+and\s+|\s*\+\s*)" + IDTOK + r")+")
+ID_SUBST = [
+    (re.compile(r"\bthe (" + IDTOK + r") (simulation study|study|screen)"), lambda m: "the " + m.group(2)),
+    (re.compile(r"\bINV-33's\b"), lambda m: "the DRAM outlook's"),
+    (re.compile(r"\b" + IDTOK + r"'s\s+"), lambda m: ""),
+    (re.compile(r"\b" + IDTOK + r",\s+(?=(?:results|docs)/)"), lambda m: ""),
+    (re.compile(r"\b(INV-\d+[a-z]?|DEC-\d+) (simulation study|study|screen)"), lambda m: "the " + m.group(2)),
+    (re.compile(r"\((" + IDTOK + r") fit\)"), lambda m: "(fitted to the traces)"),
+]
+
+
+def scrub_ids(text):
+    """(text without internal identifiers, the identifiers removed). A parenthesis holding only identifiers goes; a name used as a
+    noun becomes a plain phrase; the identifiers are returned so the drawer can state them."""
+    found = ID_RE.findall(text)
+    if not found:
+        return text, []
+    text = ID_PAREN.sub("", text)
+    text = re.sub(r"\b" + IDTOK + r",\s*$", "", text)
+    for pat, rep in ID_SUBST:
+        text = pat.sub(rep, text)
+    text = ID_LIST.sub(lambda m: ("decisions " + " and ".join(str(int(x[4:])) for x in re.findall(r"DEC-\d+", m.group(0)))) if "DEC-" in m.group(0) and "INV-" not in m.group(0) else "the studies", text)
+    if re.fullmatch(r"\s*DEC-\d+\s*", text):
+        text = "No. " + str(int(re.search(r"\d+", text).group(0)))
+    text = re.sub(r"\b(INV-\d+[a-z]?)\b", lambda m: ID_NAME.get(m.group(1), "the study"), text)
+    text = re.sub(r"\b(DEC-\d+)\b", lambda m: "decision " + str(int(m.group(1)[4:])), text)
+    text = re.sub(r"\b(REQ-[A-Z]+(?:-\d+)?(?:\.\.\d+)?)\b", "the requirement", text)
+    return re.sub(r"  +", " ", text), found
+
+
+TOK = re.compile(r"(<[^>]*>)")
+
+
+def plain_ids(body):
+    """Text outside every drawer and the title line of every drawer carry no INV-, DEC- or REQ- identifiers; each one that a
+    title carried is stated on the first line inside that drawer instead (nothing is deleted)."""
+    parts = TOK.split(body)
+    out, depth, in_sum, stack, pending, skip = [], 0, False, [], {}, 0
+    for i, t in enumerate(parts):
+        if i % 2:
+            low = t.lower()
+            if re.match(r"<(script|style)\b", low):
+                skip += 1
+            elif re.match(r"</(script|style)\b", low):
+                skip -= 1
+            elif re.match(r"<details\b", low):
+                depth += 1
+                stack.append(len(out))
+            elif low.startswith("</details"):
+                depth -= 1
+                if stack:
+                    stack.pop()
+            elif low.startswith("<summary"):
+                in_sum = True
+            elif low.startswith("</summary"):
+                in_sum = False
+                out.append(t)
+                ids = pending.pop("ids", [])
+                if ids:
+                    out.append('<p class="src refid">Reference: ' + ", ".join(dict.fromkeys(ids)) + ".</p>")
+                continue
+            out.append(t)
+            continue
+        if skip or not (depth == 0 or in_sum):
+            out.append(t)
+            continue
+        new, ids = scrub_ids(t)
+        if in_sum and ids:
+            pending.setdefault("ids", []).extend(ids)
+        out.append(new)
+    return "".join(out)

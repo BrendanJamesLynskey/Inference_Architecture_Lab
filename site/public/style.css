@@ -930,11 +930,27 @@ svg.gbsvg .gbm.above,svg.gbsvg .gbm.below{fill:var(--c-warn)}
 .hero .qline{color:var(--fg);font-size:clamp(18px,2.4vw,22px);max-width:62ch;margin:10px 0 6px}
 .hero .answer{max-width:66ch;margin:0 0 10px}
 .keyfind .wrap{padding-top:6px;padding-bottom:6px}
-.keyfinds{list-style:none;margin:14px 0 6px;padding:0;display:grid;gap:10px}
-.keyfinds li{display:grid;grid-template-columns:minmax(96px,150px) 1fr;gap:4px 14px;align-items:baseline;border-top:1px solid var(--line);padding-top:10px}
-.keyfinds .kn{font:600 clamp(18px,2.2vw,24px)/1.2 var(--mono)}
-.keyfinds .kt{max-width:64ch}
-@media (max-width:560px){.keyfinds li{grid-template-columns:1fr}}
+section.keyfind{padding-top:12px;padding-bottom:4px}
+p.costdef{width:calc(100% - 40px);max-width:1040px;margin:8px auto}
+.keyfinds{list-style:none;margin:14px 0 6px;padding:0;display:grid;gap:10px;max-width:none}
+.keyfinds li{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:4px 18px;align-items:baseline;border-top:1px solid var(--line);padding-top:10px}
+.keyfinds .kn{font:600 clamp(16px,1.9vw,21px)/1.25 var(--mono);min-width:0;overflow-wrap:anywhere}
+.keyfinds .kt{max-width:88ch;min-width:0}
+@media (max-width:760px){.keyfinds li{grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:4px 12px}.keyfinds .kn{font-size:16px}}
+@media (max-width:560px){.keyfinds li{grid-template-columns:1fr}.keyfinds .kn{font-size:18px}}
+/* lever pages (brief APPEAL-FIX-1): one closed drawer per section, a figure above the fold on phones */
+details.detail.lvd{margin:8px auto}
+details.detail.lvd .wrap{padding-left:0;padding-right:0}
+details.detail.lvd>summary{font-size:16px}
+details.detail.lvd>p.inshort{margin-top:10px}
+p.refid{font-size:13px;color:var(--mut);margin:8px 0 0}
+.lnav{width:calc(100% - 40px);max-width:1040px;margin:10px auto 6px}
+@media (max-width:560px){
+  .lhero .qline{font-size:16px;margin:8px 0 4px}
+  .lhero .answer{font-size:15px;line-height:1.45;margin:0 0 6px}
+  .lhero h1{font-size:clamp(24px,7vw,28px)}
+  .keyfind .wrap>figure.fig{margin-top:4px}
+}
 details.detail{width:calc(100% - 40px);max-width:1040px;margin:18px auto}
 details.detail>summary{font-weight:600}
 .nextq{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;width:calc(100% - 40px);max-width:1040px;margin:26px auto 40px;padding:14px 0;border-top:2px solid var(--line)}

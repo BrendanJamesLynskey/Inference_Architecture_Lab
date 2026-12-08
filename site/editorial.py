@@ -380,8 +380,105 @@ def pitfalls_spec():
                 finds=hp.pitfalls_findings(), detail="The detail: the evidence for each item, with the literature", graphic=None)
 
 
-LEVER_KEY = ('<p class="src lkey"><b>Reading these figures.</b> A cell is one combination of model, chip and workload. Robust: helps in every cell and under every moved input. '
-             '<a href="/glossary">Glossary</a>.</p>')
+LEVER_KEY = ('<p class="inshort"><b>In short.</b> A cell is one combination of model, chip and workload.</p>'
+             '<p>Robust: helps in every cell and under every moved input. <a href="/glossary">Glossary</a>.</p>')
+
+# The lever pages (brief APPEAL-FIX-1): the single "detail" drawer is split into one closed drawer per section, each with a plain name
+# and an "In short" line. A section keeps its id, heading and content; nothing is deleted.
+LEVER_DRAWER = {"summary": "The four answers in full", "what": "How it works", "why": "Why agents care", "screen": "Evidence from simulation and real GPUs",
+                "how": "How it works on the test engine", "trend": "What the test engine shows", "try": "Try it yourself",
+                "evidence": "How well the evidence is checked", "reading": "Papers and background",
+                "findings": "The result", "cells": "The cells", "robust": "How robust it is", "assume": "Assumptions", "decision": "Decisions it feeds",
+                "where": "Where the time goes", "levers": "The levers together", "routing": "How each lever is checked",
+                "corner": "The coding corner", "latency": "Task latency", "value": "The value of waiting time", "measure": "What decides the choice", "time": "Where a task's time goes",
+                "limits": "What limits the speed-first design", "sens": "Sensitivity to the price rule", "check": "The 8B model check", "die-cost": "Die cost",
+                "agentic-scenario": "Scored the way agents are used", "latency-concurrency": "Latency as sessions rise", "decode-beside-gpus": "A decode pool beside GPUs"}
+SUMMARY_SHORT = "What it is, whether it pays in simulation, whether a real GPU agrees, and what it costs on the test engine."
+
+
+def split_sections(rest):
+    """[(section id, section html)] for the top-level <section> elements of rest, plus any other text kept in order (id None)."""
+    out, pos, depth, start = [], 0, 0, 0
+    for m in re.finditer(r"<section\b[^>]*>|</section>", rest):
+        if m.group(0) != "</section>":
+            if depth == 0:
+                if rest[pos:m.start()].strip():
+                    out.append((None, rest[pos:m.start()]))
+                start = m.start()
+            depth += 1
+        else:
+            depth -= 1
+            if depth == 0:
+                sec = rest[start:m.end()]
+                sid = re.search(r'\bid="([^"]+)"', re.match(r"<section\b[^>]*>", sec).group(0))
+                out.append((sid.group(1) if sid else None, sec))
+                pos = m.end()
+    if rest[pos:].strip():
+        out.append((None, rest[pos:]))
+    return out
+
+
+def _top_level(sec, pat):
+    """The first match of pat (a regex) in sec that is not inside a <details>."""
+    depth = 0
+    for m in re.finditer(r"<details\b|</details>|" + pat, sec, re.S):
+        t = m.group(0)
+        if t.startswith("<details"):
+            depth += 1
+        elif t == "</details>":
+            depth -= 1
+        elif depth == 0:
+            return m
+    return None
+
+
+def _unwrap_more(sec):
+    """A section's own "More:" drawer is opened out into the section: the section is already inside a drawer, so one click opens it."""
+    import flow
+    while True:
+        m = _top_level(sec, r'<details class="drawer more"[^>]*><summary>.*?</summary>')
+        if not m:
+            return sec
+        end = flow.find_close(sec, m.start())
+        sec = sec[:m.start()] + sec[m.end():end - len("</details>")] + sec[end:]
+
+
+def _inshort(sid, sec):
+    """(In-short paragraph, section with that sentence moved out): the section's own "In short" line if it has one, else the first
+    sentence of its first paragraph, else the heading's claim."""
+    import flow
+    if sid == "summary":
+        return f'<p class="inshort"><b>In short.</b> {SUMMARY_SHORT}</p>', sec
+    m = _top_level(sec, r'<p class="inshort">.*?</p>')
+    if m:
+        return m.group(0), sec[:m.start()] + sec[m.end():]
+    m = _top_level(sec, r"<p>((?:(?!</p>).)*)</p>")
+    if m:
+        sents = flow.split_sentences(m.group(1))
+        first = sents[0].strip() if sents else ""
+        if first and len(re.findall(r"<(?!/)[a-z]", first)) == len(re.findall(r"</", first)) and re.search(r"[a-z]{3}", re.sub(r"<[^>]+>", "", first)) \
+                and not re.match(r"(?i)\s*<b>", first) and len(first.split()) > 4:
+            rest_p = " ".join(x.strip() for x in sents[1:])
+            return f'<p class="inshort"><b>In short.</b> {first}</p>', sec[:m.start()] + (f"<p>{rest_p}</p>" if rest_p else "") + sec[m.end():]
+    h = re.search(r"<h2[^>]*>(.*?)</h2>", sec, re.S)
+    claim = re.sub(r"^\d+\.\s*", "", re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h.group(1)))).strip()) if h else ""
+    return (f'<p class="inshort"><b>In short.</b> {html.escape(claim)}</p>' if claim else ""), sec
+
+
+def lever_drawers(rest, fig_sections=True):
+    """One closed drawer per section of a lever page."""
+    out = []
+    for sid, sec in split_sections(rest):
+        if sid is None:
+            out.append(sec)
+            continue
+        h = re.search(r"<h2[^>]*>(.*?)</h2>", sec, re.S)
+        claim = re.sub(r"^\d+\.\s*", "", re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h.group(1)))).strip()) if h else sid
+        title = LEVER_DRAWER.get(sid) or claim[:110]
+        sec = _unwrap_more(sec)
+        short, sec = _inshort(sid, sec)
+        out.append(f'<details class="drawer detail lvd" id="lv-{sid}"><summary>{html.escape(title)}</summary>{short}{sec}</details>')
+    return "".join(out)
 
 
 def frame(body, path):
@@ -416,8 +513,21 @@ def frame(body, path):
     else:
         fig, rest = first_visible_figure(rest)
     cards = sp.get("cards", "")
-    if path.startswith("levers/") and path[len("levers/"):-len(".html")] in LEVER_Q:
-        cards += LEVER_KEY
+    slug = path[len("levers/"):-len(".html")] if path.startswith("levers/") else ""
+    if slug in LEVER_Q or slug == "speed-vs-capacity":
+        # lever pages: the framing line, the figure key and the evidence legend go in a closed drawer; the other-levers links sit under the findings;
+        # the detail is one closed drawer per section instead of one long one
+        vp = re.search(r'<p class="viewpoint">.*?</p>', hero, re.S)
+        ln = re.search(r'<nav class="lnav".*?</nav>', hero, re.S)
+        hero = hero.replace(vp.group(0), "", 1) if vp else hero
+        hero = hero.replace(ln.group(0), "", 1) if ln else hero
+        guide = (LEVER_KEY if slug in LEVER_Q else "") + (vp.group(0) if vp else "")
+        cards = (ln.group(0) if ln else "")
+        if guide:
+            cards += f'<details class="drawer detail lvd" id="lv-read"><summary>{"How to read these figures" if slug in LEVER_Q else "Where this fits"}</summary>{guide}</details>'
+        cards += lever_drawers(rest)
+        return (body[:m.start()] + hero + f'<section class="keyfind" id="key-findings"><div class="wrap">{fig}{raw_findings(sp["finds"])}</div></section>'
+                + cards + next_question(path))
     if path == "proposals.html":      # the "Choose by what matters most" box stays visible, above the closed drawer that holds the cards
         mc = re.search(r'<section id="choose".*?</section>', rest, re.S)
         if mc:

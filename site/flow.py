@@ -6,6 +6,7 @@ import html
 import json
 import re
 
+import drawers
 from mdlite import read
 
 TAG = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>")
@@ -274,7 +275,7 @@ def fold_section(inner, title, level, hero=False):
     real = [x for x in rest if x.strip()]
     if len(real) == 1 and head_of(real[0])[0] == "details":
         return "".join(keep) + real[0]
-    d = f'<details class="drawer more" id="more-{re.sub(chr(91)+"^a-z0-9"+chr(93)+"+", "-", title.lower()).strip("-")[:40]}"><summary>More: {title}</summary>{"".join(rest)}</details>'
+    d = f'<details class="drawer more" id="more-{re.sub(chr(91)+"^a-z0-9"+chr(93)+"+", "-", title.lower()).strip("-")[:40]}"><summary>{drawers.kinds_label("".join(rest))}</summary>{"".join(rest)}</details>'
     return "".join(keep) + d
 
 

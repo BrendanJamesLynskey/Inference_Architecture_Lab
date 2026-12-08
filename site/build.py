@@ -298,6 +298,7 @@ def build():
         if path != "glossary.html" and costdef.needs_definition(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", "", body, flags=re.S))):
             hm = editorial.HERO.search(body)      # what "cost" counts, once, under the hero (brief PROP-FLOW, 8 Dec)
             body = body[:hm.end()] + costdef.definition() + body[hm.end():] if hm else costdef.definition() + body
+        body = drawers.plain_ids(body)           # no INV-, DEC- or REQ- identifiers outside closed drawers or in a drawer's title line (brief APPEAL-FIX-1)
         scr = '<script src="/app.js"></script>'
         if path == "approaches.html":
             scr += '\n<script src="/approaches.js"></script>'
