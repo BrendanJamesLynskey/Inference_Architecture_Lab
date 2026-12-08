@@ -1508,6 +1508,43 @@
       }
      }
     },
+    "spd16-fp8": {
+     "fp8": true,
+     "gmean_usd_2026_middle": 0.018437470495435836,
+     "ratio_seeds_2026_middle": {
+      "1": 0.7702768294778629
+     },
+     "ratio_seeds_capacity_2026_middle": {
+      "1": 0.7702768294778629
+     },
+     "ratio_seeds_capfp8_2026_middle": {
+      "1": 1.6302455070677864
+     },
+     "ratio_to_capacity_2026_middle": 0.7702768294778629,
+     "ratio_to_capfp8_2026_middle": 1.6302455070677864,
+     "seeds": {
+      "1": {
+       "busy_frac": 0.8088467675276465,
+       "chips_per_instance": 112,
+       "devices": 224,
+       "energy_kj": 8.338416207694884,
+       "fp8": true,
+       "hi": 1520,
+       "kv_peak_frac": 0.9900969929056803,
+       "limit": "measured",
+       "lo": 1440,
+       "meets": true,
+       "sessions": 1155.5195318286162,
+       "sessions_per_chip": 5.158569338520608,
+       "status": "bracketed",
+       "task_latency_s": 12.1990031652231,
+       "tok_s_user": 496.50967881781304,
+       "ttft_s": 0.0025941853512421176,
+       "usd_2026_middle": 0.018437470495435836,
+       "usd_rule": 0.017041291904344658
+      }
+     }
+    },
     "speed": {
      "fp8": false,
      "gmean_usd_2026_middle": 0.017924659165528906,

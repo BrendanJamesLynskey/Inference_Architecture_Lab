@@ -164,6 +164,7 @@ The main runs take each design's micro-batch count from the earlier INVs (speed-
 | Workload | Design | Micro-batches | Chips a copy | Sessions in flight | $ per task | x capacity-first FP8 | Tokens per second, one user |
 |---|---|---|---|---|---|---|---|
 | 70B coding, 2% tool share | speed-first | 40 | 112 | 1,100 | $0.0165 | 1.46x | 499 |
+| 70B coding, 2% tool share | speed-first | 16 | 112 | 1,156 | $0.0184 | 1.63x | 497 |
 | 70B coding, 2% tool share | hybrid | 10 | 80 | 835 | $0.0224 | 1.98x | 480 |
 | 70B coding, 2% tool share | hybrid | 20 | 80 | 841 | $0.0249 | 2.20x | 474 |
 | 70B measured agent trace | speed-first | 40 | 112 | 594 | $0.0441 | 1.44x | 311 |
@@ -211,7 +212,7 @@ The share of calls inside the latency targets at the first failing session count
 ## Limits and cuts
 
 - Seeds: three in the 70B coding cell at 0.4 microseconds (speed-first and hybrid, with INV-51's three seeds of capacity-first FP8); seed 1 in every other cell and at 1.8 microseconds. The seed spread of the hybrid in the coding cell is wide (1.48x to 2.07x), so its 1.82x is a mean of three draws, not a point. A seed-1 ratio in another cell is read against the 28% noise band and no tighter.
-- Brackets: 5% to 10% wide; the reasoning cell's cost is not monotonic in the link value (see E5), so the reasoning ratios are a range. The hybrid at 8-bit weights was not tuned (micro-batches equal its stages, as INV-48); the sensitivity table above changes the count once (seed 1): cost per task moves by -7% to +11% where the run finished, inside the seed noise, so the result does not rest on it. The speed-first coding run with 16 micro-batches did not finish in the time allowed.
+- Brackets: 5% to 10% wide; the reasoning cell's cost is not monotonic in the link value (see E5), so the reasoning ratios are a range. The hybrid at 8-bit weights was not tuned (micro-batches equal its stages, as INV-48); the sensitivity table above changes the count once (seed 1): cost per task moves by -7% to +11% where the run finished, inside the seed noise, so the result does not rest on it.
 - Cost per task did not fall with the chip count; I did not trace why (the sessions in flight, the busy fraction, the KV share and the simulated tool-wait structure were read, none was isolated). The result is the simulator's cost per successful task, not an explanation of it.
 - Not run: the 36-cell map, 8B at 1.8 microseconds for the DRAM designs, 8-bit DRAM designs at 8B (INV-51 ran 16-bit weights there), seeds 2 and 3 outside the coding cell, the low link value (0.17), the GDDR6 design beyond INV-51's one seed, the SRAM designs at 8 bits with the KV tier changed (two or four HBM stacks), and a B200 with FP8 weights (INV-51's reference, not re-run).
 - The SRAM chip is priced as before (1 GiB of SRAM, one HBM3e stack, 2026 middle memory prices); an 8-bit run does not change its price. The simulator's FP8 compute on the SRAM chip is the same W8A8 path as for the other designs. Simulator change: none to its source; INV-52 only adds an example file, a test and a README section.

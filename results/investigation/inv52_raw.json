@@ -8141,6 +8141,129 @@
    "usd_per_task": 0.04009761990029342,
    "wait_ms": null,
    "window": "steady"
+  },
+  {
+   "busy_frac": 0.8088467675276465,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 112,
+   "design": "spd16-fp8-mid",
+   "devices": 224,
+   "fp8": true,
+   "hi": 1520,
+   "key": "70B shape t=0, 2% tool share|1|spd16-fp8-mid",
+   "kv_peak_frac": 0.9900969929056803,
+   "light_chips_per_instance": 112,
+   "light_latency_p50_s": 12.1990031652231,
+   "light_pp": 16,
+   "light_tok_s_user_p50": 496.50967881781304,
+   "light_tool_share": 0.15057915580780873,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.0025941853512421176,
+   "light_ttft_p95_s": 0.0088037521862816,
+   "limit": "measured",
+   "lo": 1440,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.293864143297236,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 21.929675367661968,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 48.327614036548894,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 103.4437649882036,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 487.25257709592944,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1019.8166471070151,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1155.5195318286162,
+     "meets": true,
+     "n": 1440,
+     "slo": 0.9753531108776494,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1224.0862493795657,
+     "meets": false,
+     "n": 1520,
+     "slo": 0.765839526388714,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1289.9966298400516,
+     "meets": false,
+     "n": 1600,
+     "slo": 0.48345505364710123,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1559.0434256946207,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.09100005002751513,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2101.0248178107454,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.023093387405655065,
+     "window": "steady"
+    }
+   ],
+   "seconds": 1189.4,
+   "seed": 1,
+   "sessions_in_progress": 1155.5195318286162,
+   "sessions_per_chip": 5.158569338520608,
+   "share": 0.02,
+   "simulated": 12,
+   "size": "70b",
+   "slo_at_probe": 0.9753531108776494,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.016800404325011252,
+   "usd_energy": 0.00024088757933340778,
+   "usd_per_task": 0.017041291904344658,
+   "wait_ms": 47.307,
+   "window": "steady"
   }
  ]
 }
