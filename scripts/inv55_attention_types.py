@@ -8,7 +8,7 @@ Reads `results/investigation/inv55_raw.json` (a copy of the simulator's `example
     python3 scripts/inv55_attention_types.py --analytic # analytic table only (written before any simulator run, with the expectations)
 
 Part A, analytic: bytes of KV a token stores and attention arithmetic per decode token, from public model configurations (every shape's source is in `SHAPES`).
-Part B, simulator (R4, nothing measured on hardware): the Llama-3-70B body with each attention type's KV bytes, at 8-bit weights and 8-bit KV in every run, against the
+Part B, simulator (R4, nothing measured on hardware): the Llama-3-70B body with each attention type's KV bytes, at 8-bit weights and a 16-bit KV cache in every run, against the
 grouped-query reference at the same precision.
 """
 import json
@@ -322,7 +322,7 @@ def build_md(out):
     w("")
     w("## What was run")
     w("")
-    w("The Llama-3-70B body, FP8 weights and an 8-bit KV cache (INV-06's stack), with the KV bytes and the attention arithmetic of each attention type set through two simulator options (`kv_scale` from INV-16, and `attn_flops_scale` / `attn_prefill_scale` added for this study; all default off and bit-identical): "
+    w("The Llama-3-70B body, FP8 weights and a 16-bit (BF16) KV cache, as in INV-51 and INV-52, with the KV bytes and the attention arithmetic of each attention type set through two simulator options (`kv_scale` from INV-16, and `attn_flops_scale` / `attn_prefill_scale` added for this study; all default off and bit-identical): "
       f"latent attention (MLA, {a['shapes'][3]['values_per_token_all_layers']:,.0f} cached values a token against {a['shapes'][1]['values_per_token_all_layers']:,.0f} for grouped-query; decode arithmetic {out['meta']['mla_arith_decode']}x, prompt arithmetic {out['meta']['mla_arith_prefill']}x), "
       "sliding windows of 8,192 and 32,768 tokens in every layer, and hybrids in which one layer in 4 or in 8 keeps full attention and the rest keep a constant state. A window is not a multiple of context, so its multiple is the mean of min(context, window) over context across the workload's decode tokens, computed from the same trace the simulator runs; a hybrid's multiple is its attention fraction plus the constant state (a small addition). "
       "Designs: capacity-first (three chips of four HBM3e stacks, INV-51's design), speed-first (112 chips with 1 GiB of SRAM, KV in HBM, 0.4 microseconds a ring step, INV-52's), and 8 GPUs of one kind with the KV parked to host memory (INV-25's setup, with 8-bit weights). "
@@ -341,7 +341,7 @@ def build_md(out):
     w("")
     w("## Capacity-first, 70B coding at 2% tool share")
     w("")
-    w(f"Reference (grouped-query, three chips, FP8): {usd(ref_c['usd_per_task'])} a task, {ref_c['sessions']:.0f} sessions in flight at the target, {ref_c['tok_s_user']:.0f} tokens a second for one user. Cost per task of each attention type against it, same seeds:")
+    w(f"Reference (grouped-query, three chips, FP8): {usd(ref_c['usd_per_task'])} a task, {ref_c['sessions']:.0f} sessions in flight at the target, {ref_c['tok_s_user']:.0f} tokens a second for one user (seed 1, median of the light-load run). Cost per task of each attention type against it, same seeds:")
     w("")
     w("| Attention type | KV bytes against GQA | Sessions at the target (against reference) | Cost per task | Cost against GQA, KV bytes and arithmetic | Cost against GQA, KV bytes only (arithmetic kept dense) |")
     w("|---|---|---|---|---|---|")
@@ -362,7 +362,7 @@ def build_md(out):
     w("## Speed-first (112 SRAM chips a copy), 70B coding at 2% tool share")
     w("")
     ref_s = R["coding|spd"]
-    w(f"Reference: {usd(ref_s['usd_per_task'])} a task, {ref_s['sessions']:.0f} sessions in flight at the target, {ref_s['tok_s_user']:.0f} tokens a second for one user (against {ref_c['tok_s_user']:.0f} for capacity-first). Its cost over capacity-first's at the same attention type:")
+    w(f"Reference: {usd(ref_s['usd_per_task'])} a task, {ref_s['sessions']:.0f} sessions in flight at the target, {ref_s['tok_s_user']:.0f} tokens a second for one user, seed 1 median (against {ref_c['tok_s_user']:.0f} for capacity-first). Its cost over capacity-first's at the same attention type:")
     w("")
     w("| Attention type | Speed-first cost against its own GQA run | Speed-first over capacity-first, same type and seeds | Tokens a second, one user |")
     w("|---|---|---|---|")
@@ -480,7 +480,7 @@ def build_md(out):
       f"and {xr(sh['ratio'])} with a 1-in-8 hybrid ({sh['seeds']} seeds). On the measured trace it goes from {xr(S['measured|gqa']['ratio'])} to {xr(mz['ratio'])} (latent) and {xr(hz['ratio'])} (hybrid), and in reasoning from {xr(S['reasoning|gqa']['ratio'])} to {xr(rz['ratio'])} and {xr(rh['ratio'])}, "
       "one seed each. The reason is the next limit: where capacity-first's three chips run out of compute at long context, the many-chip design's 112 chips have more of it; where contexts are short (reasoning) capacity-first gains more from a smaller KV and the many-chip design's 112 chips stay a fixed cost. "
       f"Against the cheapest capacity-first count tried (table above) the coding ratio is {xr(chip_ratio['mla'])} for latent attention and {xr(chip_ratio['h8'])} for the 1-in-8 hybrid. "
-      f"One user still gets {spd['mla']['tok_s_user']:.0f} against {ref_c['tok_s_user']:.0f} tokens a second (grouped-query: {ref_s['tok_s_user']:.0f} against {ref_c['tok_s_user']:.0f}).")
+      f"One user still gets {spd['mla']['tok_s_user']:.0f} against {ref_c['tok_s_user']:.0f} tokens a second (grouped-query: {ref_s['tok_s_user']:.0f} against {ref_c['tok_s_user']:.0f}; seed 1 medians, so not the 3-seed means of 462 against 124 quoted elsewhere).")
     w("- **By goal.** For the goal of the lowest hardware cost per task the answer is unchanged in kind (a few chips with HBM, enough compute; not the many-chip design) and sharper in size (a task costs a third to a half of what it did). "
       "For the goal of one user's speed the many-chip design keeps its lead and its cost gap closes; a smaller KV does not give the capacity-first chip the speed. "
       "A chip planned for a smaller KV should put its silicon in compute and bandwidth to the weights, not in memory capacity.")
@@ -490,7 +490,7 @@ def build_md(out):
     w("")
     w("- The simulator's attention arithmetic is a single multiple of dense attention (decode and prompt separately). A window or hybrid multiple is the workload's mean over decode tokens and is applied to prompt tokens too; a per-session cap would differ by session. Latent attention's 4.25x decode arithmetic is the absorbed form on the 70B body (64 heads); its prompt arithmetic 1.25x assumes the non-absorbed form. A hybrid's recurrent layers add a state held in 16 bits (a small addition to the KV multiple) and their arithmetic is neglected (under 0.3% of the attention arithmetic in these cases).")
     w("- Only attention changes. The 70B body's weights, layer count and matrices are the reference's; real latent-attention, window and hybrid models differ in more than this (DeepSeek-V3 is a mixture of experts, Jamba and Qwen3-Next differ in their other layers).")
-    w("- Seeds: three in the coding case for capacity-first and for speed-first with latent attention and the 1-in-8 hybrid; one elsewhere (INV-19's noise band, 28%, applies). Speed-first with the 8K window is one seed; the 32K window and the 1-in-4 hybrid were run for capacity-first only.")
+    w("- Seeds: three in the coding case for capacity-first and for speed-first with latent attention and the 1-in-8 hybrid; one elsewhere (INV-19's noise band, 28%, applies). Speed-first with the 8K and 32K windows and the 1-in-4 hybrid is one seed in the coding case.")
     w("- The GPU rows are 8 GPUs of one kind with the KV parked to host memory (INV-25's setup) at 8-bit weights, so their sessions per node are not INV-25's (16-bit weights).")
     w("- Prices are INV-33's 2026 middle; the ratios between two attention types on the same design do not depend on the price of memory except through the chips' share of cost.")
     w("")
@@ -518,7 +518,7 @@ def main_b():
         cell, base, variant, seed = parse_key(k)
         bind[f"{cell}|{base}|{variant}|{seed}"] = dict(binding_limit(v), cell=cell, base=base, variant=variant, seed=seed, first_failing_sessions=v["hi"])
     out = {"meta": {"rung": "R4 (system-level simulation; nothing measured on a chip or a GPU)", "noise_band": NOISE, "multiples": raw["meta"]["multiples"], "n_max": raw["meta"]["n_max"], "mla_arith_decode": raw["meta"]["mla_arith_decode"], "mla_arith_prefill": raw["meta"]["mla_arith_prefill"],
-                    "weights": "8-bit (FP8) in every run; KV 8-bit (INV-06's stack); each attention type is compared with the grouped-query run of the same design, case, seed and precision"},
+                    "weights": "8-bit (FP8) in every run; KV 16-bit (BF16), as in INV-51 and INV-52; each attention type is compared with the grouped-query run of the same design, case, seed and precision"},
            "analytic": a, "simulation": sim, "binding": bind}
     json.dump(out, open(os.path.join(RES, "inv55_attention_types.json"), "w"), indent=1, sort_keys=True)
     open(os.path.join(RES, "inv55_attention_types.md"), "w").write("\n".join(build_md(out)) + "\n")

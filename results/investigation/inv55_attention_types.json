@@ -827,7 +827,7 @@
   "n_max": 20480,
   "noise_band": 1.28,
   "rung": "R4 (system-level simulation; nothing measured on a chip or a GPU)",
-  "weights": "8-bit (FP8) in every run; KV 8-bit (INV-06's stack); each attention type is compared with the grouped-query run of the same design, case, seed and precision"
+  "weights": "8-bit (FP8) in every run; KV 16-bit (BF16), as in INV-51 and INV-52; each attention type is compared with the grouped-query run of the same design, case, seed and precision"
  },
  "simulation": {
   "comparisons": {

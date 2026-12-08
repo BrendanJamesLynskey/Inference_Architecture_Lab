@@ -21,3 +21,6 @@ What the first runs (KV bytes only, capacity-first, seed 1) showed, written down
 - A2. Latent attention (bytes 0.28x, decode arithmetic 4.25x per cached position, prompt arithmetic 1.25x): cost per task against grouped-query rises against the bytes-only run: expect 0.6x to 1.1x in the coding case (no clear gain), because the extra arithmetic eats the bandwidth saved; this is the one type whose gain may vanish.
 - A3. Speed-first (112 chips, weights in SRAM): its attention arithmetic is spread over 112 chips and its HBM carries KV only, so it gains from every type that cuts bytes; expect the same direction as capacity-first, cost per task 0.4x to 0.8x of its own grouped-query run, and the ratio to capacity-first at the same type to stay at or above 1.2x (capacity-first still the cheaper).
 - A4. Capacity-first on more chips: with a smaller KV the chip count that is cheapest per task does not fall below the three of INV-51 (two chips was dearer than three at 8-bit in the bytes-only runs).
+
+
+Correction (planner, 8 Dec 2026, after the runs): the line above says "8-bit KV". The runs, like INV-51 and INV-52 whose reference rows they reuse, kept the simulator's default 16-bit (BF16) KV cache (`kv_format` was not set). Every ratio is still like for like (same KV precision on both sides); only the stated precision was wrong.
