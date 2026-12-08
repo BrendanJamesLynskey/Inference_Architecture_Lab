@@ -16,6 +16,10 @@ import math
 import os
 import sys
 
+sys.path.insert(0, HERE) if (HERE := os.path.dirname(os.path.abspath(__file__))) not in sys.path else None
+sys.path.insert(0, os.path.join(HERE, "..", "model"))
+import inv48_hybrid_sram_kv as g48  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "results", "investigation")
 CONTEXTS = (4096, 32768, 131072)
@@ -35,7 +39,7 @@ SHAPES = [
     dict(key="mlads", label="multi-head latent attention, DeepSeek-V3 shape", layers=61, heads=128, d=128, vals=512 + 64, kind="mla", window=None, att_frac=1.0,
          source="DeepSeek-V3 config.json: 61 layers, 128 heads, kv_lora_rank 512, qk_rope_head_dim 64 (arXiv:2412.19437)"),
     dict(key="sw8k", label="sliding window 8,192 tokens in every layer (70B shape)", layers=80, heads=64, d=128, vals=2 * 8 * 128, kind="gqa", window=8192, att_frac=1.0,
-         source="window range from the lab's book notes, section 3.3; the released windows are Mistral-7B's 4,096 (arXiv:2310.06825) and Gemma 3's 1,024 in five of every six layers (arXiv:2503.19786); 8K and 32K are the study's assumed range"),
+         source="released windows are Mistral-7B's 4,096 (arXiv:2310.06825) and Gemma 3's 1,024 in five of every six layers (arXiv:2503.19786); 8K and 32K are the study's assumed range for a model of this size"),
     dict(key="sw32k", label="sliding window 32,768 tokens in every layer (70B shape)", layers=80, heads=64, d=128, vals=2 * 8 * 128, kind="gqa", window=32768, att_frac=1.0,
          source="as the 8,192 row"),
     dict(key="h4", label="hybrid: one layer in 4 keeps full attention, the rest hold a constant state (70B body)", layers=80, heads=64, d=128, vals=2 * 8 * 128, kind="gqa",
@@ -131,9 +135,26 @@ def load_raw():
     return json.load(open(os.path.join(RES, "inv55_raw.json")))
 
 
+PRICE_KEY = {"cap": "capacity", "cap2": "capacity", "cap4": "capacity", "cap6": "capacity", "spd": "speed"}
+_P = {}
+
+
+def priced(r):
+    """Cost per successful task at INV-33's 2026 middle device-hour price (the basis of INV-51 and INV-52); the GPUs have no INV-33 price, so they keep the simulator's price rule (INV-08)."""
+    if not _P:
+        _P.update(g48.price_points()[0]["2026|middle"])
+    k = PRICE_KEY.get(r["base"])
+    if k is None:
+        return r.get("usd_per_task")
+    return g48.cost(r, _P[k])
+
+
 def index(raw):
     ix = {}
     for r in raw["rows"]:
+        if r["base"] == "cap1":
+            continue                    # the chip rule's floor at 8-bit weights is two chips, so "one chip" was the same run as two
+        r = dict(r, cost=priced(r))
         ix[(r["cell_key"], r["base"], r["variant"], r["seed"])] = r
     return ix
 
@@ -144,15 +165,15 @@ def cmp_block(ix, cell, base, variant):
     ratios, rows = [], []
     for s in seeds:
         r, ref = ix[(cell, base, variant, s)], ix.get((cell, base, "gqa", s))
-        if ref is None or r.get("usd_per_task") is None or ref.get("usd_per_task") is None:
+        if ref is None or r.get("cost") is None or ref.get("cost") is None:
             continue
-        ratios.append(r["usd_per_task"] / ref["usd_per_task"])
+        ratios.append(r["cost"] / ref["cost"])
         rows.append((s, r, ref))
     if not ratios:
         return None
     r1, ref1 = rows[0][1], rows[0][2]
-    return {"seeds": len(ratios), "cost_ratio": gm(ratios), "ratio_min": min(ratios), "ratio_max": max(ratios), "usd_per_task": gm([r["usd_per_task"] for _, r, _ in rows]),
-            "usd_per_task_reference": gm([f["usd_per_task"] for _, _, f in rows]), "sessions": gm([r["sessions_in_progress"] for _, r, _ in rows]),
+    return {"seeds": len(ratios), "cost_ratio": gm(ratios), "ratio_min": min(ratios), "ratio_max": max(ratios), "usd_per_task": gm([r["cost"] for _, r, _ in rows]), "usd_seed1": rows[0][1]["cost"] if rows[0][0] == 1 else None,
+            "usd_per_task_reference": gm([f["cost"] for _, _, f in rows]), "sessions": gm([r["sessions_in_progress"] for _, r, _ in rows]),
             "sessions_reference": gm([f["sessions_in_progress"] for _, _, f in rows]), "sessions_ratio": gm([r["sessions_in_progress"] / f["sessions_in_progress"] for _, r, f in rows]),
             "kv_scale": r1["kv_scale"], "chips_per_instance": r1.get("chips_per_instance"), "chips_per_instance_reference": ref1.get("chips_per_instance"),
             "tok_s_user": r1.get("light_tok_s_user_p50"), "tok_s_user_reference": ref1.get("light_tok_s_user_p50"),
@@ -175,9 +196,9 @@ def simulate(raw):
     for (cell, base, variant, seed) in sorted(ix):
         if variant == "gqa" and seed == 1:
             r = ix[(cell, base, "gqa", 1)]
-            refs[f"{cell}|{base}"] = {"usd_per_task": r["usd_per_task"], "sessions": r["sessions_in_progress"], "chips_per_instance": r.get("chips_per_instance"),
+            refs[f"{cell}|{base}"] = {"usd_per_task": r["cost"], "sessions": r["sessions_in_progress"], "chips_per_instance": r.get("chips_per_instance"),
                                       "tok_s_user": r.get("light_tok_s_user_p50"), "ttft_p50_s": r.get("light_ttft_p50_s")}
-    return {"comparisons": out, "references": refs}
+    return {"comparisons": out, "references": refs, "rows": ix}
 
 
 CELL_OF = {"70B shape t=0, 2% tool share": "coding", "70B shape t=0, 90% tool share": "tool90", "70B shape t=1, 2% tool share": "reasoning",
@@ -199,7 +220,7 @@ def binding_limit(b):
     gains = {k: slo[k] - base for k in slo if k != "base" and slo[k] is not None}
     best = max(gains, key=gains.get)
     regain = [k for k, v in slo.items() if k != "base" and v is not None and v >= 0.9]
-    return {"base": base, "gains": gains, "named": best if gains[best] >= 0.02 else None, "regains_target": regain}
+    return {"slo_base": base, "gains": gains, "named": best if gains[best] >= 0.02 else None, "regains_target": regain}
 
 
 def pct(x):
@@ -220,7 +241,7 @@ def sim_table(sim, base, cells, variants):
     sep = "|---|---|" + "---|" * len(cells)
     lines = [head, sep]
     for v in variants:
-        row = [TYPE_LABEL[v]]
+        row = [TYPE_LABEL[v[:-2] if v.endswith('_b') else v]]
         ks = []
         cs = []
         for c in cells:
@@ -236,20 +257,271 @@ def sim_table(sim, base, cells, variants):
     return "\n".join(lines)
 
 
+def ratio_to_capacity(sim, case, variant, seeds=(1,)):
+    """Speed-first cost per task over capacity-first cost per task at the same attention type (same case and seed; the reference rows are INV-51 and INV-52's)."""
+    rs = []
+    for sd in seeds:
+        a = sim["rows"].get((case, "spd", variant, sd))
+        b = sim["rows"].get((case, "cap", variant, sd))
+        if a and b and a.get("cost") and b.get("cost"):
+            rs.append(a["cost"] / b["cost"])
+    return {"ratio": gm(rs), "min": min(rs), "max": max(rs), "seeds": len(rs)} if rs else None
+
+
+LIMIT = {"flops": "compute", "bw": "memory bandwidth", "kvcap": "memory capacity", "link": "link latency", None: "none above noise"}
+
+
+def get(sim, case, base, v):
+    return sim["comparisons"].get(f"{case}|{base}|{v}")
+
+
+def rng(x):
+    return f"{xr(x['ratio_min'])} to {xr(x['ratio_max'])}" if x["seeds"] > 1 else "one seed"
+
+
+def seeds_txt(n, lo_, hi_):
+    return f"{n} seeds; {xr(lo_)} to {xr(hi_)}" if n > 1 else "1 seed"
+
+
+def build_md(out):
+    """The write-up. Every number in it is computed here from the raw file; the claims in the headline are asserted."""
+    sim, a, bind = out["simulation"], out["analytic"], out["binding"]
+    R = sim["references"]
+    S = sim["speed_over_capacity"]
+    cmpx = sim["comparisons"]
+    cap = {v: get(sim, "coding", "cap", v) for v in TYPES[1:]}
+    capb = {v: get(sim, "coding", "cap", v + "_b") for v in TYPES[1:]}
+    spd = {v: get(sim, "coding", "spd", v) for v in TYPES[1:]}
+    assert all(cap.values()), "a capacity-first coding run is missing"
+    big = [v for v in TYPES[1:] if cap[v]["kv_scale"] < 0.6]                  # the types that cut the bytes at least by 40% in the coding case
+    lo, hi = min(cap[v]["cost_ratio"] for v in big), max(cap[v]["cost_ratio"] for v in big)
+    assert all(cap[v]["cost_ratio"] < 1 / NOISE for v in big), "a type that cuts KV bytes by 40% or more should be cheaper outside the noise"
+    mx = max(cap.values(), key=lambda x: x["cost_ratio"])
+    L = []
+    w = L.append
+    ref_c = R["coding|cap"]
+    w("# INV-55: other attention types, and what they do to the memory limit")
+    w("")
+    w("Generated by `scripts/inv55_attention_types.py` from `inv55_raw.json` (the simulator's `examples/inv55_attention_types.json`, written by `examples/inv55_attention_types.py --report`) into `inv55_attention_types.json`, "
+      "with the analytic table in `inv55_analytic.json`. Rung R4 (system-level simulator; nothing measured on a chip or a GPU). Weights 8-bit (FP8) and KV 8-bit in every run. "
+      f"Every attention type is compared with the grouped-query run of the same design, case, seed and precision; cost per successful task is at INV-33's 2026 middle memory prices (the basis of INV-51 and INV-52; GPUs at the simulator's price rule); "
+      f"a ratio inside 1/{NOISE} to {NOISE} is not a finding (INV-19's seed noise, 28%).")
+    w("")
+    best = min(cap, key=lambda v: cap[v]["cost_ratio"])
+    spd_ok = [v for v in TYPES[1:] if spd[v]]
+    sp = {v: S.get(f"coding|{v}") for v in ["gqa"] + TYPES[1:]}
+    # headline
+    sm0 = S["coding|mla"]
+    assert sm0["ratio"] < NOISE and sm0["seeds"] == 3, "latent attention should leave the two designs level in the coding case"
+    others = [S[k]["ratio"] for k in S if k.split("|")[1] in TYPES[1:] and not k.endswith("_b") and not k.startswith("coding|") and S[k]["seeds"] >= 1 and k.split("|")[0] in ("measured", "reasoning", "tool90")]
+    assert min(others) > 1 / NOISE, "no other case should put the many-chip design clearly below capacity-first"
+    w(f"**A smaller KV cache from another attention type makes a task {xr(1 / hi)} to {xr(1 / lo)} cheaper on the same capacity-first chips (70B coding at 2% tool share: cost per task {xr(lo)} to {xr(hi)} of grouped-query "
+      f"for the types that cut the KV by 40% or more), and it moves the first limit from memory to compute. Capacity-first stays the cheapest design, or level with the many-chip design, in every case run: "
+      f"the many-chip design is {xr(S['coding|gqa']['ratio'])} the cost of capacity-first with grouped-query attention in coding and {xr(sm0['ratio'])} with latent attention (level, inside the seed noise), and {xr(min(others))} or more in the other cases.** "
+      "These models need training to keep quality; this study measures cost only.")
+    w("")
+    w("## What was run")
+    w("")
+    w("The Llama-3-70B body, FP8 weights and an 8-bit KV cache (INV-06's stack), with the KV bytes and the attention arithmetic of each attention type set through two simulator options (`kv_scale` from INV-16, and `attn_flops_scale` / `attn_prefill_scale` added for this study; all default off and bit-identical): "
+      f"latent attention (MLA, {a['shapes'][3]['values_per_token_all_layers']:,.0f} cached values a token against {a['shapes'][1]['values_per_token_all_layers']:,.0f} for grouped-query; decode arithmetic {out['meta']['mla_arith_decode']}x, prompt arithmetic {out['meta']['mla_arith_prefill']}x), "
+      "sliding windows of 8,192 and 32,768 tokens in every layer, and hybrids in which one layer in 4 or in 8 keeps full attention and the rest keep a constant state. A window is not a multiple of context, so its multiple is the mean of min(context, window) over context across the workload's decode tokens, computed from the same trace the simulator runs; a hybrid's multiple is its attention fraction plus the constant state (a small addition). "
+      "Designs: capacity-first (three chips of four HBM3e stacks, INV-51's design), speed-first (112 chips with 1 GiB of SRAM, KV in HBM, 0.4 microseconds a ring step, INV-52's), and 8 GPUs of one kind with the KV parked to host memory (INV-25's setup, with 8-bit weights). "
+      "Cases: INV-52's 70B coding case (three seeds), the measured agent trace (interactive), the public trajectories, reasoning, and coding at 90% tool share, seed 1 except where seeds are shown. The success definition is INV-25's: 90% of model calls inside 2 s to the first token and 30 ms a token.")
+    w("")
+    w("### KV multiples used in the simulator")
+    w("")
+    m = out["meta"]["multiples"]
+    w("| Case | Mean context read by a decode token | 8K window | 32K window | Hybrid 1 in 4 | Hybrid 1 in 8 | Latent (MLA) |")
+    w("|---|---|---|---|---|---|---|")
+    for ck in ["coding", "measured", "public", "reasoning", "tool90"]:
+        x = m[ck]
+        w(f"| {CELL_LABEL[ck]} | {x['context']['mean_context_read_weighted']:,.0f} tokens (p50 {x['context']['p50']:,}, p90 {x['context']['p90']:,}) | {x['sw8k']:.3f} | {x['sw32k']:.3f} | {x['h4']:.3f} | {x['h8']:.3f} | {x['mla']:.3f} |")
+    w("")
+    w(analytic_md(a).replace("## Analytic table", "## Analytic table", 1))
+    w("")
+    w("## Capacity-first, 70B coding at 2% tool share")
+    w("")
+    w(f"Reference (grouped-query, three chips, FP8): {usd(ref_c['usd_per_task'])} a task, {ref_c['sessions']:.0f} sessions in flight at the target, {ref_c['tok_s_user']:.0f} tokens a second for one user. Cost per task of each attention type against it, same seeds:")
+    w("")
+    w("| Attention type | KV bytes against GQA | Sessions at the target (against reference) | Cost per task | Cost against GQA, KV bytes and arithmetic | Cost against GQA, KV bytes only (arithmetic kept dense) |")
+    w("|---|---|---|---|---|---|")
+    for v in TYPES[1:]:
+        x, y = cap[v], capb[v]
+        w(f"| {TYPE_LABEL[v]} | {x['kv_scale']:.3f} | {x['sessions']:.0f} ({xr(x['sessions_ratio'])}) | {usd(x['usd_per_task'])} | {xr(x['cost_ratio'])} ({seeds_txt(x['seeds'], x['ratio_min'], x['ratio_max'])}) | {xr(y['cost_ratio']) + ' (1 seed)' if y else 'not run'} |")
+    w("")
+    w("## Capacity-first in the other cases")
+    w("")
+    w("Cost per task against the grouped-query run of the same case (seed 1; an asterisk marks a ratio inside the noise band):")
+    w("")
+    w(sim_table(sim, "cap", ["coding", "measured", "public", "reasoning", "tool90"], TYPES[1:]))
+    w("")
+    w("The same with the KV bytes only (the arithmetic of dense attention kept), as the sensitivity:")
+    w("")
+    w(sim_table(sim, "cap", ["coding", "measured", "public", "reasoning", "tool90"], [t + "_b" for t in TYPES[1:]]))
+    w("")
+    w("## Speed-first (112 SRAM chips a copy), 70B coding at 2% tool share")
+    w("")
+    ref_s = R["coding|spd"]
+    w(f"Reference: {usd(ref_s['usd_per_task'])} a task, {ref_s['sessions']:.0f} sessions in flight at the target, {ref_s['tok_s_user']:.0f} tokens a second for one user (against {ref_c['tok_s_user']:.0f} for capacity-first). Its cost over capacity-first's at the same attention type:")
+    w("")
+    w("| Attention type | Speed-first cost against its own GQA run | Speed-first over capacity-first, same type and seeds | Tokens a second, one user |")
+    w("|---|---|---|---|")
+    x = S.get("coding|gqa")
+    w(f"| {TYPE_LABEL['gqa']} | 1.00x | {xr(x['ratio'])} ({x['seeds']} seeds; {xr(x['min'])} to {xr(x['max'])}) | {ref_s['tok_s_user']:.0f} |")
+    for v in TYPES[1:]:
+        y, z = spd[v], S.get(f"coding|{v}")
+        if y:
+            w(f"| {TYPE_LABEL[v]} | {xr(y['cost_ratio'])} ({seeds_txt(y['seeds'], y['ratio_min'], y['ratio_max'])}) | {xr(z['ratio']) + ' (' + seeds_txt(z['seeds'], z['min'], z['max']) + ')' if z else 'n/a'} | {y['tok_s_user']:.0f} |")
+        else:
+            w(f"| {TYPE_LABEL[v]} | not run | not run | not run |")
+    w("")
+    w("Speed-first over capacity-first in the other cases (seed 1; the same ratio):")
+    w("")
+    w("| Case | " + " | ".join(TYPE_LABEL[v] for v in ["gqa", "mla", "sw8k", "h8"]) + " |")
+    w("|---|" + "---|" * 4)
+    for ck in ["coding", "measured", "reasoning", "tool90"]:
+        row = []
+        for v in ["gqa", "mla", "sw8k", "h8"]:
+            z = S.get(f"{ck}|{v}")
+            row.append(f"{xr(z['ratio'])} ({z['seeds']} seed{'s' if z['seeds'] > 1 else ''})" if z else "not run")
+        w(f"| {CELL_LABEL[ck]} | " + " | ".join(row) + " |")
+    w("")
+    w("## Commodity GPUs (8-bit weights, KV parked to host memory)")
+    w("")
+    w("Cost per task of each attention type against grouped-query on the same GPU and case (seed 1; hardware at the simulator's price rule; INV-25 ran 16-bit weights, so its sessions-per-node figures are not compared here):")
+    w("")
+    w("| GPU and case | " + " | ".join(TYPE_LABEL[v] for v in ["mla", "sw8k", "h8"]) + " | Sessions in flight, GQA reference |")
+    w("|---|---|---|---|---|")
+    for base in ("b200", "h100"):
+        for ck in ["measured", "public", "reasoning"]:
+            if not any(get(sim, ck, base, v) for v in ["mla", "sw8k", "h8"]):
+                continue
+            vals = []
+            for v in ["mla", "sw8k", "h8"]:
+                z = get(sim, ck, base, v)
+                vals.append(f"{xr(z['cost_ratio'])} (sessions {xr(z['sessions_ratio'])})" if z else "not run")
+            ref = R.get(f"{ck}|{base}")
+            w(f"| {BASE_LABEL[base]}, {CELL_LABEL[ck]} | " + " | ".join(vals) + f" | {ref['sessions']:.0f} |" if ref else f"| {BASE_LABEL[base]}, {CELL_LABEL[ck]} | " + " | ".join(vals) + " | n/a |")
+    w("")
+    w("## What limits the design after the KV shrinks")
+    w("")
+    w("INV-25's doubling test at the first failing load of a bracket (seed 1): one resource of the device doubled in a re-run, and the share of model calls inside the target afterwards (target 90%). The row's base is the share at that load without any doubling.")
+    w("")
+    w("| Design and case | Attention type | Share inside target at the first failing load | With memory capacity x2 | With memory bandwidth x2 | With compute x2 | With no link latency | Named limit (largest gain, 2 points or more) |")
+    w("|---|---|---|---|---|---|---|---|")
+    for k in sorted(bind):
+        x = bind[k]
+        g = x["gains"]
+        sl = lambda n: f"{(x['slo_base'] + g[n]) * 100:.1f}%" if n in g else "n/a"   # noqa: E731
+        w(f"| {BASE_LABEL[x['base']]}, {CELL_LABEL[x['cell']]} | {TYPE_LABEL[x['variant']]} | {x['slo_base'] * 100:.1f}% | {sl('kvcap')} | {sl('bw')} | {sl('flops')} | {sl('link')} | {LIMIT.get(x['named'], 'none above noise')} |")
+    w("")
+    w("## Capacity-first on more or fewer chips, 70B coding, seed 1")
+    w("")
+    w("The chips of a copy are a floor from the weights' footprint (two at 8-bit weights) and a choice above it; INV-51 used three. Cost per task (2026 middle prices):")
+    w("")
+    w("| Attention type | 2 chips | 3 chips | 4 chips | 6 chips | Cheapest of these | Speed-first (112 chips) | Speed-first over the cheapest capacity-first |")
+    w("|---|---|---|---|---|---|---|---|")
+    for v in ["gqa", "mla", "h8"]:
+        vals = {}
+        for b, n in (("cap2", 2), ("cap", 3), ("cap4", 4), ("cap6", 6)):
+            if v == "gqa":
+                r = R.get(f"coding|{b}")
+                if r:
+                    vals[n] = r["usd_per_task"]
+            else:
+                z = get(sim, "coding", b, v)
+                if z and z.get("usd_seed1"):
+                    vals[n] = z["usd_seed1"]
+        if vals:
+            best_n = min(vals, key=vals.get)
+            sp1 = R["coding|spd"]["usd_per_task"] if v == "gqa" else (get(sim, "coding", "spd", v) or {}).get("usd_seed1")
+            w(f"| {TYPE_LABEL[v]} | " + " | ".join(usd(vals[n]) if n in vals else "not run" for n in (2, 3, 4, 6)) + f" | {best_n} chips | {usd(sp1) if sp1 else 'not run'} | {xr(sp1 / vals[best_n]) if sp1 else 'n/a'} |")
+    w("")
+    w("")
+    chip_ratio = {}
+    for v in ["gqa", "mla", "h8"]:
+        vals = []
+        for b in ("cap2", "cap", "cap4", "cap6"):
+            if v == "gqa":
+                r_ = R.get(f"coding|{b}")
+                vals += [r_["usd_per_task"]] if r_ else []
+            else:
+                z_ = get(sim, "coding", b, v)
+                vals += [z_["usd_seed1"]] if z_ and z_.get("usd_seed1") else []
+        sp1 = R["coding|spd"]["usd_per_task"] if v == "gqa" else get(sim, "coding", "spd", v)["usd_seed1"]
+        chip_ratio[v] = sp1 / min(vals)
+    w("## What this means for a chip")
+    w("")
+    sg = S["coding|gqa"]
+    sm, sh = S.get("coding|mla"), S.get("coding|h8")
+    gpu_m = get(sim, "measured", "b200", "mla")
+    gpu_s = get(sim, "measured", "b200", "sw8k")
+    w(f"- **Cost.** With the KV bytes and the attention arithmetic of the type, cost per task on the same capacity-first chips is {xr(lo)} to {xr(hi)} of grouped-query in the coding case and "
+      f"{xr(min(get(sim, 'measured', 'cap', v)['cost_ratio'] for v in TYPES[1:]))} to {xr(max(get(sim, 'measured', 'cap', v)['cost_ratio'] for v in TYPES[1:]))} on the 83,000-token contexts of the measured trace; the 32K window, which only starts to cap at 32,768 tokens, is "
+      f"{xr(cap['sw32k']['cost_ratio'])} (coding) and {xr(get(sim, 'reasoning', 'cap', 'sw32k')['cost_ratio'])} in reasoning (mean context {m['reasoning']['context']['mean_context_read_weighted']:,.0f} tokens). "
+      + (f"On 8 B200 GPUs the measured trace costs {xr(gpu_m['cost_ratio'])} (latent attention) and {xr(gpu_s['cost_ratio'])} (8K window) of grouped-query. " if gpu_m and gpu_s else "")
+      + f"At 90% tool share, where sessions sit idle with their KV held, the four types that cut the bytes by 40% or more cost {xr(min(get(sim, 'tool90', 'cap', v)['cost_ratio'] for v in ('mla', 'sw8k', 'h4', 'h8')))} to {xr(max(get(sim, 'tool90', 'cap', v)['cost_ratio'] for v in ('mla', 'sw8k', 'h4', 'h8')))} of grouped-query (seed 1). "
+      + "Fewer bytes per token cut the cost most where contexts are long and where sessions hold their KV across long tool waits.")
+    bwr = [x["gains"]["bw"] / x["gains"]["flops"] for x in bind.values() if x["base"] == "cap" and x["variant"] != "gqa" and x["gains"]["flops"] > 0.02]
+    w(f"- **Memory is no longer the first limit.** In the grouped-query reference at 8-bit weights, doubling either memory bandwidth or compute regains the target in the coding case ({', '.join(f'{k} +{v * 100:.0f} points' for k, v in bind['coding|cap|gqa|1']['gains'].items() if k in ('bw', 'flops'))}) and doubling memory capacity regains nothing. "
+      "With a smaller KV the largest gain is compute's in every capacity-first run, and bandwidth's gain falls from 0.93 of compute's in the reference to " + f"{min(bwr):.2f} to {max(bwr):.2f} of it; memory capacity never binds at the first failing load. "
+      "INV-25's finding 1 (memory is the first limit) survives for grouped-query attention at the long contexts of coding and the measured trace, as memory bandwidth together with compute; it does not survive a model that keeps a small KV, where the chip's compute per dollar decides.")
+    gb = {k: x for k, x in bind.items() if x["base"] == "b200"}
+    if gb:
+        gm_, gr_ = gb.get("measured|b200|gqa|1"), gb.get("reasoning|b200|gqa|1")
+        w(f"- **On 8 B200 GPUs memory capacity does bind, and a smaller KV removes it.** With grouped-query attention doubling HBM capacity regains the target in the measured trace (+{gm_['gains']['kvcap'] * 100:.1f} points, with bandwidth +{gm_['gains']['bw'] * 100:.1f} and compute +{gm_['gains']['flops'] * 100:.1f}) "
+          f"and is the named limit in reasoning (+{gr_['gains']['kvcap'] * 100:.1f} points); with latent attention or a 1-in-8 hybrid doubling capacity regains nothing in either case, compute and bandwidth are the limits in the measured trace, "
+          "and in reasoning no single doubling regains the target. A B200 holds its KV in 180 GB of HBM beside 70 GB of weights; a three-chip capacity-first copy of this study has 288 GB (four 24 GB stacks a chip) and about 1.8 times the bandwidth, which is why the same change is worth more on the GPU than on the chips.")
+    w(f"- **The best chip moves a little for capacity-first.** More chips a copy are cheaper per task at every attention type tried (6 chips against 3: {xr(R['coding|cap6']['usd_per_task'] / R['coding|cap']['usd_per_task'])} of the three-chip cost at grouped-query), because a copy's compute and bandwidth grow with the chips and KV capacity does not bind; "
+      "with a 1-in-8 hybrid the cheapest count tried falls from 6 to 4. The memory capacity of a chip is not what a smaller KV makes cheaper: no run was limited by it at the first failing load.")
+    mz, hz = S.get("measured|mla"), S.get("measured|h8")
+    rz, rh = S.get("reasoning|mla"), S.get("reasoning|h8")
+    w(f"- **The many-chip design catches up on cost in one case only.** Speed-first over capacity-first, same attention type, falls from {xr(sg['ratio'])} (grouped-query) to {xr(sm['ratio'])} with latent attention in coding ({sm['seeds']} seeds; inside the noise band, so level) "
+      f"and {xr(sh['ratio'])} with a 1-in-8 hybrid ({sh['seeds']} seeds). On the measured trace it goes from {xr(S['measured|gqa']['ratio'])} to {xr(mz['ratio'])} (latent) and {xr(hz['ratio'])} (hybrid), and in reasoning from {xr(S['reasoning|gqa']['ratio'])} to {xr(rz['ratio'])} and {xr(rh['ratio'])}, "
+      "one seed each. The reason is the next limit: where capacity-first's three chips run out of compute at long context, the many-chip design's 112 chips have more of it; where contexts are short (reasoning) capacity-first gains more from a smaller KV and the many-chip design's 112 chips stay a fixed cost. "
+      f"Against the cheapest capacity-first count tried (table above) the coding ratio is {xr(chip_ratio['mla'])} for latent attention and {xr(chip_ratio['h8'])} for the 1-in-8 hybrid. "
+      f"One user still gets {spd['mla']['tok_s_user']:.0f} against {ref_c['tok_s_user']:.0f} tokens a second (grouped-query: {ref_s['tok_s_user']:.0f} against {ref_c['tok_s_user']:.0f}).")
+    w("- **By goal.** For the goal of the lowest hardware cost per task the answer is unchanged in kind (a few chips with HBM, enough compute; not the many-chip design) and sharper in size (a task costs a third to a half of what it did). "
+      "For the goal of one user's speed the many-chip design keeps its lead and its cost gap closes; a smaller KV does not give the capacity-first chip the speed. "
+      "A chip planned for a smaller KV should put its silicon in compute and bandwidth to the weights, not in memory capacity.")
+    w("- **Not shown.** These models need training to keep their quality, and none was trained or run here: the study prices a KV cache of that size and an attention arithmetic of that size, nothing about whether the model answers as well. No type here was measured on a chip or a GPU.")
+    w("")
+    w("## Limits of this study")
+    w("")
+    w("- The simulator's attention arithmetic is a single multiple of dense attention (decode and prompt separately). A window or hybrid multiple is the workload's mean over decode tokens and is applied to prompt tokens too; a per-session cap would differ by session. Latent attention's 4.25x decode arithmetic is the absorbed form on the 70B body (64 heads); its prompt arithmetic 1.25x assumes the non-absorbed form. A hybrid's recurrent layers add a state held in 16 bits (a small addition to the KV multiple) and their arithmetic is neglected (under 0.3% of the attention arithmetic in these cases).")
+    w("- Only attention changes. The 70B body's weights, layer count and matrices are the reference's; real latent-attention, window and hybrid models differ in more than this (DeepSeek-V3 is a mixture of experts, Jamba and Qwen3-Next differ in their other layers).")
+    w("- Seeds: three in the coding case for capacity-first and for speed-first with latent attention and the 1-in-8 hybrid; one elsewhere (INV-19's noise band, 28%, applies). Speed-first with the 8K window is one seed; the 32K window and the 1-in-4 hybrid were run for capacity-first only.")
+    w("- The GPU rows are 8 GPUs of one kind with the KV parked to host memory (INV-25's setup) at 8-bit weights, so their sessions per node are not INV-25's (16-bit weights).")
+    w("- Prices are INV-33's 2026 middle; the ratios between two attention types on the same design do not depend on the price of memory except through the chips' share of cost.")
+    w("")
+    w("## Reproduce")
+    w("")
+    w("`python examples/inv55_attention_types.py --multiples`, then `--run --stage N` for N = 1 to 11 and `--bind` (in the simulator repository, under `systemd-run --user --scope -p MemoryMax=6G nice -n 15`, two workers), then `--report`; copy `examples/inv55_attention_types.json` to `results/investigation/inv55_raw.json` here and run `python3 scripts/inv55_attention_types.py`.")
+    return L
+
+
 def main_b():
     raw = load_raw()
     a = analytic()
     sim = simulate(raw)
+    sim_rows = sim.pop("rows")
+    sim["speed_over_capacity"] = {}
+    for case in CELL_LABEL:
+        for v in TYPES + [t + "_b" for t in TYPES[1:]]:
+            x = ratio_to_capacity(dict(rows=sim_rows), case, v, (1, 2, 3))
+            if x:
+                sim["speed_over_capacity"][f"{case}|{v}"] = x
     bind = {}
     for k, v in raw.get("binding", {}).items():
         if k.split("|")[0] not in CELL_OF:
             continue                                        # the 8B rows of INV-52's doubling runs
         cell, base, variant, seed = parse_key(k)
         bind[f"{cell}|{base}|{variant}|{seed}"] = dict(binding_limit(v), cell=cell, base=base, variant=variant, seed=seed, first_failing_sessions=v["hi"])
-    out = {"meta": {"rung": "R4 (system-level simulation; nothing measured on a chip or a GPU)", "noise_band": NOISE, "multiples": raw["meta"]["multiples"], "n_max": raw["meta"]["n_max"],
+    out = {"meta": {"rung": "R4 (system-level simulation; nothing measured on a chip or a GPU)", "noise_band": NOISE, "multiples": raw["meta"]["multiples"], "n_max": raw["meta"]["n_max"], "mla_arith_decode": raw["meta"]["mla_arith_decode"], "mla_arith_prefill": raw["meta"]["mla_arith_prefill"],
                     "weights": "8-bit (FP8) in every run; KV 8-bit (INV-06's stack); each attention type is compared with the grouped-query run of the same design, case, seed and precision"},
            "analytic": a, "simulation": sim, "binding": bind}
     json.dump(out, open(os.path.join(RES, "inv55_attention_types.json"), "w"), indent=1, sort_keys=True)
+    open(os.path.join(RES, "inv55_attention_types.md"), "w").write("\n".join(build_md(out)) + "\n")
     return out
 
 

@@ -53,6 +53,7 @@ import levers_index  # noqa: E402
 import power  # noqa: E402
 import firstchip  # noqa: E402
 import heroes  # noqa: E402
+import attention  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
@@ -296,6 +297,7 @@ def build():
         body = flow.flow(add_viewpoint(body, path), path)
         body = refs.inject_lever(path, body)
         body = editorial.frame(body, path)
+        body = attention.inject(path, body)      # INV-55: other attention types, on the KV precision lever page
         if path != "glossary.html" and costdef.needs_definition(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", "", body, flags=re.S))):
             hm = editorial.HERO.search(body)      # what "cost" counts, once, under the hero (brief PROP-FLOW, 8 Dec)
             body = body[:hm.end()] + costdef.definition() + body[hm.end():] if hm else costdef.definition() + body
