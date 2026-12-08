@@ -26,8 +26,16 @@ def test_workload_rows_read_the_two_result_files():
     assert list(rows) == ["coding", "coding90", "measured", "reasoning", "8b"]
     d49, d51 = j("inv49_link_latency_default.json"), j("inv51_multichip_external_ram.json")
     assert abs(rows["coding"]["sram"] - d49["cost"]["70B shape t=0, 2% tool share"]["2026|middle"]["middle"]["speed"]["ratio_to_capacity"]) < 1e-12
-    assert abs(rows["coding90"]["dram"] - d51["cells"]["70B shape t=0, 90% tool share"]["mid"]["lp8-n16"]["ratio_to_capacity_2026_middle"]) < 1e-12
-    assert rows["8b"]["fp8"] is None and rows["coding"]["fp8"] < 1
+    assert abs(rows["coding90"]["dram"] - d51["cells"]["70B shape t=0, 90% tool share"]["mid"]["lp8-n16"]["ratio_to_capfp8_2026_middle"]) < 1e-12
+    d51c = d51["cells"]["70B shape t=0, 2% tool share"]["mid"]["lp8-n16"]
+    assert abs(rows["coding"]["dram"] - d51c["ratio_to_capfp8_2026_middle"]) < 1e-12 and rows["coding"]["dram_prec"] == "8-bit" and rows["8b"]["dram_prec"] == "16-bit"
+    assert abs(rows["coding"]["dram_vs_bf16"] - d51c["ratio_to_capacity_2026_middle"]) < 1e-12
+
+
+def test_a_ratio_against_another_precision_fails_the_build():
+    import pytest
+    with pytest.raises(AssertionError):
+        manychip.same_precision("DRAM weights", "8-bit", "capacity-first BF16", "16-bit", 0.66)
 
 
 def test_verdict_words_follow_the_noise_band():
