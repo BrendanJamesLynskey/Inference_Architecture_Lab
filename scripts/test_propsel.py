@@ -110,7 +110,8 @@ def test_blob_matches_the_rendered_default_panel():
     r = blob["recs"][f"{dk}|{wk}|{lk}"]
     for f in ("chips", "cost", "tok", "ttft", "sess", "energy", "binding", "why", "knee", "verdict", "badge", "prec"):
         assert r["s"][f].replace("&", "&amp;")[:30] in html, f
-    assert "ref16" not in r["s"] and 'data-row="ref16" hidden' in html     # no row for a same-precision reference
+    # the default is an 8-bit design (PROP-52), so its panel carries the 16-bit reference row; a 16-bit default would have none
+    assert ("ref16" in r["s"]) == (dk in propsel.SRAM8) and (('data-row="ref16" hidden' in html) == ("ref16" not in r["s"]))
     assert len(blob["recs"]) == len(D["recs"])
 
 

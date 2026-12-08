@@ -285,7 +285,14 @@ def inv50():
     lines = D.get("text_answer") or D.get("verdicts") or []
     if isinstance(lines, dict):
         lines = [f"{k}: {v}" for k, v in lines.items()]
-    return rel, [str(x) for x in lines]
+    lines = [str(x) for x in lines]
+    # plain wording of two of the file's sentences; the assert stops the build if the file's sentences (and so their numbers) move
+    plain = {"Beside GPUs, many-chip decode costs 0.92x to 1.40x of the same chips alone, and beats no single design.":
+             "Beside GPUs, many-chip decode costs about the same as the same chips alone (0.92x to 1.40x, inside the noise), and beats no single design.",
+             "Sending every tool result back to the GPUs puts 372 GB on the link per coding task, not 1.7, and costs 1.1x to 36x more.":
+             "Sending every tool result back through the GPUs moves about 372 GB per coding task, against 1.7 GB when it is prefilled where the KV already sits, and costs 1.1x to 36x more."}
+    assert all(k in lines for k in plain), "INV-50: the file's sentences changed; the plain wording in site/manychip.py needs rewording"
+    return rel, [plain.get(x, x) for x in lines]
 
 
 # ------------------------------------------------------------------------------------------------ the page

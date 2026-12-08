@@ -40,7 +40,7 @@ WORKLOADS = [("w-code2", "70B coding, 2% tool share", "70B shape t=0, 2% tool sh
              ("w-8b", "8B coding, 2% tool share", "8B shape t=0, 2% tool share")]
 # link id, name in INV-51's cells, name in INV-49's cost table
 LINKS = [("lo", "lo", "low"), ("mid", "mid", "middle"), ("hi", "hi", "high"), ("5us", "5us", "5us")]
-DEFAULT = ("hyb-hbm1", "w-code2", "mid")
+DEFAULT = ("hyb-fp8", "w-code2", "mid")
 OPS = {"tok": "tok_s_user", "ttft": "ttft_s", "sess": "sessions", "energy": "energy_kj", "spc": "sessions_per_chip"}
 OPS48 = {"tok": ("light", "tok_s_user_p50"), "ttft": ("light", "ttft_p50_s"), "sess": ("load", "sessions_in_progress"), "energy": ("load", "energy_kj_per_task"), "spc": ("load", "sessions_per_chip")}
 D49 = ("capacity", "hyb-hbm1", "speed")
