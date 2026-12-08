@@ -1,0 +1,567 @@
+{
+ "binding": {
+  "70B `agent-measured` preset|1|cap-fp8-mid": {
+   "cell": "70B `agent-measured` preset",
+   "design": "cap-fp8-mid",
+   "first_failing_n": 50,
+   "regained_by": [
+    "bw",
+    "flops"
+   ],
+   "seed": "1",
+   "slo": {
+    "base": 0.8791208791208791,
+    "bw": 0.967032967032967,
+    "flops": 0.9743589743589743,
+    "kvcap": 0.8791208791208791
+   }
+  },
+  "70B `agent-measured` preset|1|cap-fp8-park-def-mid": {
+   "cell": "70B `agent-measured` preset",
+   "design": "cap-fp8-park-def-mid",
+   "first_failing_n": 45,
+   "regained_by": [
+    "kvcap",
+    "bw",
+    "flops"
+   ],
+   "seed": "1",
+   "slo": {
+    "base": 0.8303393213572854,
+    "bw": 0.9520958083832335,
+    "flops": 0.9121756487025948,
+    "kvcap": 0.9181636726546906
+   }
+  },
+  "70B shape t=0, 2% tool share|1|cap-fp8-mid": {
+   "cell": "70B shape t=0, 2% tool share",
+   "design": "cap-fp8-mid",
+   "first_failing_n": 95,
+   "regained_by": [
+    "bw",
+    "flops"
+   ],
+   "seed": "1",
+   "slo": {
+    "base": 0.8749061796347261,
+    "bw": 0.9889917438078559,
+    "flops": 0.9977483112334251,
+    "kvcap": 0.8749061796347261
+   }
+  },
+  "70B shape t=0, 2% tool share|1|cap-fp8-park-def-mid": {
+   "cell": "70B shape t=0, 2% tool share",
+   "design": "cap-fp8-park-def-mid",
+   "first_failing_n": 85,
+   "regained_by": [
+    "kvcap",
+    "bw",
+    "flops"
+   ],
+   "seed": "1",
+   "slo": {
+    "base": 0.8920454545454546,
+    "bw": 0.9956709956709957,
+    "flops": 0.9981060606060606,
+    "kvcap": 0.9066558441558441
+   }
+  },
+  "70B shape t=0, 50% tool share|1|cap-fp8-mid": {
+   "cell": "70B shape t=0, 50% tool share",
+   "design": "cap-fp8-mid",
+   "first_failing_n": 120,
+   "regained_by": [
+    "kvcap"
+   ],
+   "seed": "1",
+   "slo": {
+    "base": 0.779795248213251,
+    "bw": 0.8808190071469963,
+    "flops": 0.8813984933359088,
+    "kvcap": 0.9592428047131544
+   }
+  },
+  "70B shape t=0, 50% tool share|1|cap-fp8-park-def-mid": {
+   "cell": "70B shape t=0, 50% tool share",
+   "design": "cap-fp8-park-def-mid",
+   "first_failing_n": 95,
+   "regained_by": [
+    "kvcap",
+    "bw",
+    "flops"
+   ],
+   "seed": "1",
+   "slo": {
+    "base": 0.7538153615211408,
+    "bw": 0.9799849887415562,
+    "flops": 0.9462096572429322,
+    "kvcap": 0.9794846134600951
+   }
+  },
+  "70B shape t=0, 90% tool share|1|cap-fp8-mid": {
+   "cell": "70B shape t=0, 90% tool share",
+   "design": "cap-fp8-mid",
+   "first_failing_n": 140,
+   "regained_by": [
+    "kvcap",
+    "flops"
+   ],
+   "seed": "1",
+   "slo": {
+    "base": 0.8757497857754927,
+    "bw": 0.8999143101970866,
+    "flops": 0.9460154241645244,
+    "kvcap": 1.0
+   }
+  },
+  "70B shape t=0, 90% tool share|1|cap-fp8-park-def-mid": {
+   "cell": "70B shape t=0, 90% tool share",
+   "design": "cap-fp8-park-def-mid",
+   "first_failing_n": 320,
+   "regained_by": [
+    "bw",
+    "flops"
+   ],
+   "seed": "1",
+   "slo": {
+    "base": 0.8436369008050816,
+    "bw": 0.9615924366644508,
+    "flops": 0.937735430977177,
+    "kvcap": 0.8691927025629662
+   }
+  }
+ },
+ "cells": {
+  "70B `agent-measured` preset": {
+   "host_memory_seed1_default": {
+    "gb_per_instance": 35.55782483305478,
+    "gb_total": 71.11564966610956,
+    "instances": 2,
+    "mean_context_tokens_at_resume": 82708.1019955654,
+    "parked_sessions": 5.248040620523472
+   },
+   "native": {
+    "1": {
+     "devices": 6,
+     "first_failing_n": 50,
+     "kept_contexts_dropped": 0,
+     "kv_peak_frac": 0.9913288773397441,
+     "sessions": 43.539271250082436,
+     "tool_wait_frac": 0.15071705944748684
+    }
+   },
+   "parked": {
+    "def": {
+     "n_seeds": 1,
+     "ratio_gm": 0.9280778140076645,
+     "ratio_max": 0.9280778140076645,
+     "ratio_min": 0.9280778140076645,
+     "seeds": {
+      "1": {
+       "first_failing_n": 45,
+       "inside_noise": true,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 0.9280778140076645,
+       "sessions": 40.40783168526326,
+       "tool_wait_frac": 0.12987681846926305,
+       "waits": {
+        "discard": 0,
+        "keep": 31,
+        "swap": 420
+       }
+      }
+     }
+    },
+    "fast": {
+     "n_seeds": 1,
+     "ratio_gm": 0.9293174041760178,
+     "ratio_max": 0.9293174041760178,
+     "ratio_min": 0.9293174041760178,
+     "seeds": {
+      "1": {
+       "first_failing_n": 45,
+       "inside_noise": true,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 0.9293174041760178,
+       "sessions": 40.46180253784213,
+       "tool_wait_frac": 0.13409595441739777,
+       "waits": {
+        "discard": 0,
+        "keep": 0,
+        "swap": 451
+       }
+      }
+     }
+    },
+    "slow": {
+     "n_seeds": 1,
+     "ratio_gm": 1.0,
+     "ratio_max": 1.0,
+     "ratio_min": 1.0,
+     "seeds": {
+      "1": {
+       "first_failing_n": 50,
+       "inside_noise": true,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 1.0,
+       "sessions": 43.539271250082436,
+       "tool_wait_frac": 0.14996842271520777,
+       "waits": {
+        "discard": 0,
+        "keep": 461,
+        "swap": 42
+       }
+      }
+     }
+    }
+   }
+  },
+  "70B shape t=0, 2% tool share": {
+   "host_memory_seed1_default": {
+    "gb_per_instance": 5.091204274999055,
+    "gb_total": 10.18240854999811,
+    "instances": 2,
+    "mean_context_tokens_at_resume": 49314.711249351996,
+    "parked_sessions": 1.2602423923928723
+   },
+   "native": {
+    "1": {
+     "devices": 6,
+     "first_failing_n": 95,
+     "kept_contexts_dropped": 2,
+     "kv_peak_frac": 0.9905506996651057,
+     "sessions": 77.36814125859014,
+     "tool_wait_frac": 0.01789860195791167
+    },
+    "2": {
+     "devices": 6,
+     "first_failing_n": 95,
+     "kept_contexts_dropped": 0,
+     "kv_peak_frac": 0.9904673234856801,
+     "sessions": 77.0577019943777,
+     "tool_wait_frac": 0.013798473087674323
+    },
+    "3": {
+     "devices": 6,
+     "first_failing_n": 95,
+     "kept_contexts_dropped": 0,
+     "kv_peak_frac": 0.9903978433361589,
+     "sessions": 75.0103846410242,
+     "tool_wait_frac": 0.015952970141651555
+    }
+   },
+   "parked": {
+    "def": {
+     "n_seeds": 3,
+     "ratio_gm": 0.9549914034975032,
+     "ratio_max": 1.0,
+     "ratio_min": 0.8709603545361537,
+     "seeds": {
+      "1": {
+       "first_failing_n": 85,
+       "inside_noise": true,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 0.8709603545361537,
+       "sessions": 67.3845837403849,
+       "tool_wait_frac": 0.018702236067054376,
+       "waits": {
+        "discard": 0,
+        "keep": 3850,
+        "swap": 8
+       }
+      },
+      "2": {
+       "first_failing_n": 95,
+       "inside_noise": true,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 1.0,
+       "sessions": 77.0577019943777,
+       "tool_wait_frac": 0.01379661633786849,
+       "waits": {
+        "discard": 0,
+        "keep": 4219,
+        "swap": 6
+       }
+      },
+      "3": {
+       "first_failing_n": 95,
+       "inside_noise": true,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 1.0,
+       "sessions": 75.0103846410242,
+       "tool_wait_frac": 0.015950392889658122,
+       "waits": {
+        "discard": 0,
+        "keep": 4096,
+        "swap": 8
+       }
+      }
+     }
+    }
+   }
+  },
+  "70B shape t=0, 50% tool share": {
+   "host_memory_seed1_default": {
+    "gb_per_instance": 151.23270352520748,
+    "gb_total": 302.46540705041497,
+    "instances": 2,
+    "mean_context_tokens_at_resume": 48693.39936102236,
+    "parked_sessions": 37.91278411816826
+   },
+   "native": {
+    "1": {
+     "devices": 6,
+     "first_failing_n": 120,
+     "kept_contexts_dropped": 5,
+     "kv_peak_frac": 0.9906896599641483,
+     "sessions": 93.3500504963012,
+     "tool_wait_frac": 0.5558263554336569
+    }
+   },
+   "parked": {
+    "def": {
+     "n_seeds": 1,
+     "ratio_gm": 0.8115495897948288,
+     "ratio_max": 0.8115495897948288,
+     "ratio_min": 0.8115495897948288,
+     "seeds": {
+      "1": {
+       "first_failing_n": 95,
+       "inside_noise": true,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 0.8115495897948288,
+       "sessions": 75.7581951875998,
+       "tool_wait_frac": 0.5004446584859228,
+       "waits": {
+        "discard": 0,
+        "keep": 739,
+        "swap": 3330
+       }
+      }
+     }
+    },
+    "fast": {
+     "n_seeds": 1,
+     "ratio_gm": 0.9993782394453733,
+     "ratio_max": 0.9993782394453733,
+     "ratio_min": 0.9993782394453733,
+     "seeds": {
+      "1": {
+       "first_failing_n": 120,
+       "inside_noise": true,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 0.9993782394453733,
+       "sessions": 93.29200911713018,
+       "tool_wait_frac": 0.5031241069559069,
+       "waits": {
+        "discard": 0,
+        "keep": 228,
+        "swap": 4614
+       }
+      }
+     }
+    },
+    "slow": {
+     "n_seeds": 1,
+     "ratio_gm": 0.9998692560638709,
+     "ratio_max": 0.9998692560638709,
+     "ratio_min": 0.9998692560638709,
+     "seeds": {
+      "1": {
+       "first_failing_n": 120,
+       "inside_noise": true,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 0.9998692560638709,
+       "sessions": 93.33784554326145,
+       "tool_wait_frac": 0.5192165531295878,
+       "waits": {
+        "discard": 0,
+        "keep": 4312,
+        "swap": 530
+       }
+      }
+     }
+    }
+   }
+  },
+  "70B shape t=0, 90% tool share": {
+   "host_memory_seed1_default": {
+    "gb_per_instance": 910.5796407769107,
+    "gb_total": 1821.1592815538213,
+    "instances": 2,
+    "mean_context_tokens_at_resume": 48438.13940659013,
+    "parked_sessions": 229.47772698852333
+   },
+   "native": {
+    "1": {
+     "devices": 6,
+     "first_failing_n": 140,
+     "kept_contexts_dropped": 228,
+     "kv_peak_frac": 0.9921904311938079,
+     "sessions": 110.07595944575213,
+     "tool_wait_frac": 0.9215252409842288
+    },
+    "2": {
+     "devices": 6,
+     "first_failing_n": 140,
+     "kept_contexts_dropped": 212,
+     "kv_peak_frac": 0.99187082250601,
+     "sessions": 114.71337552428466,
+     "tool_wait_frac": 0.8949931860349516
+    },
+    "3": {
+     "devices": 6,
+     "first_failing_n": 160,
+     "kept_contexts_dropped": 202,
+     "kv_peak_frac": 0.9914817336686909,
+     "sessions": 132.2979427654792,
+     "tool_wait_frac": 0.9242504667499665
+    }
+   },
+   "parked": {
+    "def": {
+     "n_seeds": 3,
+     "ratio_gm": 2.0364722108145736,
+     "ratio_max": 2.283852113623297,
+     "ratio_min": 1.85476471180999,
+     "seeds": {
+      "1": {
+       "first_failing_n": 320,
+       "inside_noise": false,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 2.283852113623297,
+       "sessions": 251.39721263929334,
+       "tool_wait_frac": 0.912809352893581,
+       "waits": {
+        "discard": 0,
+        "keep": 15,
+        "swap": 13399
+       }
+      },
+      "2": {
+       "first_failing_n": 260,
+       "inside_noise": false,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 1.85476471180999,
+       "sessions": 212.766320895051,
+       "tool_wait_frac": 0.8881292985199227,
+       "waits": {
+        "discard": 0,
+        "keep": 28,
+        "swap": 11462
+       }
+      },
+      "3": {
+       "first_failing_n": 320,
+       "inside_noise": false,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 1.993786547644754,
+       "sessions": 263.77385856688807,
+       "tool_wait_frac": 0.8997838149232013,
+       "waits": {
+        "discard": 0,
+        "keep": 23,
+        "swap": 13216
+       }
+      }
+     }
+    },
+    "fast": {
+     "n_seeds": 1,
+     "ratio_gm": 2.8995052029903285,
+     "ratio_max": 2.8995052029903285,
+     "ratio_min": 2.8995052029903285,
+     "seeds": {
+      "1": {
+       "first_failing_n": 400,
+       "inside_noise": false,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 2.8995052029903285,
+       "sessions": 319.1658171371107,
+       "tool_wait_frac": 0.913207663023816,
+       "waits": {
+        "discard": 0,
+        "keep": 0,
+        "swap": 17208
+       }
+      }
+     }
+    },
+    "slow": {
+     "n_seeds": 1,
+     "ratio_gm": 1.1747066842853378,
+     "ratio_max": 1.1747066842853378,
+     "ratio_min": 1.1747066842853378,
+     "seeds": {
+      "1": {
+       "first_failing_n": 160,
+       "inside_noise": true,
+       "kept_contexts_dropped": 0,
+       "ratio_to_native": 1.1747066842853378,
+       "sessions": 129.3069653400468,
+       "tool_wait_frac": 0.9176563702732919,
+       "waits": {
+        "discard": 0,
+        "keep": 96,
+        "swap": 6634
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "meta": {
+  "config_check": {
+   "host_link_bw_GBs": 192.0,
+   "kv_format_in_job_config": "fp8",
+   "tool_wait_kv": "adaptive",
+   "weight_format": "fp8"
+  },
+  "designs": {
+   "cap-fp8-mid": {
+    "kv": "native",
+    "placement": "hbm-4",
+    "sram_gib": 0.0,
+    "tp_force": 3,
+    "weight_fmt": "fp8",
+    "weights_fp8": true
+   },
+   "cap-fp8-park-def-mid": {
+    "kv": "park-host",
+    "placement": "hbm-4",
+    "sram_gib": 0.0,
+    "tp_force": 3,
+    "weight_fmt": "fp8",
+    "weights_fp8": true
+   },
+   "cap-fp8-park-fast-mid": {
+    "host_bw_scale": 4.0,
+    "kv": "park-host",
+    "placement": "hbm-4",
+    "sram_gib": 0.0,
+    "tp_force": 3,
+    "weight_fmt": "fp8",
+    "weights_fp8": true
+   },
+   "cap-fp8-park-slow-mid": {
+    "host_bw_scale": 0.25,
+    "kv": "park-host",
+    "placement": "hbm-4",
+    "sram_gib": 0.0,
+    "tp_force": 3,
+    "weight_fmt": "fp8",
+    "weights_fp8": true
+   }
+  },
+  "hosts": {
+   "def": "64 GB/s a chip (PCIe Gen5 x16, the simulator default)",
+   "fast": "256 GB/s a chip (4x, assumed)",
+   "slow": "16 GB/s a chip (0.25x)"
+  },
+  "kv_bytes_per_token": 163840,
+  "noise_band": 0.28,
+  "rung": "R4 (system-level simulation; nothing measured on a chip)",
+  "weights": "8-bit (FP8) in every run; KV cache 8-bit (FP8), set by the job stack `prefix+adaptive+chunked+kv-fp8` of INV-51 and INV-52 (`kv_format` is set; the simulator's own default, BF16, does not apply)"
+ }
+}
