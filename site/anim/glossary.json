@@ -119,6 +119,22 @@
   "def": "Joules for a whole agent task: active energy while the engine computes, plus idle energy while it waits for tools or for KV to move."
  },
  {
+  "id": "token",
+  "term": "Token",
+  "names": [
+   "Token"
+  ],
+  "def": "The unit a language model reads and writes: a word, part of a word or a symbol."
+ },
+ {
+  "id": "decode",
+  "term": "Decode",
+  "names": [
+   "Decode"
+  ],
+  "def": "The part of a call that writes the output, one token after another, each depending on the last."
+ },
+ {
   "id": "kv-cache",
   "term": "KV cache",
   "names": [

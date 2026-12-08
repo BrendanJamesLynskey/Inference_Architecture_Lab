@@ -250,7 +250,8 @@ def charts_engine():
                         ("prefill token", c["prefill_token_pos0"], c["prefill_token_pos127"], "c2", f"{c['prefill_token_pos0']:,}", f"{c['prefill_token_pos127']:,}")],
                        127, 60000, 170000, "Cycles per token against position: a full token and a prefill token, against the 100,000-cycle limit of REQ-PERF-2",
                        hline=100000, hline_label="REQ-PERF-2 limit: 100,000 (not met)")
-    return {"chart_acc": acc, "chart_fmax": fmax, "chart_cycles": cyc}
+    import anim
+    return {"chart_acc": acc, "chart_fmax": fmax, "chart_cycles": cyc, "tokenwalk": anim.page_figure(anim.anim9())}     # the token walk of brief ANIM-C
 
 
 # ======================================================================================================================

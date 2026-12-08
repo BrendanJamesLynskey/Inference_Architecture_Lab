@@ -33,7 +33,7 @@
   <h2>4. On the test engine: how it works</h2>
   <p class="caveat"><b>Scale limit.</b> The test engine has a two-layer, 140,544-parameter model and a context of 128 tokens, so what follows is the cost of the mechanism on a small engine, not a system-level gain; the system-level size is in section 3.</p>
   <p>One agent task of three calls, run three ways on the engine model. Each lane is a timeline of what the engine does: blue blocks process prompt tokens, green blocks generate output tokens, orange blocks move KV over the link, hatched grey blocks wait for a tool. The counters give each lane's engine cycles and energy so far. Change the task in <a href="#try">Try it</a> and the animation plays again on it.</p>
-  <div class="anim" id="anim-prefix" data-anim="timeline" data-lever="prefix-reuse" data-scen="{{scen}}"><noscript><p>The animation needs JavaScript. The same model drives the calculator below.</p></noscript></div>
+  <div class="anim" id="anim-prefix" data-anim="timeline" data-auto="0" data-lever="prefix-reuse" data-scen="{{scen}}"><noscript><p>The animation needs JavaScript. The same model drives the calculator below.</p></noscript></div>
 </div></section>
 
 <section id="trend"><div class="wrap">

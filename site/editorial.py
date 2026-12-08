@@ -518,6 +518,8 @@ def frame(body, path):
         fig, rest = first_visible_figure(rest)
         if not fig and slug in heroes.LEVER:
             fig = heroes.LEVER[slug]()
+        import anim
+        fig, rest = anim.surface(slug, fig, rest)      # brief ANIM-C: the lever's mechanism animation, first frame outside the drawers
     cards = sp.get("cards", "")
     if slug in LEVER_Q or slug == "speed-vs-capacity":
         # lever pages: the framing line, the figure key and the evidence legend go in a closed drawer; the other-levers links sit under the findings;

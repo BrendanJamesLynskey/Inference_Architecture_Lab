@@ -125,3 +125,49 @@ def test_no_forbidden_words_in_output():
 
 def test_generator_is_deterministic():
     assert anim.build() == anim.build()
+
+
+# ---- brief ANIM-C (8 Dec): speculative, two pools, token walk ----------------------------------------------------------------
+
+
+def test_anim_c_figures_open_on_step_zero_paused_and_say_dataflow_sketch():
+    for fn in (anim.anim7, anim.anim8, anim.anim9):
+        a = fn()
+        assert a["still"] == 0 and a["auto"] is False and a["w"] == 360 and a["play_label"]
+        assert "Dataflow sketch" in a["note"] and all(f["c"] and f["l"] and f["s"] for f in a["frames"])
+        fig = anim.figure(a, paths=False)
+        assert 'data-auto="0"' in fig and 'data-still="0"' in fig and "Replay" in fig
+    assert anim.anim7()["note"].count("illustrative") == 1
+
+
+def test_speculative_numbers_are_the_gpu_run():
+    a = anim.anim7()
+    acc = j("inv22b_respec_score.json")["mean"]["acceptance"]
+    f = a["facts"]
+    assert f["k"] == 4 and f["passes"] == acc["verify_steps"] and f["tok_out"] == acc["tokens_out"]
+    assert abs(f["per_pass"] - acc["tokens_out"] / acc["verify_steps"]) < 1e-12 and 3.80 < f["per_pass"] < 3.82
+    assert "3.81 a pass" in a["frames"][-1]["c"] and "6,085 passes" in a["frames"][-1]["c"]
+    assert text(a["frames"][3]).count("kept") >= 3 and "wrong" in text(a["frames"][3])
+
+
+def test_pools_hand_off_is_the_links_arithmetic_kv():
+    a = anim.anim8()
+    kv = j("links_arithmetic.json")["disagg"]["kv_gb"]["70b"]["65000"]
+    assert abs(a["facts"]["kv_first"] - kv) < 1e-12
+    busy = [fr["s"].count('class="chip busy"') for fr in a["frames"]]
+    assert busy[0] == 6 and busy[3] == 12 and busy[5] == 6          # step 3: prefill and decode pools busy at once; step 5: prefill pool idle
+    assert f"{kv:.1f} GB" in a["frames"][-1]["c"]
+
+
+def test_token_walk_adds_up_to_the_recorded_first_token():
+    a = anim.anim9()
+    cy = json.load(open(os.path.join(ROOT, "results", "agent_features_2026-12-04.json")))["cycles"]
+    names = [b[0] for b in a["facts"]["blocks"]]
+    assert names == ["Embed", "Attn 1", "FFN 1", "Attn 2", "FFN 2", "LM head", "Sample"]
+    assert sum(b[1] for b in a["facts"]["blocks"]) == cy["full_token_pos0"] == 119626
+    run = 0
+    for i, (nm, c) in enumerate(a["facts"]["blocks"]):
+        run += c
+        assert f"{run:,} of 119,626 cycles" in text(a["frames"][i + 1])
+    assert a["facts"]["pre"] == cy["prefill_token_pos0"] == 86096 and "86,096 cycles, 28% fewer" in a["frames"][-1]["c"]
+    assert f"{run - sum(c for n, c in a['facts']['blocks'][5:]):,} of 119,626 cycles" in text(a["frames"][5])      # after FFN 2 the token is at the prefill-mode total

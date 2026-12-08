@@ -44,6 +44,7 @@ import refs  # noqa: E402
 import proposals  # noqa: E402
 import costdef  # noqa: E402
 import editorial  # noqa: E402
+import anim  # noqa: E402
 import hp  # noqa: E402
 import release  # noqa: E402
 import rackswing  # noqa: E402
@@ -310,7 +311,7 @@ def build():
             scr += '\n<script src="/techniques.js"></script>'
         if path == "proposals.html":
             scr += '\n<script src="/proposals.js"></script>'
-        if path == "many-chips.html":
+        if path == "many-chips.html" or path in anim.PAGE_ANIMS:
             scr += '\n<script src="/anim/anim.js"></script>'
         if script:
             scr = f'<script type="application/json" id="r3">{html.escape(r3json, quote=False)}</script>\n<script src="/lab.js"></script>\n' + scr

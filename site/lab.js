@@ -109,6 +109,7 @@
     /* opts: frames() -> [t...], dur(), render(t, frameIndex), caption(frameIndex) */
     var self = this;
     self.root = root; self.opts = opts; self.t = 0; self.playing = false; self.speed = 1; self.idx = 0; self.seen = false;
+    var auto = root.getAttribute("data-auto") !== "0";          /* data-auto="0": opens on step 0 and waits for Play (brief ANIM-C) */
     root.setAttribute("tabindex", "0");
     root.setAttribute("role", "group");
     root.setAttribute("aria-label", opts.label + ". Space plays or pauses; the arrow keys step.");
@@ -116,7 +117,7 @@
     var bPlay = h("button", { type: "button", class: "play", "aria-label": "Play" , text: "Play" });
     var bBack = h("button", { type: "button", "aria-label": "Step back", text: "◀" });
     var bFwd = h("button", { type: "button", "aria-label": "Step forward", text: "▶" });
-    var bReset = h("button", { type: "button", "aria-label": "Reset", text: "Reset" });
+    var bReset = h("button", { type: "button", "aria-label": "Replay", text: "Replay" });
     var scrub = h("input", { type: "range", min: "0", max: "1", value: "0", step: "1", "aria-label": "Scrub through the steps" });
     var spd = h("select", { "aria-label": "Speed" });
     [0.25, 0.5, 1, 2, 4].forEach(function (v) { var o = h("option", { value: String(v), text: v + "×" }); if (v === 1) o.selected = true; spd.appendChild(o); });
@@ -143,7 +144,7 @@
       new IntersectionObserver(function (es) {
         es.forEach(function (e) {
           if (!e.isIntersecting && self.playing) { self.pause(); self.autoPaused = true; }
-          else if (e.isIntersecting && (self.autoPaused || (!self.seen && !REDUCE))) { self.seen = true; self.autoPaused = false; if (!REDUCE) self.play(); }
+          else if (e.isIntersecting && auto && (self.autoPaused || (!self.seen && !REDUCE))) { self.seen = true; self.autoPaused = false; if (!REDUCE) self.play(); }
         });
       }, { threshold: 0.35 }).observe(root);
     }

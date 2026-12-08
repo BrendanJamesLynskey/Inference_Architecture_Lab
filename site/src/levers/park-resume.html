@@ -36,7 +36,7 @@
   <h2>4. On the test engine: how it works</h2>
   <p class="caveat"><b>Scale limit.</b> The test engine has a two-layer, 140,544-parameter model and a context of 128 tokens, so what follows is the cost of the mechanism on a small engine, not a system-level gain; the system-level size is in section 3.</p>
   <p>One agent task of four calls with tool waits between them, run four ways on the engine model. Blue blocks process prompt tokens (prefill mode), green blocks generate output, orange blocks move KV over the link, hatched grey blocks wait for a tool. Recompute's blue blocks grow call by call, because each call re-processes the whole context so far.</p>
-  <div class="anim" id="anim-park" data-anim="timeline" data-lever="park-resume" data-scen="{{scen}}"><noscript><p>The animation needs JavaScript. The same model drives the calculator below.</p></noscript></div>
+  <div class="anim" id="anim-park" data-anim="timeline" data-auto="0" data-lever="park-resume" data-scen="{{scen}}"><noscript><p>The animation needs JavaScript. The same model drives the calculator below.</p></noscript></div>
 </div></section>
 
 <section id="trend"><div class="wrap">

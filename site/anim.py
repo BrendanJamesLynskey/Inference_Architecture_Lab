@@ -25,6 +25,7 @@ import html
 import json
 import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -483,6 +484,230 @@ def anim6():
                 facts=dict(first_tok=first_tok, new_tok=new_tok, kv_first=kv_first, kv_new=kv_new, rate=row["rate_gbs"], budget_s=row["budget_s"]))
 
 
+# ------------------------------------------------------------------------------------------------ brief ANIM-C: speculative, two pools, token walk
+# Drawn on /levers/speculative, /levers/disaggregation and /instrument. Not in ANIMS (scripts/test_site_anim.py asserts exactly five); build() writes a draft page
+# for each (speculative.html, pools.html, tokenwalk.html) that the frame test opens. Every figure opens on its first step, paused, and says "Dataflow sketch".
+
+J22, J22B, JPROBE, JAF = f"{INV}/inv22_ngram_drafter.json", f"{INV}/inv22b_respec_score.json", f"{INV}/inv01_probe_stages.json", "results/agent_features_2026-12-04.json"
+
+
+def anim7():
+    """Speculative decoding: a cheap drafter guesses k tokens, the big model checks them in one pass, the kept ones stay and the first wrong one is replaced.
+    k and the averages are read from the GPU run on the page (INV-22, INV-22b); the single case drawn (3 of 4 kept) is one illustrative draw near that average."""
+    n22, n22b = J(J22), J(J22B)
+    k = n22["assumptions"]["gamma_lookup"]
+    acc = n22b["mean"]["acceptance"]
+    passes, tok_out, drafted, accepted = acc["verify_steps"], acc["tokens_out"], acc["drafted"], acc["accepted"]
+    per_pass = tok_out / passes
+    assert k == 4 and abs(drafted / passes - k) < 0.01, "INV-22b: the run no longer drafts k = 4 tokens a pass"
+    assert abs(per_pass - acc["mean_acceptance_length"]) < 1e-9 and abs((accepted + passes) / passes - per_pass) < 0.01, "INV-22b: tokens a pass is no longer kept tokens plus the model's own"
+    pred_up = n22["l4_check"][0]["variants"]["head_alpha_0.5"]["j_per_task_pct"]
+    meas = n22["l4_check"][0]["measured"]["j_per_task_pct"]
+    assert n22["l4_check"][0]["concurrency"] == 2 and round(pred_up, 1) == 6.6 and round(-meas, 1) == 33.1, "INV-22: the GPU energy figures on the page changed"
+    kept = 3                                                          # the drawn case: 3 of 4 kept, near the measured 2.81 kept a pass
+    assert 0 < kept < k and abs(kept - (per_pass - 1)) < 0.5, "the drawn case is no longer near the measured average"
+    X0, BW, GAP = 8, 50, 6                                            # draft boxes; the context box is 100 wide
+    bx = lambda i: 118 + i * (BW + GAP)
+
+    def frame(stage, cap, lab):
+        o = [T(8, 18, "Drafter (cheap): guesses the next 4 tokens", "mut", "start", 11), R(X0, 28, 100, 30, "box"), T(X0 + 50, 47, "text so far", "mut", "middle", 11)]
+        for i in range(k):
+            if stage == 0:
+                o.append(f'<rect x="{bx(i)}" y="28" width="{BW}" height="30" rx="3" class="seg-none" stroke-dasharray="3 3"/>')
+            else:
+                o += [R(bx(i), 28, BW, 30, "waitfill" if stage in (1, 2) else "box", 3), T(bx(i) + BW / 2, 47, f"guess {i + 1}", "ink", "middle", 11)]
+        o.append(T(8, 100, "Big model: checks all 4 in one pass", "mut", "start", 11))
+        o.append(R(X0, 110, bx(k - 1) + BW - X0, 28, "busy" if stage == 2 else "box", 3))
+        o.append(T((X0 + bx(k - 1) + BW) / 2, 129, "one pass over text so far and the 4 guesses" if stage >= 2 else "waiting", "onacc" if stage == 2 else "mut", "middle", 11))
+        if stage >= 3:
+            for i in range(k):
+                ok = i < kept
+                o += [R(bx(i), 148, BW, 22, "busy" if ok else "waitfill", 3), T(bx(i) + BW / 2, 163, "kept" if ok else "wrong", "onacc" if ok else "ink", "middle", 11)]
+        o.append(T(8, 202, "Written by this pass", "mut", "start", 11))
+        if stage >= 3:
+            o.append(R(X0, 210, 100, 30, "box"))
+            o.append(T(X0 + 50, 229, "text so far", "mut", "middle", 11))
+            for i in range(kept):
+                o += [R(bx(i), 210, BW, 30, "busy", 3), T(bx(i) + BW / 2, 229, f"token {i + 1}", "onacc", "middle", 11)]
+        if stage >= 4:
+            o += [R(bx(kept), 210, BW + 12, 30, "box strong", 3), T(bx(kept) + BW / 2 + 6, 229, "model's own", "ink", "middle", 10)]
+            o.append(T(8, 264, f"{kept + 1} tokens from one pass (one drawn case), instead of 1", "ink", "start", 12))
+        if stage >= 5:
+            o.append(T(8, 284, f"Measured: {per_pass:.2f} tokens a pass on average", "ink", "start", 12))
+        return {"s": "".join(o), "c": cap, "l": lab}
+
+    caps = [
+        (f"The model has written some text. To write the next tokens faster, a cheap drafter guesses the next {k} and the big model checks them all at once.", "start"),
+        (f"The drafter guesses {k} tokens. In the GPU run it copied earlier text, which agent output such as JSON and code often repeats.", "drafter guesses"),
+        ("The big model checks all of them in one pass. This pays only when that costs much less than writing the tokens one at a time.", "one pass"),
+        (f"Tokens 1 to {kept} match what the model would have written, so they are kept. Token {kept + 1} does not match.", "verdict"),
+        (f"The model's own token replaces the first wrong one, and nothing after it is kept. One pass has written {kept + 1} tokens instead of 1 (one drawn case).", "first wrong replaced"),
+        (f"Measured on one L4 GPU, 8 sessions, 3 repeats: {int(passes):,} passes wrote {int(tok_out):,} tokens, {per_pass:.2f} a pass with {k} drafted each time.", "measured"),
+    ]
+    frames = [frame(i, c, l) for i, (c, l) in enumerate(caps)]
+    return dict(id="speculative", title="Speculative decoding: draft, check, keep", frames=frames, still=0, auto=False, play_label="Play the check", w=360, src_in_note=True,
+                note=f"Dataflow sketch, not a hardware block diagram. The drawn case ({kept} of {k} kept) is illustrative; the average is measured.",
+                alt=f"A cheap drafter guesses {k} tokens, the big model checks them in one pass, the first {kept} are kept and the fourth is replaced by the model's own token; measured on a GPU, a pass writes {per_pass:.2f} tokens on average.",
+                sources=[J22B],
+                facts=dict(k=k, kept=kept, passes=passes, tok_out=tok_out, per_pass=per_pass, drafted=drafted, accepted=accepted))
+
+
+def anim8():
+    """Prefill and decode on two pools (the hand-off drawing of anim6, with two tasks): the prefill pool reads task B's prompt while the decode pool writes task A's answer;
+    each first call's KV crosses the link once. Sizes: the same links_arithmetic.json and INV-03 numbers, with the same asserts, as anim6. The sketch carries no result."""
+    D = J(f"{INV}/links_arithmetic.json")["disagg"]
+    kv70 = D["kv_gb"]["70b"]
+    per_tok = kv70["65000"] * 1e9 / 65000
+    assert abs(per_tok - kv70["27000"] * 1e9 / 27000) < 1, "links_arithmetic: KV bytes a token differ between the 27,000 and 65,000 token rows"
+    first_tok = J(J03)["classes"]["interactive"]["first_step_total_input"]["p50"]
+    assert abs(first_tok - 65000) / 65000 < 0.01, "INV-03: the median first call is no longer about 65,000 tokens"
+    kv_first = kv70["65000"]
+    first_r = round(first_tok, -3)
+    BW = 108
+
+    def lane(x, y, name, gb, cls):
+        return [T(x + 8, y + 11, name, "ink", "start", 12), R(x + 22, y, BW, 14, "seg-none", 2)] + ([R(x + 22, y, BW * gb / kv_first, 14, cls, 2)] if gb else [])
+
+    def frame(a_pre, a_dec, a_run, b_pre, b_dec, b_run, pkt, cap, lab, hot_pre, hot_dec, idle=False):
+        o = []
+        for x, name, hot, sub in ((10, "Prefill pool", hot_pre, "reads prompts"), (210, "Decode pool", hot_dec, "writes answers")):
+            o += [T(x + 70, 22, name, "ink", "middle", 13), R(x, 28, 140, 118, "box strong" if hot else "box")]
+            o += [R(x + 10 + c * 20, 38, 14, 12, "chip busy" if hot else "chip", 2) for c in range(6)]
+            o.append(T(x + 70, 140, sub, "mut", "middle", 12))
+        o += lane(10, 62, "A", a_pre, "kvfill") + lane(10, 92, "B", b_pre, "kvfill")
+        o += lane(210, 62, "A", a_dec, "busy" if a_run else "kvfill") + lane(210, 92, "B", b_dec, "busy" if b_run else "kvfill")
+        o.append(T(80, 126, "prefilling this prompt" if hot_pre else ("free for the next prompt" if idle else "waiting"), "mut", "middle", 12))
+        o.append(T(280, 126, "decoding" if hot_dec else "nothing to decode yet", "mut", "middle", 12))
+        on = pkt is not None
+        o += [L(150, 87, 210, 87, "link on" if on else "link"), T(180, 72, "hand-off", "mut", "middle", 12), T(180, 108, "link", "mut", "middle", 12)]
+        if on:
+            o.append(R(150 + (210 - 150 - 14) * pkt, 80, 14, 14, "busy", 2))
+        o += [T(10, 176, "Bar: the task's KV cache held in that pool.", "mut", "start", 12),
+              T(10, 214, f"First call: about {first_r:,.0f} tokens (median).", "ink", "start", 12),
+              T(10, 232, f"KV of one first call: {kv_first:.1f} GB, sent once.", "ink", "start", 12),
+              T(10, 250, "KV size: lab arithmetic, 70B model.", "mut", "start", 12),
+              T(10, 276, "Dataflow sketch, not a hardware block diagram.", "mut", "start", 12)]
+        return {"s": "".join(o), "c": cap, "l": lab}
+
+    fr = [frame(0, 0, 0, 0, 0, 0, None, f"Two tasks, A and B, each start with a long first prompt (about {first_r:,.0f} tokens). The prefill pool reads task A's prompt; the decode pool has nothing to do yet.", "tasks arrive", True, False),
+          frame(kv_first * .5, 0, 0, 0, 0, 0, None, "The prefill pool builds task A's KV cache, layer by layer. Reading a prompt is compute-bound work.", "A prefilling", True, False),
+          frame(kv_first, kv_first * .4, 0, 0, 0, 0, .5, "Task A's KV cache is streamed over the hand-off link to the decode pool.", "A handed over", True, False),
+          frame(0, kv_first, 1, kv_first * .4, 0, 0, None, "Task A starts to decode. The prefill pool is free, so it reads task B's prompt at the same time: both pools are busy.", "A decodes, B prefills", True, True),
+          frame(0, kv_first, 1, kv_first, kv_first * .5, 0, .5, "Task B's prompt is read and its KV cache is on the link. Task A's tokens keep coming meanwhile; a long prompt does not stop them.", "B handed over", True, True),
+          frame(0, kv_first, 1, 0, kv_first, 1, None, "Both tasks decode on the decode pool. The prefill pool is idle and ready for the next prompt.", "both decode", False, True, True),
+          frame(0, kv_first, 1, 0, kv_first, 1, None, f"Separate pools let prompts and answers proceed in parallel, at the price of moving each first call's {kv_first:.1f} GB across the link. Whether that pays is what this page measures.", "summary", False, True, True)]
+    return dict(id="pools", title="Prefill and decode on two pools", frames=fr, still=0, auto=False, play_label="Play the two pools", w=360, src_in_note=True,
+                note="Dataflow sketch, not a hardware block diagram. It shows the mechanism and carries no result.",
+                alt=f"Two pools of chips: the prefill pool reads task B's prompt while the decode pool writes task A's answer; each first call's KV cache ({kv_first:.1f} GB at about {first_r:,.0f} tokens) crosses the hand-off link once.",
+                sources=[f"{INV}/links_arithmetic.json", J03], facts=dict(first_tok=first_tok, kv_first=kv_first))
+
+
+def tokenwalk_blocks():
+    """(name, plain words, cycles) of the first token of a context from the RTL stage probe, and the asserts that tie it to the page's figures."""
+    pr, af = J(JPROBE), J(JAF)
+    tok = [t for r in pr["runs"].values() for t in r["tokens"] if t["pos"] == 0 and t["kind"] == "G"][0]
+    st = tok["stages"]
+    c = af["cycles"]
+    assert tok["cycles"] == c["full_token_pos0"] == 119626 and sum(st.values()) == tok["cycles"], "INV-01 stage probe: the stages no longer add up to the first token's cycles"
+    grp = lambda *ks: sum(st[k] for k in ks)
+    lay = lambda i: (grp(*(f"l{i}_{k}" for k in ("handoff", "ln1", "qkv", "kv_write", "score", "softmax", "wsum", "oproj", "res1"))),
+                     grp(*(f"l{i}_{k}" for k in ("ln2", "ffn", "res2", "other"))))
+    blocks = [("Embed", "Embedding: look up the token's vector.", grp("start_done", "embedding")),
+              ("Attn 1", "Layer 1 attention: which earlier tokens matter.", lay(0)[0]), ("FFN 1", "Layer 1 feed-forward: the big matrix products.", lay(0)[1]),
+              ("Attn 2", "Layer 2 attention: the same again.", lay(1)[0]), ("FFN 2", "Layer 2 feed-forward.", lay(1)[1]),
+              ("LM head", "Output layer: a score for each of the 512 words.", grp("final_ln", "lmhead_row", "lmhead_masked")),
+              ("Sample", "Sampler: pick the next token (greedy: no extra cycles).", grp("topk_softmax", "sample_tail"))]
+    assert sum(b[2] for b in blocks) == c["full_token_pos0"], "the walk's blocks no longer add up to the first token"
+    assert c["prefill_token_pos0"] == c["full_token_pos0"] - blocks[5][2] - blocks[6][2], "prefill mode no longer skips exactly the LM head and sampler"
+    assert c["prefill_saving"] == c["full_token_pos0"] - c["prefill_token_pos0"] and round(100 * c["prefill_saving"] / c["full_token_pos0"], 1) == 28.0, "the 28% of the page changed"
+    return blocks, c
+
+
+def anim9():
+    """A token through the engine, timed by the recorded cycle counts of the RTL stage probe (INV-01), first token of a context (position 0, greedy). The bar is drawn to scale."""
+    blocks, c = tokenwalk_blocks()
+    total, pre = c["full_token_pos0"], c["prefill_token_pos0"]
+    X0, WD = 8, 344
+    sx = lambda v: WD * v / total
+    ends = [sum(b[2] for b in blocks[:i + 1]) for i in range(len(blocks))]
+    bw, gap = 44, 6
+
+    def frame(step, cap, lab, prefill=False):
+        done = ends[step - 1] if 1 <= step <= len(blocks) else (total if step > len(blocks) else 0)
+        o = [T(X0, 16, "One token, first of a context, through the engine", "mut", "start", 11)]
+        for i, (nm, _w, cy) in enumerate(blocks):
+            x = X0 + i * (bw + gap)
+            cls = "stg cur" if step == i + 1 else ("stg done" if (i + 1 < step or step > len(blocks)) else "stg")
+            skipped = prefill and i >= 5
+            o += [R(x, 26, bw, 34, "box" if skipped else cls, 3), T(x + bw / 2, 47, nm, "mut" if skipped else ("onacc" if step == i + 1 else "ink"), "middle", 10)]
+        o.append(T(X0, 84, "Cycles so far, drawn to scale", "mut", "start", 11))
+        o.append(R(X0, 92, WD, 22, "seg-none", 2))
+        x = X0
+        for i, (nm, _w, cy) in enumerate(blocks):
+            w = sx(cy)
+            part = max(0.0, min(done - (ends[i] - cy), cy))
+            if part > 0:
+                o.append(R(x, 92, max(sx(part), 1.2), 22, "busy" if step == i + 1 else "kvfill", 1))
+            x += w
+            if i < len(blocks) - 1 and sx(cy) > 3:
+                o.append(L(x, 92, x, 114, "ln"))
+        o.append(T(X0, 140, f"{done:,} of {total:,} cycles", "ink", "start", 15))
+        if 1 <= step <= len(blocks):
+            nm, words, cy = blocks[step - 1]
+            o += [T(X0, 168, f"{cy:,} cycles, {100 * cy / total:.1f}% of the token" if cy else f"{cy:,} cycles", "ink", "start", 13), T(X0, 188, words, "mut", "start", 12)]
+        if prefill:
+            o.append(T(X0, 214, "Full token", "mut", "start", 11))
+            o.append(R(X0, 220, sx(total), 14, "kvfill", 1))
+            o.append(T(X0, 258, "Prefill token", "mut", "start", 11))
+            o.append(R(X0, 264, sx(pre), 14, "busy", 1))
+            o.append(R(X0 + sx(pre), 264, sx(total - pre), 14, "seg-none", 1))
+            o.append(T(X0 + sx(total), 250, f"{total:,}", "ink", "end", 11))
+            o.append(T(X0 + sx(pre), 292, f"{pre:,}", "ink", "end", 11))
+        elif step > len(blocks):
+            o.append(T(X0, 214, f"Each later position adds {c['per_position']} cycles: attention reads more KV cache.", "mut", "start", 11))
+        return {"s": "".join(o), "c": cap, "l": lab}
+
+    fr = [frame(0, f"The first token of a context. Its path through the engine takes {total:,} clock cycles at 50 MHz; the bar will show where they go, to scale.", "start")]
+    for i, (nm, words, cy) in enumerate(blocks):
+        fr.append(frame(i + 1, f"{words} {cy:,} cycles ({100 * cy / total:.1f}% of the token).", nm.lower()))
+    fr.append(frame(len(blocks) + 1, f"One token done: {total:,} cycles. The feed-forward blocks and the LM head take most of them. Each later position adds {c['per_position']} cycles.", "done"))
+    fr.append(frame(len(blocks) + 1, f"A prompt token only needs its KV cache filled, so prefill mode skips the final normalisation, the LM head and the sampler: {pre:,} cycles, {100 * c['prefill_saving'] / total:.0f}% fewer.", "prefill mode", True))
+    return dict(id="tokenwalk", title="A token through the engine, cycle by cycle", frames=fr, still=0, auto=False, play_label="Play one token", w=360, src_in_note=True,
+                note="Dataflow sketch, not a hardware block diagram. The bars are to scale; the cycle counts are recorded from the RTL simulation.",
+                alt=f"A token passes the embedding, two attention and two feed-forward blocks, the LM head and the sampler in {total:,} cycles; prefill mode skips the last two and takes {pre:,}.",
+                sources=[JPROBE, JAF], facts=dict(total=total, pre=pre, blocks=[(b[0], b[2]) for b in blocks], per_position=c["per_position"]))
+
+
+PAGE_ANIMS = {"levers/speculative.html": anim7, "levers/disaggregation.html": anim8, "instrument.html": anim9}
+DRAFT_PAGES = {"speculative.html": anim7, "pools.html": anim8, "tokenwalk.html": anim9}
+CSS_LINK = '<link rel="stylesheet" href="/anim/anim.css">'
+
+
+TIMELINES = {"park-resume": ("anim-park", "Blue: processing prompt tokens. Green: generating output. Orange: moving the KV cache over the link. Hatched grey: waiting for a tool."),
+             "prefix-reuse": ("anim-prefix", "Blue: processing prompt tokens. Green: generating output. Orange: moving the KV cache over the link. Hatched grey: waiting for a tool.")}
+
+
+def surface(slug, fig, rest):
+    """(figure html, rest) for a lever page's top figure area (brief ANIM-C). speculative and disaggregation get a new animation under their figure; park-resume and
+    prefix-reuse have their existing timeline animation (the test engine's, drawn by lab.js) lifted out of its closed drawer, opening on step 0, paused."""
+    path = f"levers/{slug}.html"
+    if path in PAGE_ANIMS:
+        return fig + page_figure(PAGE_ANIMS[path]()), rest
+    if slug in TIMELINES:
+        aid, key = TIMELINES[slug]
+        m = re.search(r'<div class="anim" id="' + aid + r'"[^>]*>.*?</noscript></div>', rest, re.S)
+        if not m:
+            raise SystemExit(f"anim.py: no timeline animation #{aid} on {path}")
+        note = '<p class="src animnote">The animation of one agent task moved to the top of this page; its key is under it.</p>'
+        return fig + f'<figure class="fig lvanim">{m.group(0)}<figcaption class="src">{e(key)} Test-engine model, not a system-level result.</figcaption></figure>', rest[:m.start()] + note + rest[m.end():]
+    return fig, rest
+
+
+def page_figure(a):
+    """The figure for a page of the site: its stylesheet link, then the figure with a one-line note and its source in the caption."""
+    return CSS_LINK + figure(a, paths=False)
+
+
 ANIMS = [anim1, anim2, anim3, anim4, anim5]
 
 # ------------------------------------------------------------------------------------------------ figure HTML
@@ -498,7 +723,8 @@ def figure(a, paths=True):
     still = fr[a["still"]]
     data = json.dumps({"frames": fr, "still": a["still"]}, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     src = ", ".join(f"<code>{e(s)}</code>" for s in a["sources"])
-    cap = f'{e(a["title"])}. Source: {src}. Each step is computed from those files.' if paths or not a.get("note") else e(a["note"])
+    cap = (f'{e(a["title"])}. Source: {src}. Each step is computed from those files.' if paths or not a.get("note")
+           else e(a["note"]) + (f" Source: {src}." if a.get("src_in_note") else ""))
     extra = (' data-auto="0"' if not a.get("auto", True) else "") + (f' data-play-label="{e(a["play_label"])}"' if a.get("play_label") else "")
     play = "&#9654;" + (f' {e(a["play_label"])}' if a.get("play_label") else "")
     return (f'<figure class="anim" id="anim-{i}" data-anim="{i}" data-frames="{len(fr)}" data-still="{a["still"]}"{extra} role="group" aria-label="{e(a["title"])}">\n'
@@ -606,6 +832,9 @@ def build():
     anims = [f() for f in ANIMS]
     files = {f"{a['id']}.html": figure(a) for a in anims}
     files["handoff.html"] = HEAD.format(title="Prefill to decode hand-off (draft)") + '<h1>Prefill to decode hand-off</h1>\n' + figure(anim6()) + TAIL     # drawn on /many-chips; this page is the draft the frame test opens
+    for name, fn in DRAFT_PAGES.items():
+        a = fn()
+        files[name] = HEAD.format(title=a["title"] + " (draft)") + f'<h1>{e(a["title"])}</h1>\n' + figure(a, paths=False) + TAIL     # drawn on a lever page or /instrument; these drafts are what the frame test opens
     files["glossary.json"] = json.dumps(glossary(), indent=1, ensure_ascii=False) + "\n"
     demo = HEAD.format(title="Story animations (draft)") + '<h1>Story animations</h1><p class="lead">The five animations in story order. Each is computed from the lab\'s results files.</p>\n'
     demo += "".join(f'<section><h2>{e(a["title"])}</h2>{figure(a)}</section>\n' for a in anims) + TAIL

@@ -697,7 +697,7 @@ def engine_results(doc):
 # ======================================================================================================================
 # Method page
 # ======================================================================================================================
-START_HERE = ("token", "kv-cache", "prefill", "decode", "tool-wait", "cost-per-task")      # the six terms a new reader needs first (brief REF-PAGES, 8 Dec)
+START_HERE = ("token", "kv-cache", "prefill", "tool-wait", "batching", "cost-per-task")      # the six terms a new reader needs first (brief REF-PAGES, 8 Dec)
 
 GLOSS_JS = """<script>(function(){var box=document.getElementById("glfilter"),q=document.getElementById("glq");if(!box||!q)return;box.hidden=false;
 var drs=[].slice.call(document.querySelectorAll("details.glgrp")),st=document.getElementById("glcount");

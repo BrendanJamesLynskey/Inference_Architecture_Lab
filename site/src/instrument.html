@@ -74,6 +74,7 @@
 <section id="engine" class="qsec"><div class="wrap">
   <h2>The engine</h2>
   <p class="inshort"><b>In short.</b> A two-layer decoder with all weights in block RAM is bit-exact against its golden model in simulation and meets 50 MHz in the design tools; a token takes {{fact:fcyc}} cycles, against a target of at most {{fact:fperf2}}, which is not met.</p>
+  {{tokenwalk}}
   <details class="drawer secd" id="d-engine"><summary>What is in the engine, and how fast, small and accurate is it?</summary>
   <p class="lead">A pre-norm decoder-only transformer: 2 layers, d_model 64, 4 heads of 16, FFN 256 with ReLU, context 128, vocabulary 512, tied embedding, all weights in block RAM. One decoder core is time-shared by the two layers. Arithmetic is Q8.8 fixed point.</p>
   {{enginenote}}

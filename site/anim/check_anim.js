@@ -89,6 +89,54 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     ok(errs.length === 0, `handoff ${w}: no console errors ${errs.join(" | ")}`);
     await page.close();
   }
+  // ANIM-C (8 Dec): the speculative, two-pool and token-walk figures (speculative.html, pools.html, tokenwalk.html). Each opens on step 0, paused, with a visible play label;
+  // step 0, a middle step and the last step show the model's own frame and the numbers it is computed from; Replay stays paused; play advances; text is at least 11 px on screen;
+  // with reduced motion there is no play button; no horizontal scroll; no console errors.
+  const NEW = [
+    { page: "speculative.html", id: "speculative", label: "Play the check", first: [/text so far/, /guess 1/], mid: 3, midHas: /kept/, lastHas: /3\.81 tokens a pass/, lastCap: /6,085 passes wrote 23,187 tokens, 3\.81 a pass/ },
+    { page: "pools.html", id: "pools", label: "Play the two pools", first: [/Prefill pool/, /Decode pool/], mid: 3, midHas: /decoding/, lastHas: /free for the next prompt/, lastCap: /Whether that pays/, busy: { 0: 6, 3: 12, 5: 6 } },
+    { page: "tokenwalk.html", id: "tokenwalk", label: "Play one token", first: [/0 of 119,626 cycles/], mid: 5, midHas: /86,096 of 119,626 cycles/, lastHas: /Prefill token/, lastCap: /86,096 cycles, 28% fewer/ },
+  ];
+  for (const nw of NEW) for (const [w, h] of [[375, 800], [1280, 900]]) for (const reduce of [false, true]) {
+    const page = await browser.newPage(); await page.setViewport({ width: w, height: h });
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" }]);
+    const errs = []; page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errs.push(m.text()); }); page.on("pageerror", (e) => errs.push(String(e)));
+    await page.goto(base + nw.page, { waitUntil: "networkidle0" });
+    const f = "#anim-" + nw.id, tag = `${nw.id} ${w}${reduce ? "r" : ""}`;
+    await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: "center" }), f); await wait(1500);
+    const fr = await page.evaluate((s) => JSON.parse(document.querySelector(s + " script.anim-frames").textContent), f);
+    const g = (s) => page.evaluate((q) => ({ step: document.querySelector(q).getAttribute("data-step"), svg: document.querySelector(q + " g.dyn").textContent, cap: document.querySelector(q + " .anim-cap").textContent, circles: document.querySelectorAll(q + " g.dyn rect.chip.busy").length }), s);
+    // step 0: nothing has started by itself; the first frame is the model's frame 0
+    let st = await g(f);
+    ok(fr.still === 0 && (st.step === null || st.step === "0") && st.cap === fr.frames[0].c, `${tag}: opens on step 0 with the model's first caption, nothing playing`);
+    ok(nw.first.every((re) => re.test(st.svg)), `${tag}: first frame shows its labels`);
+    if (nw.busy) ok(st.circles === nw.busy[0], `${tag}: step 0 has ${nw.busy[0]} busy chips (got ${st.circles})`);
+    ok(await page.evaluate((s, lab) => document.querySelector(s + " .a-play").textContent.includes(lab) || document.querySelector(s + " .a-play").hidden, f, nw.label), `${tag}: visible play label`);
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${tag}: no horizontal scroll`);
+    // text on screen is at least 11 px (the drawing is scaled to the column)
+    const small = await page.evaluate((s) => { const svg = document.querySelector(s + " svg"), vb = svg.viewBox.baseVal, k = svg.getBoundingClientRect().width / vb.width, out = [];
+      svg.querySelectorAll("g.dyn text").forEach((t) => { const px = parseFloat(getComputedStyle(t).fontSize) * k; if (px < 10.9) out.push(t.textContent + " " + px.toFixed(1)); }); return out; }, f);
+    ok(small.length === 0, `${tag}: text at least 11 px on screen ${small.slice(0, 3).join("; ")}`);
+    const scrubTo = async (k) => { await page.evaluate((s, k) => { const sc = document.querySelector(s + " .a-scrub"); sc.value = k; sc.dispatchEvent(new Event("input", { bubbles: true })); }, f, k); return g(f); };
+    const mid = await scrubTo(nw.mid);
+    ok(mid.step === String(nw.mid) && mid.cap === fr.frames[nw.mid].c && mid.svg.length > 10 && nw.midHas.test(mid.svg + mid.cap), `${tag}: middle step ${nw.mid} equals the model's frame and shows its numbers`);
+    if (nw.busy && nw.busy[nw.mid]) ok(mid.circles === nw.busy[nw.mid], `${tag}: step ${nw.mid} has ${nw.busy[nw.mid]} busy chips (got ${mid.circles})`);
+    const last = await scrubTo(fr.frames.length - 1);
+    ok(last.cap === fr.frames[fr.frames.length - 1].c && nw.lastCap.test(last.cap) && nw.lastHas.test(last.svg + last.cap), `${tag}: last step equals the model's frame and shows its numbers`);
+    if (nw.busy && nw.busy[5]) ok(last.circles === 6 || (await scrubTo(5)).circles === nw.busy[5], `${tag}: later step has the prefill pool idle`);
+    if (!reduce) { const el = await page.$(f); await el.screenshot({ path: `${SHOTS}/${nw.id}_${w}_last.png` }); }
+    await page.click(f + " .a-reset");
+    ok(await page.evaluate((s) => document.querySelector(s).getAttribute("data-step") === "0" && document.querySelector(s + " .a-play").getAttribute("aria-label") === "Play", f), `${tag}: Replay goes to step 0 and stays paused`);
+    if (reduce) {
+      ok(await page.evaluate((s) => document.querySelector(s + " .a-play").hidden, f), `${tag}: no play button with reduced motion`);
+    } else {
+      await page.evaluate((s) => { const x = document.querySelector(s); x.querySelector(".a-speed").value = "4"; x.querySelector(".a-play").click(); }, f); await wait(2200);
+      const adv = await page.evaluate((s) => +document.querySelector(s).getAttribute("data-step"), f);
+      ok(adv >= 3, `${tag}: play advances (step ${adv})`);
+    }
+    ok(errs.length === 0, `${tag}: no console errors ${errs.join(" | ")}`);
+    await page.close();
+  }
   // the start-here draft and the term pop-up
   for (const [w, h] of [[375, 800], [1280, 900]]) {
     const page = await browser.newPage(); await page.setViewport({ width: w, height: h });
