@@ -534,23 +534,23 @@ def ngram_block():
     big_p = (f'<p class="src">{TAG_CAL} Change from the same cell\'s baseline (no speculation, no other lever), median per task, one seed, share {cen}; the draft head is the screen\'s lever (gamma 3, acceptance 0.7). '
              f'The rows of the full write-up add the share axis (0 to 0.63), the CPU cost at a tenth and ten times, and each drafter on top of the four other levers.</p>')
     pr = o["respec_prediction"]
-    pt = ['<div class="tw" tabindex="0" role="region" aria-label="Prediction for the next GPU run, scrolls sideways"><table class="screen pred"><thead><tr>'
+    pt = ['<div class="tw" tabindex="0" role="region" aria-label="Prediction committed before the INV-22b GPU run, scrolls sideways"><table class="screen pred"><thead><tr>'
           '<th scope="col">GPU</th><th scope="col">Energy per task, from the proportional to the calibrated curve</th><th scope="col">Mean acceptance length</th></tr></thead><tbody>']
     for g, v in pr.items():
         m = v["mean"]
         pt.append(f'<tr><th scope="row">{escape(g)}</th><td>{_ng(m["linear"]["j_per_task_pct"])} to {_ng(m["lookup"]["j_per_task_pct"])}</td>'
                   f'<td>{_ngn(m["linear"]["mean_acceptance_length"], 2)} to {_ngn(m["lookup"]["mean_acceptance_length"], 2)}</td></tr>')
     pt.append("</tbody></table></div>")
-    pred_p = (f'<p class="src">{TAG_PRED} Committed before the next run (<code>{NG_PRED}</code>, <a href="{blob_url(NG_PRED)}">file</a>): concurrency 8, 3 repeats, the version-2 prompts, whose repeated-4-gram share is about '
+    pred_p = (f'<p class="src">{TAG_PRED} Committed before the INV-22b run (<code>{NG_PRED}</code>, <a href="{blob_url(NG_PRED)}">file</a>): concurrency 8, 3 repeats, the version-2 prompts, whose repeated-4-gram share is about '
               f'{_ngn(sum(r["share"] for r in pr["l4"]["repeats"].values()) / len(pr["l4"]["repeats"]), 2)}. The range is the two acceptance curves; the truth may lie outside it. '
-              f'The predictions made before the first run are unchanged by it.</p>')
-    lim = ('<ul><li>One run, one repeat, a 1B model on an L4 fixes the acceptance at one share; neither curve is tested at another.</li>'
+              f'The run is scored in INV-22b: energy per task -26.1% against a predicted -13.7% to -19.9%, a larger saving than predicted, and a mean acceptance length of 3.81 against 1.74 to 2.45.</p>')
+    lim = ('<ul><li>One 1B model on one L4 (the first run with one repeat, INV-22b with three) fixes the acceptance at one share; neither curve is tested at another.</li>'
            '<li>The share of the run\'s prompts leaves out the model\'s own output, which a lookup also matches against, and the output length was forced.</li>'
            '<li>No repeated-n-gram share was measured on real agent context: the traces carry token counts, not text.</li>'
            '<li>The CPU search cost has no measurement behind it; a lookup that overlaps the GPU step removes its effect.</li>'
            '<li>Speed (tokens per second per user, task latency) is overstated at 8 concurrent sessions.</li></ul>')
     return (top + drawer_("Method, as labelled rows", meth) + drawer_("Draft head against prompt lookup on the twelve cells", "".join(big) + big_p)
-            + drawer_("Prediction for the next GPU run", "".join(pt) + pred_p) + drawer_("Limits of this comparison", lim))
+            + drawer_("Prediction committed before the INV-22b GPU run, and its score", "".join(pt) + pred_p) + drawer_("Limits of this comparison", lim))
 
 
 def gpu_vs_block(configs):
@@ -566,8 +566,9 @@ def gpu_vs_block(configs):
         sg = f'{ph[rs[0]["sign"]]} at both' if rs[0]["sign"] == rs[1]["sign"] else " and ".join(f'{ph[r["sign"]]} at {r["concurrency"]}' for r in rs)
         pr = ("no predicted change" if not (rs[0]["j_per_task_predicted_pct"] or rs[1]["j_per_task_predicted_pct"])
               else f'{_pp(rs[0]["j_per_task_predicted_pct"])} and {_pp(rs[1]["j_per_task_predicted_pct"])} predicted')
+        note = rs[0]["reading_note"].replace("Harness artefact suspected for the prompt text; repeat pending.", "Repeated in INV-22b and INV-22c with the same sign: the saving comes from the 1B model repeating itself on synthetic prompts.")
         out.append(f'<li><b>{escape(names[c])}:</b> measured {_p(rs[0]["j_per_task_measured_pct"])} at 2 concurrent sessions and {_p(rs[1]["j_per_task_measured_pct"])} at 8, against {pr}; {sg}. '
-                   f'{escape(rs[0]["reading_note"])}</li>')
+                   f'{escape(note)}</li>')
     return (f'<h3>On real GPUs: predicted against measured</h3><ul>{"".join(out)}</ul>'
             f'{drawer_("Predicted against measured: the table for 2 and 8 concurrent sessions", gpu_vs_table(configs) + gpu_vs_method_html())}'
             f'<details class="drawer"><summary>Predictions for all four GPUs, committed before the run</summary>{gpu_table(configs)}{gpu_method_html()}</details>')
@@ -578,7 +579,7 @@ def gpu_answer():
     d = vs()
     s = d["summary"]
     assert s["sign_differs"] == ["spec_ngram@2", "spec_ngram@8"]
-    return (f'On a real GPU, {s["sign_agrees"]} of {s["sign_compared"]} measured changes moved energy per task the way the simulation predicted; '
+    return (f'On an L4 GPU, {s["sign_agrees"]} of {s["sign_compared"]} measured changes moved energy per task the way the simulation predicted; '
             f'the two that did not are n-gram speculation.')
 
 
@@ -680,6 +681,12 @@ def _gpu_status(slug):
     return "partial" if slug in ("idle-power", "concurrency") else "none"
 
 
+def park_basis():
+    """Park and resume: the simulated gain is against the bare baseline; once a prefix cache exists it is smaller and its range crosses zero (marginal-value table)."""
+    mg = {(r[0].strip("`"), r[1].strip("`")): r for r in _tbl("Marginal value inside a stack")[1]}
+    return f'against no prefix cache; once one exists it {gs(mg[("adaptive", "prefix")][3], "en", rng=True, further=True)}'
+
+
 def lever_summary(slug, lv, doc):
     """The short summary box that opens every lever page: what it is, the screen verdict, the GPU result, the test-engine result,
     each with its rung tag. Every figure is a string the page shows again below (tables, bullets, evidence rows)."""
@@ -691,6 +698,7 @@ def lever_summary(slug, lv, doc):
         lines = []
         for rank, lever, lat, en, cost, rob, dep, lim, rung in sr:
             lines.append(f'{name_cell(lever, False)}: {escape(gs(en, "en", rng=True))}, {escape(gs(lat, "lat"))}, {escape(gs(cost, "cost"))}; '
+                         + (f"{park_basis()}; " if slug == "park-resume" and lever.strip("`") == "adaptive" else "")
                          + ("helps in every case and under every moved input (robust)." if rob == "yes" else "helps in some cases and hurts in others, or depends on an input (not robust)."))
             if "robust" not in META.get(slug, {}):   # the lever's own (first) row sets its verdict
                 META.setdefault(slug, {}).update(robust=(rob == "yes"), sim_cost=gain(cost, "cost", rng=False))
@@ -762,6 +770,8 @@ def lever_screen(slug):
                    'The predictions also cover 1 and 32; those points were not run. Tokens per second per GPU against latency is the first thing a real GPU shows.</p>')
     elif slug == "idle-power":
         out.append(gpu_idle_block())
+    elif slug == "precision":
+        out.append(f'<h3>On real GPUs</h3><p>{escape(_gpu_line(slug)[1])}</p>')
     elif slug in NO_GPU_RUN:
         out.append(f'<h3>On real GPUs</h3><p>{escape(NO_GPU_RUN[slug])}</p>')
     return "".join(out)

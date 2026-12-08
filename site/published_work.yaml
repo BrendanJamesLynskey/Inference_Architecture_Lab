@@ -181,7 +181,7 @@ panels:
       verdict: agrees
       flags: []
       says: "Decode is 91.0% to 98.6% of LLM time on two H100 GPUs with vLLM, and capacity collapse under concurrency is the most repeated failure: hit rate fell from about 98% to 16% to 26%."
-      lab: "Matches INV-25: HBM bandwidth first in decode, KV capacity a close second."
+      lab: "Matches INV-25 in part: HBM bandwidth first in decode (9 of 12 cells); KV capacity first in 2 cells and a close second in 6, but on the timed presets of INV-30 compute, not KV capacity, is the closer second."
     - refs: [agentperfbench]
       verdict: partly
       flags: []

@@ -3,11 +3,11 @@
   <p class="lead">Twelve single levers, run alone and stacked in a system simulation driven by agent traces: what each adds, and whether its gain holds. The traces it runs on come first.</p>
   <nav class="lnav" aria-label="Other pages"><a href="/gpu-check">The GPU check →</a><a href="/">Home</a></nav></div></section>
 <section id="workload" data-name="the measured workload"><div class="wrap">
-  <h2>Tool waits usually outlast the model's own compute, and most input is text already seen</h2>
+  <h2>In the author's traces tool waits usually outlast the model's own compute, and most input is text already seen</h2>
   <p class="lead">The shape of real agent sessions sets what each improvement can save, and an independent timed corpus agrees on the shape but not on the tool share. INV-03 measured it from the author's own coding and hardware-design agents, from token counts and timestamps only.</p>
   <div class="traits">
     <div class="trait"><b>Most input is reused prefix</b><span>About 97 to 98 percent of a call's input is a prefix the model has already seen, in the sessions measured (INV-03).</span></div>
-    <div class="trait"><b>Tool waits outlast the model</b><span>Tool waits add up to 1.1 to 7 times the model's own time, with a heavy tail of builds and polls (INV-03).</span></div>
+    <div class="trait"><b>Tool waits outlast the model</b><span>In the author's traces, tool waits add up to 1.1 to 7 times the model's own time, with a heavy tail of builds and polls (INV-03).</span></div>
     <div class="trait"><b>Sub-agents start with a fresh context</b><span>A sub-agent's first step carries about 51k tokens of fresh context (19k of it a warm shared prefix), not the parent's history (INV-03).</span></div>
     <div class="trait"><b>Replies are structured</b><span>80 to 98 percent of steps end in a tool call that must parse (INV-03).</span></div>
     {{timedtrait}}

@@ -340,8 +340,8 @@ def cards():
              exp="part", exp_t="Held in part",
              big="94 and 98", big_l="W/cm2 at the board limit of the two LPDDR5X chips, against 50 to 90 for shipped accelerators; both are below 400 W",
              rung=tag("R4") + " " + JT,
-             ans="Both LPDDR5X chips are below 400 W, but their heat flux needs a cold plate, or a vapour chamber if the limit is not held. The HBM-needs-liquid half was contradicted: the simulated HBM chip's limit is under the chassis airflow limit.",
-             short="The die area allowed for the compute, more than the memory type, sets the cooling class. A 45 kW air rack holds 71 four-stack or 95 8-channel LPDDR5X chips at 1.3 times the board limit.",
+             ans="Both LPDDR5X chips are below 400 W, but on a first estimate their heat flux needs a cold plate, or a vapour chamber if the limit is not held. The HBM-needs-liquid half was contradicted: the simulated HBM chip's limit is under the chassis airflow limit.",
+             short="The die area allowed for the compute, more than the memory type, sets the cooling class. On a first estimate a 45 kW air rack holds 71 four-stack or 95 8-channel LPDDR5X chips at 1.3 times the board limit.",
              ran=[quote(MD27, "A reasoned first estimate for the owner's board review, not a measurement and not a simulation") + ": heat flux from each chip's limit and die area against published thresholds."],
              limits=["The thresholds are published values for shipped accelerators; no thermal simulation was run.", "Facility cost of $10,700 to $20,000 per kW changes the cost ratios by under 5%."],
              dec=(3, 9, 12), mdfile=MD27, inv="INV-27"),
@@ -359,7 +359,7 @@ def cards():
              big=f"{r32['C']['pd_capacity_p50'][0]:,.0f} to {r32['C']['pd_capacity_p50'][1]:,.0f} A", big_l=f"fall in a chip's current when a prompt finishes processing, {r32['C']['pd_over_di'][0]:.1f} to {r32['C']['pd_over_di'][1]:.1f} times the fall when a tool wait begins",
              rung=tag("R4") + " " + JT,
              ans="Among the steps the workload makes, yes: the end of prefill is the largest drop and the most frequent. Against INV-27b's envelope, no: the simulated step is under a third of it on the capacity-first chip.",
-             short=f"A 12 V regulator takes {r32['C']['free_release_class_a']:,.0f} A of release unstaged, so the end of prefill needs a staged ramp (1.4 to 1.7 microseconds) and a tool wait does not. The largest single step is the wake into prefill after a wait. Chunked prefill puts nothing near the megahertz anti-resonance.",
+             short=f"An assumed 12 V regulator takes {r32['C']['free_release_class_a']:,.0f} A of release unstaged, so the end of prefill needs a staged ramp (1.4 to 1.7 microseconds) and a tool wait does not. The largest single step is the wake into prefill after a wait. Chunked prefill puts nothing near the megahertz anti-resonance.",
              ran=["INV-32: the simulator's step log (capacity-first and speed-first chips, Llama-3-70B and 8B, measured interactive and TraceLab workloads, at the capacity count and at light load) turned into core-rail current by INV-27b's first-order model; release and wake events, rates, chunk rate against the anti-resonance, and three mitigations costed.",
                   quote(MD32, "Held in part.")],
              limits=["First estimate: no circuit simulation and nothing measured on a board; the simulator's compute runs at 55% of peak, and the share of memory energy on the core rail (0.3, assumed) moves the decode-to-idle step most.", "The pipelined speed-first instance is modelled as one step-averaged block."],
@@ -392,9 +392,9 @@ def cards():
              short=(f"Eight sub-agents on eight instances swing the 70B rack {RS['f8'][0]['swing_pct_rack']:.1f}% of its 44.4 kW, which is {RS['f8'][0]['swing_pct_mean']:.0f}% of the power the loaded rack carries: the 30% line is met on the second reading and not on the first. "
                     f"Spreading starts over 20 seconds leaves {RS['sp20'][0]['swing_1s_pct_rack']:.1f}% and adds a mean {RS['sp20'][0]['added_first_token_s_mean']:.0f} seconds to the first token."),
              ran=["INV-42: INV-32's step log and new simulator runs of the sub-agent preset on the capacity-first chip (70B and 8B), summed into a 71-chip rack with sessions at their own times and with sub-agent fan-out started together; memory-rail current from the cost model; ramp limits, start caps, staggered starts and rack storage costed.",
-                  f"INV-43: 148 more runs with a session draw for every instance of the rack, the speed-first chip added to the rack model, and the memory-rail release staged against three regulator classes (a tool-wait release of {RS['stg']['a1']['step_a']:.0f} A needs {RS['stg']['a1']['staged_us']:.1f} microseconds at a 12 V regulator and none at a faster one).",
+                  f"INV-43: 148 more runs with a session draw for every instance of the rack, the speed-first chip added to the rack model, and the memory-rail release staged against three regulator classes (a tool-wait release of {RS['stg']['a1']['step_a']:.0f} A needs {RS['stg']['a1']['staged_us']:.1f} microseconds at an assumed 12 V regulator and none at a faster one).",
                   quote(MDRS, "held in part")],
-             limits=["Simulated and first-order: the rack is a sum of copies of simulated instance traces and nothing was measured on a rack; the standing memory power, the IO-rail share, the IO supply voltage, the HBM tolerance and the decoupling allowance are assumptions.", "Tile parking at rack level is not in the rack model; the speed-first chip is step-averaged, with its per-chip pulses added by arithmetic."],
+             limits=["Simulated and first-order: the rack is a sum of copies of simulated instance traces and nothing was measured on a rack; the standing memory power, the IO-rail share, the VPP supply voltage, the HBM tolerance and the decoupling allowance are assumptions.", "Tile parking at rack level is not in the rack model; the speed-first chip is step-averaged, with its per-chip pulses added by arithmetic."],
              dec=(6, 9), mdfile=MDRS, inv="INV-42 and INV-43"),
     ]
 

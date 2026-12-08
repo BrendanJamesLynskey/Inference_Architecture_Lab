@@ -26,6 +26,7 @@ JA, MA = f"{INV}/inv29_amdahl.json", f"{INV}/inv29_amdahl.md"
 JD, MD = f"{INV}/inv29_die_cost.json", f"{INV}/inv29_die_cost.md"
 JF, MF = f"{INV}/inv29_dependability.json", f"{INV}/inv29_dependability.md"
 JS, MS = f"{INV}/inv29_summary_audit.json", f"{INV}/inv29_summary_audit.md"
+J35 = f"{INV}/inv35_nohbm_repriced.json"
 HPREF = "Hennessy and Patterson, <i>Computer Architecture: A Quantitative Approach</i>, 6th ed."
 
 
@@ -346,6 +347,9 @@ def pitfalls_items():
     if "names memory bandwidth in 30" not in read(f"{INV}/inv26_memory_without_hbm.md"):
         raise SystemExit("hp.py: INV-26's text no longer says the doubling test names memory bandwidth in 30 cells")
     v26 = J(f"{INV}/inv26_memory_without_hbm.json")["verdict"]
+    S35 = J(J35)["summary"]
+    p35lo = c(f"{S35['2026_8b_over_gpu'][0]:.1f}x", J35)
+    p35hi = c(f"{max(S35['2026_8b_over_gpu'][1], S35['2027_8b_over_gpu'][1]):.1f}x", J35)
     gpu8 = [x["no_hbm_over_gpu"] for x in v26["cells"] if x["size"] == "8b" and x["no_hbm_over_gpu"]]
     pos = J(f"{INV}/inv26b_gb10_score.json")["position_counts"]
     kv_in, kv_n = pos["kv_capacity_sessions"]["inside"], sum(pos["kv_capacity_sessions"].values())
@@ -373,7 +377,7 @@ def pitfalls_items():
         dict(id="capacity", kind="Fallacy", kn=c("30 of 30", JS),
              claim=f"Cheap large memory in place of HBM left bandwidth, not capacity, the limit in {c('30', JS)} of {c('30', JS)} simulated cases.", title="More memory capacity always helps", num=c("30 of 30", JS),
              line="Without HBM, bandwidth bound every bracketed cell: capacity was never the limit.",
-             tag=("R4",), ev=f'<p>Replacing HBM with 64 to 512 GB of LPDDR5X or DDR5 per chip left bandwidth as the limit in {c("30", JS)} of {c("30", JS)} bracketed cells, and the best such design cost {c(f"{min(gpu8):.1f}x", JS)} to {c(f"{max(gpu8):.1f}x", JS)} the best GPU at 8B. The roofline shows why: decode of one sequence does about {c(f"{d1["oi"]:.1f}", JR)} FLOP per byte. See <a href="/hardware#no-hbm">memory without HBM</a>.</p>',
+             tag=("R4",), ev=f'<p>Replacing HBM with 64 to 512 GB of LPDDR5X or DDR5 per chip left bandwidth as the limit in {c("30", JS)} of {c("30", JS)} bracketed cells, and the best such design cost {c(f"{min(gpu8):.1f}x", JS)} to {c(f"{max(gpu8):.1f}x", JS)} the best GPU at 8B at the simulator&#x27;s price rule ({p35lo} to {p35hi} at 2026 and 2027 memory prices). The roofline shows why: decode of one sequence does about {c(f"{d1["oi"]:.1f}", JR)} FLOP per byte. See <a href="/hardware#no-hbm">memory without HBM</a>.</p>',
              lit=["roofline"]),
         dict(id="decode-peak", kind="Pitfall", kn=pc(d1["attainable_tflops"] / des["cap"]["peak_tflops"], 1, JR) + " of peak",
              claim=f"Decoding one sequence uses {pc(d1['attainable_tflops'] / des['cap']['peak_tflops'], 1, JR)} of the capacity-first chip's peak arithmetic rate: it waits on memory.", title="Reading peak FLOP/s as the capability for decode", num=pc(d1["attainable_tflops"] / des["cap"]["peak_tflops"], 1, JR),

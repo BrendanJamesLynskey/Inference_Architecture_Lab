@@ -100,6 +100,9 @@ def card(slug, name, v, sp, key, what, sim, gpu, eng):
         text, simline = sp["finds"][0][0], ""
     else:
         gline = {"none": "No GPU run.", "agrees": "GPU agrees.", "differs": "GPU moved the other way.", "partial": "GPU measured, no direction."}[gpu]
+        if slug == "park-resume":
+            import screen
+            simline = f"Pays against no prefix cache; {screen.park_basis().split('; ')[1]}."
         text = f"{simline} {gline}"
     num, unit = cost_parts(key) if slug not in editorial.LEVER_H2 else (key, "")
     big = (f'<span class="kn" title="{html.escape(what)}">{html.escape(num)}</span>' + (f'<span class="ku">{html.escape(unit)}</span>' if unit else "")) if key else ""

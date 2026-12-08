@@ -78,7 +78,7 @@ SPEC = {
         finds=[("In 7 of 9 lever comparisons the GPU moved the same way as the simulation. Prefix reuse: 18.5% and 26.9% less energy predicted, 15.0% and 35.8% measured, at 2 and 8 sessions.", "7 of 9 comparisons", ("R1", "R4")),
                ("N-gram speculation was predicted to cost 6.6% and 10.1% more energy but saved 33.1% and 25.1%: the prediction assumed a draft network, but the software copies repeated text.", "2 went the other way", ("R1", "R4")),
                ("Structured output made answers about half as long (49.5% to 55.1% fewer tokens), so it is not a fair energy comparison.", "about half the output", ("R1",)),
-               ("On a DGX Spark the prediction held for memory capacity in all 16 test settings.", "16 of 16 settings", ("R1",))],
+               ("On a DGX Spark the prediction held for memory capacity in all 16 test settings, per-user speed in 8.", "16 of 16 settings", ("R1",))],
         detail="The detail: every row, predicted against measured", graphic="gpu"),
     "levers/speed-vs-capacity.html": dict(
         q="Should a chip be built for speed per user or for capacity per chip, and where does the answer change?",
@@ -95,9 +95,9 @@ SPEC = {
         a="On an eight-GPU server, memory bandwidth limits token generation first. A chip without HBM never had a lower hardware cost per task than the best GPU. A small FPGA test decoder measures only what one hardware feature costs in cycles and power.",
         finds=[("Memory bandwidth (HBM) is the first limit on a standard eight-GPU server in 9 of 12 cases; the second depends on context length.", "9 of 12 cases", ("R4",)),
                ("Chips without HBM cost 4.6 to 12.3 times the best GPU per finished task at 8B, at 2026 and 2027 prices; none had a lower hardware cost.", "4.6x to 12.3x the cost", ("R4",)),
-               ("On a DGX Spark the prediction held for memory capacity in all 16 test settings.", "16 of 16 settings", ("R1",)),
+               ("On a DGX Spark the prediction held for memory capacity in all 16 test settings, per-user speed in 8.", "16 of 16 settings", ("R1",)),
                ("When a chip finishes reading a prompt, its supply current drops by 148 to 153 A at once, the biggest step the workload makes.", "148 to 153 A drop", ("R4", "judg")),
-               ("If every instance in a 71-chip rack starts at once, rack power jumps by 23.8% to 25.8% in a second; at staggered times, 2.2%.", "23.8% to 25.8% a second", ("R4", "judg")),
+               ("If every instance in a 71-chip rack starts at once, rack power jumps by 23.8% to 25.8% in a second, once, at the start (2.8% to 5.1% after two minutes); at staggered times, 2.2%.", "23.8% to 25.8% a second", ("R4", "judg")),
                ("A 70B model must be split across chips on fast links: every generated token needs 160 all-reduces (chips sharing partial sums), each within 19 microseconds.", "19 microseconds each", ("judg",)),
                ("A mask allowing only 5 of 512 tokens saves 27% of the cycles per generated token on the test engine (circuit simulation).", "27% fewer cycles", ("R2",))],
         detail="The detail: the three candidates, bottlenecks, what to build for, memory without HBM, the DGX Spark run, the end of prefill as a load release, rack power swings and chip-to-chip links"),
@@ -113,7 +113,7 @@ SPEC = {
         detail="The detail: terms, the five proposals with their evidence, and the comparison", graphic=None),
     "approaches.html": dict(
         q="How do the classes of design bet in the field compare on this lab's results?",
-        a="On the lab's main test (a 70B model, a measured coding-agent trace, light load) a capacity-first (HBM) chip costs $0.073 per finished task and takes 292 s; a speed-first chip (many chips, weights in on-chip SRAM) costs $0.110 and takes 177 s. "
+        a="On the lab's main test (a 70B model, a measured coding-agent trace, light load) a capacity-first (HBM) chip costs $0.073 per finished task and takes 292 s; a speed-first chip (many chips, weights in on-chip SRAM) costs $0.110 and takes 177 s (two seeds). "
           "Six classes of design bet, not companies, are placed on the lab's results; where the lab has no model of a class, the page says so.",
         finds=[("Of six classes of design, the lab can place three on a cost-and-speed map, has part of a model for two and none for one.", "3 of 6 classes", ("R4",)),
                ("Waiting for tools is 66% to 89% of an 8B task on an assumed coding agent and 15% to 25% of a 70B task on real agent sessions, so faster model work shortens only the rest.", "66% to 89% waiting", ("R4",))],
@@ -134,8 +134,8 @@ SPEC["power.html"] = dict(
     q="How should a chip's power supply be sized for agent loads, and what stops a step the supply cannot take?",
     a="Design the supply for the steady current plus a short, bounded overshoot, not the highest possible spike. Hold the chip to that limit in three layers: software in milliseconds, the voltage regulator in microseconds and a sensor on the chip in nanoseconds. "
       "Ramp the chip up and down gently; the biggest jump is when a chip finishes reading a long prompt.",
-    finds=[("A chip's current limit is 1.1 to 5.5 times its average draw, and its short peak is a further 30% above that. Chips on slower LPDDR memory have the largest ratios.", "1.1x to 5.5x the average", ("R4", "judg")),
-           ("When a chip finishes reading a prompt its current falls by about 150 A: 3.0 to 3.7 times the fall at a tool wait, and 1.17 to 1.21 times what a standard 12 V regulator takes unaided, so the fall must be ramped.", "150 A fall", ("R4",)),
+    finds=[("A chip's current limit is 1.1 to 5.5 times its average draw, and its assumed short peak is a further 30% above that. Chips on slower LPDDR memory have the largest ratios.", "1.1x to 5.5x the average", ("R4", "judg")),
+           ("When a chip finishes reading a prompt its current falls by about 150 A: 3.0 to 3.7 times the fall at a tool wait, and 1.17 to 1.21 times what an assumed 12 V regulator takes unaided, so the fall must be ramped.", "150 A fall", ("R4",)),
            ("Ramping the current costs 0.037% to 0.039% of the time to generate a 30 ms token.", "under 0.04% of a token", ("R4", "judg")),
            ("A 2026 study of a GPU saw voltage dips above 100 mV, 2.2 times the 45 mV margin assumed here; it is a different chip, so the risk must be checked on a real design.", "2.2 times the margin", ("judg",))],
     detail="The detail: provisioning, the layers, what is special about agent loads, twelve hazards, rail noise and DC drop")

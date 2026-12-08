@@ -504,7 +504,7 @@ def _inv36():
         sr, sh = seeds_of("rule"), seeds_of("headline")
         ns = len(S["seeds"])
         base3 = (f"INV-36 with INV-38's seeds (R4, INV-08's design points with INV-19's bracketing capacity probe: the largest session count that meets the latency target, a measured run on each side; {m['n_brackets']} brackets at seed 1, "
-                f"then seeds 2 and 3 for {S['tables']['configurations_compared']} of its configurations (INV-38, INV-41, INV-44); cost at the simulator's price rule and at INV-33's 2026 middle memory prices; means are over {ns} seeds): ")
+                f"then seeds 2 and 3 for all {S['tables']['configurations_compared']} configurations (INV-38, INV-41, INV-44, INV-45); cost at the simulator's price rule and at INV-33's 2026 middle memory prices; means are over {ns} seeds): ")
     else:
         base3 = base
     K = {}
@@ -678,7 +678,7 @@ def _inv27b():
     K = {}
     K["r3"] = (" " + base + f"routing does not cap the package counts outside a CEM card: 16 LPDDR5X packages need {lp16['escape']['3/3']['memory_layers']} memory layers, "
                f"a board of {lat['total']} layers and {lat['thickness_mm']} mm with 12 V delivery or {vert['total']} layers and {vert['thickness_mm']} mm with vertical 48 V.")
-    K["r6"] = (" " + base + f"waking all tiles from a parked state is a {g['dI_a']} A design-limit envelope step on the 8-channel chip (INV-32 gives the steps the workload makes). A 12 V regulator falls 15 times slower than it rises, "
+    K["r6"] = (" " + base + f"waking all tiles from a parked state is a {g['dI_a']} A design-limit envelope step on the 8-channel chip (INV-32 gives the steps the workload makes). An assumed 12 V regulator falls 15 times slower than it rises, "
                f"so wake and release must be staged: {g['staged_wake_us']:.0f} µs and {g['staged_release_us']:.0f} µs, {g['cost_pct_of_token']}% of a 30 ms token.")
     return K
 
@@ -697,7 +697,7 @@ def _inv32():
     s = o["headline"]["by_design"]["speed"]
     K = {}
     K["r6"] = (f" INV-32 (R4, first-order power model on simulated steps): the end of prefill is the largest and most frequent workload release: {h['pd_capacity_p50'][0]:.0f} to {h['pd_capacity_p50'][1]:.0f} A on the capacity-first chip, "
-               f"{h['pd_over_di'][0]:.1f} to {h['pd_over_di'][1]:.1f} times the decode-to-idle release at a tool wait, but {h['pd_share_of_envelope'][0] * 100:.0f}% of INV-27b's envelope. Stage it as well as the tool-wait release: a 12 V regulator takes {h['free_release_class_a']:.0f} A unstaged.")
+               f"{h['pd_over_di'][0]:.1f} to {h['pd_over_di'][1]:.1f} times the decode-to-idle release at a tool wait, but {h['pd_share_of_envelope'][0] * 100:.0f}% of INV-27b's envelope. Stage it as well as the tool-wait release: an assumed 12 V regulator takes {h['free_release_class_a']:.0f} A unstaged.")
     lock = [v for k, v in o["lockstep"].items() if k.endswith("70b|capacity")]
     n = lock[0]["chips"] if lock else 3
     K["r9"] = (f" INV-32: chips of one tensor-parallel instance step together, so their shared input bus sees the end of prefill summed over the chips: {n} chips x {lock[0]['chip_step_p50_a']:.0f} A on the capacity-first 70B instance; "
@@ -728,7 +728,7 @@ def _inv42():
     sp = [mit[s]["staggered_starts"][3] for s in ("70b", "8b")]
     K = {}
     K["r6"] = (f" INV-42 (R4): on the memory rail the tool-wait release is the larger one, {min(r['d2i_mem_w'] for r in d2i):.0f} to {max(r['d2i_mem_w'] for r in d2i):.0f} W against {min(r['d2i_core_w'] for r in d2i):.0f} to {max(r['d2i_core_w'] for r in d2i):.0f} W on the core rail; "
-               f"the end of prefill is the smaller ({min(r['pd_mem_w'] for r in cap):.0f} to {max(r['pd_mem_w'] for r in cap):.0f} W against {min(r['pd_core_w'] for r in cap):.0f} to {max(r['pd_core_w'] for r in cap):.0f} W). Memory steps are no more frequent.")
+               f"the end of prefill is the smaller at the capacity count ({min(r['pd_mem_w'] for r in cap):.0f} to {max(r['pd_mem_w'] for r in cap):.0f} W against {min(r['pd_core_w'] for r in cap):.0f} to {max(r['pd_core_w'] for r in cap):.0f} W). Memory steps are no more frequent.")
     K["r9"] = (f" INV-42 (R4): a 71-chip rack of desynchronised sessions swings {min(des):.1f}% to {max(des):.1f}% of its 44.4 kW in a second; every instance starting prefill together swings it {min(al):.0f}% to {max(al):.0f}%, "
                f"{max(s_['swing_1s_pct_rack'] for s_ in sp):.0f}% or less if the starts are spread over {sp[0]['spread_s']:.0f} s, at a mean {sp[0]['added_first_token_s_mean']:.0f} s added to the first token.")
     return K
@@ -749,8 +749,8 @@ def _inv43():
     sp = o["speed"]["cases"]
     al = [v["swing_1s_pct_rack"] for s in sp.values() for v in s["aligned"].values()]
     K = {}
-    K["r6"] = (f" INV-43 (R4): the memory rail's tool-wait release ({one['step_a']:.0f} A on one 1.1 V supply) needs a staged ramp of {one['staged_us']:.1f} microseconds at a 12 V regulator and none at a faster one; "
-               f"a separate 0.4 V IO supply ({io['step_a']:.0f} A) needs {io['staged_us']:.1f} microseconds. The HBM supply voltages and tolerance are partly assumed.")
+    K["r6"] = (f" INV-43 (R4): the memory rail's tool-wait release ({one['step_a']:.0f} A on one 1.1 V supply) needs a staged ramp of {one['staged_us']:.1f} microseconds at an assumed 12 V regulator and none at a faster one; "
+               f"a separate 0.4 V Tx driver supply (VDDQL, {io['step_a']:.0f} A) needs {io['staged_us']:.1f} microseconds. VDDC, VDDQ 1.1 V and VDDQL 0.4 V are cited from a secondary summary of JESD238A; VPP and the tolerance are assumed.")
     K["r9"] = (f" INV-43: with a session draw per instance the aligned rack's swing after two minutes falls to {min(v['new']['swing_after_2min_pct_rack'] for s in o['all_hit'].values() for v in s.values()):.1f}% to "
                f"{max(v['new']['swing_after_2min_pct_rack'] for s in o['all_hit'].values() for v in s.values()):.1f}% of 44.4 kW. A speed-first rack is one instance in step: {min(al):.0f}% to {max(al):.0f}% of its {o['speed']['rack_kw']:.1f} kW.")
     return K
@@ -889,14 +889,13 @@ ROWS = [
                            "interactive model time is longer ({mti} s against {mta} s) and sub-agent calls are rarer ({fan}% of interactive steps against {afan}%). Call length by model: the author's 3.2 s against 4.8 s gap is the model "
                            "(Opus 5.5 sub-agent against interactive calls: model time {opus_sub_mt}, output {opus_sub_out}; Sonnet 5.5 sub-agent against one-brief: {son_mt}; Opus against Sonnet in the same unattended class: {tier_mt} on model time), "
                            "while in TraceLab unattended Opus calls have {tl_out} output and {tl_mt} model time against interactive ones (Sonnet {tl_son}, Codex gpt-5.5 {tl_cx} on output): unattended calls are somewhat simpler there for Opus, not for every model. "
-                           "No simulation has used the new timed presets (`agent-timed-public*`) yet.".format(**K23) if K23 else "")
+                           "The timed presets (`agent-timed-public*`) have run in INV-24 (usage mix) and INV-25 (bottleneck analysis).".format(**K23) if K23 else "")
                         + K24.get("r1", "") + K40.get("r1", ""),
          sources=["results/investigation/inv24_usage_mix.md", "results/investigation/inv03_real_traces.md", "results/investigation/inv03_trace_stats.json", "model/agent_traces.py (INV-01)",
                   "results/investigation/inv11_public_traces.md", "results/investigation/inv11_public_traces.json (preset fit_params.agent_public)",
                   "results/investigation/inv23_timed_public_traces.md", "results/investigation/inv23_timed_public_traces.json (presets agent-timed-public*)",
                   "results/investigation/inv15_speed_vs_capacity.md"],
-         confidence="partial", next_step="Repeat INV-13's decisive cells on the timed presets (`agent-timed-public-interactive` and `-unattended`, with the author's `interactive` and `subagent` presets as the heavier-tail bracket) in INV-24 (usage mix) and the bottleneck analysis (RQ-17): "
-                   "the public preset ran in INV-13 on borrowed waits (0.25x to 4x moves no sign) and a measured source now exists. Fan-out is still one author's measurement, and the unattended class is two populations that disagree (TraceLab's 4,030 unattended Claude sessions mix sub-agent files, headless runs and short tasks; "
+         confidence="partial", next_step="Fan-out is still one author's measurement, and the unattended class is two populations that disagree (TraceLab's 4,030 unattended Claude sessions mix sub-agent files, headless runs and short tasks; "
                    "p90 tool wait 4 s against 170 s for the author's 783 sub-agent files): a source that labels sub-agent sessions would settle it.",
          rqs=["RQ-5", "RQ-13", "RQ-14", "RQ-15", "RQ-16"]),
     dict(id=2, decision="The metric: cost and energy per successful task",
@@ -918,7 +917,7 @@ ROWS = [
                         + " " + K["r3"] + K24.get("r3", "") + K26.get("r3", "") + K26B.get("r3", "") + K27.get("r3", "") + K27B.get("r3", "") + K33.get("r3", "") + K35.get("r3", "") + K40.get("r3", ""),
          sources=["results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27b_routing_and_power.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md", "results/investigation/inv10_pipeline_overlap.json",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv16_model_churn.md"],
-         confidence="assumed", next_step="Measure a pipelined multi-chip system, or saturation runs with many more sessions, to settle whether the pipeline bubbles can be filled; replace the price rule with quotes; run FP8 weights (not run here).",
+         confidence="assumed", next_step="Measure a pipelined multi-chip system, or saturation runs with many more sessions, to settle whether the pipeline bubbles can be filled; replace the price rule with quotes; run BF16 and FP8 weights in the same cells (FP8 ran in INV-26's 70B cells; BF16 and FP8 were not compared in one cell).",
          rqs=["RQ-11", "RQ-15", "RQ-19", "RQ-27"]),
     dict(id=4, decision="Where the KV lives, and how much per session",
          answers_with="INV-08 memory-hierarchy sweep (KV in SRAM, in the DRAM tier of the weights, parked to host DRAM or a local LPDDR5X pool for tool waits); INV-02 and INV-06 KV policies",
@@ -927,7 +926,7 @@ ROWS = [
                         + K36.get("kv_sram", "") + "Host memory for parking is assumed unlimited and each chip has its own link. "
                         + K36.get("r4", "") + K["r4"] + K24.get("r4", "") + K26.get("r4", "") + K33.get("r4", ""),
          sources=["results/investigation/inv48_hybrid_sram_kv.md", "results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv06_screening.md", "results/investigation/inv16_model_churn.md"],
-         confidence="partial", next_step="A finite parking tier with eviction; a second seed for the cells where the parking tier changes the cost by more than 10%.",
+         confidence="partial", next_step="A finite parking tier with eviction.",
          rqs=["RQ-2", "RQ-5", "RQ-6", "RQ-15", "RQ-19", "RQ-27"]),
     dict(id=5, decision="Which levers go in silicon and which stay in software",
          answers_with="INV-06 screening: every simulator lever ranked, sensitivity to the uncertain inputs, routed to the rung that verifies it",

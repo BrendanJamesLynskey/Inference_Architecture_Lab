@@ -38,8 +38,8 @@ VERIFY = [
 ]
 CHECK = [
     ("Power", "Sustained, excursion and absolute current stated; layered throttling; staged wake and release set by the power manager.", "/power"),
-    ("Thermal", "A floor-plan thermal model early; sensors across the hot blocks; a throttle policy designed in; heat-sink class chosen before the package is frozen. The lab's heat flux at the board limit is 94 to 98 W/cm2 for the LPDDR-class designs against 50 to 90 for shipped accelerators.", "/questions"),
-    ("Memory interface", "Proven PHY (the circuit that talks to the DRAM) with its reference layout; package and board sign-off before tape-out; a test board for the channel; a budget of board layers (16 to 23 layers outside a card).", "/questions"),
+    ("Thermal", "A floor-plan thermal model early; sensors across the hot blocks; a throttle policy designed in; heat-sink class chosen before the package is frozen. The lab's first estimate of heat flux at the board limit is 94 to 98 W/cm2 for the LPDDR-class designs against 50 to 90 for shipped accelerators.", "/questions"),
+    ("Memory interface", "Proven PHY (the circuit that talks to the DRAM) with its reference layout; package and board sign-off before tape-out; a test board for the channel; a budget of board layers (16 to 23 layers outside a card, on assumed routing rules).", "/questions"),
     ("Package and supply", "Package option and supplier locked early; a fallback if a memory or interposer slot is uncertain.", "/hardware"),
     ("Bring-up", "Board, firmware and debug access ready before silicon; on-chip monitors; a test plan with expected values from the reference model.", ""),
     ("Prototype", "The datapath, runtime and power-state firmware on an FPGA or in emulation, so the real workload runs before silicon.", ""),

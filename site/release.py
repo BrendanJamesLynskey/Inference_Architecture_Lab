@@ -53,7 +53,7 @@ def release_svg(R):
         rows.append((f"{NAMEZ[d].capitalize()}: wake into prefill", _val(R, d, "wake_prefill_p50_light_a"), "c3", d))
         rows.append((f"{NAMEZ[d].capitalize()}: INV-27b envelope", float(mit[d]["envelope_step_a"]), "env", d))
     H = top + len(rows) * rh + 8 * 1 + 40
-    s = [f'<svg class="chart rl" viewBox="0 0 {W} {H}" role="img" aria-label="Steps of core current per chip: decode to idle, end of prefill and wake into prefill, against the envelope of INV-27b and what an unstaged 12 V regulator takes">']
+    s = [f'<svg class="chart rl" viewBox="0 0 {W} {H}" role="img" aria-label="Steps of core current per chip: decode to idle, end of prefill and wake into prefill, against the envelope of INV-27b and what an unstaged, assumed 12 V regulator takes">']
     for t in (0, 100, 200, 300, 400, 500, 600, 700):
         s.append(f'<line class="grid" x1="{X(t):.1f}" x2="{X(t):.1f}" y1="{top - 8}" y2="{H - 34}"/><text x="{X(t):.1f}" y="{H - 20}" text-anchor="middle" class="lab">{t}</text>')
     s.append(f'<text x="{X(380):.1f}" y="{H - 5}" text-anchor="middle" class="lab">core-current step per chip, amperes at 0.75 V (median of four cells)</text>')
@@ -75,7 +75,7 @@ def release_html():
     R, C, S = card_numbers()
     mit = R["mitigations"]
     gC, gS = mit["capacity"]["free_step_a"]["A"]["release"], mit["speed"]["free_step_a"]["A"]["release"]
-    lead = ("A 12 V regulator falls far more slowly than it rises, so a large drop in load current has to be staged. The largest drop the workload makes is the end of prefill, not the wait for a tool; "
+    lead = ("An assumed 12 V regulator falls far more slowly than it rises, so a large drop in load current has to be staged. The largest drop the workload makes is the end of prefill, not the wait for a tool; "
             "it is also well below the design-limit envelope the staging was sized on.")
     stg = [mit[d]["staged"][f"{s} class A"] for d in ("capacity", "speed") for s in ("70b", "8b")]
     tp = [mit[d]["taper"][s] for d in ("capacity", "speed") for s in ("70b", "8b")]
@@ -83,7 +83,7 @@ def release_html():
     text = (f'<p><b>Yes, among the load steps the workload makes.</b> On the capacity-first chip the end of prefill drops the core current by {c(f"{C["pd_capacity_p50"][0]:,.0f}")} to {c(f"{C["pd_capacity_p50"][1]:,.0f}")} A, '
             f'{c(f"{C["pd_over_di"][0]:.1f}")} to {c(f"{C["pd_over_di"][1]:.1f}")} times the {c(f"{C["di_light_p50"][0]:,.0f}")} to {c(f"{C["di_light_p50"][1]:,.0f}")} A of the drop when the chip goes idle at a tool wait, and it happens '
             f'{c(f"{C["rate_ratio"][0]:.1f}")} to {c(f"{C["rate_ratio"][1]:,.0f}")} times as often (once per model call against once per wait that empties the chip). On the speed-first chip the step is smaller, {c(f"{S["pd_capacity_p50"][0]:,.0f}")} to {c(f"{S["pd_capacity_p50"][1]:,.0f}")} A, '
-            f'because its static power is so large that decode draws what an idle chip draws. A 12 V regulator takes {c(f"{gC:,.0f}")} A of release unstaged on the capacity-first chip, so the end of prefill needs staging and the tool wait does not.</p>'
+            f'because its static power is so large that decode draws what an idle chip draws. An assumed 12 V regulator takes {c(f"{gC:,.0f}")} A of release unstaged on the capacity-first chip, so the end of prefill needs staging and the tool wait does not.</p>'
             f'<p><b>No, against the figure the staging was sized on.</b> INV-27b\'s envelope of {c(f"{C["envelope_a"]:,.0f}")} A is the whole range from parked tiles to 1.3 times the limit current, a design limit and not a step the workload makes. The simulated end of prefill is {c(f"{C["pd_share_of_envelope"][0] * 100:.0f}%")} of it on the capacity-first chip '
             f'and {c(f"{S["pd_share_of_envelope"][0] * 100:.0f}%")} to {c(f"{S["pd_share_of_envelope"][1] * 100:.0f}%")} on the speed-first chip, in all {c(str(R["headline"]["cells"]))} cells, because the simulator\'s compute runs at 55% of peak. '
             f'The largest single step is the wake into prefill after a wait, {c(f"{C["wake_light_p50"][0]:,.0f}")} to {c(f"{C["wake_light_p50"][1]:,.0f}")} A.</p>'
@@ -93,7 +93,7 @@ def release_html():
     fig = (f'<figure class="fig" id="release-fig"><figcaption><b>The steps in core current the workload makes, against the envelope and against what an unstaged 12 V regulator takes</b></figcaption>'
            f'{wrap(release_svg(R), "Core-current steps per chip, scrolls sideways on a narrow screen")}'
            '<p class="legend xleg"><span><span class="sw rl1"></span> decode to idle at a tool wait</span><span><span class="sw rl2"></span> end of prefill, to decode</span><span><span class="sw rl3"></span> wake into prefill after a wait</span>'
-           '<span><span class="sw rl4"></span> INV-27b envelope</span><span><span class="sw rl5"></span> unstaged release a 12 V regulator takes (solid: capacity-first; dashed: speed-first)</span></p>'
+           '<span><span class="sw rl4"></span> INV-27b envelope</span><span><span class="sw rl5"></span> unstaged release an assumed 12 V regulator takes (solid: capacity-first; dashed: speed-first)</span></p>'
            f'<p class="src">{tag("R4")} the simulator\'s step log at the capacity count of INV-26 and INV-28 (Llama-3-70B and 8B, measured and TraceLab workloads), with the first-order power-delivery model of INV-27b on top; first estimate, nothing measured on a board. Source: {blob(MR)}.</p></figure>')
     rows = []
     for v in R["verdict_cells"]:
