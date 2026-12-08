@@ -165,8 +165,11 @@ The main runs take each design's micro-batch count from the earlier INVs (speed-
 |---|---|---|---|---|---|---|---|
 | 70B coding, 2% tool share | speed-first | 40 | 112 | 1,100 | $0.0165 | 1.46x | 499 |
 | 70B coding, 2% tool share | hybrid | 10 | 80 | 835 | $0.0224 | 1.98x | 480 |
+| 70B coding, 2% tool share | hybrid | 20 | 80 | 841 | $0.0249 | 2.20x | 474 |
 | 70B measured agent trace | speed-first | 40 | 112 | 594 | $0.0441 | 1.44x | 311 |
+| 70B measured agent trace | speed-first | 16 | 112 | 591 | $0.0411 | 1.34x | 312 |
 | 70B measured agent trace | hybrid | 10 | 80 | 406 | $0.0412 | 1.34x | 321 |
+| 70B measured agent trace | hybrid | 20 | 80 | 408 | $0.0434 | 1.42x | 321 |
 
 Seed 1 only, against seed 1 of capacity-first at 8 bits; the first row of each design is the main result's seed 1.
 
@@ -174,7 +177,20 @@ Seed 1 only, against seed 1 of capacity-first at 8 bits; the first row of each d
 
 The share of calls inside the latency targets at the first failing session count, with one resource doubled (or the link latency set to zero) at a time.
 
-Not run.
+| Design and cell | Share of calls inside the target at the first failing count | With KV capacity doubled | memory bandwidth doubled | compute doubled | link latency removed | Limit named |
+|---|---|---|---|---|---|---|
+| speed-first, SRAM weights, FP8, 70B coding, 2% tool share, link middle | 82% | 84% | 99% | 81% | 100% | memory bandwidth and link latency |
+| hybrid, SRAM weights, FP8, 70B coding, 2% tool share, link middle | 87% | 100% | 89% | 88% | 88% | KV capacity |
+| hybrid, SRAM weights, FP8, 70B coding, 90% tool share, link middle | 85% | 100% | 85% | 94% | 87% | KV capacity |
+| speed-first, SRAM weights, FP8, 70B measured agent trace, link middle | 83% | 83% | 93% | 84% | 85% | memory bandwidth |
+| speed-first, SRAM weights, FP8, 70B coding, 90% tool share, link middle | 86% | 100% | 87% | 94% | 93% | KV capacity |
+| hybrid, SRAM weights, FP8, 70B measured agent trace, link middle | 88% | 88% | 95% | 89% | 91% | memory bandwidth |
+| speed-first, SRAM weights, FP8, 70B reasoning, link middle | 87% | 87% | 87% | 87% | 100% | link latency |
+| hybrid, SRAM weights, FP8, 70B reasoning, link middle | 89% | 89% | 98% | 89% | 100% | memory bandwidth and link latency |
+| speed-first, SRAM weights, FP8, 70B coding, 2% tool share, link high | 87% | 87% | 99% | 87% | 100% | memory bandwidth and link latency |
+| speed-first, SRAM weights, FP8, 8B coding, 2% tool share, link middle | 83% | 96% | 85% | 84% | 83% | KV capacity |
+| hybrid, SRAM weights, FP8, 70B coding, 2% tool share, link high | 82% | 85% | 87% | 77% | 88% | memory bandwidth and link latency |
+| hybrid, SRAM weights, FP8, 8B coding, 2% tool share, link middle | 83% | 100% | 84% | 85% | 83% | KV capacity |
 
 ## Say aloud
 
@@ -189,13 +205,13 @@ Not run.
 - **E5 held at 0.4 microseconds, not at 1.8.** Reasoning: speed-first 11.3x (predicted 7x to 15x), hybrid 8.07x (6x to 12x). At 1.8 microseconds the two are 8.32x and 3.99x: lower, the opposite of the link's direction, so the reasoning bracket is not monotonic in the link (as INV-49 found for the measured trace) and the reasoning ratios are a range, 4x to 11x, not a point.
 - **E6 held.** 8B: 2.76x and 2.68x (predicted 1.5x to 3x).
 - **E7 held.** 1.8 microseconds a ring step, coding cell, seed 1: speed-first 2.14x and hybrid 2.42x of capacity-first FP8 (at 0.4: 1.45x and 1.82x); dearer than capacity-first at both link values. On the measured trace: 2.22x and 1.62x; at 90% tool share: 1.68x and 1.51x; 8B: 2.99x and 2.79x.
-- **E8 (binding limit), from INV-25's doubling test:** not run. Coding and 90% cells name the limit at the first failing session count of each design; the chosen cells are listed in the table above.
+- **E8 (binding limit), from INV-25's doubling test:** 70B coding, 2% tool share: speed-first memory bandwidth and link latency, hybrid KV capacity; 70B measured agent trace: speed-first memory bandwidth, hybrid memory bandwidth; 70B coding, 90% tool share: speed-first KV capacity, hybrid KV capacity; 70B reasoning: speed-first link latency, hybrid memory bandwidth and link latency; 8B coding, 2% tool share: speed-first KV capacity, hybrid KV capacity; at 1.8 microseconds, 70B coding, 2% tool share: speed-first memory bandwidth and link latency, hybrid memory bandwidth and link latency. The limit named is the resource whose doubling lifts the share of calls inside the target the most at the design's first failing session count (memory bandwidth here is the HBM tier's, which holds the KV); the shares are in the table above. Predicted: link plus the scheduler term at the speed-first step, KV capacity at 90% tool share. Held for the speed-first coding cell (memory bandwidth and link latency, each alone clears it) and for 90% tool share (KV capacity); the hybrid in coding is limited by KV capacity, not the link, and the measured trace by memory bandwidth, which I did not predict.
 - **E9 failed in its first half.** The SRAM designs are not level with capacity-first FP8 in coding and the measured trace (1.3x to 1.8x), they lose by 8x or more in reasoning at 0.4 microseconds, and the DRAM many-chip design is not the dearest in every cell: it is cheaper than both SRAM designs at 90% tool share (1.20x, one seed) and on reasoning (7.10x). The like-for-like cheapest design at 8 bits in every cell run is capacity-first (B200 with FP8 weights, INV-51, is cheaper still at 90% tool share and was not rerun here).
 
 ## Limits and cuts
 
 - Seeds: three in the 70B coding cell at 0.4 microseconds (speed-first and hybrid, with INV-51's three seeds of capacity-first FP8); seed 1 in every other cell and at 1.8 microseconds. The seed spread of the hybrid in the coding cell is wide (1.48x to 2.07x), so its 1.82x is a mean of three draws, not a point. A seed-1 ratio in another cell is read against the 28% noise band and no tighter.
-- Brackets: 5% to 10% wide; the reasoning cell's cost is not monotonic in the link value (see E5), so the reasoning ratios are a range. The hybrid at 8-bit weights was not tuned (micro-batches equal its stages, as INV-48); the sensitivity table above changes the count once for each design.
+- Brackets: 5% to 10% wide; the reasoning cell's cost is not monotonic in the link value (see E5), so the reasoning ratios are a range. The hybrid at 8-bit weights was not tuned (micro-batches equal its stages, as INV-48); the sensitivity table above changes the count once (seed 1): cost per task moves by -7% to +11% where the run finished, inside the seed noise, so the result does not rest on it. The speed-first coding run with 16 micro-batches did not finish in the time allowed.
 - Cost per task did not fall with the chip count; I did not trace why (the sessions in flight, the busy fraction, the KV share and the simulated tool-wait structure were read, none was isolated). The result is the simulator's cost per successful task, not an explanation of it.
 - Not run: the 36-cell map, 8B at 1.8 microseconds for the DRAM designs, 8-bit DRAM designs at 8B (INV-51 ran 16-bit weights there), seeds 2 and 3 outside the coding cell, the low link value (0.17), the GDDR6 design beyond INV-51's one seed, the SRAM designs at 8 bits with the KV tier changed (two or four HBM stacks), and a B200 with FP8 weights (INV-51's reference, not re-run).
 - The SRAM chip is priced as before (1 GiB of SRAM, one HBM3e stack, 2026 middle memory prices); an 8-bit run does not change its price. The simulator's FP8 compute on the SRAM chip is the same W8A8 path as for the other designs. Simulator change: none to its source; INV-52 only adds an example file, a test and a README section.

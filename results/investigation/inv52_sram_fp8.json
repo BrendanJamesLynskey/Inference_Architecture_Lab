@@ -1,5 +1,222 @@
 {
- "binding": [],
+ "binding": [
+  {
+   "gains_points": {
+    "bw": 17.316190571480984,
+    "flops": -0.7287341371087441,
+    "kvcap": 2.4413427385061803,
+    "link": 17.859822902596424
+   },
+   "hi": 1440,
+   "key": "70B shape t=0, 2% tool share|1|spd-fp8-mid",
+   "named": "memory bandwidth and link latency",
+   "slo": {
+    "base": 0.8175496523087699,
+    "bw": 0.9907115580235797,
+    "flops": 0.8102623109376824,
+    "kvcap": 0.8419630796938317,
+    "link": 0.9961478813347341
+   }
+  },
+  {
+   "gains_points": {
+    "bw": 1.5336039693279235,
+    "flops": 0.27922761346306224,
+    "kvcap": 12.500805464269604,
+    "link": 0.27707970874412124
+   },
+   "hi": 1120,
+   "key": "70B shape t=0, 2% tool share|1|hyb-fp8-mid",
+   "named": "KV capacity",
+   "slo": {
+    "base": 0.874991945357304,
+    "bw": 0.8903279850505832,
+    "flops": 0.8777842214919346,
+    "kvcap": 1.0,
+    "link": 0.8777627424447452
+   }
+  },
+  {
+   "gains_points": {
+    "bw": 0.09386988817239317,
+    "flops": 9.536636465050474,
+    "kvcap": 15.038228171849921,
+    "link": 2.243354284004029
+   },
+   "hi": 1760,
+   "key": "70B shape t=0, 90% tool share|1|hyb-fp8-mid",
+   "named": "KV capacity",
+   "slo": {
+    "base": 0.8496177182815008,
+    "bw": 0.8505564171632247,
+    "flops": 0.9449840829320055,
+    "kvcap": 1.0,
+    "link": 0.8720512611215411
+   }
+  },
+  {
+   "gains_points": {
+    "bw": 9.939799331103671,
+    "flops": 0.36120401337792485,
+    "kvcap": 0.0,
+    "link": 1.431438127090301
+   },
+   "hi": 680,
+   "key": "70B `agent-measured` preset|1|spd-fp8-mid",
+   "named": "memory bandwidth",
+   "slo": {
+    "base": 0.834113712374582,
+    "bw": 0.9335117056856187,
+    "flops": 0.8377257525083612,
+    "kvcap": 0.834113712374582,
+    "link": 0.848428093645485
+   }
+  },
+  {
+   "gains_points": {
+    "bw": 0.4117867265629127,
+    "flops": 8.018610620888811,
+    "kvcap": 13.711963206588585,
+    "link": 6.867746938338948
+   },
+   "hi": 2240,
+   "key": "70B shape t=0, 90% tool share|1|spd-fp8-mid",
+   "named": "KV capacity",
+   "slo": {
+    "base": 0.8628803679341142,
+    "bw": 0.8669982351997433,
+    "flops": 0.9430664741430023,
+    "kvcap": 1.0,
+    "link": 0.9315578373175036
+   }
+  },
+  {
+   "gains_points": {
+    "bw": 7.8442545109211785,
+    "flops": 1.2725546058879433,
+    "kvcap": 0.0,
+    "link": 3.342830009496678
+   },
+   "hi": 480,
+   "key": "70B `agent-measured` preset|1|hyb-fp8-mid",
+   "named": "memory bandwidth",
+   "slo": {
+    "base": 0.8765432098765432,
+    "bw": 0.954985754985755,
+    "flops": 0.8892687559354227,
+    "kvcap": 0.8765432098765432,
+    "link": 0.90997150997151
+   }
+  },
+  {
+   "gains_points": {
+    "bw": 0.2789400278940035,
+    "flops": 0.1394700139469962,
+    "kvcap": 0.0,
+    "link": 13.249651324965129
+   },
+   "hi": 760,
+   "key": "70B shape t=1, 2% tool share|1|spd-fp8-mid",
+   "named": "link latency",
+   "slo": {
+    "base": 0.8675034867503487,
+    "bw": 0.8702928870292888,
+    "flops": 0.8688981868898187,
+    "kvcap": 0.8675034867503487,
+    "link": 1.0
+   }
+  },
+  {
+   "gains_points": {
+    "bw": 8.466312056737578,
+    "flops": -0.08865248226951339,
+    "kvcap": 0.0,
+    "link": 10.372340425531911
+   },
+   "hi": 800,
+   "key": "70B shape t=1, 2% tool share|1|hyb-fp8-mid",
+   "named": "memory bandwidth and link latency",
+   "slo": {
+    "base": 0.8949468085106383,
+    "bw": 0.9796099290780141,
+    "flops": 0.8940602836879432,
+    "kvcap": 0.8949468085106383,
+    "link": 0.9986702127659575
+   }
+  },
+  {
+   "gains_points": {
+    "bw": 12.483622226518031,
+    "flops": 0.48972227591983497,
+    "kvcap": 0.0,
+    "link": 13.282642781966192
+   },
+   "hi": 1120,
+   "key": "70B shape t=0, 2% tool share|1|spd-fp8-hi",
+   "named": "memory bandwidth and link latency",
+   "slo": {
+    "base": 0.8671735721803381,
+    "bw": 0.9920097944455184,
+    "flops": 0.8720707949395364,
+    "kvcap": 0.8671735721803381,
+    "link": 1.0
+   }
+  },
+  {
+   "gains_points": {
+    "bw": 1.3907197469021915,
+    "flops": 0.3493277089375191,
+    "kvcap": 12.694437121012392,
+    "link": 0.20432375428420801
+   },
+   "hi": 360,
+   "key": "8B shape t=0, 2% tool share|1|spd-fp8-mid",
+   "named": "KV capacity",
+   "slo": {
+    "base": 0.8315976799367255,
+    "bw": 0.8455048774057474,
+    "flops": 0.8350909570261007,
+    "kvcap": 0.9585420511468494,
+    "link": 0.8336409174795676
+   }
+  },
+  {
+   "gains_points": {
+    "bw": 5.584552269261334,
+    "flops": -4.61369933629745,
+    "kvcap": 2.946925274394818,
+    "link": 5.900294262946493
+   },
+   "hi": 1120,
+   "key": "70B shape t=0, 2% tool share|1|hyb-fp8-hi",
+   "named": "memory bandwidth and link latency",
+   "slo": {
+    "base": 0.8187597998152802,
+    "bw": 0.8746053225078936,
+    "flops": 0.7726228064523057,
+    "kvcap": 0.8482290525592284,
+    "link": 0.8777627424447452
+   }
+  },
+  {
+   "gains_points": {
+    "bw": 0.7513841286580503,
+    "flops": 1.2786712364882602,
+    "kvcap": 16.675454785130505,
+    "link": 0.15818613234905854
+   },
+   "hi": 360,
+   "key": "8B shape t=0, 2% tool share|1|hyb-fp8-mid",
+   "named": "KV capacity",
+   "slo": {
+    "base": 0.8329818085947799,
+    "bw": 0.8404956498813604,
+    "flops": 0.8457685209596625,
+    "kvcap": 0.9997363564460849,
+    "link": 0.8345636699182705
+   }
+  }
+ ],
  "cells": {
   "70B `agent-measured` preset": {
    "hi": {
@@ -375,6 +592,43 @@
       }
      }
     },
+    "hyb20-fp8": {
+     "fp8": true,
+     "gmean_usd_2026_middle": 0.04339996761808656,
+     "ratio_seeds_2026_middle": {
+      "1": 0.5289085167698647
+     },
+     "ratio_seeds_capacity_2026_middle": {
+      "1": 0.5289085167698647
+     },
+     "ratio_seeds_capfp8_2026_middle": {
+      "1": 1.4153081700794083
+     },
+     "ratio_to_capacity_2026_middle": 0.5289085167698647,
+     "ratio_to_capfp8_2026_middle": 1.4153081700794083,
+     "seeds": {
+      "1": {
+       "busy_frac": 0.8941523145658209,
+       "chips_per_instance": 80,
+       "devices": 160,
+       "energy_kj": 12.462462866772995,
+       "fp8": true,
+       "hi": 480,
+       "kv_peak_frac": 0.9906823488005534,
+       "limit": "measured",
+       "lo": 440,
+       "meets": true,
+       "sessions": 407.69575781288296,
+       "sessions_per_chip": 2.5480984863305185,
+       "status": "bracketed",
+       "task_latency_s": 71.70807544246034,
+       "tok_s_user": 320.79880698757796,
+       "ttft_s": 0.005469667869618888,
+       "usd_2026_middle": 0.043399967618086566,
+       "usd_rule": 0.04009761990029342
+      }
+     }
+    },
     "spd-fp8": {
      "fp8": true,
      "gmean_usd_2026_middle": 0.04413973996969641,
@@ -409,6 +663,43 @@
        "ttft_s": 0.00550885711555793,
        "usd_2026_middle": 0.04413973996969642,
        "usd_rule": 0.04078132698115644
+      }
+     }
+    },
+    "spd16-fp8": {
+     "fp8": true,
+     "gmean_usd_2026_middle": 0.04105645600725237,
+     "ratio_seeds_2026_middle": {
+      "1": 0.5003485127388314
+     },
+     "ratio_seeds_capacity_2026_middle": {
+      "1": 0.5003485127388314
+     },
+     "ratio_seeds_capfp8_2026_middle": {
+      "1": 1.3388843543135334
+     },
+     "ratio_to_capacity_2026_middle": 0.5003485127388314,
+     "ratio_to_capfp8_2026_middle": 1.3388843543135334,
+     "seeds": {
+      "1": {
+       "busy_frac": 0.9082963013782895,
+       "chips_per_instance": 112,
+       "devices": 224,
+       "energy_kj": 12.04269911683793,
+       "fp8": true,
+       "hi": 680,
+       "kv_peak_frac": 0.9905260979291348,
+       "limit": "measured",
+       "lo": 640,
+       "meets": true,
+       "sessions": 591.289105630336,
+       "sessions_per_chip": 2.639683507278286,
+       "status": "bracketed",
+       "task_latency_s": 72.72842382998496,
+       "tok_s_user": 311.6889915379621,
+       "ttft_s": 0.004487360438417909,
+       "usd_2026_middle": 0.04105645600725237,
+       "usd_rule": 0.03793298967519581
       }
      }
     },
@@ -1094,6 +1385,43 @@
        "ttft_s": 0.003764014118374348,
        "usd_2026_middle": 0.016074241886659135,
        "usd_rule": 0.014857696030538445
+      }
+     }
+    },
+    "hyb20-fp8": {
+     "fp8": true,
+     "gmean_usd_2026_middle": 0.024903941486641434,
+     "ratio_seeds_2026_middle": {
+      "1": 1.040431717278196
+     },
+     "ratio_seeds_capacity_2026_middle": {
+      "1": 1.040431717278196
+     },
+     "ratio_seeds_capfp8_2026_middle": {
+      "1": 2.2020124033243382
+     },
+     "ratio_to_capacity_2026_middle": 1.040431717278196,
+     "ratio_to_capfp8_2026_middle": 2.2020124033243382,
+     "seeds": {
+      "1": {
+       "busy_frac": 0.8994322183455021,
+       "chips_per_instance": 80,
+       "devices": 160,
+       "energy_kj": 13.305057178166402,
+       "fp8": true,
+       "hi": 1120,
+       "kv_peak_frac": 0.9902955039526441,
+       "limit": "measured",
+       "lo": 1040,
+       "meets": true,
+       "sessions": 840.8856610556248,
+       "sessions_per_chip": 5.255535381597655,
+       "status": "bracketed",
+       "task_latency_s": 12.494395627618534,
+       "tok_s_user": 473.5716061652728,
+       "ttft_s": 0.004416228075147188,
+       "usd_2026_middle": 0.02490394148664143,
+       "usd_rule": 0.023022615565290217
       }
      }
     },
