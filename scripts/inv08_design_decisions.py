@@ -816,6 +816,29 @@ def _inv48():
 K48 = _inv48()
 
 
+def _inv50():
+    """INV-50 sentences for decisions 9 and 12 (read from the result file; empty if it is absent)."""
+    p50 = os.path.join(ROOT, "results", "investigation", "inv50_decode_beside_gpus.json")
+    K = {}
+    if not os.path.exists(p50):
+        return K
+    o = json.load(open(p50))
+    V = o["verdicts"]
+    cells = list(V)
+    ra = [V[c][ch]["res_vs_alone"][0] for c in cells for ch in ("hyb", "lp16") if V[c][ch]["res_vs_alone"][0]]
+    sr = [V[c][ch]["stl_vs_res"][0] for c in cells for ch in ("hyb", "lp16", "cap") if V[c][ch]["stl_vs_res"][0]]
+    sa = [V[c][ch]["self_vs_alone"][0] for c in cells for ch in ("hyb", "lp16") if V[c][ch]["self_vs_alone"][0]]
+    cod = o["cells"]["70B shape t=0, 2% tool share"]["chips"]["hyb"]
+    K["r12"] = (f" INV-50 (R4, 2026 middle prices): a decode pool of the many-chip designs beside B200 GPUs that do the prefill costs {min(ra):.2f}x to {max(ra):.2f}x of the same chips doing their own prefill when the tool results stay on the decode pool, "
+                f"and {min(sr):.1f}x to {max(sr):.0f}x as much when every step goes back through the GPU pool; it beats no single design in any cell run, and a system that could run either way (a prefill group of the same chips) costs {min(sa):.2f}x to {max(sa):.2f}x of the chips alone, so the lab does not recommend building it configurable.")
+    K["r9"] = (f" INV-50: the KV hand-off from a GPU prefill pool to many-chip decode over 400G Ethernet is {cod['gpu-res']['seeds']['1']['link_gb_per_task']:.1f} GB a task when the tool results stay on the decode pool (the first call only) and "
+               f"{cod['gpu-stl']['seeds']['1']['link_gb_per_task']:.0f} GB when every step is sent back; the chip-to-chip links the split already needs carry far more than the first demands, so a configurable system could reuse them for volume, but the ports on every chip cost 5% to 32% of a chip's idle power at full rate (an assumed 20% in a low-power state).")
+    return K
+
+
+K50 = _inv50()
+
+
 ROWS = [
     dict(id=1, decision="What the workload looks like to the chip",
          answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes); INV-11 statistics of three published trajectory datasets (second source); INV-23 statistics of TraceLab, a timed public corpus (third source)",
@@ -937,7 +960,7 @@ ROWS = [
          current_answer="Chips per model from the rule: Llama-3-8B 1 (H100, B200, four-stack chip), 2 (one HBM stack), 24 (1 GiB SRAM per chip, KV in HBM), 32 (SRAM only); 70B 4 H100, 2 B200, 3 four-stack chips, 280 or 560 SRAM chips; Mixtral-8x7B 2, 1, 2, 112 or 192. "
                         "The embedding table (first stage) and LM head (last) set the split, which can double an SRAM placement's chips. The chip-to-chip link is the NVLink 5 preset (900 GB/s one way) and the host link PCIe Gen5 x16 per chip, both illustrative and not varied; link time is not broken out. INV-10 (R4) models the activation hop between stages (tokens per micro-batch x hidden x 2 bytes over the chip-to-chip link) and shows that, with pipelining modelled, the stage count of an all-SRAM instance (4 to 80) sets how many sequences must be in flight to keep its chips busy: the stage busy fraction is 2% to 33% across the runs. R4, INV-08 and INV-10. "
                         + K["r9"]
-                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", "") + K37.get("r9", "") + K42.get("r9", "") + K43.get("r9", "") + K46.get("r9", "") + K48.get("r9", ""),
+                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", "") + K37.get("r9", "") + K42.get("r9", "") + K43.get("r9", "") + K46.get("r9", "") + K48.get("r9", "") + K50.get("r9", ""),
          sources=["results/investigation/inv48_hybrid_sram_kv.md", "results/investigation/inv37_host_cpu.md", "results/investigation/inv32_load_release.md", "results/investigation/inv42_memory_rail_rack_swings.md", "results/investigation/inv43_memory_staging_speed_rack_draws.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
          confidence="assumed", next_step="Vary link bandwidth and latency; report the share of step time in communication (INV-10 charges one activation hop per stage boundary and per-stage busy time, but does not vary the link).",
          rqs=["RQ-17", "RQ-26", "RQ-28", "RQ-29"]),
@@ -969,7 +992,7 @@ ROWS = [
          rungs=["R4"],
          current_answer=K36.get("r12", "")
                         + K["r12a"]
-                        + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", "") + K28.get("r12", "") + K29.get("r12", "") + K33.get("r12", "") + K35.get("r12", "") + K40.get("r12", "") + K48.get("r12", ""),
+                        + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", "") + K28.get("r12", "") + K29.get("r12", "") + K33.get("r12", "") + K35.get("r12", "") + K40.get("r12", "") + K48.get("r12", "") + K50.get("r12", ""),
          sources=["results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv17_value_of_latency.md", "results/investigation/inv20_crossover_map.md",
                   "results/investigation/inv28_agentic_scenario.md", "results/investigation/inv29_die_cost.md"],
