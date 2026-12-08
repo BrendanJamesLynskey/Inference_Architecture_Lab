@@ -23,4 +23,4 @@ What the first runs (KV bytes only, capacity-first, seed 1) showed, written down
 - A4. Capacity-first on more chips: with a smaller KV the chip count that is cheapest per task does not fall below the three of INV-51 (two chips was dearer than three at 8-bit in the bytes-only runs).
 
 
-Correction (planner, 8 Dec 2026, after the runs): the line above says "8-bit KV". The runs, like INV-51 and INV-52 whose reference rows they reuse, kept the simulator's default 16-bit (BF16) KV cache (`kv_format` was not set). Every ratio is still like for like (same KV precision on both sides); only the stated precision was wrong.
+Note (planner, 8 Dec 2026): an earlier planner note here wrongly said the runs used a 16-bit KV cache. They did not: every INV-51, INV-52 and INV-55 job applies the primary software stack `prefix+adaptive+chunked+kv-fp8`, which sets `kv_format="fp8"` (1 byte a value). The line above, "8-bit KV", is right.

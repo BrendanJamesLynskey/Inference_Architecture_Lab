@@ -108,7 +108,7 @@ def section():
     chart = hchart(groups, 0, 1.2, "Cost per successful task against grouped-query attention, two designs, 70B coding", ref=1.0, ref_label="1.0 = grouped-query, same design",
                    ticks=[(0, "0"), (0.5, "0.5x"), (1.0, "1.0x")])
     fig = heroes.fig("Another attention type cuts a task's hardware cost to between a third and three quarters of grouped-query's on the same chips",
-                     chart, f'{tag("R4")} Bars: hardware cost per successful task (2026 middle memory prices) divided by the same design\'s cost with grouped-query attention, 70B coding at 2% tool share, 8-bit weights and a 16-bit KV cache, '
+                     chart, f'{tag("R4")} Bars: hardware cost per successful task (2026 middle memory prices) divided by the same design\'s cost with grouped-query attention, 70B coding at 2% tool share, 8-bit weights and an 8-bit KV cache, '
                      'success meaning 90% of model calls inside 2 s to the first token and 30 ms a token. Below the line: cheaper. Capacity-first: three seeds. Speed-first: three seeds for latent attention and the 1-in-8 hybrid, one for the others.',
                      legend([("c1", "capacity-first, 3 HBM chips"), ("c2", "speed-first, 112 SRAM chips")]), fid="attn-fig")
     t_an, src_an = analytic_table(D)
@@ -147,7 +147,7 @@ def section():
         f'<details class="drawer" id="attn-limit"><summary>What binds once the KV is smaller: doubling one resource at the first failing load</summary>{t_b}'
         f'<p class="src">The share of model calls inside the target at the first load that missed it, then with one resource of the device doubled. 90% is the target. Source: {blob(JD)}.</p></details>'
         f'<details class="drawer" id="attn-method"><summary>Method, sources and what this does not show</summary>'
-        f'<p>{tag("R4")} The system simulator with two options added for this study (KV bytes and attention arithmetic per type, off by default), at 8-bit weights and a 16-bit KV cache in every run, each type against the grouped-query run of the same design, case and seed.</p>'
+        f'<p>{tag("R4")} The system simulator with two options added for this study (KV bytes and attention arithmetic per type, off by default), at 8-bit weights and an 8-bit KV cache in every run, each type against the grouped-query run of the same design, case and seed.</p>'
         '<p>A window\'s KV multiple is the workload\'s mean of min(context, window) over context; a hybrid\'s is its attention fraction plus a small constant state (an assumption on this body).</p>'
         '<p>No attention type was measured on a chip or a GPU, none was trained, and the quality these models give up or keep is not part of the result. '
         f'Full method and limits: {blob(MD)}.</p></details>')

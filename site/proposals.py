@@ -532,7 +532,7 @@ def card1():
              f'Heat: the four-stack chip reaches 137 W/cm2 at its 481 W limit on 350 mm2, above the 50 to 90 W/cm2 of shipped accelerators, so a cold plate, or a vapour chamber if the limit is not held ({FIRST}, {rq(24)}).',
              f'Power delivery: an unstaged release at the design-limit envelope of {pd27["a"]} A needs {pd27["mf"]:,.0f} mF of decoupling against about {pd27["have"]} mF on the board; a staged release takes {pd27["us"]} µs at class A ({FIRST}; INV-32 gives the steps the workload makes). On the memory side a tool-wait release is {rk["a1"]} A on the single 1.1 V supply (VDDQ), staged over {rk["a1us"]} µs at class A, or {rk["q"]} A over {rk["qus"]} µs if the 0.4 V driver supply (VDDQL, as the JESD238A feature list names it) is its own rail; VPP and the tolerances are assumed (INV-42, {blob(M43)}).',
              'No independent study compares keep, park and recompute on identical hardware, so the policy is the lab\'s to prove.']
-    risks.append('The 8-bit comparison keeps the KV cache at its existing precision on both designs; an 8-bit KV cache would help both and was not simulated (judgement).')
+    risks.append('Both designs run with an 8-bit (FP8) KV cache in every 8-bit comparison; a 4-bit KV cache is not part of it (INV-06 screened 4-bit KV and found the gain not robust).')
     nxt = ['Next: simulate a keep, park or drop policy with a measured copy rate and layout, against INV-20\'s design (R4).',
            f'Measure a layer-ordered, overlapped copy of parked KV on a GPU host, for the resume time it gives ({R1G}, not yet run).']
     return dict(n=2, id="p-capacity", kls=kls, title="A capacity-first (HBM) agent server", opt=opt, why=why, key=key, bullets=bullets,
@@ -810,7 +810,7 @@ def card5():
              f'The two-stack, 90% tool share cell has {b2["seeds"]} seeds; a third may move it inside the noise band.',
              f'Reasoning work and 8B cost {reas[0]["x"]} to {reas[1]["x"]} and {e8[0]["x"]} to {e8[1]["x"]}: a fleet of this chip needs the router of proposal 3 or a workload that is all tool-wait-heavy coding.',
              'Die, heat and rack-power figures of proposal 3 were derived for the 280-chip sizing and are not re-derived for 160 chips (judgement).']
-    nxt = ['Next: simulate an 8-bit KV cache on both designs; it would help both, and is not simulated (R4).',
+    nxt = ['Next: 4-bit weights on both designs, with the 8-bit KV cache (INV-54, queued; R4).',
            'Run seeds 2 and 3 at 1.8 microseconds a ring step, where INV-52 has one seed (R4).']
     return dict(n=1, id="p-hybrid", kls=kls, diagnote="Each box is one chip: a 70B model needs 160 chips of this design and 280 of the speed-first design (INV-48 data).", title="Many chips (SRAM) joined by fast links", opt=opt, wlive=wlive, why=why, key=key, bullets=bullets,
                 diag=diagram5(), short=('The lab\'s speed-first chip, resized so that the weights fill the SRAM of as few chips as hold them, with a memory tier per chip sized for the KV of sessions that are waiting on tools. '
@@ -918,7 +918,7 @@ def table(cards):
     h2, h1 = h48("70B shape t=0, 90% tool share", "hyb-hbm2"), h48("70B shape t=0, 2% tool share", "hyb-hbm1")
     rows.append(("1. Hybrid: SRAM weights, larger KV tier", "Coding-agent cost and per-user speed, by resizing the speed-first chip",
                  TK[1],
-                 "One user's speed; coding agents with long tool waits only with 16-bit weights", tag("R4") + " " + JT, "With 8-bit weights capacity-first is cheaper in every workload simulated; reasoning and 8B cost several times more; it depends on sub-microsecond chip-to-chip links", "8-bit KV cache on both designs; seeds 2 and 3 at 1.8 microseconds"))
+                 "One user's speed; coding agents with long tool waits only with 16-bit weights", tag("R4") + " " + JT, "With 8-bit weights capacity-first is cheaper in every workload simulated; reasoning and 8B cost several times more; it depends on sub-microsecond chip-to-chip links", "4-bit weights on both designs; seeds 2 and 3 at 1.8 microseconds"))
     th = "".join(f'<th scope="col">{h}</th>' for h in ("Proposal", "What is optimised", "Why", "Best-fit workload", "Evidence rung", "Biggest risk", "Next test"))
     tr = "".join(f'<tr><th scope="row">{r[0]}</th>' + "".join(f"<td>{x}</td>" for x in r[1:]) + "</tr>" for r in rows[-1:] + rows[:-1])
     return (f'<div class="tw" tabindex="0" role="region" aria-label="Comparison of the five proposals, scrolls sideways"><table class="screen propcmp"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>')

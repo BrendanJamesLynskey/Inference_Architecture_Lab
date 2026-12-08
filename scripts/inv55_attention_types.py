@@ -8,7 +8,7 @@ Reads `results/investigation/inv55_raw.json` (a copy of the simulator's `example
     python3 scripts/inv55_attention_types.py --analytic # analytic table only (written before any simulator run, with the expectations)
 
 Part A, analytic: bytes of KV a token stores and attention arithmetic per decode token, from public model configurations (every shape's source is in `SHAPES`).
-Part B, simulator (R4, nothing measured on hardware): the Llama-3-70B body with each attention type's KV bytes, at 8-bit weights and a 16-bit KV cache in every run, against the
+Part B, simulator (R4, nothing measured on hardware): the Llama-3-70B body with each attention type's KV bytes, at 8-bit weights and an 8-bit (FP8) KV cache in every run, against the
 grouped-query reference at the same precision.
 """
 import json
@@ -322,7 +322,7 @@ def build_md(out):
     w("")
     w("## What was run")
     w("")
-    w("The Llama-3-70B body, FP8 weights and a 16-bit (BF16) KV cache, as in INV-51 and INV-52, with the KV bytes and the attention arithmetic of each attention type set through two simulator options (`kv_scale` from INV-16, and `attn_flops_scale` / `attn_prefill_scale` added for this study; all default off and bit-identical): "
+    w("The Llama-3-70B body, FP8 weights and an 8-bit (FP8) KV cache, the lab's primary software stack as in INV-51 and INV-52, with the KV bytes and the attention arithmetic of each attention type set through two simulator options (`kv_scale` from INV-16, and `attn_flops_scale` / `attn_prefill_scale` added for this study; all default off and bit-identical): "
       f"latent attention (MLA, {a['shapes'][3]['values_per_token_all_layers']:,.0f} cached values a token against {a['shapes'][1]['values_per_token_all_layers']:,.0f} for grouped-query; decode arithmetic {out['meta']['mla_arith_decode']}x, prompt arithmetic {out['meta']['mla_arith_prefill']}x), "
       "sliding windows of 8,192 and 32,768 tokens in every layer, and hybrids in which one layer in 4 or in 8 keeps full attention and the rest keep a constant state. A window is not a multiple of context, so its multiple is the mean of min(context, window) over context across the workload's decode tokens, computed from the same trace the simulator runs; a hybrid's multiple is its attention fraction plus the constant state (a small addition). "
       "Designs: capacity-first (three chips of four HBM3e stacks, INV-51's design), speed-first (112 chips with 1 GiB of SRAM, KV in HBM, 0.4 microseconds a ring step, INV-52's), and 8 GPUs of one kind with the KV parked to host memory (INV-25's setup, with 8-bit weights). "
@@ -518,7 +518,7 @@ def main_b():
         cell, base, variant, seed = parse_key(k)
         bind[f"{cell}|{base}|{variant}|{seed}"] = dict(binding_limit(v), cell=cell, base=base, variant=variant, seed=seed, first_failing_sessions=v["hi"])
     out = {"meta": {"rung": "R4 (system-level simulation; nothing measured on a chip or a GPU)", "noise_band": NOISE, "multiples": raw["meta"]["multiples"], "n_max": raw["meta"]["n_max"], "mla_arith_decode": raw["meta"]["mla_arith_decode"], "mla_arith_prefill": raw["meta"]["mla_arith_prefill"],
-                    "weights": "8-bit (FP8) in every run; KV 16-bit (BF16), as in INV-51 and INV-52; each attention type is compared with the grouped-query run of the same design, case, seed and precision"},
+                    "weights": "8-bit (FP8) in every run; KV 8-bit (FP8), the primary software stack as in INV-51 and INV-52; each attention type is compared with the grouped-query run of the same design, case, seed and precision"},
            "analytic": a, "simulation": sim, "binding": bind}
     json.dump(out, open(os.path.join(RES, "inv55_attention_types.json"), "w"), indent=1, sort_keys=True)
     open(os.path.join(RES, "inv55_attention_types.md"), "w").write("\n".join(build_md(out)) + "\n")
