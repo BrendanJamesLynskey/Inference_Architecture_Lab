@@ -53,6 +53,7 @@ import manychip  # noqa: E402
 import levers_index  # noqa: E402
 import power  # noqa: E402
 import firstchip  # noqa: E402
+import hwsw  # noqa: E402
 import heroes  # noqa: E402
 import attention  # noqa: E402
 import sessionsheld  # noqa: E402
@@ -75,7 +76,7 @@ HOME_DESC = (LEAD_Q + " Each is screened in a system simulation driven by real a
 H1 = "Optimising for agentic inference"
 # The viewpoint the whole investigation is written from, stated once per page from this one constant (task site-13a).
 CHAPTER = {"questions": "the findings", "what-pays": "the findings", "gpu-check": "the findings", "architect": "the design decisions", "levers": "the levers", "hardware": "the hardware",
-           "links": "the hardware", "many-chips": "the designs", "power": "the hardware", "before-tape-out": "the hardware", "proposals": "the designs", "approaches": "the designs", "techniques": "how to read the evidence",
+           "links": "the hardware", "many-chips": "the designs", "power": "the hardware", "before-tape-out": "the hardware", "hardware-or-software": "the findings", "proposals": "the designs", "approaches": "the designs", "techniques": "how to read the evidence",
            "method": "how to read the evidence", "pitfalls": "how to read the evidence", "references": "how to read the evidence", "glossary": "how to read the evidence",
            "instrument": "the test engine", "decisions": "the test engine"}
 
@@ -157,7 +158,7 @@ def check_page(page):
 # Reading order for a newcomer: the questions, the findings (what pays, the GPU check), the architect decisions, the levers, speed against capacity, hardware, the proposals,
 # the techniques and method, the references, and last the engine and the decision log.
 # Header: six groups and the glossary, so the bar is one row at 1280 px and one menu at 375 px; every page keeps its link.
-NAV = [("Findings", [("/questions", "Questions"), ("/what-pays", "What pays"), ("/gpu-check", "GPU check"), ("/architect", "Decisions to take")]),
+NAV = [("Findings", [("/questions", "Questions"), ("/what-pays", "What pays"), ("/gpu-check", "GPU check"), ("/architect", "Decisions to take"), ("/hardware-or-software", "Hardware or software")]),
        ("Levers", [("/levers", "Levers"), ("/levers/speed-vs-capacity", "Speed or capacity")]),
        ("Hardware", [("/hardware", "Hardware"), ("/links", "Links"), ("/power", "Power delivery"), ("/before-tape-out", "Before tape-out")]),
        ("Designs", [("/proposals", "Proposals"), ("/many-chips", "Many chips"), ("/approaches", "Approaches")]),
@@ -269,6 +270,7 @@ def build():
     bodies["links.html"] = links.entry()
     bodies["many-chips.html"] = manychip.entry()
     bodies["before-tape-out.html"] = firstchip.entry()
+    bodies["hardware-or-software.html"] = hwsw.entry()
     sp = {"bottlenecks": entrant.bottlenecks_html(), "nohbm": entrant.nohbm_html(), "timedtrait": entrant.timed_trait(), "timeddrawers": entrant.timed_drawers(), "screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_claim(), "roofline": hp.roofline_html(), "dependability": hp.dependability_html(), "amdahl": hp.amdahl_html(), "dram": dram.dram_html(), "hostcpu": hostcpu.host_html(), "release": release.release_html(), "rackswing": rackswing.rack_html(), "links": links.pointer()}
     for name, title, desc in (("what-pays", "The simulation study: what each improvement adds, and whether it holds: Inference Architecture Lab", "Twelve levers run alone and stacked in a system simulation driven by agent traces: what each adds, which gains hold in every cell, and the workload that drives it."),
                               ("gpu-check", "The GPU check: predictions against measurements: Inference Architecture Lab", "Predictions committed before the first GPU run, set beside what was measured, with whether the sign agreed, the method and the caveats."),

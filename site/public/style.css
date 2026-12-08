@@ -1211,3 +1211,6 @@ figure.lvanim>.anim{margin:0 0 6px}
 figure.lvanim>figcaption{font-size:13px;color:var(--mut);max-width:72ch}
 p.animnote{font-size:13px;color:var(--mut);margin:6px 0}
 .keyfind figure.anim,section.qsec>.wrap>figure.anim{margin:14px 0;max-width:640px}
+/* RQ18-PUBLIC: the placement map on /hardware-or-software */
+.hwmap .pcol li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px}
+.hwmap .pcol li .mtag{flex:0 0 auto}
