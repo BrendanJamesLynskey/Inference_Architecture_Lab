@@ -110,9 +110,153 @@ def analytic_md(a):
     return "\n".join(out) + "\n"
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# Part B: the simulator runs
+# ----------------------------------------------------------------------------------------------------------------------
+NOISE = 1.28                       # INV-19: a cost ratio inside 1/1.28 to 1.28 is seed noise, not a finding
+TYPES = ["gqa", "mla", "sw8k", "sw32k", "h4", "h8"]
+TYPE_LABEL = {"gqa": "grouped-query (reference)", "mla": "latent attention (MLA)", "sw8k": "8K sliding window", "sw32k": "32K sliding window",
+              "h4": "hybrid, 1 layer in 4 attends", "h8": "hybrid, 1 layer in 8 attends"}
+CELL_LABEL = {"coding": "70B coding, 2% tool share", "tool90": "70B coding, 90% tool share", "reasoning": "70B reasoning", "measured": "70B measured agent trace",
+              "public": "70B public agent trajectories"}
+BASE_LABEL = {"cap": "capacity-first (3 HBM chips a copy)", "spd": "speed-first (112 SRAM chips a copy)", "b200": "8 x B200", "h100": "8 x H100",
+              "cap2": "capacity-first, 2 chips a copy", "cap4": "capacity-first, 4 chips a copy", "cap6": "capacity-first, 6 chips a copy"}
+
+
+def gm(xs):
+    return math.exp(sum(math.log(x) for x in xs) / len(xs))
+
+
+def load_raw():
+    return json.load(open(os.path.join(RES, "inv55_raw.json")))
+
+
+def index(raw):
+    ix = {}
+    for r in raw["rows"]:
+        ix[(r["cell_key"], r["base"], r["variant"], r["seed"])] = r
+    return ix
+
+
+def cmp_block(ix, cell, base, variant):
+    """Cost per task of (cell, base, variant) against the grouped-query run of the same base, cell and seed (same precision); None if no reference."""
+    seeds = sorted(s for (c, b, v, s) in ix if (c, b, v) == (cell, base, variant))
+    ratios, rows = [], []
+    for s in seeds:
+        r, ref = ix[(cell, base, variant, s)], ix.get((cell, base, "gqa", s))
+        if ref is None or r.get("usd_per_task") is None or ref.get("usd_per_task") is None:
+            continue
+        ratios.append(r["usd_per_task"] / ref["usd_per_task"])
+        rows.append((s, r, ref))
+    if not ratios:
+        return None
+    r1, ref1 = rows[0][1], rows[0][2]
+    return {"seeds": len(ratios), "cost_ratio": gm(ratios), "ratio_min": min(ratios), "ratio_max": max(ratios), "usd_per_task": gm([r["usd_per_task"] for _, r, _ in rows]),
+            "usd_per_task_reference": gm([f["usd_per_task"] for _, _, f in rows]), "sessions": gm([r["sessions_in_progress"] for _, r, _ in rows]),
+            "sessions_reference": gm([f["sessions_in_progress"] for _, _, f in rows]), "sessions_ratio": gm([r["sessions_in_progress"] / f["sessions_in_progress"] for _, r, f in rows]),
+            "kv_scale": r1["kv_scale"], "chips_per_instance": r1.get("chips_per_instance"), "chips_per_instance_reference": ref1.get("chips_per_instance"),
+            "tok_s_user": r1.get("light_tok_s_user_p50"), "tok_s_user_reference": ref1.get("light_tok_s_user_p50"),
+            "inside_noise": 1 / NOISE <= gm(ratios) <= NOISE}
+
+
+def simulate(raw):
+    ix = index(raw)
+    out = {}
+    for (cell, base, variant, seed) in sorted(ix):
+        if variant == "gqa":
+            continue
+        k = f"{cell}|{base}|{variant}"
+        if k in out:
+            continue
+        b = cmp_block(ix, cell, base, variant)
+        if b:
+            out[k] = dict(b, cell=cell, base=base, variant=variant)
+    refs = {}
+    for (cell, base, variant, seed) in sorted(ix):
+        if variant == "gqa" and seed == 1:
+            r = ix[(cell, base, "gqa", 1)]
+            refs[f"{cell}|{base}"] = {"usd_per_task": r["usd_per_task"], "sessions": r["sessions_in_progress"], "chips_per_instance": r.get("chips_per_instance"),
+                                      "tok_s_user": r.get("light_tok_s_user_p50"), "ttft_p50_s": r.get("light_ttft_p50_s")}
+    return {"comparisons": out, "references": refs}
+
+
+CELL_OF = {"70B shape t=0, 2% tool share": "coding", "70B shape t=0, 90% tool share": "tool90", "70B shape t=1, 2% tool share": "reasoning",
+           "70B `agent-measured` preset": "measured", "70B `agent-public` preset": "public"}
+
+
+def parse_key(k):
+    cell, seed, design = k.split("|")
+    if design in ("cap-fp8-mid", "spd-fp8-mid"):
+        return CELL_OF[cell], design[:3], "gqa", int(seed)
+    parts = design.split("-")
+    return CELL_OF[cell], parts[0], parts[1], int(seed)
+
+
+def binding_limit(b):
+    """The doubling that regains the 90% target at the first failing count: the resource with the largest gain (INV-25's reading); a gain under 2 points is noise."""
+    slo = b["slo"]
+    base = slo["base"]
+    gains = {k: slo[k] - base for k in slo if k != "base" and slo[k] is not None}
+    best = max(gains, key=gains.get)
+    regain = [k for k, v in slo.items() if k != "base" and v is not None and v >= 0.9]
+    return {"base": base, "gains": gains, "named": best if gains[best] >= 0.02 else None, "regains_target": regain}
+
+
+def pct(x):
+    return f"{x * 100:.0f}%"
+
+
+def xr(x):
+    return f"{x:.2f}x" if x < 10 else f"{x:.1f}x"
+
+
+def usd(x):
+    return f"${x:.4f}" if x < 0.01 else f"${x:.3f}" if x < 0.1 else f"${x:.2f}"
+
+
+def sim_table(sim, base, cells, variants):
+    """One table: rows are attention types, columns are cases; each entry: cost per task against the grouped-query run (seed count)."""
+    head = "| Attention type | KV bytes against GQA (per case) | " + " | ".join(CELL_LABEL[c] for c in cells) + " |"
+    sep = "|---|---|" + "---|" * len(cells)
+    lines = [head, sep]
+    for v in variants:
+        row = [TYPE_LABEL[v]]
+        ks = []
+        cs = []
+        for c in cells:
+            x = sim["comparisons"].get(f"{c}|{base}|{v}")
+            ks.append(f"{x['kv_scale']:.2f}" if x else "n/a")
+            if not x:
+                cs.append("not run")
+            else:
+                rng = f", {xr(x['ratio_min'])} to {xr(x['ratio_max'])}" if x["seeds"] > 1 else ""
+                cs.append(f"{xr(x['cost_ratio'])} ({x['seeds']} seed{'s' if x['seeds'] > 1 else ''}{rng}){' *' if x['inside_noise'] else ''}")
+        row.append(" / ".join(ks))
+        lines.append("| " + " | ".join(row + cs) + " |")
+    return "\n".join(lines)
+
+
+def main_b():
+    raw = load_raw()
+    a = analytic()
+    sim = simulate(raw)
+    bind = {}
+    for k, v in raw.get("binding", {}).items():
+        if k.split("|")[0] not in CELL_OF:
+            continue                                        # the 8B rows of INV-52's doubling runs
+        cell, base, variant, seed = parse_key(k)
+        bind[f"{cell}|{base}|{variant}|{seed}"] = dict(binding_limit(v), cell=cell, base=base, variant=variant, seed=seed, first_failing_sessions=v["hi"])
+    out = {"meta": {"rung": "R4 (system-level simulation; nothing measured on a chip or a GPU)", "noise_band": NOISE, "multiples": raw["meta"]["multiples"], "n_max": raw["meta"]["n_max"],
+                    "weights": "8-bit (FP8) in every run; KV 8-bit (INV-06's stack); each attention type is compared with the grouped-query run of the same design, case, seed and precision"},
+           "analytic": a, "simulation": sim, "binding": bind}
+    json.dump(out, open(os.path.join(RES, "inv55_attention_types.json"), "w"), indent=1, sort_keys=True)
+    return out
+
+
 if __name__ == "__main__":
     a = analytic()
     if "--analytic" in sys.argv[1:]:
         print(analytic_md(a))
         json.dump(a, open(os.path.join(RES, "inv55_analytic.json"), "w"), indent=1, sort_keys=True)
         sys.exit(0)
+    main_b()
