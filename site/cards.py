@@ -79,7 +79,7 @@ def spark_memory():
     for i, c in enumerate(cs):
         win = arch.four36(c, "rule") < 0
         out.append(f'<circle cx="{12 + i * 34}" cy="20" r="11" class="{"dot-on" if win else "dot-off"}"/>')
-    out.append('<text x="1" y="43" class="st">filled: the four-stack HBM chip is cheaper</text>')
+    out.append('<text x="1" y="43" class="st">filled: the four-stack HBM chip costs less</text>')
     return svg("Six cells: the four-stack HBM chip is cheaper than the best GPU in four at the simulator's price rule and a GPU is cheaper in two", "".join(out))
 
 
@@ -142,8 +142,8 @@ def answer_rows():
         ("How much of an agent task is spent waiting?", f"as long waiting for tools as the model spends computing, in unattended coding ({r[0]['ratio']} times in interactive coding).", "r1", "R1 measured traces", "/what-pays#workload", f"{r[1]['ratio']} times", None, spark_workload()),
         ("Which improvement pays most?", reads[1], "r4", "R4 system sim", "/what-pays#screen", f"{pays_big}", None, spark_screen()),
         ("Is the tool or the model the slow part?", f"of a task's time is spent waiting for tools in the author's simulated sessions (42% to 48% in public traces).", "r4", "R4 system sim", "/levers/tool-calls", f"{tn['tool_share'] * 100:.1f}%", None, spark_tools()),
-        ("How firm is the HBM chip's cost lead?", f"The four-stack HBM chip's cost lead depends on the simulator's price rule; at 2026 memory prices it is cheaper than the best GPU in {len(arch.memory_numbers()['h_cheap'])} of {arch.memory_numbers()['cells']} cases.", "r4", "R4 system sim", "/levers/memory-hierarchy", f"{len(arch.memory_numbers()['h_cheap'])} of {arch.memory_numbers()['cells']}", None, spark_memory()),
-        ("Speed-first or capacity-first: which is cheaper?", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", "36 of 36", "RQ-15", spark_speed()),
+        ("How firm is the HBM chip's hardware cost lead?", f"The four-stack HBM chip's cost lead depends on the simulator's price rule; at 2026 memory prices its hardware cost per task is below the best GPU's in {len(arch.memory_numbers()['h_cheap'])} of {arch.memory_numbers()['cells']} cases.", "r4", "R4 system sim", "/levers/memory-hierarchy", f"{len(arch.memory_numbers()['h_cheap'])} of {arch.memory_numbers()['cells']}", None, spark_memory()),
+        ("Capacity-first (HBM) or many chips (SRAM): which costs less hardware per task?", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", "36 of 36", "RQ-15", spark_speed()),
         ("How do the design bets in the field compare?", "Six classes of design, not companies; where the lab has no model of a class, the page says so.", "", "", "/approaches", "6 classes", None, ""),
     ]
     valid_rows = [

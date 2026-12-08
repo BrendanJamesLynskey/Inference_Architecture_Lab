@@ -65,7 +65,7 @@ def glossary_tail():
 def definition():
     f = facts()
     return ('<p class="src costdef" id="cost-defined"><b>Cost here</b> means hardware and electricity per successful task, almost all of it hardware (electricity is '
-            f'{f["lo"]} to {f["hi"]}). <a href="/glossary#g-cost-per-task">Definition</a>.</p>')
+            f'{f["lo"]} to {f["hi"]}). Success means 90% of model calls inside the latency targets (first token 2 s, 30 ms a token). <a href="/glossary#g-cost-per-task">Definition</a>.</p>')
 
 
 def words():

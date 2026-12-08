@@ -132,8 +132,8 @@ def exception_short():
     f = facts24()
     w = "cells of the 70B map, " + INV + "/inv20_crossover_map.json"
     r = repriced.facts()
-    return (f'simulated 70B workloads where capacity-first costs less per finished task at 2026 middle memory prices and 5 microseconds a link step ({repriced.c(str(r["n_hi"]))} at HBM spot price); at 0.4 microseconds '
-            f'speed-first costs 0.72 times as much in the coding corner at 16-bit weights (1.45 at 8-bit) and {exc_mid().replace("x", " times")} as much on short interactive turns.')
+    return (f'simulated 70B workloads where capacity-first (HBM) has the lower hardware cost per task at 2026 middle memory prices and 5 microseconds a link step ({repriced.c(str(r["n_hi"]))} at HBM spot price); at 0.4 microseconds '
+            f'many chips (SRAM) cost 0.72 times as much for the coding agent at 16-bit weights (1.45 at 8-bit) and {exc_mid().replace("x", " times")} as much on short interactive turns.')
 
 
 def exception_lead():
@@ -443,12 +443,12 @@ def questions_body():
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/">Home</a> · questions</p>'
             '<h1>Questions for building a new agentic system</h1>'
             '<p class="lead qline"><b>Question.</b> What must be known before building a chip, and a system, for agent workloads, and how much of it is answered?</p>'
-            f'<p class="answer"><b>Answer.</b> Capacity-first memory is cheaper per finished task in nearly every case, and nothing without HBM beats the best GPU. {n_ans} of {len(cs)} questions are answered, {n_part} partly, {n_open} open. '
+            f'<p class="answer"><b>Answer.</b> Capacity-first (HBM) has the lower hardware cost per task in nearly every case, and nothing without HBM beats the best GPU. {n_ans} of {len(cs)} questions are answered, {n_part} partly, {n_open} open. '
             f'The lab\'s written expectation held for {held}, held in part for {partly} and was contradicted for {contr}.</p>'
             '<nav class="lnav" aria-label="On this page"><a href="#questions">The questions</a><a href="/architect">The 14 decisions →</a><a href="/proposals">Systems to build →</a></nav></div></section>')
     finds = editorial.findings([
         ("Capacity-first stays cheaper as use shifts to unattended work, but its cost lead narrows from 3.0 times to 2.2 times (simulator's price rule).", "2.2x lead", ("R4",)),
-        ("HBM bandwidth is the first limit in 9 of 12 simulated model, GPU and workload cases; KV capacity is a close second, but not on the timed presets.", "9 of 12 cases", ("R4",)),
+        ("Memory bandwidth (HBM) is the first limit in 9 of 12 simulated model, GPU and workload cases; KV capacity is a close second, but not with timed tool waits.", "9 of 12 cases", ("R4",)),
         ("No design without HBM beat the best GPU: 4.6 to 12.3 times dearer per finished task at 8B at 2026 and 2027 memory prices.", "4.6x to 12.3x", ("R4",)),
         ("On real agent text, prompt-lookup speculation gets 2.79 guessed tokens right per attempt, against 3.80 where a 1B model repeated itself.", "2.79 tokens", ("trace",)),
         ("The long tool tail holds in public Claude Code sessions, but the tool share does not: 46% of task time there against 53% for the author.", "46% of task time", ("trace",))])
@@ -485,8 +485,8 @@ def questions_entry():
 # INV-25: bottlenecks of a commodity GPU server, for /hardware
 # ======================================================================================================================
 SEGS = [("prefill", "prefill", "pf"), ("decode", "decode", "dec"), ("host", "host-link stall", "hrt"), ("queue", "queueing", "que"), ("tool", "tool wait", "tool")]
-WORKLOADS = [("interactive", "Author's interactive coding preset (measured trace)"), ("public", "Public trajectories preset (waits borrowed)"), ("reasoning", "Reasoning-heavy shape (assumed)")]
-SHORT_TITLE = {"interactive": "Interactive coding (measured trace)", "public": "Public trajectories (waits borrowed)", "reasoning": "Reasoning-heavy shape (assumed)"}   # chart row titles, short enough for a 375 px screen
+WORKLOADS = [("interactive", "Real agent sessions: author's interactive coding (measured trace)"), ("public", "Public agent sessions (tool waits borrowed)"), ("reasoning", "Reasoning: long answers (assumed)")]
+SHORT_TITLE = {"interactive": "Real agent sessions (measured trace)", "public": "Public agent sessions (tool waits borrowed)", "reasoning": "Reasoning: long answers (assumed)"}   # chart row titles, short enough for a 375 px screen
 MODELS = {"70b": "70B", "8b": "8B", "mixtral": "Mixtral"}
 SYSTEMS = {"h100": "H100", "b200": "B200"}
 
@@ -584,7 +584,7 @@ def limits_figure():
     return ('<figure class="fig"><figcaption><b>The limit that binds first, and the others whose doubling also regains the target</b></figcaption>'
             f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="First limit and other limits per cell, scrolls sideways on a narrow screen">{limits_svg()}</div>'
             f'<p class="src"><b>Method.</b> {tag("R4")} INV-25: at the first burst that misses the target, one resource is doubled (HBM capacity, HBM bandwidth, compute) in a repeat of the run; the doubling that gives the largest gain names the first limit, and any other doubling that also regains 90% is listed. '
-            'Twelve cells; Mixtral-8x7B was not tested.</p></figure>')
+            'Twelve cases (a model, a GPU and a workload each); Mixtral-8x7B was not tested.</p></figure>')
 
 
 def lists_html():
@@ -595,12 +595,12 @@ def lists_html():
     must(noc, "3% to 48%", "53% to 88%", "20% to 48%", "114 s", "249 to 392 s")
     c = calc
     w = INV + "/inv25_reference_bottlenecks.json"
-    a = [f'<b>HBM bandwidth in decode.</b> Doubling it gives the largest gain at the first missing burst in {c("9", w)} of {c("12", w)} cells; decode is {c("52%", w)} to {c("98%", w)} of device time at capacity.',
-         f'<b>KV capacity per session.</b> First in {c("2", w)} cells and a close second in {c("6", w)} (on the timed presets of INV-30 compute, not KV capacity, is the closer second); one 70B interactive session holds {c("14.1", w)} to {c("14.8", w)} GB of FP8 KV at its median longest context.',
-         f'<b>Prefill compute on long interactive contexts.</b> First in {c("1", w)} of {c("4", w)} interactive cells; prefill is {c("16%", w)} to {c("48%", w)} of their device time.']
+    a = [f'<b>HBM bandwidth in decode.</b> Doubling it gives the largest gain at the first missing burst in {c("9", w)} of {c("12", w)} cases; decode is {c("52%", w)} to {c("98%", w)} of device time at capacity.',
+         f'<b>KV capacity per session.</b> First in {c("2", w)} cases and a close second in {c("6", w)} (with timed tool waits compute, not KV capacity, is the closer second); one 70B interactive session holds {c("14.1", w)} to {c("14.8", w)} GB of FP8 KV at its median longest context.',
+         f'<b>Prefill compute on long interactive contexts.</b> First in {c("1", w)} of {c("4", w)} interactive cases; prefill is {c("16%", w)} to {c("48%", w)} of their device time.']
     b = [f'<b>Scheduling.</b> A host scheduler at a {c("200", w)} µs base exposes at most {c("2.2%", w)} of device time.',
          f'<b>Scale-up link and board power.</b> At most {c("25%", w)} of device time on NVLink and {c("81%", w)} of the board limit.',
-         f'<b>Host link.</b> At most {c("19%", w)} of a PCIe Gen5 link. KV swaps stalled over {c("5%", w)} of task time in {c("5", w)} of {c("16", w)} cells because the simulator serialises a swap with compute; an overlapped copy, which software provides, removes it.']
+         f'<b>Host link.</b> At most {c("19%", w)} of a PCIe Gen5 link. KV swaps stalled over {c("5%", w)} of task time in {c("5", w)} of {c("16", w)} cases because the simulator serialises a swap with compute; an overlapped copy, which software provides, removes it.']
     n_ = [f'<b>Tool wait.</b> {c("3%", w)} to {c("48%", w)} of a capacity-loaded task here; {c("53%", w)} to {c("88%", w)} of task time in the author\'s traces and {c("20%", w)} to {c("48%", w)} in TraceLab. No inference chip changes it.',
           f'<b>The person.</b> A median {c("114", w)} s between turns against a simulated interactive task of {c("249", w)} to {c("392", w)} s: an interactive task is paced by the person.']
     ul = lambda xs: "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"      # noqa: E731
@@ -628,10 +628,10 @@ def explorer_drawer():
 def bottlenecks_html():
     sec1 = ('<section id="bottlenecks" data-name="bottlenecks of a commodity GPU server"><div class="wrap">'
             '<h2>On a commodity GPU server, decode bandwidth and KV capacity run out first</h2>'
-            '<p class="lead">INV-25 asks which limit of eight H100 or B200 with vLLM a new chip could sell into, and which it could not. Decode waits on HBM bandwidth first; scheduling, links and power do not bind.</p>'
+            '<p class="lead">Decode waits on memory bandwidth (HBM) first on an eight-GPU server (H100 or B200 with vLLM); scheduling, links and power do not bind. Success means 90% of model calls inside the latency targets (first token 2 s, 30 ms a token). The doubling test: add agent sessions until the server first fails, then double one resource; the resource whose doubling restores success is the limit.</p>'
             f'{budget_figure()}</div></section>')
     sec2 = ('<section id="limits-first" data-name="first and second limit"><div class="wrap">'
-            '<h2>HBM bandwidth is the first limit in 9 of 12 cells; what comes second depends on the context length</h2>'
+            '<h2>Memory bandwidth (HBM) is the first limit in 9 of 12 cases; what comes second depends on the context length</h2>'
             f'{limits_figure()}</div></section>')
     sec3 = ('<section id="build-list" data-name="what to build for"><div class="wrap">'
             '<h2>Three lists: worth silicon, handled by software, no chip fixes it</h2>'

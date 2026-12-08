@@ -46,7 +46,7 @@ NEXT = {
     "gpu-check.html": ("/architect", "Which design decisions does the evidence settle, and which rest on an assumption?"),
     "architect.html": ("/levers", "Which levers act on the model call or the tool wait, and which pay?"),
     "levers.html": ("/levers/prefix-reuse", LEVER_Q["prefix-reuse"]),
-    "levers/memory-hierarchy.html": ("/levers/speed-vs-capacity", "Speed-first or capacity-first: which is cheaper?"),
+    "levers/memory-hierarchy.html": ("/levers/speed-vs-capacity", "Capacity-first (HBM) or many chips (SRAM): which costs less hardware per task?"),
     "levers/speed-vs-capacity.html": ("/hardware", "Where does the hardware design decide the answer?"),
     "hardware.html": ("/proposals", "What would a system built from these findings look like?"),
     "proposals.html": ("/approaches", "How do the classes of design bet in the field compare?"),
@@ -82,19 +82,19 @@ SPEC = {
         detail="The detail: every row, predicted against measured", graphic="gpu"),
     "levers/speed-vs-capacity.html": dict(
         q="Should a chip be built for speed per user or for capacity per chip, and where does the answer change?",
-        a="At 0.4 microseconds per hop, a speed-first chip (weights in on-chip SRAM) costs 0.72 times a capacity-first chip (much HBM) per finished 70B coding task at 16-bit weights, 1.45 times at 8-bit, and 10.3 times in reasoning. "
-          "At 5 microseconds a hop capacity-first is cheaper in all 36 simulated workloads (31 of 36 at HBM spot price). Speed-first finishes tasks sooner everywhere.",
-        finds=[("At 0.4 microseconds a link step and 8-bit weights, speed-first costs 1.45 times as much as capacity-first per 70B coding task (0.72 times at 16-bit).", "1.45 times the cost", ("R4",)),
+        a="Many chips (SRAM) answer a user faster, but capacity-first (HBM) mostly has the lower hardware cost per task. At 0.4 microseconds per hop, speed-first (weights in on-chip SRAM) costs 0.72 times capacity-first (much HBM) for the coding agent (70B, 16-bit weights), 1.45 times at 8-bit, and 10.3 times for reasoning. "
+          "At 5 microseconds capacity-first costs less in all 36 simulated workloads (31 of 36 at HBM spot price). Speed-first finishes tasks sooner everywhere.",
+        finds=[("At 0.4 microseconds a link step and 8-bit weights, speed-first costs 1.45 times the hardware cost per task of capacity-first for the coding agent, 70B model (0.72 times at 16-bit).", "1.45 times the cost", ("R4",)),
                ("Tasks finish 3% to 39% sooner on the speed-first chip at light load; the gap narrows as tool waits take over.", "3% to 39% sooner", ("R4",)),
-               ("Speed-first has the lower total cost only if a waiting person's time is worth more than this; an unattended agent has no such time.", "$57 to $147 an hour", ("R4",)),
-               ("For coding agents, a stage-by-stage simulation puts speed-first at 2.1 to 6.5 times the capacity-first cost per task.", "2.1x to 6.5x the cost", ("R4",)),
-               ("With the 8B model the speed-first chip is cheaper in none of 9 cases (one run each).", "0 of 9 cases", ("R4",))],
+               ("Speed-first has the lower total cost, counting a waiting person's time, only if that time is worth more than this; an unattended agent has no such time.", "$57 to $147 an hour", ("R4",)),
+               ("For coding agents, a stage-by-stage simulation puts speed-first at 2.1 to 6.5 times the capacity-first hardware cost per task.", "2.1x to 6.5x the cost", ("R4",)),
+               ("With the small model (8B) the speed-first chip has the lower hardware cost in none of 9 cases (one run each).", "0 of 9 cases", ("R4",))],
         detail="The detail: the map, the coding corner, latency, value of time, limits and assumptions"),
     "hardware.html": dict(
         q="Where does the hardware design decide the answer, and what can a small test engine measure?",
-        a="On an eight-GPU server, memory bandwidth limits token generation first. A chip without HBM was never cheaper than the best GPU. A small FPGA test decoder measures only what one hardware feature costs in cycles and power.",
+        a="On an eight-GPU server, memory bandwidth limits token generation first. A chip without HBM never had a lower hardware cost per task than the best GPU. A small FPGA test decoder measures only what one hardware feature costs in cycles and power.",
         finds=[("Memory bandwidth (HBM) is the first limit on a standard eight-GPU server in 9 of 12 cases; the second depends on context length.", "9 of 12 cases", ("R4",)),
-               ("Chips without HBM cost 4.6 to 12.3 times the best GPU per finished task at 8B, at 2026 and 2027 prices; none came out cheaper.", "4.6x to 12.3x the cost", ("R4",)),
+               ("Chips without HBM cost 4.6 to 12.3 times the best GPU per finished task at 8B, at 2026 and 2027 prices; none had a lower hardware cost.", "4.6x to 12.3x the cost", ("R4",)),
                ("On a DGX Spark the prediction held for memory capacity in all 16 test settings.", "16 of 16 settings", ("R1",)),
                ("When a chip finishes reading a prompt, its supply current drops by 148 to 153 A at once, the biggest step the workload makes.", "148 to 153 A drop", ("R4", "judg")),
                ("If every instance in a 71-chip rack starts at once, rack power jumps by 23.8% to 25.8% in a second; at staggered times, 2.2%.", "23.8% to 25.8% a second", ("R4", "judg")),
@@ -103,17 +103,17 @@ SPEC = {
         detail="The detail: the three candidates, bottlenecks, what to build for, memory without HBM, the DGX Spark run, the end of prefill as a load release, rack power swings and chip-to-chip links"),
     "proposals.html": dict(
         q="What would a system built from these findings look like, and what is each design for?",
-        a="Which design to build depends on what you sell: the fastest answer per user, the least hardware and electricity per task, the lowest energy per task, "
+        a="The optimal choice depends on the goal: lowest hardware cost per task (capacity-first, HBM), fastest answer per user (many chips, SRAM), lowest energy per task, "
           "a mix of people and agents, or no HBM; each of the five proposals below is a candidate design, not a result.",
-        finds=[("Best for the fastest answer per user: many chips joined by fast links serve one user 3.7 times faster than capacity-first with 8-bit weights, at 1.45x to 1.82x its cost per task on 70B coding at 0.4 microseconds per ring step; with 16-bit weights they cost 0.67x on 70B coding (1.8 high: 0.80x, inside the noise band); reasoning work and small models cost more.", "3.7x faster", ("R4", "judg")),
-               ("Best for cost per task, reasoning work and not depending on fast chip-to-chip links: with 8-bit weights at 0.4 microseconds per ring step, a capacity-first server is the cheapest per task in all 5 workloads simulated; with 16-bit weights speed-first is 0.72x in the coding corner and 10.3x in reasoning.", "5 of 5 workloads", ("R4",)),
-               ("Best for people and agents on one service: a speed-first pool is about 30% cheaper (0.7x the cost) on short interactive 70B turns; the two-pool fleet is not yet simulated.", "30% cheaper", ("R4", "judg")),
+        finds=[("Best for the fastest answer per user: many chips (SRAM) joined by fast links serve one user 3.7 times faster than capacity-first (HBM) with 8-bit weights, at 1.45x to 1.82x its hardware cost per task for the coding agent (70B model) at 0.4 microseconds per ring step; with 16-bit weights they cost 0.67x for the coding agent (1.8 high: 0.80x, inside the noise band); reasoning work and small models cost more.", "3.7x faster", ("R4", "judg")),
+               ("Best for the lowest hardware cost per task, reasoning work and not depending on fast chip-to-chip links: with 8-bit weights at 0.4 microseconds per ring step, a capacity-first (HBM) server has the lowest hardware cost per task in all 5 workloads simulated; with 16-bit weights many chips (SRAM) cost 0.72x for the coding agent and 10.3x in reasoning.", "5 of 5 workloads", ("R4",)),
+               ("Best for people and agents on one service: a speed-first pool has about 30% lower hardware cost (0.7x the cost) on short interactive turns of a 70B model; the two-pool fleet is not yet simulated.", "30% cheaper", ("R4", "judg")),
                ("Best for building without HBM: a small-model appliance on LPDDR costs 4.6x to 12.3x what the best GPU does per task at 8B, so it is only for buyers without HBM.", "No HBM", ("R4", "judg")),
                ("Best for energy per task: in a prefix-reuse cluster, prefix caching cut a measured GPU task's energy by 15% to 36%.", "15% to 36%", ("R1", "R4"))],
         detail="The detail: terms, the five proposals with their evidence, and the comparison", graphic=None),
     "approaches.html": dict(
         q="How do the classes of design bet in the field compare on this lab's results?",
-        a="On the lab's main test (a 70B model, a measured coding-agent trace, light load) a capacity-first chip costs $0.073 and takes 292 s per finished task; a speed-first chip with weights on chip costs $0.110 and takes 177 s. "
+        a="On the lab's main test (a 70B model, a measured coding-agent trace, light load) a capacity-first (HBM) chip costs $0.073 per finished task and takes 292 s; a speed-first chip (many chips, weights in on-chip SRAM) costs $0.110 and takes 177 s. "
           "Six classes of design bet, not companies, are placed on the lab's results; where the lab has no model of a class, the page says so.",
         finds=[("Of six classes of design, the lab can place three on a cost-and-speed map, has part of a model for two and none for one.", "3 of 6 classes", ("R4",)),
                ("Waiting for tools is 66% to 89% of an 8B task (assumed trace) and 15% to 25% of the 70B measured-trace task, so faster model work shortens only the rest.", "66% to 89% waiting", ("R4",))],
@@ -146,7 +146,7 @@ SPEC["before-tape-out.html"] = dict(
       "Each fixed block needs its own verification plan.",
     finds=[("Five blocks are worth fixing, in order: the KV copy and park/resume engine, the low-precision multiply-accumulate array, the power-state controller, paged KV addressing and the vocabulary mask.", "5 blocks", ("judg",)),
            ("Four model releases in about fifteen months changed the attention form, the expert count or the KV size, so a block fixed to one attention design could be obsolete within a year.", "4 releases in 15 months", ("judg",)),
-           ("With four different attention designs the capacity-first chip stayed cheapest in all 9 cases each, so a KV copy engine that ignores the KV layout should survive model changes.", "9 of 9 cases, 4 designs", ("R4",)),
+           ("With four different attention designs the capacity-first chip kept the lowest hardware cost per task in all 9 cases each, so a KV copy engine that ignores the KV layout should survive model changes.", "9 of 9 cases, 4 designs", ("R4",)),
            ("A bit-for-bit reference model found 12 bugs in the test engine's starting hardware code; fixing the arithmetic ones raised agreement with full-precision output from 59.9% to 93.2%.", "12 bugs found", ("R2",))],
     detail="The detail: the split, the five blocks, what has changed, verification and a checklist", graphic=None)
 
@@ -282,7 +282,7 @@ def lever_answer(slug):
                 "because the arithmetic loops shrink while the serial steps (LayerNorm, softmax, sampler) take over.")
     if slug == "weights-placement":
         n = arch.memory_numbers()
-        return (f"Not as a lever of its own; the memory hierarchy page covers it. There the simulated four-stack HBM chip is cheaper than the best GPU in {len(n['s_cheap'])} of {n['cells']} model-and-workload cases at the simulator's price rule "
+        return (f"Not as a lever of its own; the memory hierarchy page covers it. There the simulated four-stack HBM chip has a lower hardware cost per task than the best GPU in {len(n['s_cheap'])} of {n['cells']} model-and-workload cases at the simulator's price rule "
                 f"but in only {len(n['h_cheap'])} of {n['cells']} at 2026 memory prices, and no placement with on-chip SRAM beats the best GPU.")
     if slug == "disaggregation":
         return (f"Not on the same devices: in simulation, splitting prefill and decode onto separate devices {_sim('disagg', 'lat')} and {_sim('disagg', 'cost')}, and the result swings between chips (not robust). "
@@ -334,8 +334,8 @@ def lever_spec(path, rest):
             import arch
             n = arch.memory_numbers()
             a, b, k = len(n["s_cheap"]), len(n["h_cheap"]), n["cells"]
-            return dict(q=LEVER_Q[slug], a=f"A chip with four stacks of high-bandwidth memory (HBM) is cheaper per task than the best GPU in {a} of {k} model-and-workload combinations when chip prices follow the simulator's assumed pricing, but in only {b} of {k} when memory is priced at 2026 market rates. The lead depends on that assumed pricing; nothing was measured on a chip.",
-                        finds=[(f"A four-stack HBM chip is cheaper per task than the best GPU in {a} of {k} model-and-workload combinations at the simulator's price rule.", f"{a} of {k} combinations", ("R4",)),
+            return dict(q=LEVER_Q[slug], a=f"A chip with four stacks of high-bandwidth memory (HBM) has a lower hardware cost per task than the best GPU in {a} of {k} model-and-workload combinations when chip prices follow the simulator's assumed pricing, but in only {b} of {k} when memory is priced at 2026 market rates. The lead depends on that assumed pricing; nothing was measured on a chip.",
+                        finds=[(f"A four-stack HBM chip has a lower hardware cost per task than the best GPU in {a} of {k} model-and-workload combinations at the simulator's price rule.", f"{a} of {k} combinations", ("R4",)),
                                (f"At 2026 memory prices the HBM chip's lead survives in only {b} of {k} combinations, and it reverses when DRAM cost doubles.", f"{b} of {k} combinations", ("R4", "judg")),
                                ("Every input is an assumption, a preset or a published figure, and the price rule (an assumed formula for what a chip costs per hour) is the weakest: it has no source.", "price rule: no source", ("R4", "judg"))],
                         detail="The detail: the evidence, the cells, the assumptions and the decisions it feeds")
@@ -367,7 +367,7 @@ def raw_findings(items):
 def architect_spec():
     return dict(q="Which decisions does the architect of a token-in, token-out inference system take before tape-out, and what does the evidence say about each?",
                 a="Most decisions rest on a simulation or on an input nobody has measured. Partial: a result on assumed inputs or part of the question. Assumed: only an assumption.",
-                finds=[("At 0.4 microseconds a link step and 8-bit weights, speed-first costs 1.45 times as much as capacity-first per 70B coding task (0.72 times at 16-bit).", "1.45 times the cost", ("R4",)),
+                finds=[("At 0.4 microseconds a link step and 8-bit weights, speed-first costs 1.45 times the hardware cost per task of capacity-first for the coding agent, 70B model (0.72 times at 16-bit).", "1.45 times the cost", ("R4",)),
                        ("97% to 98.5% of each later step's input was already sent earlier, so a chip that reuses earlier work avoids almost all of it.", "97% to 98.5% reused", ("trace",)),
                        ("An agent waits for tools 1.1 times as long as the model computes in interactive use, 7.1 times in unattended use.", "7.1 times as long", ("trace",))],
                 detail="The detail: each decision, its evidence, what is not done", graphic=None)

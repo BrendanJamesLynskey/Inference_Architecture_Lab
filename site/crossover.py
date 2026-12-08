@@ -29,7 +29,7 @@ INV = "results/investigation"
 M20 = f"{INV}/inv20_crossover_map.json"
 MD20 = f"{INV}/inv20_crossover_map.md"
 MD15 = f"{INV}/inv15_speed_vs_capacity.md"
-PRETTY = {"agent": "assumed trace", "agent-measured": "measured trace", "agent-public": "public trace"}
+PRETTY = {"agent": "assumed coding agent", "agent-measured": "real agent sessions (measured trace)", "agent-public": "public agent sessions"}
 
 
 def D(size="70b"):
@@ -148,7 +148,7 @@ def map_svg(size, metric, compact=False, show_points=True):
                     label = ("" if c["bracketed"] else "≤") + times(ratio)
                 else:
                     label = calc(f"{(1 - c['latency_ratio']) * 100:.0f}%", "from " + M20)
-            tip = (f'{PRETTY_W(w)} wins at {ratios[i]:.0f}:1, tool share {sh * 100:.0f}%' if w else "no result")
+            tip = (f'{PRETTY_W(w)} has the lower cost at {ratios[i]:.0f}:1, tool waits {sh * 100:.0f}% of task time' if w else "no result")
             s.append(f'<rect class="cell {cls} {sh_cls}" x="{x0:.1f}" y="{y0:.1f}" width="{cw:.1f}" height="{ch:.1f}" data-size="{size}" data-metric="{metric}" data-t="{ts[i]}" data-share="{sh}" data-winner="{w or ""}" data-ratio="{ratio if ratio else ""}"><title>{escape(tip)}</title></rect>')
             if label and not compact:
                 lx, ly = x0 + cw / 2, y0 + ch / 2 + 4
@@ -164,8 +164,8 @@ def map_svg(size, metric, compact=False, show_points=True):
     for j, sh in enumerate(ss):
         s.append(f'<text class="lab" x="{L - 6}" y="{cy(j) + 4:.1f}" text-anchor="end">{calc(f"{sh * 100:.0f}", "tool share of task time, " + M20)}%</text>')
     s.append(f'<text class="lab ax" x="{L + (W - L - R) / 2:.1f}" y="{T + ch * nr + 34:.1f}" text-anchor="middle">input tokens per output token, whole task (columns not to scale)</text>')
-    s.append(f'<text class="lab ax" x="{L + (W - L - R) / 2:.1f}" y="{T + ch * nr + 50:.1f}" text-anchor="middle">coding-agent shape ← → reasoning-heavy shape</text>')
-    s.append(f'<text class="lab ax" transform="translate(12 {T + ch * nr / 2:.1f}) rotate(-90)" text-anchor="middle">tool share of task time</text>')
+    s.append(f'<text class="lab ax" x="{L + (W - L - R) / 2:.1f}" y="{T + ch * nr + 50:.1f}" text-anchor="middle">coding agent (short answers) ← → reasoning: long answers</text>')
+    s.append(f'<text class="lab ax" transform="translate(12 {T + ch * nr / 2:.1f}) rotate(-90)" text-anchor="middle">share of task time spent waiting on tools</text>')
     s.append(f'<text class="ptitle" x="{L}" y="14">{escape(title)}</text>')
     # the crossover line and its band (drawn only where a column has a crossing of the cost ratio through 1; none in the recorded result)
     if metric == "cost":
@@ -184,7 +184,7 @@ def map_svg(size, metric, compact=False, show_points=True):
             yj = interp_index(ss, sh)
             px, py = L + cw * (xi + 0.5), T + ch * (nr - 1 - yj + 0.5)
             num = {"agent": 1, "agent-measured": 2, "agent-public": 3}[k]
-            s.append(f'<circle class="wl" cx="{px:.1f}" cy="{py:.1f}" r="8.5" data-name="{k}" data-ratio="{p["ratio"]:.4f}" data-share="{sh:.4f}"><title>{escape(PRETTY[k])}: {p["ratio"]:.0f} to 1, tool share {sh * 100:.0f}%</title></circle>')
+            s.append(f'<circle class="wl" cx="{px:.1f}" cy="{py:.1f}" r="8.5" data-name="{k}" data-ratio="{p["ratio"]:.4f}" data-share="{sh:.4f}"><title>{escape(PRETTY[k])}: {p["ratio"]:.0f} to 1, tool waits {sh * 100:.0f}% of task time</title></circle>')
             s.append(f'<text class="wlt" x="{px:.1f}" y="{py + 4:.1f}" text-anchor="middle">{num}</text>')
     s.append("</svg>")
     return "".join(s)
@@ -194,7 +194,7 @@ def map_figure(size, metric, caption, src, compact=False):
     lab = f"{caption}, scrolls sideways on a narrow screen"
     legend = ('<p class="legend xleg"><span><span class="sw xs cap m3"></span> capacity-first ahead</span><span><span class="sw xs spd m3"></span> speed-first ahead</span>'
               f'<span>darker = further ahead ({"under 1.5x, under 10x, over" if metric != "latency" else "under 1.1x, under 1.3x, over"})</span>{"<span>≤ = the speed-first bracket did not close: an upper bound</span>" if metric == "cost" and any(not c["bracketed"] for c in D(size)["grid"]["cells"]) else ""}'
-              f'{"<span><span class=\"sw wlsw\"></span> measured workloads: 1 assumed trace, 2 measured trace, 3 public trace</span>" if size == "70b" else ""}</p>')
+              f'{"<span><span class=\"sw wlsw\"></span> workloads: 1 assumed coding agent, 2 real agent sessions (measured trace), 3 public agent sessions</span>" if size == "70b" else ""}</p>')
     return (f'<figure class="fig"><figcaption><b>{escape(caption)}</b></figcaption><div class="tw chartwrap" tabindex="0" role="region" aria-label="{escape(lab)}">{map_svg(size, metric, compact=compact)}</div>{legend}'
             f'<p class="src">{src}</p></figure>')
 
@@ -312,8 +312,8 @@ def section():
     cm = cell_map("70b")
     pre = D("70b")["presets"]
     h = key_text()
-    figs = (map_figure("70b", "cost", "Cost per successful task: which design is cheaper (Llama-3-70B)", f'{tag("R4")} INV-20, simulator\'s rule, rebuilt from {blob(M20)}. Cell text: how many times dearer the other design is (mean of two seeds). Dots: where the three measured workloads sit on the map.')
-            + map_figure("70b", "latency", "Task latency: which design finishes sooner (Llama-3-70B)", f'{tag("R4")} Task latency p50, same grid. Cell text: how much shorter the speed-first design\'s p50 task latency is.'))
+    figs = (map_figure("70b", "cost", "Hardware cost per task: which design costs less (Llama-3-70B)", f'{tag("R4")} INV-20, simulator\'s rule, rebuilt from {blob(M20)}. Text in each square: how many times as much the other design costs (mean of two seeds). Dots: where the three measured workloads sit on the map.')
+            + map_figure("70b", "latency", "Task latency: which design finishes sooner (Llama-3-70B)", f'{tag("R4")} Task latency p50, same grid. Text in each square: how much shorter the speed-first design\'s p50 task latency is.'))
     html = (f'<p class="lead">Two design options for agent inference, both simulated: a speed-first design that puts weights and KV in on-chip SRAM for very fast streams, and a capacity-first design that uses HBM, holds many sessions per chip and is slower per user. The map tests whether the winner changes with the agent, across two axes of the workload: output tokens per input token, and the share of task time spent in tools ({tag("R4")}; nothing measured on a chip).</p>'
             f'{h["cost"]}{figs}{h["repriced"]}{h["exc"]}{h["cross"]}{h["value"]}{h["lat"]}{h["act"]}'
             f'<p class="src"><b>Where real agents sit.</b> The three measured workloads have {n(pre["agent"]["ratio"])}, {n(pre["agent-measured"]["ratio"])} and {n(pre["agent-public"]["ratio"])} input tokens per output token and a tool share of {pct(pre["agent"]["tool_share_capacity"])}, {pct(pre["agent-measured"]["tool_share_capacity"])} and {pct(pre["agent-public"]["tool_share_capacity"])} on the capacity-first design: the left side of the map. The right side (a reasoning-heavy agent) is an assumed shape, not a measured one.</p>'
@@ -390,8 +390,8 @@ def page():
     pre = D("70b")["presets"]
     h = key_text()
     svg, c = limits_svg()
-    fig_cost = map_figure("70b", "cost", "Cost per successful task: which design is cheaper (Llama-3-70B)", f'{tag("R4")} INV-20, simulator\'s rule, rebuilt from {blob(M20)}. Cell text: how many times dearer the other design is (mean of two seeds); dots: the three measured workloads. No crossover line is drawn because no cell of this map changes winner; the exception below lies off its axes. The tool share on the axis is the capacity-first design\'s; the speed-first design realises a larger share for the same wait.')
-    fig_lat = map_figure("70b", "latency", "Task latency: which design finishes sooner (Llama-3-70B)", f'{tag("R4")} task latency p50 at light load. Cell text: how much shorter the speed-first design\'s task is.')
+    fig_cost = map_figure("70b", "cost", "Hardware cost per task: which design costs less (Llama-3-70B)", f'{tag("R4")} INV-20, simulator\'s rule, rebuilt from {blob(M20)}. Text in each square: how many times as much the other design costs (mean of two seeds); dots: the three measured workloads. No crossover line is drawn because no square of this map changes winner; the exception below lies off its axes. The tool share on the axis is the capacity-first design\'s; the speed-first design realises a larger share for the same wait.')
+    fig_lat = map_figure("70b", "latency", "Task latency: which design finishes sooner (Llama-3-70B)", f'{tag("R4")} task latency p50 at light load. Text in each square: how much shorter the speed-first design\'s task is.')
     fig_8b = map_figure("8b", "cost", "Check: the same cost map for Llama-3-8B (3 x 3 cells, one seed)", f'{tag("R4")} INV-20, 8B on a 3 x 3 sub-grid of the same axes; the speed-first design is INV-10\'s SRAM-plus-HBM placement. The measured workloads are not placed on this map.', compact=False)
     sp, cp = coding["tool_share_speed"], coding["tool_share_capacity"]
     html = (f'<section id="what"><div class="wrap"><h2>1. What the question is</h2><p>An agent produces many output tokens for each task, or few. The speed-first option (simulated here as a speed-first SRAM design: weights and KV on chip, a very fast stream per user) pays for speed with many chips per model; a capacity-first design (a capacity-first HBM design: a few chips with high-bandwidth memory) holds many sessions per chip and is slower per user. '

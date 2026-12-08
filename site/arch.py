@@ -331,7 +331,7 @@ def tools_section():
 
 # ---- memory hierarchy ------------------------------------------------------------------------------------------------
 MODELS = [("llama3-8b", "Llama-3-8B"), ("mixtral-8x7b", "Mixtral-8x7B (mixture of experts)"), ("llama3-70b", "Llama-3-70B")]
-PRESET = {"agent": "assumed trace", "agent-measured": "measured trace"}
+PRESET = {"agent": "assumed coding agent", "agent-measured": "real agent sessions (measured trace)"}
 PLACE = [("sram-only", "sram-only"), ("sram+hbm-kv", "sram+hbm-kv"), ("sram+lpddr-kv", "sram+lpddr-kv"), ("sram-cache+hbm", "sram-cache+hbm"),
          ("hbm-1", "hbm-1"), ("hbm-4", "hbm-4"), ("h100", "H100"), ("b200", "B200")]
 
@@ -427,7 +427,7 @@ def memory_headlines():
     held = {k: pl[("llama3-70b", "agent-measured", k)]["sessions_in_progress"] for k in ("sram+hbm-kv", "sram+lpddr-kv", "sram-only", "hbm-4", "b200", "h100")}
     head_dear = srange2(n["head_dear_lo"], n["head_dear_hi"], M36)
     t = n["tie"]
-    h1 = (f'<div class="finding"><h3>The four-stack HBM chip is cheaper than the best GPU only if memory is priced as the simulator assumes; at 2026 memory prices it is cheaper in only {calc(str(len(n["h_cheap"])), M36)} of {calc(str(n["cells"]), M36)} cases.</h3>'
+    h1 = (f'<div class="finding"><h3>The four-stack HBM chip has a lower hardware cost per task than the best GPU only if memory is priced as the simulator assumes; at 2026 memory prices it does in only {calc(str(len(n["h_cheap"])), M36)} of {calc(str(n["cells"]), M36)} cases.</h3>'
           f'<p>On cost per successful task, at the simulator\'s price rule, a chip with four HBM3e stacks and no SRAM is cheaper than the best of an H100 and a B200 at every one of {calc(str(n["seeds"]), M36)} seeds in {calc(str(len(n["s_cheap"])), M36)} of {calc(str(n["cells"]), M36)} cells ({srange(min(n["s_cheap"]), max(n["s_cheap"]))} cheaper on the mean of the seeds; Llama-3-8B and Mixtral-8x7B on both workloads) '
           f'and dearer at every seed in the Llama-3-70B measured-trace cell ({sp(n["s_dear"][0], 0, M36)}; a B200 is the cheapest there). '
           f'Llama-3-70B on the assumed trace is a tie: {sp(t["mean"], 0, M36)} on the mean, {sp(t["min"], 1, M36)} to {sp(t["max"], 1, M36)} across the seeds, so its sign is not settled. '
@@ -476,7 +476,7 @@ def cost_chart():
     py = lambda v: T + ih * (1 - (math.log10(v) - lo) / (hi - lo))
     for preset in ("agent", "agent-measured"):
         s = [f'<svg class="chart cost" viewBox="0 0 {W} {H}" role="img" aria-label="Cost per successful task against model size, per placement, {PRESET[preset]}">']
-        s.append(f'<text class="ptitle" x="{L}" y="12">{PRESET[preset].capitalize()}</text>')
+        s.append(f'<text class="ptitle" x="{L}" y="12">{PRESET[preset][0].upper() + PRESET[preset][1:]}</text>')
         for e in range(lo, hi + 1):
             v = 10.0 ** e
             lab = f"${v:g}"
@@ -658,6 +658,9 @@ def family_doc():
     return d["families"]
 
 
+H1 = {"speed-vs-capacity": "Capacity-first (HBM) has the lower hardware cost per task; many chips (SRAM) are faster per user"}   # SITE-CLARITY: the page title states the conclusion
+
+
 def pages(doc):
     out = {}
     fams = doc["families"]
@@ -665,7 +668,7 @@ def pages(doc):
         other = fams[(i + 1) % len(fams)]
         prev = fams[(i - 1) % len(fams)]
         head = (f'<section class="hero lhero"><div class="wrap"><p class="kicker"><a href="/#architect">What an architect needs to know</a> · Design decision{"s" if len(f["decisions"]) > 1 else ""} {", ".join(str(x_) for x_ in f["decisions"])}</p>'
-                f'<h1>{escape(f["name"])}</h1><p class="lead">{escape(f["short"])}</p>'
+                f'<h1>{escape(H1.get(f["slug"], f["name"]))}</h1><p class="lead">{escape(f["short"])}</p>'
                 f'<nav class="lnav" aria-label="Previous and next summary page"><a href="/levers/{prev["slug"]}">← {escape(prev["name"])}</a><a href="/levers/{other["slug"]}">{escape(other["name"])} →</a><a href="/#levers">All levers</a><a href="/#architect">The 14 decisions</a></nav></div></section>')
         import crossover
         body = tools_page() if f["slug"] == "tool-calls" else crossover.page() if f["slug"] == "speed-vs-capacity" else memory_page()

@@ -39,7 +39,7 @@ def test_a_ratio_against_another_precision_fails_the_build():
 
 
 def test_verdict_words_follow_the_noise_band():
-    assert manychip.word(0.5).startswith("cheaper") and manychip.word(1.0).startswith("level") and manychip.word(2.0).startswith("dearer")
+    assert manychip.word(0.5).startswith("cheaper") and manychip.word(1.0).startswith("level") and manychip.word(2.0).startswith("costs more")
 
 
 def test_page_builds_with_a_still_frame_for_the_splitting_figure():

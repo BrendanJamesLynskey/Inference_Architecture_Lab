@@ -34,7 +34,7 @@
   <h1>How the test engine was built: decision log</h1>
   <p class="lead">Every decision and investigation behind the small decoder test engine, in date order. The 14 chip design decisions are on Decisions to take.</p><p class="viewpoint"><b>Where this fits:</b> the test engine. <a href="/">Why this study, on the home page</a>.</p>
   <nav class="lnav" aria-label="Other pages"><a href="/architect">The 14 chip design decisions →</a><a href="/questions">The research questions, with answers →</a></nav>
-</div></section><p class="src costdef" id="cost-defined"><b>Cost here</b> means hardware and electricity per successful task, almost all of it hardware (electricity is 0.2% to 3.3%). <a href="/glossary#g-cost-per-task">Definition</a>.</p>
+</div></section><p class="src costdef" id="cost-defined"><b>Cost here</b> means hardware and electricity per successful task, almost all of it hardware (electricity is 0.2% to 3.3%). Success means 90% of model calls inside the latency targets (first token 2 s, 30 ms a token). <a href="/glossary#g-cost-per-task">Definition</a>.</p>
 <section id="decisions"><div class="wrap">
   <h2 class="h-sm">How a decision is made</h2>
   <p>Two decisions taken on 3 Dec 2026 show the steps. In plain words, the first: INT8 lost accuracy until the running sum was carried at higher resolution. The second: an AI-built block passed every check but power, so power is judged against the hand-written block.</p>

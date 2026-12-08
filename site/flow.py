@@ -14,9 +14,9 @@ VOID = {"br", "img", "hr", "input", "meta", "link", "source", "col", "wbr"}
 BUDGET = {"many-chips.html": 350, "proposals.html": 600, "index.html": 700, "instrument.html": 500, "decisions.html": 500}   # the fold pass folds sections into "More:" drawers down to this; every other page: 300
 # What --check enforces (site-14): words outside closed drawers, counted two ways. A is the fold pass's count (paragraphs and lists, not
 # tables, figures or cards); B is all visible text outside closed drawers, tables, figure captions and cards included.
-CHECK_A = {"many-chips.html": 350, "proposals.html": 540, "index.html": 520, "levers.html": 520, "instrument.html": 500, "decisions.html": 500}   # every other page: 300
-CHECK_B = {"many-chips.html": 1440, "index.html": 800, "questions.html": 975, "hardware.html": 415, "proposals.html": 700, "approaches.html": 380, "what-pays.html": 210,
-           "gpu-check.html": 280, "levers/speed-vs-capacity.html": 400, "decisions.html": 340, "architect.html": 210, "levers.html": 640}   # before site-14: 1159, 1393, 1035, 2010, 607, 426, 455, 899, 327, 203   # questions.html 830 -> 870 and hardware.html 340 -> 360: the RQ-26 card and finding (INV-32)   # questions.html 932 -> 975 and hardware.html 360 -> 390: the RQ-29 card and finding (INV-42)   # hardware.html 390 -> 415: the chip-to-chip links finding and section (RQ-30)   # proposals.html 620 -> 700 (PROP-FLOW, 8 Dec): the page is no longer inside one closed drawer; the answer, the compact choose box and the five cards are visible, the comparison and terms are closed drawers (brief target under 900)   # many-chips.html 1400 -> 1440: the electricity-share clause in the 8-bit cost paragraph (PROP-FLOW, 8 Dec)   # proposals.html 240 -> 295: the fifth proposal (its card and a comparison row)   # proposals.html 295 -> 620 (rule 2 300 -> 540): the "Choose by what matters most" box, now visible above the drawer, and the Best-for lines of the summary; index.html 520 -> 800 (rule 2 480 -> 520): the five-proposals block: the "Choose by what matters most" box and the "Best for" flags
+CHECK_A = {"many-chips.html": 350, "proposals.html": 540, "index.html": 620, "levers.html": 530, "instrument.html": 500, "decisions.html": 500}   # every other page: 300
+CHECK_B = {"many-chips.html": 1520, "index.html": 1020, "questions.html": 975, "hardware.html": 430, "proposals.html": 700, "approaches.html": 380, "what-pays.html": 210,
+           "gpu-check.html": 280, "levers/speed-vs-capacity.html": 440, "decisions.html": 340, "architect.html": 210, "levers.html": 660}   # SITE-CLARITY (8 Dec): index.html 800 -> 1020 (rule 2 520 -> 620): the four-step story strip above the hero graphic and the success and doubling-test definition; many-chips.html 1440 -> 1520: the answer now states the two conditions (one user alone, full load); hardware.html 415 -> 430: the success and doubling-test definition; levers/speed-vs-capacity.html 400 -> 440: the answer names the memory and the workload   # before site-14: 1159, 1393, 1035, 2010, 607, 426, 455, 899, 327, 203   # questions.html 830 -> 870 and hardware.html 340 -> 360: the RQ-26 card and finding (INV-32)   # questions.html 932 -> 975 and hardware.html 360 -> 390: the RQ-29 card and finding (INV-42)   # hardware.html 390 -> 415: the chip-to-chip links finding and section (RQ-30)   # proposals.html 620 -> 700 (PROP-FLOW, 8 Dec): the page is no longer inside one closed drawer; the answer, the compact choose box and the five cards are visible, the comparison and terms are closed drawers (brief target under 900)   # many-chips.html 1400 -> 1440: the electricity-share clause in the 8-bit cost paragraph (PROP-FLOW, 8 Dec)   # proposals.html 240 -> 295: the fifth proposal (its card and a comparison row)   # proposals.html 295 -> 620 (rule 2 300 -> 540): the "Choose by what matters most" box, now visible above the drawer, and the Best-for lines of the summary; index.html 520 -> 800 (rule 2 480 -> 520): the five-proposals block: the "Choose by what matters most" box and the "Best for" flags
 PARA_MAX = 70
 DRAWER_SHORT = 150
 
@@ -207,7 +207,7 @@ def strip_nontext(s):
 
 # ---- 4. the budget fold ---------------------------------------------------------------------------------------------
 SECT = re.compile(r'(<section\b([^>]*)>\s*<div class="wrap">)(.*?)(</div>\s*</section>)', re.S)
-EXEMPT_ID = {"choose", "five-proposals", "top", "answers", "summary", "hero-graphic", "levers", "more", "topics"}
+EXEMPT_ID = {"choose", "story", "five-proposals", "top", "answers", "summary", "hero-graphic", "levers", "more", "topics"}
 
 
 def first_sentence(p_html):
@@ -518,7 +518,7 @@ def hero_graphic(doc):
     if not pub:
         raise SystemExit("flow.py: the INV-11 prefix share was not found in results/investigation/inv11_public_traces.md")
     sh = {k: v["ratio"] / (1 + v["ratio"]) * 100 for k, v in src.items()}
-    intro = ('<p class="hero-intro">Shares of one task\'s time. Each figure stands alone: the tasks differ in length.</p>')
+    intro = ('<p class="hero-intro">Where the time of one agent task goes, measured. Read the shares within one figure: the tasks differ in length.</p>')
     method = ('Method: calls × model time per call; tool wait = measured ratio × model time; person = median gap (indicative).')
 
     def cell(m, w, f):
@@ -557,10 +557,10 @@ def hero_graphic(doc):
                'INV-23 (RQ-14): the long tail of tool wait holds in the public Claude traces, while the tool share is 42% to 48% there against 53% to 88% for the author. The absolute times are specific to the provider\'s models and the users\' work.</li>'
                '<li><b>Source.</b> INV-03 (<code class="brk">results/investigation/inv03_real_traces.md</code>, <a href="/what-pays#workload">workload detail</a>) and INV-23 (<code class="brk">results/investigation/inv23_timed_public_traces.json</code>).</li></ul></details>')
     figs = ""
-    for mode, title in (("interactive", "Interactive use (a person reads and replies between turns)"), ("unattended", "Unattended use (one brief, no person)")):
+    for mode, title in (("interactive", "Interactive use: a person reads and replies between turns"), ("unattended", "Unattended use: one brief, no person")):
         cap = "One person-initiated turn in Claude Code." if mode == "interactive" else "One unattended session of 50 or more steps."
         figs += (f'<figure class="fig hero-fig"><h3 class="sub">{title}</h3><div class="only-wide">' + hero_svg(mode, False) + '</div><div class="only-narrow">' + hero_svg(mode, True) + f'</div><figcaption>{cap}</figcaption></figure>')
-    return ('<section class="herofig" id="hero-graphic"><div class="wrap"><h2 class="h-sm">Where an agent task\'s time goes</h2>' + intro + '<div class="hero-pair">' + figs + '</div>'
+    return ('<section class="herofig" id="hero-graphic"><div class="wrap"><h2 class="h-sm">Agents change the workload: mostly reused input, and waits while tools run</h2>' + intro + '<div class="hero-pair">' + figs + '</div>'
             + reading +
             f'<details class="drawer" id="where-levers"><summary>Which levers act on the model call or the tool wait</summary><div class="actrow">{acts}</div></details></div></section>')
 

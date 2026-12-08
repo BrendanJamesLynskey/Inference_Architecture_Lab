@@ -407,7 +407,7 @@ def pct_cheaper(ratio, nd=2):
     """A cost ratio below 1 in plain words: 0.73x reads as 27% cheaper (taken from the ratio as it is printed, so the two always agree)."""
     r = round(ratio, nd)
     assert r < 1, "proposals.py: a ratio that was below 1 is not any more; the wording needs a rethink"
-    return calc(f"{round((1 - r) * 100):.0f}% cheaper", "the printed cost ratio read as a saving")
+    return calc(f"{round((1 - r) * 100):.0f}% lower hardware cost", "the printed cost ratio read as a saving")
 
 
 def cheapest_capacity_cells():
@@ -473,11 +473,11 @@ def card1():
     opt = (f'Cost per successful agent task, by holding many {T("session", "sessions")}\' {T("kv-cache", "KV")} cheaply: a large {T("hbm", "HBM")} memory, a cheap host tier for '
            f'{T("parked-kv", "parked KV")} and a runtime that decides per session whether to keep, park or drop.')
     why_full = (f'With 8-bit weights on every design, capacity-first is the cheapest per successful task in every one of the {q["nwt"]} workloads simulated (INV-52): speed-first sizing costs {w8s["x"]} and the hybrid {w8h["x"]} of its cost on 70B coding at 2% tool share ({w8s["seeds"]} seeds), and one user is served {q["fast"]} faster by the many-chip design. '
-                f'With 16-bit weights, at {link49()} speed-first beats it in the 70B coding corner ({sp49["x"]}, {sp49["seeds"]} seeds), but not in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) or at the interactive knee ({kn49}). '
+                f'With 16-bit weights, at {link49()} speed-first beats it in the 70B coding-agent workload ({sp49["x"]}, {sp49["seeds"]} seeds), but not in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) or at the interactive knee ({kn49}). '
            f'At the earlier 5 microseconds a step (not simulated at the evidenced step beyond those cells) {T("capacity-first", "capacity-first")} is cheaper per successful task in {n36} of {n36} cells of the 70B map at 2026 middle memory prices, by {rp["mid_lo"]} to {rp["mid_hi"]} ({rp["rule_lo"]} to {rp["rule_hi"]} at the simulator\'s price rule), and in {rp["n_hi"]} of {n36} at the spot price of HBM ({tag("R4")}, INV-40); '
            f'the KV of waiting sessions grows from {entrant.nm(c["kv"][0])} GB per 100 sessions in flight at 80% interactive to {entrant.nm(c["kv_peak"])} GB at today\'s mix and {entrant.nm(c["kv"][1])} GB at 80% unattended.')
     why = (f'With 8-bit weights {T("capacity-first", "capacity-first")} is the cheapest design per successful task in every one of the {q["nwt"]} workloads simulated: the many-chip speed-first design costs {w8s["x"]} and the hybrid {w8h["x"]} of its cost on 70B coding (INV-52). '
-           f'Only with 16-bit weights does speed-first win the 70B coding corner ({sp49["x"]}); there capacity-first is still cheaper in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) and at the interactive knee ({kn49}). '
+           f'Only with 16-bit weights does speed-first win the 70B coding-agent workload ({sp49["x"]}); there capacity-first is still cheaper in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) and at the interactive knee ({kn49}). '
            f'The KV of waiting sessions grows from {entrant.nm(c["kv"][0])} GB per 100 sessions in flight at 80% interactive to {entrant.nm(c["kv"][1])} GB at 80% unattended.')
     bullets = [
         f'INV-52 (R4, 8-bit weights on every design, 0.4 microseconds a ring step, 2026 middle prices, each against capacity-first with 8-bit weights): on 70B coding at 2% tool share speed-first sizing costs {w8s["x"]} and the hybrid {w8h["x"]} of its cost per task ({w8s["seeds"]} seeds); measured agent trace {q["span"](W52[1])}, 90% tool share {q["span"](W52[2])}, reasoning {r8}, 8B {q["span"](W52[4])} (one seed each); one user alone gets {q["alone8"]} ({blob(M52)}).',
@@ -487,17 +487,17 @@ def card1():
     ]
     n_ = repriced.c(str(rf["n"]))
     key_full = (f'{n_} of {n_} at 5 microseconds', f'tested 70B cases (a workload shape with a tool-wait share) where it is cheaper per task than speed-first, at 5 microseconds a ring step ({rp["n_hi"]} of {n_} if HBM is bought at its spot price). '
-                                              f'At {l49} and 16-bit weights speed-first is {sp49["x"]} in the coding corner ({pct_cheaper(sp49["raw"])}); capacity-first stays cheaper in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) and at the interactive knee', tag("R4"))
-    key = (w8s["x"], f'what the many-chip speed-first design costs per task against this one on 70B coding with 8-bit weights on both, and more in every other workload simulated (reasoning {r8})', tag("R4"))
+                                              f'At {l49} and 16-bit weights speed-first is {sp49["x"]} for the coding agent ({pct_cheaper(sp49["raw"])}); capacity-first stays cheaper in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) and at the interactive knee', tag("R4"))
+    key = (w8s["x"], f'the hardware cost per task of many chips (SRAM) as a multiple of this design\'s, for the coding agent (70B model) with 8-bit weights on both, and more in every other workload simulated (reasoning {r8})', tag("R4"))
     exc_pct = pct_cheaper(float(entrant.exc_mid().rstrip("x")), 1)
-    kls = f'what the many-chip speed-first design costs per task against this one, on 70B coding with 8-bit weights on both'
-    best = [f'cheapest per task at 8-bit weights in all {q["nw"]} workloads simulated', "reasoning and long-context work", "not depending on fast chip-to-chip links", "cheapest per task with many interactive sessions in flight"]
-    weak = (f'one user\'s speed (the many-chip design is {q["fast"]} faster at 8-bit weights), 70B coding work with 16-bit weights, where speed-first is {pct_cheaper(sp49["raw"])} ({sp49["x"]}, {sp49["seeds"]} seeds; with 8-bit weights it is dearer), '
+    kls = f'the hardware cost per task of many chips (SRAM) as a multiple of this design\'s, for the coding agent (70B model), 8-bit weights on both'
+    best = [f'lowest hardware cost per task at 8-bit weights in all {q["nw"]} workloads simulated', "reasoning and long-context work", "not depending on fast chip-to-chip links", "lowest hardware cost per task with many interactive sessions in flight"]
+    weak = (f'one user\'s speed (the many-chip design is {q["fast"]} faster at 8-bit weights), 70B coding work with 16-bit weights, where speed-first has {pct_cheaper(sp49["raw"])} ({sp49["x"]}, {sp49["seeds"]} seeds; with 8-bit weights it is dearer), '
             f'and short interactive turns of a large model (speed-first about {exc_pct} with 16-bit weights)')
-    choose = f'proposal 2, cheapest per task at 8-bit weights in every one of the {q["nwt"]} workloads simulated (INV-52)'
-    hline = 'as much per task on 70B coding for the speed-first many-chip design as for this one, both with 8-bit weights (0.4 µs links)'
-    choose3 = f'proposal 2, cheaper per task in {n_} of {n_} tested 70B cases'
-    tkey = f'At 8-bit weights cheapest per task in all {q["nwt"]} workloads simulated, speed-first sizing {w8s["x"]} and the hybrid {w8h["x"]} on 70B coding (INV-52); with 16-bit weights at {l49} speed-first is {sp49["x"]} in the coding corner and capacity-first is cheaper in reasoning ({rs49["x"]}) and at 8B ({e8_49["x"]}) (INV-49); at 5 microseconds cheaper in {n_} of {n_} tested 70B cases (INV-20)'
+    choose = f'proposal 2, lowest hardware cost per task at 8-bit weights in every one of the {q["nwt"]} workloads simulated (INV-52)'
+    hline = 'is the hardware cost per task of many chips (SRAM) as a multiple of this design\'s (coding agent, 70B model, short tool waits, both with 8-bit weights, 0.4 µs links)'
+    choose3 = f'proposal 2, lower hardware cost per task in {n_} of {n_} tested 70B cases'
+    tkey = f'At 8-bit weights cheapest per task in all {q["nwt"]} workloads simulated, speed-first sizing {w8s["x"]} and the hybrid {w8h["x"]} on 70B coding (INV-52); with 16-bit weights at {l49} speed-first is {sp49["x"]} for the coding agent and capacity-first is cheaper in reasoning ({rs49["x"]}) and at 8B ({e8_49["x"]}) (INV-49); at 5 microseconds cheaper in {n_} of {n_} tested 70B cases (INV-20)'
 
     how = ['A chip with four HBM stacks and a large memory (the INV-20 capacity-first design)',
            'A host-DRAM or CXL tier that holds parked KV, with a layer-ordered copy engine that overlaps the copy with compute',
@@ -512,7 +512,7 @@ def card1():
     ck = {(z, sc): k47(z, sc, "capacity") for z in ("70b", "8b") for sc in ("AGS-1I", "AGS-1U")}
     bk = k47("70b", "AGS-1I", "b200")
     ncheap = cheapest_capacity_cells()
-    ev.insert(0, f'INV-49 (R4, 16-bit weights, {l49}, seed 1 except the coding corner, which has three): speed-first is {sp49["x"]} capacity-first\'s cost per task in the 70B coding corner, {rs49["x"]} in the reasoning corner and {e8_49["x"]} at 8B; at the 70B interactive knee capacity-first is the cheapest of the three designs, speed-first {kn49} ({blob(M49)}).')
+    ev.insert(0, f'INV-49 (R4, 16-bit weights, {l49}, seed 1 except the coding-agent workload, which has three): speed-first is {sp49["x"]} capacity-first\'s cost per task in the 70B coding-agent workload, {rs49["x"]} in the reasoning corner and {e8_49["x"]} at 8B; at the 70B interactive knee capacity-first is the cheapest of the three designs, speed-first {kn49} ({blob(M49)}).')
     cI, cU, eI, eU = ck[("70b", "AGS-1I")], ck[("70b", "AGS-1U")], ck[("8b", "AGS-1I")], ck[("8b", "AGS-1U")]
     for i, t in enumerate([
             f'Capacity at the latency limit (INV-47, three seeds): {cI["dev"]} chips of this design hold {cI["n"]} interactive or {cU["n"]} unattended 70B sessions with 90% of calls inside the targets. The targets are 2 s to first token and 30 ms a token.',
@@ -534,7 +534,7 @@ def card1():
     risks.append('The 8-bit comparison keeps the KV cache at its existing precision on both designs; an 8-bit KV cache would help both and was not simulated (judgement).')
     nxt = ['Next: simulate a keep, park or drop policy with a measured copy rate and layout, against INV-20\'s design (R4).',
            f'Measure a layer-ordered, overlapped copy of parked KV on a GPU host, for the resume time it gives ({R1G}, not yet run).']
-    return dict(n=2, id="p-capacity", kls=kls, title="A capacity-first agent server", opt=opt, why=why, key=key, bullets=bullets,
+    return dict(n=2, id="p-capacity", kls=kls, title="A capacity-first (HBM) agent server", opt=opt, why=why, key=key, bullets=bullets,
                 diag=diagram1(), short=('A chip and runtime built to hold many sessions cheaply. It parks the KV of sessions in a tool wait in cheap host memory and returns it layer by layer when the tool answers. '
                                         'It optimises cost per successful task, not the speed of one session. The idle-power measure sits here: gating saves energy, not cost per task.'),
                 how=how, ev=ev, nofix=nofix, risks=risks, nxt=nxt, dec=(3, 4, 6, 8, 12), rqs=(15, 17, 24, 25), tags=tag("R4") + " " + R1G + " " + LIT + " " + JT,
@@ -564,10 +564,10 @@ def card2():
     ]
     exc = entrant.exc_mid()
     pc2 = pct_cheaper(float(exc.rstrip("x")), 1)
-    key = (pc2, f'per successful task for speed-first than for capacity-first, on short interactive turns of a 70B model where a person waits ({exc} the cost), at 2026 middle memory prices (assumes 10 s for a first call, {ln}); the two-pool fleet is not yet simulated', tag("R4") + " " + JT)
-    kls = f'per task for speed-first than for capacity-first on short interactive turns of a 70B model, at 2026 middle memory prices; the fleet is not yet simulated'
+    key = (pc2, f'per task for many chips (SRAM) than for capacity-first (HBM), on short interactive turns of a 70B model where a person waits ({exc} the cost), at 2026 middle memory prices (assumes 10 s for a first call, {ln}); the two-pool fleet is not yet simulated', tag("R4") + " " + JT)
+    kls = f'per task for many chips (SRAM) than for capacity-first (HBM) on short interactive turns of a 70B model, at 2026 middle memory prices; the fleet is not yet simulated'
     best = ["people and agents on one service", "fast answers for people waiting"]
-    hline = f'for speed-first on short interactive 70B turns ({exc} the cost, at 5 µs links); the fleet is not yet simulated'
+    hline = f'for many chips (SRAM) on short interactive turns of a 70B model ({exc} the cost, at 5 µs links); the fleet is not yet simulated'
     choose = f'proposal 3, a speed-first pool for the turns a person waits on beside a capacity pool (the fleet is not yet simulated)'
     how = [f'A small speed-first pool: few chips with the weights in on-chip SRAM, sized for the turns a person waits on; its chips form a pipeline, so the links set its token rate (<a href="/links#links">links</a>)',
            'A capacity pool as in proposal 2, for agent sub-calls and unattended work',
@@ -637,9 +637,9 @@ def card3():
         f'<a href="/levers/speculative">INV-22c</a>: {lk} on {calc("71,786", MD22C)} recorded assistant turns, so lookup is a cheap block, not a reason to buy the chip. {gb}',
     ]
     key = ("No HBM", f'needed: it serves 8B-class models from LPDDR5X, but costs {lo35} to {hi35} what the best GPU does per successful task at 8B at 2026 and 2027 memory prices; at 70B no BF16 variant meets the latency target', tag("R4") + " " + JT)
-    kls = f'needed: it serves 8B-class models from LPDDR5X, but costs {lo35} to {hi35} what the best GPU does per task at 8B'
+    kls = f'needed: it serves 8B-class models from LPDDR5X, but its hardware cost per task is {lo35} to {hi35} the best GPU\'s, at 8B'
     best = ["building without HBM", "small models and sub-agents"]
-    hline = f'needed, but it costs {lo35} to {hi35} what the best GPU does per task at 8B'
+    hline = f'needed, but its hardware cost per task is {lo35} to {hi35} the best GPU\'s, at 8B'
     weak = f'cost against a GPU, {lo35} to {hi35} the best GPU at 8B, and 70B models'
     choose = f'proposal 4, the only one that needs no HBM, at {lo35} to {hi35} the cost of the best GPU at 8B'
 
@@ -687,7 +687,7 @@ def card4():
     ]
     key = ("15% to 36%", 'less energy per task with prefix caching, measured on a real L4 GPU (1B model, one repeat); system simulations agree in sign on all five workloads', R1G + " " + tag("R4"))
     kls = 'less energy per task with prefix caching, measured on a real L4 GPU (1B model, one repeat)'
-    best = ["energy per task", "workloads that share long prompts"]
+    best = ["lowest energy per task", "workloads that share long prompts"]
     hline = 'less energy per task with prefix caching, measured on an L4 GPU'
     weak = 'a harness that rewrites or truncates context, which drops the hit rate'
     choose = 'proposal 5, 15% to 36% less energy per task with prefix caching on a real GPU (one small model)'
@@ -779,13 +779,13 @@ def card5():
         f'With a 1 microsecond step for both designs, {ahl["x"]} at 2% tool share (<a href="/links">links</a>).',
     ]
     pc5 = pct_cheaper(m1["raw"])
-    key_full = (fast, f'faster for one user than capacity-first with 8-bit weights on both ({q["sp8"]} against {q["cp8"]} tokens a second), at {w8s["x"]} to {w8h["x"]} its cost per task on 70B coding. With 16-bit weights on both it is {pc5} per successful task than capacity-first ({m1["x"]}) for 70B coding agents at 2% tool share, at {l49}; {m1["seeds"]} seeds. At the high step it is {mh["x"]}, inside the noise band; at 90% tool share, level ({n90["x"]}, one seed)', tag("R4") + " " + JT)
-    key = (fast, f'faster for one user than capacity-first with 8-bit weights ({q["sp8"]} against {q["cp8"]} tokens a second), at {w8s["x"]} to {w8h["x"]} its cost per task on 70B coding', tag("R4") + " " + JT)
-    kls = f'faster for one user than capacity-first, both with 8-bit weights ({q["sp8"]} against {q["cp8"]} tokens a second); it costs {w8s["x"]} to {w8h["x"]} as much per task on 70B coding'
-    best = [f'fastest answer per user ({fast} capacity-first\'s, 8-bit weights)', f'cheapest per task on 70B coding only with 16-bit weights ({m1["x"]})']
+    key_full = (fast, f'faster for one user than capacity-first with 8-bit weights on both ({q["sp8"]} against {q["cp8"]} tokens a second), at {w8s["x"]} to {w8h["x"]} its cost per task on 70B coding. With 16-bit weights on both it has {pc5} per successful task than capacity-first ({m1["x"]}) for 70B coding agents at 2% tool share, at {l49}; {m1["seeds"]} seeds. At the high step it is {mh["x"]}, inside the noise band; at 90% tool share, level ({n90["x"]}, one seed)', tag("R4") + " " + JT)
+    key = (fast, f'faster for one user than capacity-first with 8-bit weights ({q["sp8"]} against {q["cp8"]} tokens a second), at {w8s["x"]} to {w8h["x"]} its hardware cost per task for the coding agent (70B model)', tag("R4") + " " + JT)
+    kls = f'faster for one user alone than capacity-first (HBM), both with 8-bit weights ({q["sp8"]} against {q["cp8"]} tokens a second); it costs {w8s["x"]} to {w8h["x"]} the hardware cost per task at full load (coding agent, 70B model)'
+    best = [f'fastest answer per user ({fast} faster than capacity-first, 8-bit weights)', f'lowest hardware cost per task for the coding agent (70B model), only with 16-bit weights ({m1["x"]})']
     weak = f'cost per task at 8-bit weights, where capacity-first is cheaper in all {nwt} workloads simulated ({w8s["x"]} to {w8h["x"]} on 70B coding, reasoning {q["span"](W52[3])}, 8B {q["span"](W52[4])}); needs sub-microsecond links'
     choose = f'proposal 1, {m1["x"]} of capacity-first\'s cost on 70B coding with 16-bit weights, {m1["seeds"]} seeds (with 8-bit weights {w8s["x"]} to {w8h["x"]})'
-    hline = f'faster for one user than capacity-first (8-bit weights), at {w8s["x"]} to {w8h["x"]} its cost per task on 70B coding (0.4 µs links)'
+    hline = f'faster per user (one user alone), at {w8s["x"]} to {w8h["x"]} the hardware cost per task of capacity-first (HBM), at full load; coding agent, 70B model, 8-bit weights, 0.4 µs links'
     choose2 = f'proposal 1, {fast} faster for one user than capacity-first ({q["sp8"]} against {q["cp8"]} tokens a second, 8-bit weights)'
     tkey = f'{fast} faster for one user than capacity-first at 8-bit weights ({q["sp8"]} against {q["cp8"]} tokens a second), at {w8s["x"]} to {w8h["x"]} its cost per task on 70B coding at 8-bit weights (INV-52); at 16-bit weights {pc5} ({m1["x"]}) than capacity-first on 70B coding at 2% tool share, {m1["seeds"]} seeds, level at 90% tool share ({n90["x"]}), reasoning {r49["x"]} and 8B {e49["x"]} dearer (INV-49)'
 
@@ -811,9 +811,9 @@ def card5():
              'Die, heat and rack-power figures of proposal 3 were derived for the 280-chip sizing and are not re-derived for 160 chips (judgement).']
     nxt = ['Next: simulate an 8-bit KV cache on both designs; it would help both, and is not simulated (R4).',
            'Run seeds 2 and 3 at 1.8 microseconds a ring step, where INV-52 has one seed (R4).']
-    return dict(n=1, id="p-hybrid", kls=kls, diagnote="Each box is one chip: a 70B model needs 160 chips of this design and 280 of the speed-first design (INV-48 data).", title="Many chips joined by fast links", opt=opt, wlive=wlive, why=why, key=key, bullets=bullets,
+    return dict(n=1, id="p-hybrid", kls=kls, diagnote="Each box is one chip: a 70B model needs 160 chips of this design and 280 of the speed-first design (INV-48 data).", title="Many chips (SRAM) joined by fast links", opt=opt, wlive=wlive, why=why, key=key, bullets=bullets,
                 diag=diagram5(), short=('The lab\'s speed-first chip, resized so that the weights fill the SRAM of as few chips as hold them, with a memory tier per chip sized for the KV of sessions that are waiting on tools. '
-                                        f'It is for the fastest answer per user, about {fast} capacity-first\'s tokens a second; with 8-bit weights it costs more per task than capacity-first in every workload simulated, and with 16-bit weights it is cheaper only in the 70B coding corner.'),
+                                        f'It is for the fastest answer per user, about {fast} capacity-first\'s tokens a second; with 8-bit weights it costs more per task than capacity-first in every workload simulated, and with 16-bit weights it is cheaper only in the 70B coding-agent workload.'),
                 how=how, ev=ev, nofix=nofix, risks=risks, nxt=nxt, dec=(3, 9, 12), rqs=(15, 24), tags=tag("R4") + " " + JT,
                 best=best, weak=weak, choose=choose, choose2=choose2, tkey=tkey, hline=hline, why_full=why_full, key_full=key_full, link=True, sel=propsel.block(many_chips_link()))
 
@@ -931,6 +931,33 @@ def nothing_fixes():
 HOME_CARDS = []
 
 
+def home_story():
+    """The home page's first screen in the deck's order (SITE-CLARITY, 8 Dec): agents change the workload, memory is the first limit, speed costs
+    hardware, the optimal choice depends on the goal. Every figure is read from a results file; the rescue counts are asserted against the sentences in INV-25."""
+    q = p52()
+    cached = flow._stats()["interactive"]["cached_share_token_weighted"]
+    cached_t = calc(f"{cached * 100:.1f}%", "INV-03 (token-weighted cached share of the author's interactive input), read in flow._stats")
+    m1 = re.search(r"Doubling bandwidth alone regains the 90% target in (\d+) of (\d+) cells", read(MD25))
+    m2 = re.search(r"[Dd]oubling bandwidth alone regains the 90% target in (\d+) of (\d+) cells", read(f"{INV}/inv25_timed_presets.md"))
+    assert m1 and m2 and (m1.groups(), m2.groups()) == (("12", "12"), ("8", "10")), "INV-25: the bandwidth-doubling counts moved; the home page's 20 of 22 needs rewording"
+    why = f"{MD25} (12 of 12) plus {INV}/inv25_timed_presets.md (8 of 10), summed"
+    n_ok, n_all = calc(str(int(m1.group(1)) + int(m2.group(1))), why), calc(str(int(m1.group(2)) + int(m2.group(2))), why)
+    sp, cp = q["sp8"], q["cp8"]
+    cards = [
+        ("1 · The workload", "Agents change the workload", cached_t, "of each step's input is text the model has already seen; the session then waits for a tool (measured)", "/what-pays#workload"),
+        ("2 · The first limit", "Memory is the first limit", f"{n_ok} of {n_all}", "simulated eight-GPU server cases were rescued by doubling memory bandwidth", "/hardware#bottlenecks"),
+        ("3 · The price of speed", "Speed costs hardware", f'{q["fast"]} faster', f'per user alone ({sp} against {cp} tokens a second), for {q["w8s"]["x"]} the hardware cost per task at full load (coding agent, 70B, 8-bit)', "/many-chips"),
+    ]
+    lis = "".join(f'<li class="hpc"><p class="qid">{a}</p><h3>{b}</h3><p class="hkey"><span class="kn">{c}</span> <span class="kl">{d}</span></p><p class="hkey"><a href="{e}">Evidence</a></p></li>' for a, b, c, d, e in cards)
+    goal = (f'<li class="hpc"><p class="qid">4 · The choice</p><h3>The optimal choice depends on the goal</h3>'
+            f'<ul class="bestfor" aria-label="Optimal choice, by goal"><li class="bf"><span class="bfk">Lowest hardware cost per task:</span> capacity-first (HBM)</li>'
+            f'<li class="bf"><span class="bfk">Fastest answer per user:</span> many chips (SRAM), fast links</li></ul>'
+            f'<p class="hkey"><a href="#five-proposals">All goals, with five proposals</a></p></li>')
+    return ('<section class="fiveprops" id="story"><div class="wrap"><h2>The study in four steps</h2>'
+            f'<ul class="lgrid hpgrid">{lis}{goal}</ul>'
+            '<p class="src">Success: 90% of model calls inside the latency targets (first token 2 s, 30 ms a token). Doubling test: add agent sessions to a simulated eight-GPU server until it first fails, then double one resource; the case is rescued if success returns.</p></div></section>')
+
+
 def home_block():
     """The five proposals as five compact cards for the home page (title, Best-for flags, one plain key line), in proposal order, each linking to its card."""
     if not HOME_CARDS:
@@ -941,8 +968,8 @@ def home_block():
         f'<p class="hkey"><span class="kn">{c["key"][0]}</span> <span class="kl">{c["hline"]}</span></p></li>'
         for c in HOME_CARDS)
     mc = f' <a class="hpgo" href="{many_chips_link()}">How many-chip designs work: {many_chips_link()}</a>' if many_chips_link() else ""
-    return (f'<section class="fiveprops" id="five-proposals"><div class="wrap"><h2>Five proposals for a system built from these findings</h2>'
-            f'<p class="hpl">Each says what it is best for, and the figure that supports it. <a class="hpgo" href="/proposals">See the five proposals \u2192</a>{mc}</p>'
+    return (f'<section class="fiveprops" id="five-proposals"><div class="wrap"><h2>Optimal choice, by goal: five proposals</h2>'
+            f'<p class="hpl">Each says which goal it is best for, and the figure that supports it. <a class="hpgo" href="/proposals">See the five proposals \u2192</a>{mc}</p>'
             f'<ul class="lgrid hpgrid">{lis}</ul></div></section>')
 
 
@@ -955,19 +982,19 @@ def body():
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/approaches">Approaches in the field</a> · proposals</p>'
             '<h1>Systems optimised for agentic inference</h1>'
             f'<p class="lead">{lead}</p>'
-            '<nav class="lnav" aria-label="On this page"><a href="#choose">Choose by what matters most</a><a href="#proposals">The five proposals</a><a href="#compare">Comparison →</a><a href="#terms">Terms used on this page</a><a href="/questions">Questions for building a new agentic system →</a></nav></div></section>')
+            '<nav class="lnav" aria-label="On this page"><a href="#choose">Optimal choice, by goal</a><a href="#proposals">The five proposals</a><a href="#compare">Comparison →</a><a href="#terms">Terms used on this page</a><a href="/questions">Questions for building a new agentic system →</a></nav></div></section>')
     by = {c["n"]: c for c in cards}
     a = lambda n, sfx="": f'<a href="#{by[n]["id"]}">proposal {n}</a>' + by[n]["choose" + sfx].split(f"proposal {n}", 1)[1]   # noqa: E731
-    rows = [("Lowest cost per agent task", f'{a(2)}; with 16-bit weights, for coding work, {a(1)}.'),
+    rows = [("Lowest hardware cost per agent task", f'{a(2)}; with 16-bit weights, for coding work, {a(1)}.'),
             ("Energy per task", a(5) + "."),
             ("Fastest answer per user", f'{a(1, "2")}; for the turns a person waits on, also <a href="#{by[3]["id"]}">proposal 3</a>.'),
             ("Building without HBM", a(4) + "."),
             ("A mix of people and agents on one service", a(3) + ".")]
     link = lambda n: f'<a href="#{by[n]["id"]}"><b class="cn">{n}</b> {escape(by[n]["title"])}</a>'   # noqa: E731
-    quick = [("Fastest answer per user", link(1)), ("Least hardware and electricity per task", link(2) + ' <span class="cq">at 16-bit weights, for coding work: ' + link(1) + '</span>'),
+    quick = [("Lowest hardware cost per task", link(2) + '<span class="cq">; with 16-bit weights, for the coding agent: ' + link(1) + '</span>'), ("Fastest answer per user", link(1)),
              ("Lowest energy per task", link(5)), ("Building without HBM", link(4)), ("People and agents on one service", link(3))]
     fl = "".join(f'<li class="fi"><b>{k}</b> {t} {editorial.tg(*tg)}</li>' for t, k, tg in editorial.SPEC["proposals.html"]["finds"])
-    sec_choose = ('<section id="choose" data-name="choose by what matters most"><div class="wrap"><h2>Choose by what matters most</h2>'
+    sec_choose = ('<section id="choose" data-name="optimal choice by goal"><div class="wrap"><h2>Optimal choice, by goal</h2>'
                   '<ul class="choose chq">' + "".join(f'<li><b>{k}</b> {v}</li>' for k, v in quick) + '</ul>'
                   '<details class="drawer" id="choose-figures"><summary>Each choice with its figures</summary>'
                   '<p class="inshort"><b>In short.</b> Each row above, with the figure that supports it.</p>'

@@ -84,7 +84,7 @@ def figure(items):
 
 def card(slug, name, v, sp, key, what, sim, gpu, eng):
     r = rows_of(sp) if slug not in editorial.LEVER_H2 else {}
-    simline = {"robust": "Pays; holds when inputs move.", "not robust": "The gain does not hold in every cell.", "open": "Not simulated alone."}[v]
+    simline = {"robust": "Pays; holds when inputs move.", "not robust": "The gain does not hold in every simulated case.", "open": "Not simulated alone."}[v]
     if slug in editorial.LEVER_H2:
         text, simline = sp["finds"][0][0], ""
     else:
