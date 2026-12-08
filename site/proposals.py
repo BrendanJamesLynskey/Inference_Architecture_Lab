@@ -28,6 +28,7 @@ import propsel
 import rackswing
 import refs
 import repriced
+import sessionsheld
 from arch import J, blob, calc, sp, tag
 from mdlite import ROOT, blob_url, read
 
@@ -538,7 +539,7 @@ def card1():
                 diag=diagram1(), short=('A chip and runtime built to hold many sessions cheaply. It parks the KV of sessions in a tool wait in cheap host memory and returns it layer by layer when the tool answers. '
                                         'It optimises cost per successful task, not the speed of one session. The idle-power measure sits here: gating saves energy, not cost per task.'),
                 how=how, ev=ev, nofix=nofix, risks=risks, nxt=nxt, dec=(3, 4, 6, 8, 12), rqs=(15, 17, 24, 25), tags=tag("R4") + " " + R1G + " " + LIT + " " + JT,
-                best=best, weak=weak, choose=choose, choose3=choose3, tkey=tkey, hline=hline, why_full=why_full, key_full=key_full, link=True, whydraw=manychip.why_card())
+                best=best, weak=weak, choose=choose, choose3=choose3, tkey=tkey, hline=hline, why_full=why_full, key_full=key_full, link=True, whydraw=manychip.why_card(), key2=sessionsheld.key_row(), held=sessionsheld.drawer())
 
 
 def card2():
@@ -880,6 +881,8 @@ def card_html(c):
           f'<dt>What would test it next</dt><dd>{li(c["nxt"])}</dd>'
           f'<dt>Draws on</dt><dd>{dec(*c["dec"])} of <a href="/architect">the 14</a>; {", ".join(rq(n) for n in c["rqs"])} on <a href="/questions">Questions</a>.</dd></dl></details>')
     drawers = once(d1 + d2 + d3)
+    if c.get("held"):
+        drawers += c["held"]
     if c.get("whydraw"):
         drawers += c["whydraw"].replace("</summary>", '</summary><p class="inshort"><b>In short.</b> Six reasons a builder would pick it, each with its number and source.</p>', 1)
     if c.get("sel"):
@@ -890,6 +893,7 @@ def card_html(c):
             f'<ul class="bestfor" aria-label="Best for">{flags}</ul>'
             f'<div class="pbody"><div class="ptop">'
             f'<p class="qkey"><span class="kn">{big}</span><span class="kl">{kls}</span></p>'
+            + (f'<p class="qkey qkey2"><span class="kn">{c["key2"][0]}</span><span class="kl">{c["key2"][1]}</span></p>' if c.get("key2") else "") +
             f'<p class="qstat">{rung}</p><p class="pwhat">{what}</p></div>{c["diag"]}'
             f'</div><div class="pdraws">{drawers}</div></li>')
 
