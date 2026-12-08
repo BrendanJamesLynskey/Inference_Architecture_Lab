@@ -4,9 +4,9 @@ Rung R4 (system-level simulation priced with a die-cost model; nothing measured 
 
 ## 1. The answer
 
-- **Pairing does not beat the best single design on any agent workload, and it does not beat the many-chip design on its own.** With the tool results kept on the decode pool, a decode pool of the hybrid costs 0.93x to 1.01x of the hybrid doing its own prefill in the cells where both ran to a bracket, the LPDDR5X chips 0.92x to 1.08x, the capacity-first chip 1.02x to 1.25x: inside the 0.78x to 1.28x noise (the capacity-first chip is 1.22x and 1.25x in the measured and 90% tool share cells, at the edge of it), except the hybrid in the measured preset, where the paired bracket did not close within the memory allowed (at least 1,280 sessions held) and its cost is at most 1.40x of the hybrid alone. Against the best single design of each cell (a B200 or capacity-first chip with FP8 weights) the paired many-chip designs are 1.53x to 7.20x dearer.
+- **Pairing does not beat the best single design on any agent workload, and it does not beat the many-chip design on its own.** With the tool results kept on the decode pool, a decode pool of the hybrid costs 0.93x to 1.01x of the hybrid doing its own prefill in the cells where both ran to a bracket, the LPDDR5X chips 0.92x to 1.08x, the capacity-first chip 1.02x to 1.25x: inside the 0.78x to 1.28x noise (the capacity-first chip is 1.22x and 1.25x in the measured and 90% tool share cells, at the edge of it), except the hybrid in the measured preset, where the paired bracket did not close within the memory allowed (at least 1,280 sessions held) and its cost is at most 1.40x of the hybrid alone. Against the best single design of each cell (a B200 or capacity-first chip with FP8 weights) the paired many-chip designs are 1.53x to 7.70x dearer.
 - **Which decode chip: none of the three gains from the pairing.** The SRAM-weights hybrid is the best decode chip in the coding cells (it has the most compute of the three for its own prefill, so the GPU saves it little), the LPDDR5X chips only win where they won alone (70B coding at 90% tool share, against BF16 references), and the capacity-first chip, whose prefill is slow, gains in first-call time (6.7 s to 4.0 s in the measured preset) but not in cost.
-- **Do not send every step back to the prefill pool.** Prefilling each tool result where the KV already lives puts 0.1 to 97 GB of KV on the link per task (the first call, and a step whose parked KV was dropped; 1.7 GB in the coding cell); sending every step back through the prefill pool puts 5 to 440 GB (the whole context every step; 372 GB in the coding cell for the hybrid) and costs 1.37x to 28.2x (hybrid), 1.21x to 35.6x (LPDDR5X) and 1.07x to 2.08x (capacity-first) as much per task. It wins nowhere.
+- **Do not send every step back to the prefill pool.** Prefilling each tool result where the KV already lives puts 0.1 to 97 GB of KV on the link per task (the first call, and a step whose parked KV was dropped; 1.7 GB in the coding cell); sending every step back through the prefill pool puts 5 to 440 GB (the whole context every step; 372 GB in the coding cell for the hybrid) and costs 1.37x to 28.2x (hybrid), 1.20x to 35.6x (LPDDR5X) and 1.07x to 2.08x (capacity-first) as much per task. It wins nowhere.
 - **First-call time to first token gets worse, not better, with a GPU pool beside the hybrid.** In the measured agent preset (long fresh prompts) the hybrid prefills a first call in 0.16 s on its own chips; a B200 pair takes 4.0 s (2.1 s for FP8 on one B200 alone). The chips of a many-chip design have more prefill compute than the two GPUs a prefill instance has.
 - **A configurable system (the same chips, colocated or disaggregated) is not worth building for cost: build it colocated.** In none of the 7 chip and cell pairs run does the disaggregated mode of the same chips win: a prefill group of the chip costs 1.00x to 1.15x of the chips alone (it adds chips for prefill work the chips already did), so picking the better mode per cell gains 1.00x to 1.02x. It would also carry one 400G port on every chip: 2.8 to 7.5 W each, 5% to 14% of the SRAM-weights chips' idle power and 12% to 32% of an LPDDR5X chip's, which a low-power state at an assumed 20% cuts to about a fifth (section 7), and which can share the chip-to-chip links by volume (the hand-off needs under 0.01% of them) but not without a priority scheme for latency. Beside GPUs that a customer already has, the option is free of this and costs about the same as the chips alone, so the hand-off is worth supporting as a software mode, not as extra hardware.
 - **Link bandwidth the design needs:** resident, 0.2 to 52 GB/s for a whole cluster at its capacity (one 400G port carries 50; the top figure is the SRAM-weights hybrid, which holds the most sessions), a hand-off of 2 ms to 28 s at the 95th percentile (the long end is the capacity-first chip in the reasoning cell, where a hand-off waits for room in the chips' memory); stateless, 7 to 1,059 GB/s, from 0 to 21 400G ports on average (the reason it loses). Streaming layer by layer and 800G change the hand-off by tens of milliseconds and the cost not at all (section 5).
@@ -26,15 +26,15 @@ A decode pool of two instances of one of three chips, a prefill pool beside it, 
 | capacity-first alone, BF16 (reference) | $0.0251 | 2.38x | 1.05x | 12.1 |  | 3 |
 | capacity-first alone, FP8 (reference) | $0.0117 | 1.12x | 0.49x | 5.8 |  | 3 |
 | hybrid alone (own chunked prefill) (reference) | $0.0168 | 1.59x | 0.70x | 7.6 |  | 3 |
-| LPDDR5X x16 alone (own chunked prefill) (reference) | $0.0644 | 6.13x | 2.69x | 6.0 |  | 3 |
+| LPDDR5X x16 alone (own chunked prefill) (reference) | $0.0690 | 6.56x | 2.88x | 6.0 |  | 3 |
 | hybrid paired with B200s, tool results resident | $0.0170 | 1.62x | 0.71x | 7.7 | 1416 | 3 |
 | hybrid paired with B200s, stateless | $0.0899 | 8.55x | 3.76x | 28.3 | 220 | 3 |
 | hybrid paired with a prefill group of the same chip, resident | $0.0171 | 1.62x | 0.71x | 7.6 | 1412 | 3 |
 | hybrid paired with a prefill group of the same chip, stateless | $0.0559 | 5.31x | 2.33x | 15.9 | 1068 | 1 |
-| LPDDR5X x16 paired with B200s, tool results resident | $0.0633 | 6.02x | 2.64x | 5.9 | 162 | 3 |
-| LPDDR5X x16 paired with B200s, stateless | $0.137 | 13.0x | 5.70x | 36.7 | 111 | 3 |
-| LPDDR5X x16 paired with a prefill group of the same chip, resident | $0.0657 | 6.25x | 2.75x | 6.2 | 142 | 3 |
-| LPDDR5X x16 paired with a prefill group of the same chip, stateless | $0.116 | 11.0x | 4.84x | 8.7 | 162 | 1 |
+| LPDDR5X x16 paired with B200s, tool results resident | $0.0677 | 6.44x | 2.83x | 5.9 | 162 | 3 |
+| LPDDR5X x16 paired with B200s, stateless | $0.143 | 13.6x | 5.99x | 36.7 | 111 | 3 |
+| LPDDR5X x16 paired with a prefill group of the same chip, resident | $0.0703 | 6.69x | 2.94x | 6.2 | 142 | 3 |
+| LPDDR5X x16 paired with a prefill group of the same chip, stateless | $0.124 | 11.8x | 5.18x | 8.7 | 162 | 1 |
 | capacity-first paired with B200s, tool results resident | $0.0244 | 2.32x | 1.02x | 12.3 | 37 | 1 |
 | capacity-first paired with B200s, stateless | $0.0507 | 4.82x | 2.12x | 24.7 | 60 | 1 |
 
@@ -49,12 +49,12 @@ The best single design here is B200 alone, FP8 at $0.0105 a task.
 | capacity-first alone, BF16 (reference) | $0.0821 | 2.68x | 1.00x | 31.6 |  | 1 |
 | capacity-first alone, FP8 (reference) | $0.0307 | 1.00x | 0.37x | 13.5 |  | 1 |
 | hybrid alone (own chunked prefill) (reference) | $0.0482 | 1.57x | 0.59x | 16.1 |  | 1 |
-| LPDDR5X x16 alone (own chunked prefill) (reference) | $0.177 | 5.78x | 2.16x | 13.8 |  | 1 |
+| LPDDR5X x16 alone (own chunked prefill) (reference) | $0.190 | 6.19x | 2.31x | 13.8 |  | 1 |
 | hybrid paired with B200s, tool results resident | $0.0674 | 2.20x | 0.82x | 23.5 | 1170 | 1 |
 | hybrid paired with B200s, stateless | $1.90 | 61.9x | 23.1x | 247.8 | 9 | 1 |
-| LPDDR5X x16 paired with B200s, tool results resident | $0.183 | 5.96x | 2.23x | 17.8 | 70 | 2 |
-| LPDDR5X x16 paired with B200s, stateless | $0.777 | 25.3x | 9.46x | 52.1 | 14 | 1 |
-| LPDDR5X x16 paired with a prefill group of the same chip, resident | $0.204 | 6.64x | 2.48x | 14.6 | 69 | 1 |
+| LPDDR5X x16 paired with B200s, tool results resident | $0.195 | 6.35x | 2.37x | 17.8 | 70 | 2 |
+| LPDDR5X x16 paired with B200s, stateless | $0.828 | 27.0x | 10.1x | 52.1 | 14 | 1 |
+| LPDDR5X x16 paired with a prefill group of the same chip, resident | $0.218 | 7.11x | 2.66x | 14.6 | 69 | 1 |
 | capacity-first paired with B200s, tool results resident | $0.0999 | 3.26x | 1.22x | 41.4 | 19 | 1 |
 | capacity-first paired with B200s, stateless | $0.201 | 6.56x | 2.45x | 74.7 | 9 | 1 |
 
@@ -69,10 +69,10 @@ The best single design here is capacity-first alone, FP8 at $0.0307 a task.
 | capacity-first alone, BF16 (reference) | $0.121 | 3.44x | 1.00x | 35.9 |  | 1 |
 | capacity-first alone, FP8 (reference) | $0.0663 | 1.89x | 0.55x | 21.9 |  | 1 |
 | hybrid alone (own chunked prefill) (reference) | $0.106 | 3.02x | 0.88x | 26.4 |  | 1 |
-| LPDDR5X x16 alone (own chunked prefill) (reference) | $0.0798 | 2.27x | 0.66x | 7.0 |  | 1 |
-| LPDDR5X x16 paired with B200s, tool results resident | $0.0860 | 2.45x | 0.71x | 7.2 | 874 | 1 |
-| LPDDR5X x16 paired with B200s, stateless | $3.06 | 87.2x | 25.4x | 95.5 | 28 | 1 |
-| LPDDR5X x16 paired with a prefill group of the same chip, resident | $0.0862 | 2.45x | 0.71x | 7.3 | 874 | 1 |
+| LPDDR5X x16 alone (own chunked prefill) (reference) | $0.0853 | 2.43x | 0.71x | 7.0 |  | 1 |
+| LPDDR5X x16 paired with B200s, tool results resident | $0.0921 | 2.62x | 0.76x | 7.2 | 874 | 1 |
+| LPDDR5X x16 paired with B200s, stateless | $3.28 | 93.2x | 27.1x | 95.5 | 28 | 1 |
+| LPDDR5X x16 paired with a prefill group of the same chip, resident | $0.0922 | 2.62x | 0.76x | 7.3 | 874 | 1 |
 | capacity-first paired with B200s, tool results resident | $0.151 | 4.31x | 1.25x | 63.0 | 92 | 1 |
 | capacity-first paired with B200s, stateless | $0.162 | 4.62x | 1.34x | 55.2 | 59 | 1 |
 
@@ -87,10 +87,10 @@ The best single design here is B200 alone, FP8 at $0.0351 a task.
 | capacity-first alone, BF16 (reference) | $0.0065 | 1.78x | 1.00x | 5.2 |  | 1 |
 | capacity-first alone, FP8 (reference) | $0.0037 | 1.02x | 0.58x | 2.8 |  | 1 |
 | hybrid alone (own chunked prefill) (reference) | $0.0435 | 12.0x | 6.74x | 7.9 |  | 1 |
-| LPDDR5X x16 alone (own chunked prefill) (reference) | $0.0264 | 7.26x | 4.09x | 2.9 |  | 1 |
-| LPDDR5X x16 paired with B200s, tool results resident | $0.0262 | 7.20x | 4.05x | 2.9 | 545 | 1 |
-| LPDDR5X x16 paired with B200s, stateless | $0.0353 | 9.71x | 5.47x | 4.7 | 292 | 1 |
-| LPDDR5X x16 paired with a prefill group of the same chip, resident | $0.0264 | 7.27x | 4.09x | 2.9 | 545 | 1 |
+| LPDDR5X x16 alone (own chunked prefill) (reference) | $0.0282 | 7.77x | 4.37x | 2.9 |  | 1 |
+| LPDDR5X x16 paired with B200s, tool results resident | $0.0280 | 7.70x | 4.34x | 2.9 | 545 | 1 |
+| LPDDR5X x16 paired with B200s, stateless | $0.0376 | 10.3x | 5.83x | 4.7 | 292 | 1 |
+| LPDDR5X x16 paired with a prefill group of the same chip, resident | $0.0283 | 7.77x | 4.38x | 2.9 | 545 | 1 |
 | capacity-first paired with B200s, tool results resident | $0.0069 | 1.90x | 1.07x | 5.2 | 259 | 1 |
 
 The best single design here is B200 alone, FP8 at $0.0036 a task.
@@ -102,13 +102,13 @@ The best single design here is B200 alone, FP8 at $0.0036 a task.
 | B200 alone, BF16 (KV parked in host memory) (reference) | $0.0031 | 1.00x | 0.88x | 2.6 |  | 1 |
 | capacity-first alone, BF16 (reference) | $0.0036 | 1.14x | 1.00x | 1.9 |  | 1 |
 | hybrid alone (own chunked prefill) (reference) | $0.0087 | 2.77x | 2.44x | 5.3 |  | 1 |
-| LPDDR5X x16 alone (own chunked prefill) (reference) | $0.0221 | 7.07x | 6.22x | 2.2 |  | 1 |
+| LPDDR5X x16 alone (own chunked prefill) (reference) | $0.0237 | 7.56x | 6.66x | 2.2 |  | 1 |
 | hybrid paired with B200s, tool results resident | $0.0081 | 2.58x | 2.27x | 3.6 | 477 | 1 |
 | hybrid paired with B200s, stateless | $0.0110 | 3.52x | 3.10x | 4.2 | 574 | 1 |
 | hybrid paired with a prefill group of the same chip, resident | $0.0094 | 3.01x | 2.65x | 5.6 | 476 | 1 |
-| LPDDR5X x16 paired with B200s, tool results resident | $0.0203 | 6.47x | 5.70x | 2.0 | 93 | 1 |
-| LPDDR5X x16 paired with B200s, stateless | $0.0246 | 7.86x | 6.92x | 4.2 | 118 | 1 |
-| LPDDR5X x16 paired with a prefill group of the same chip, resident | $0.0222 | 7.08x | 6.23x | 2.2 | 99 | 1 |
+| LPDDR5X x16 paired with B200s, tool results resident | $0.0217 | 6.92x | 6.10x | 2.0 | 93 | 1 |
+| LPDDR5X x16 paired with B200s, stateless | $0.0260 | 8.29x | 7.30x | 4.2 | 118 | 1 |
+| LPDDR5X x16 paired with a prefill group of the same chip, resident | $0.0237 | 7.57x | 6.67x | 2.2 | 99 | 1 |
 
 The best single design here is B200 alone, BF16 (KV parked in host memory) at $0.0031 a task.
 
@@ -233,15 +233,15 @@ The owner's idea: build the many-chip system with the hand-off links, so that on
 | Cell | Chip | Colocated, $ per task | Disaggregated (own prefill group), $ per task | Disaggregated (B200 prefill), $ per task | Mode of the same chips that wins | Configurable against colocated only |
 |---|---|---|---|---|---|---|
 | 70B coding, 2% tool share | hybrid | $0.0164 | $0.0166 | $0.0166 | colocated | 1.00x |
-| 70B coding, 2% tool share | LPDDR5X x16 | $0.0624 | $0.0666 | $0.0597 | colocated | 1.02x |
+| 70B coding, 2% tool share | LPDDR5X x16 | $0.0668 | $0.0712 | $0.0639 | colocated | 1.02x |
 | 70B measured agent preset | hybrid | $0.0482 | n/a | $0.0674 | colocated | 1.00x |
-| 70B measured agent preset | LPDDR5X x16 | $0.177 | $0.204 | $0.183 | colocated | 1.00x |
+| 70B measured agent preset | LPDDR5X x16 | $0.190 | $0.218 | $0.195 | colocated | 1.00x |
 | 70B coding, 90% tool share | hybrid | $0.106 | n/a | n/a | colocated | 1.00x |
-| 70B coding, 90% tool share | LPDDR5X x16 | $0.0798 | $0.0862 | $0.0860 | colocated | 1.00x |
+| 70B coding, 90% tool share | LPDDR5X x16 | $0.0853 | $0.0922 | $0.0921 | colocated | 1.00x |
 | 70B reasoning | hybrid | $0.0435 | n/a | n/a | colocated | 1.00x |
-| 70B reasoning | LPDDR5X x16 | $0.0264 | $0.0264 | $0.0262 | colocated | 1.00x |
+| 70B reasoning | LPDDR5X x16 | $0.0282 | $0.0283 | $0.0280 | colocated | 1.00x |
 | 8B coding, 2% tool share | hybrid | $0.0087 | $0.0094 | $0.0081 | colocated | 1.00x |
-| 8B coding, 2% tool share | LPDDR5X x16 | $0.0221 | $0.0222 | $0.0203 | colocated | 1.00x |
+| 8B coding, 2% tool share | LPDDR5X x16 | $0.0237 | $0.0237 | $0.0217 | colocated | 1.00x |
 
 ## 7. What the hand-off links cost, and whether the chip-to-chip links can carry it
 

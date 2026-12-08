@@ -52,13 +52,13 @@ Disagreement: analysts put the first fall in contract prices between 4Q27 and 2H
 
 ## Primary-source check (INV-39, read 6 Dec 2026)
 
-INV-33 took several rows from search summaries or press. INV-39 looked for the primary document of each. Of 25 forecast and statement rows, 10 are confirmed by a primary document, 14 stay secondary only and 1 is an absence (no LPDDR5X end date). Of 10 price anchors, 2 are the tracker's own estimates on its own page and 8 stay secondary only. Prices (low, middle, high) did not change.
+INV-33 took several rows from search summaries or press. INV-39 looked for the primary document of each. Of 25 forecast and statement rows, 10 are confirmed by a primary document, 14 stay secondary only and 1 is an absence (no LPDDR5X end date). Of 11 price anchors, 2 are the tracker's own estimates on its own page and 9 stay secondary only. Prices (low, middle, high) did not change.
 
 ### Headlines
 
 - Commodity DRAM first fall: stands. TrendForce's own release (P1) has the base case at 1Q28 and the bear case at 4Q27; the other dates (Goldman Sachs, Counterpoint, UBS, IDC) stay secondary.
 - HBM '2027 sold out at all three makers': does not stand as worded. Micron's own remarks (P7) say agreements are complete for the vast majority of 2027 HBM bit supply; SK hynix's release (P9) says long-term agreements cover more than 50% of 2027 and 2028 capacity; 'sold out' is Samsung's, from press reports of a call with no public transcript. The site and the decisions now say 'almost all contracted'.
-- LPDDR5X price: the 2026 middle of $13.00 a GB had no verifiable origin and is replaced by an independent estimate, $12.00 (INV-40); the low corner is the lower of $12.16 and $12.00, so $12.00.
+- LPDDR5X price: the 2026 middle of $13.00 a GB had no verifiable origin and is replaced by an independent estimate, $12.00 (INV-40); the low corner is the lower of $12.16 and $12.00, so $12.00. (8 Dec 2026, INV-54: the middle is $13.00 again, now with an origin, the Q2 contract plus the reported Q3 rise; the low corner is $12.16.)
 
 ### Corrections to INV-33
 
@@ -118,7 +118,8 @@ INV-33 took several rows from search summaries or press. INV-39 looked for the p
 | hbm3e_resale | $58.33 | secondary only | none | Not on the Silicon Analysts page (S10), as INV-33 said. TrendForce news of 1 Sep 2026 (S20) says a 36 GB HBM3E 'reportedly costs US$2,100 on the spot market, roughly four to five times its LTA price', from Seoul Economic Daily. A tracker (MemoryIndex) showed the stack at $300.87 on 13 Sep (a different basis). |
 | hbm4_contract_2027 | $36.11 | secondary only | none | On the Silicon Analysts page (S10), attributed there to Seoul Economic Daily (1 Oct 2026): about $600 a 36 GB HBM4 stack in 2026, about $1,300 in 2027. TrendForce's HBM release (P3) gives no per-stack price. |
 | lpddr5x_contract_q2_26 | $12.16 | secondary only | P4 | TrendForce's contract page lists LPDDR5X 12 GB without values (P6). Its release (P4) gives +78% to +83% QoQ for LPDDR5X in 2Q26 (an estimate, May), against the aggregator's +89% (final). An independent estimate, Mirae Asset's $1.5 per Gb for 2026 mobile LPDDR5X (S14, via Edaily), is $12 a GB, close to this $12.16. |
-| lpddr5x_estimate_26 | $12.00 | secondary only | none | Edaily's page (S14, read by INV-39) reports Mirae Asset Securities' estimate of $1.5 per Gb for 2026 mobile LPDDR5X, $12 a GB: an analyst's estimate, not a price list. It is the 2026 middle since INV-40 and sits within 1.4% of the Q2 contract figure ($12.16). |
+| lpddr5x_contract_q3_26_mid | $13.00 | secondary only | none | The 2026 middle since 8 Dec 2026 (INV-54, owner-agreed): the Q2 contract $12.16 a GB (S13) with the Q3 2026 rise reported at +4.6% to +9.3%, $12.72 to $13.29, middle $13.00. The Q3 rise was reported to the owner from TrendForce and has not been read at source by the lab. |
+| lpddr5x_estimate_26 | $12.00 | secondary only | none | Edaily's page (S14, read by INV-39) reports Mirae Asset Securities' estimate of $1.5 per Gb for 2026 mobile LPDDR5X, $12 a GB: an analyst's estimate, not a price list. It was the 2026 middle from INV-40 to 8 Dec 2026 and now stands as a cross-check ($13.00 is 8% above it). |
 | lpddr5x_socamm_exit_26 | $13.00 | secondary only | none | Not used in the price table since INV-40. Origin not verified. The cited Edaily page (S14) does not mention SemiAnalysis or $8 and $13; the figures trace to an AI-generated summary of a NextBigFuture piece (S19) that names no source; SemiAnalysis's pages are paywalled. Other estimates: SemiAnalysis LPDDR5 about $10 a GB (via Wccftech, S18); Mirae Asset SOCAMM $3.6 per Gb, $28.8 a GB (S14). |
 
 ### LPDDR5X forecast, lead time and small-buyer terms
@@ -180,9 +181,9 @@ Low, middle and high are corners of a range for a small buyer, not a forecast of
 | HBM (3E class) | 2026 | $8.33 | $12.20 | $58.33 | cited, cited, cited | low: factory-gate component price, 36 GB stack about $300 (S10); middle: blended 2026 contract estimate (S10); high: spot price of a stack, $2,100 (S20) |
 | HBM (3E class) | 2027 | $8.33 | $14.64 | $58.33 | assumed, assumed, assumed | low: factory-gate price unchanged: no sourced HBM price fall before 2028 (TrendForce and Counterpoint forecast a rise, S5, S12); middle: 2026 contract estimate +20%, the rise reported for HBM3E contract in 2026 (search summary) carried one year, assumed; high: resale price persists while 2027 supply is sold out (S11); the HBM4 contract expectation, $1,300 a stack (S10), is lower |
 | HBM (3E class) | 2028 | $5.17 | $11.71 | $36.11 | assumed, derived, assumed | low: factory-gate price less 38%, the I/O Fund model's 2028 price-per-bit fall (S13, a model); middle: 2027 middle less 20%, Goldman Sachs' like-for-like HBM fall of more than 20% in 2028 (S16); high: HBM4 contract-level price $1,300 a 36 GB stack (S10): the resale premium unwinds, HBM4 stays dear; assumed |
-| LPDDR5X | 2026 | $12.00 | $12.00 | $16.08 | derived, derived, assumed | low: the lower of the 12 GB LPDDR5X contract of Q2 2026 ($12.16, S13; Q3 and Q4 rises not found) and the middle; middle: Mirae Asset's 2026 mobile LPDDR5X estimate, $1.5 per Gb (S14); derived: an independent estimate, not a price list; high: Q2 2026 contract with two further quarters at +15%, the top of TrendForce's +10% to +15% for conventional DRAM in Q4 (S1, S9); assumed |
-| LPDDR5X | 2027 | $13.17 | $14.05 | $22.26 | derived, derived, derived | low: 2026 level on the 2027 quarterly path: VLSI Korea 1Q27 LPDDR5X +12% (S4); flat to 3Q; bear-case fall -8% in 4Q27 assumed (S1); middle: 2026 level on the 2027 quarterly path: VLSI Korea 1Q27 LPDDR5X +12% to +17%, middle +14.5% (S4); then GF Securities' +3%, 0%, 0% (S2); high: 2026 level on the 2027 quarterly path: VLSI Korea 1Q27 +17% (S4), then the top of its 1H and 2H ASP path (S4) |
-| LPDDR5X | 2028 | $6.59 | $10.54 | $22.26 | derived, assumed, assumed | low: 2027 average times 0.5: GF Securities base case, -50% (S2); no LPDDR5X-specific forecast exists, DDR5's is applied; middle: 2027 average times 0.75: GF Securities better-demand case, -25% (S2); also halfway between the analyst base case and flat; no LPDDR5X-specific forecast exists, DDR5's is applied; high: 2027 average times 1.0: flat on 2027: Micron, Samsung and SK hynix guide that 2028 stays tight (S2, S3); no LPDDR5X-specific forecast exists, DDR5's is applied |
+| LPDDR5X | 2026 | $12.16 | $13.00 | $16.08 | derived, derived, assumed | low: the lower of the 12 GB LPDDR5X contract of Q2 2026 ($12.16, S13) and the middle; middle: the Q2 2026 contract ($12.16 a GB, S13) plus the Q3 2026 contract rise reported at +4.6% to +9.3% (TrendForce, as reported to the owner), middle $13.00; derived, owner-agreed 8 Dec 2026; Mirae Asset's 2026 mobile LPDDR5X estimate, $12.00 a GB (S14), is the cross-check; high: Q2 2026 contract with two further quarters at +15%, the top of TrendForce's +10% to +15% for conventional DRAM in Q4 (S1, S9); assumed |
+| LPDDR5X | 2027 | $13.34 | $15.22 | $22.26 | derived, derived, derived | low: 2026 level on the 2027 quarterly path: VLSI Korea 1Q27 LPDDR5X +12% (S4); flat to 3Q; bear-case fall -8% in 4Q27 assumed (S1); middle: 2026 level on the 2027 quarterly path: VLSI Korea 1Q27 LPDDR5X +12% to +17%, middle +14.5% (S4); then GF Securities' +3%, 0%, 0% (S2); high: 2026 level on the 2027 quarterly path: VLSI Korea 1Q27 +17% (S4), then the top of its 1H and 2H ASP path (S4) |
+| LPDDR5X | 2028 | $6.67 | $11.41 | $22.26 | derived, assumed, assumed | low: 2027 average times 0.5: GF Securities base case, -50% (S2); no LPDDR5X-specific forecast exists, DDR5's is applied; middle: 2027 average times 0.75: GF Securities better-demand case, -25% (S2); also halfway between the analyst base case and flat; no LPDDR5X-specific forecast exists, DDR5's is applied; high: 2027 average times 1.0: flat on 2027: Micron, Samsung and SK hynix guide that 2028 stays tight (S2, S3); no LPDDR5X-specific forecast exists, DDR5's is applied |
 | DDR5 | 2026 | $15.10 | $28.12 | $30.70 | cited, cited, cited | low: PC DDR5 UDIMM contract (S13); middle: server DDR5 RDIMM contract, CFM Nov 2026 (S9); high: DDR5 16 Gb die spot (S8) |
 | DDR5 | 2027 | $15.25 | $30.48 | $39.24 | derived, derived, derived | low: 2026 level on the 2027 quarterly path: TrendForce Q1 2027 +3% (low end of +3% to +8%, S13); bear case: prices begin falling in 4Q27 (S1), -8% assumed; middle: 2026 level on the 2027 quarterly path: GF Securities: QoQ +6%, +3%, 0%, 0% for 2027 (S2); gives the $16/GB average it states; high: 2026 level on the 2027 quarterly path: TrendForce Q1 +8% (top of +3% to +8%); then the top of VLSI Korea's +5% to +15% for 1H and +8% for 2H (S4) |
 | DDR5 | 2028 | $7.62 | $22.86 | $39.24 | derived, assumed, assumed | low: 2027 average times 0.5: GF Securities base case, -50% (S2); middle: 2027 average times 0.75: GF Securities better-demand case, -25% (S2); also halfway between the analyst base case and flat; high: 2027 average times 1.0: flat on 2027: Micron, Samsung and SK hynix guide that 2028 stays tight (S2, S3) |
@@ -195,7 +196,7 @@ Sensitivity row (INV-40), not a corner of the range:
 
 The table's corners are contract and die prices; a buyer who must buy modules on the spot market pays about this much. The comparisons that take DDR5 (INV-35's `ddr5-8` design) use the corners.
 
-Tail outside the 2028 range: GF Securities' bear case (-75%, 'pre-AI pricing') would put conventional DRAM at a quarter of 2027. INV-29 had assumed LPDDR5X and DDR5 at 3, 5 and 10 USD per GB (low, middle, high); the sourced 2026 prices are $12.00 to $16.08 (LPDDR5X) and $15.10 to $30.70 (DDR5), so that assumption was low by a factor of about 3 to 6 and is replaced here.
+Tail outside the 2028 range: GF Securities' bear case (-75%, 'pre-AI pricing') would put conventional DRAM at a quarter of 2027. INV-29 had assumed LPDDR5X and DDR5 at 3, 5 and 10 USD per GB (low, middle, high); the sourced 2026 prices are $12.16 to $16.08 (LPDDR5X) and $15.10 to $30.70 (DDR5), so that assumption was low by a factor of about 3 to 6 and is replaced here.
 
 ### Quarterly paths for 2027 (QoQ change)
 
@@ -214,9 +215,9 @@ The memory term of `model/die_cost.py` is taken from the table above for each ye
 
 | Year | Memory term, four-stack chip (low, middle, high) | Memory term, LPDDR5X chip | Chip cost, four-stack | Chip cost, LPDDR5X | Memory share of chip, four-stack, LPDDR5X (middle) |
 |---|---|---|---|---|---|
-| 2026 | $800, $1,171, $5,600 | $3,072, $3,072, $4,116 | $1,279, $1,851, $7,179 | $3,453, $3,643, $5,268 | 63%, 84% |
-| 2027 | $800, $1,405, $5,600 | $3,372, $3,597, $5,699 | $1,279, $2,085, $7,179 | $3,753, $4,168, $6,851 | 67%, 86% |
-| 2028 | $496, $1,124, $3,467 | $1,686, $2,697, $5,699 | $975, $1,804, $5,046 | $2,067, $3,269, $6,851 | 62%, 83% |
+| 2026 | $800, $1,171, $5,600 | $3,113, $3,328, $4,116 | $1,279, $1,851, $7,179 | $3,494, $3,899, $5,268 | 63%, 85% |
+| 2027 | $800, $1,405, $5,600 | $3,416, $3,896, $5,699 | $1,279, $2,085, $7,179 | $3,798, $4,468, $6,851 | 67%, 87% |
+| 2028 | $496, $1,124, $3,467 | $1,708, $2,922, $5,699 | $975, $1,804, $5,046 | $2,090, $3,494, $6,851 | 62%, 84% |
 
 ### Node against memory choice, by year (cost per successful task)
 
@@ -224,12 +225,12 @@ Memory choice: the 8-channel LPDDR5X chip over the four-stack chip, Llama-3-8B, 
 
 | Year | Anchor | Node effect (geometric mean, max) | LPDDR5X over four-stack at same corners: low, middle, high | Distance over nine combinations: min, max | Memory choice larger than node in all nine? |
 |---|---|---|---|---|---|
-| 2026 | GPU price fixed | 1.01x, 1.01x | 6.99x, 5.61x, 2.15x | 1.67x, 8.99x | yes |
-| 2026 | anchor repriced | 1.01x, 1.01x | 7.01x, 5.61x, 2.14x | 1.67x, 9.01x | yes |
-| 2027 | GPU price fixed | 1.01x, 1.01x | 7.57x, 5.71x, 2.87x | 1.81x, 12.02x | yes |
-| 2027 | anchor repriced | 1.01x, 1.01x | 7.58x, 5.70x, 2.86x | 1.80x, 12.04x | yes |
-| 2028 | GPU price fixed | 1.01x, 1.01x | 5.44x, 5.16x, 4.34x | 1.57x, 15.06x | yes |
-| 2028 | anchor repriced | 1.01x, 1.01x | 5.46x, 5.16x, 4.32x | 1.56x, 15.14x | yes |
+| 2026 | GPU price fixed | 1.01x, 1.01x | 7.07x, 6.00x, 2.15x | 1.69x, 8.99x | yes |
+| 2026 | anchor repriced | 1.01x, 1.01x | 7.08x, 6.00x, 2.14x | 1.68x, 9.01x | yes |
+| 2027 | GPU price fixed | 1.01x, 1.01x | 7.65x, 6.11x, 2.87x | 1.83x, 12.02x | yes |
+| 2027 | anchor repriced | 1.01x, 1.01x | 7.67x, 6.11x, 2.86x | 1.82x, 12.04x | yes |
+| 2028 | GPU price fixed | 1.01x, 1.01x | 5.49x, 5.52x, 4.34x | 1.58x, 15.06x | yes |
+| 2028 | anchor repriced | 1.01x, 1.01x | 5.51x, 5.52x, 4.32x | 1.58x, 15.14x | yes |
 
 Four-stack chip, Llama-3-8B, cost per successful task (geometric mean of the two workloads, USD), memory at low, middle, high:
 
@@ -246,15 +247,15 @@ Four-stack chip, Llama-3-8B, cost per successful task (geometric mean of the two
 ### What it changes for a first chip shipping around 2027 (judgement)
 
 - **HBM access for a small buyer.** 2027 supply is almost all under agreement at Micron (the vast majority, P7), SK hynix (long-term agreements above half of 2027 and 2028 capacity, P9) and, as reported, Samsung (sold out), with take-or-pay agreements and cash deposits favouring large buyers (P7); no primary source states the terms offered to small buyers. A first chip should assume no HBM allocation in 2027 and treat any quote at or near the resale price as the planning case (2027 HBM high $58.33 a GB).
-- **LPDDR5X and DDR5 price.** About $12.00 a GB (LPDDR5X) and $15.10 to $30.70 (DDR5) in late 2026, against INV-29's assumed 5. For 2027 the middle case is $14.05 (LPDDR5X) and $30.48 (DDR5); for 2028, $6.59 to $22.26 (LPDDR5X). The 256 GB LPDDR5X chip's memory alone costs more than the four-stack chip's HBM in the middle case, so the no-HBM route is no longer the cheap one.
+- **LPDDR5X and DDR5 price.** About $13.00 a GB (LPDDR5X) and $15.10 to $30.70 (DDR5) in late 2026, against INV-29's assumed 5. For 2027 the middle case is $15.22 (LPDDR5X) and $30.48 (DDR5); for 2028, $6.67 to $22.26 (LPDDR5X). The 256 GB LPDDR5X chip's memory alone costs more than the four-stack chip's HBM in the middle case, so the no-HBM route is no longer the cheap one.
 - **Lead times and allocation risk.** No primary source gives a lead time for LPDDR5X or DDR5 components or terms for a small buyer; commentary pieces give 40 to 58 weeks for advanced memory (indicative only, see the check section). Allocation, not price, is the risk to plan for: SK hynix's filing says it may allocate among customers, product lines and end markets (P11).
 - **Planning range.** A chip priced in 2027 should carry memory at the 2027 high end; one priced for 2028 volume can assume a fall, but the makers' guidance (tight through 2028) is as sourced as the analysts' (fall from 1Q28).
 
 ### Does 'memory choice moves cost per task more than the node' still hold?
 
-- 2026: node at most 1.01x; memory choice 1.67x to 8.99x over nine price combinations; holds in all nine: yes; holds when both memories are at the same corner: yes.
-- 2027: node at most 1.01x; memory choice 1.81x to 12.02x over nine price combinations; holds in all nine: yes; holds when both memories are at the same corner: yes.
-- 2028: node at most 1.01x; memory choice 1.57x to 15.06x over nine price combinations; holds in all nine: yes; holds when both memories are at the same corner: yes.
+- 2026: node at most 1.01x; memory choice 1.69x to 8.99x over nine price combinations; holds in all nine: yes; holds when both memories are at the same corner: yes.
+- 2027: node at most 1.01x; memory choice 1.83x to 12.02x over nine price combinations; holds in all nine: yes; holds when both memories are at the same corner: yes.
+- 2028: node at most 1.01x; memory choice 1.58x to 15.06x over nine price combinations; holds in all nine: yes; holds when both memories are at the same corner: yes.
 
 ## Limits
 

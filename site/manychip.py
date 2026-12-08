@@ -33,6 +33,7 @@ J49, M49 = f"{INV}/inv49_link_latency_default.json", f"{INV}/inv49_link_latency_
 J48, M48 = f"{INV}/inv48_hybrid_sram_kv.json", f"{INV}/inv48_hybrid_sram_kv.md"
 J51, M51 = f"{INV}/inv51_multichip_external_ram.json", f"{INV}/inv51_multichip_external_ram.md"
 J52, M52 = f"{INV}/inv52_sram_fp8.json", f"{INV}/inv52_sram_fp8.md"
+J54, M54 = f"{INV}/inv54_4bit_weights.json", f"{INV}/inv54_4bit_weights.md"
 JL, ML = f"{INV}/links_arithmetic.json", f"{INV}/links_arithmetic.md"
 J03 = f"{INV}/inv03_trace_stats.json"
 DER = '<span class="mtag rn" title="Arithmetic on the lab\'s inputs and published link figures; nothing is simulated or measured here">derived</span>'
@@ -148,6 +149,29 @@ def rows8():
             row[nm] = same_precision("DRAM weights", d8, "capacity-first FP8", "8-bit", e["ratio_to_capfp8_2026_middle"]) if e and d8 == "8-bit" else None
             row[nm + "_seeds"] = len(e["seeds"]) if e else 0
         bind = [b for b in D52["binding"] if b["key"] == f"{c}|1|spd-fp8-mid"]
+        row["bind"] = bind[0]["named"] if bind else None
+        out.append(row)
+    return out
+
+
+def rows4():
+    """The like-for-like table at 4-bit weights with the 8-bit KV cache (INV-54): per workload, cost per task of each design against capacity-first at 4-bit weights (same file), seed counts,
+    one-user speed against the same reference. Every ratio goes through same_precision()."""
+    D54 = J(J54)
+    assert all(v["weight_format"] == "fp4" and v["kv_format"] == "fp8" and v["kv_bytes"] == 1.0 and v["weight_bytes"] == 0.53125 for v in D54["precision"].values()), "INV-54: the built job configuration no longer reads 4-bit weights and an 8-bit KV cache"
+    out = []
+    for label, _c49, c, key in CELLS:
+        ce = D54["cells"][c]["mid"]
+        ref = ce["cap-fp4"]
+        avg = lambda e: sum(x["tok_s_user"] for x in e["seeds"].values()) / len(e["seeds"]) if e else None   # noqa: E731
+        row = dict(label=label, key=key, ref_speed=avg(ref), ref_chips=next(iter(ref["seeds"].values()))["chips_per_instance"])
+        for nm, d in (("spd", "spd-fp4"), ("hyb", "hyb-fp4"), ("lp", "lp8-fp4")):
+            e = ce.get(d)
+            row[nm] = same_precision("4-bit design", "4-bit" if e and e["fp4"] else "16-bit", "capacity-first 4-bit", "4-bit", e["ratio_to_capfp4_2026_middle"]) if e and e.get("ratio_to_capfp4_2026_middle") else None
+            row[nm + "_seeds"] = len(e["seeds"]) if e else 0
+            row[nm + "_speed"] = avg(e)
+            row[nm + "_chips"] = e["seeds"]["1"]["chips_per_instance"] if e else None
+        bind = [b for b in D54["binding"] if b["key"] == f"{c}|1|spd-fp4-mid"]
         row["bind"] = bind[0]["named"] if bind else None
         out.append(row)
     return out
@@ -478,8 +502,24 @@ def entry():
           + d8rows + '</tbody></table></div>'
           + P(f'<p class="src">Cost per task against capacity-first at 8-bit weights ({calc("1", J52)} by definition), 2026 middle prices. SRAM designs: the speed-first chip over {R8["coding"]["spd_chips"]} chips and the hybrid over {R8["coding"]["hyb_chips"]} chips a copy at 70B (INV-52), '
               f'each with its own capacity-first 8-bit reference run in the same file; DRAM designs: INV-51. Ratios of a different precision are not shown. {DER} {blob(M52)}, {blob(M51)}.</p>') + '</details>')
+    # ---- 4c. at 4 bits (INV-54)
+    rows4_ = rows4()
+    R4 = {r["key"]: r for r in rows4_}
+    assert all(R4[k][d] > 1 + NOISE for k in R4 for d in ("spd", "hyb", "lp") if R4[k][d] is not None), "INV-54: capacity-first is no longer the cheapest in every workload at 4 bits; the sentence needs rewording"
+    s44 = P(f'With 4-bit weights and the 8-bit KV cache (INV-54) the ranking does not change: capacity-first has the lowest hardware cost per task in every workload run, and every design is compared with capacity-first at 4-bit weights. '
+            f'For the coding agent (70B) speed-first costs {fx(R4["coding"]["spd"])} and the hybrid {fx(R4["coding"]["hyb"])} of its cost per task, the LPDDR5X design {fx(R4["coding"]["lp"])}; '
+            f'one user alone gets {R4["coding"]["spd_speed"]:.0f} tokens a second from speed-first against {R4["coding"]["ref_speed"]:.0f} from capacity-first. Quality at 4 bits is not simulated.')
+    cell4 = lambda v, n: (calc(fx(v), "read from " + J54) + f' ({cnt(n)})') if v is not None else "not run"
+    d4rows = "".join(f'<tr><th scope="row">{escape(r["label"])}</th><td>{cell4(r["spd"], r["spd_seeds"])}</td><td>{cell4(r["hyb"], r["hyb_seeds"])}</td><td>{cell4(r["lp"], r["lp_seeds"])}</td>'
+                     f'<td>{calc(f"{r["spd_speed"]:.0f}", "read from " + J54)} against {calc(f"{r["ref_speed"]:.0f}", "read from " + J54)} ({calc(str(r["ref_chips"]), "read from " + J54)} chip{"s" if r["ref_chips"] != 1 else ""})</td><td>{escape(r["bind"] or "not isolated")}</td></tr>' for r in rows4_)
+    d44 = ('<details class="drawer" id="mc-cost4-table"><summary>The 4-bit numbers per workload: cost, seeds, one-user speed and what limits the speed-first design</summary>'
+           '<div class="tw" tabindex="0" role="region" aria-label="Cost at 4-bit weights, seeds, speed and binding limit, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Workload</th><th scope="col">Speed-first, SRAM weights</th><th scope="col">Hybrid, SRAM weights</th>'
+           '<th scope="col">LPDDR5X, 16 chips</th><th scope="col">One user, tokens a second: speed-first against capacity-first (its chips)</th><th scope="col">What limits the speed-first design (doubling test)</th></tr></thead><tbody>'
+           + d4rows + '</tbody></table></div>'
+           + P(f'<p class="src">Cost per task against capacity-first at 4-bit weights ({calc("1", J54)} by definition), 2026 middle prices (LPDDR5X $13 a GB), 8-bit KV cache on every design. SRAM designs: {R4["coding"]["spd_chips"]} chips a copy at 70B; capacity-first on the cheapest of one, two and three chips in each workload; '
+               f'the 8B LPDDR5X design was not run. Ratios of a different precision are not shown. {DER} {blob(M54)}.</p>') + '</details>')
     d16 = ('<details class="drawer" id="mc-cost16"><summary>The same comparison at 16-bit weights for the SRAM designs, and what changed</summary>' + P(s4_16) + fig4 + tbl + '</details>')
-    sec4 = drawer("mc-weights", "Cost by workload and where the weights live", f'<p>{s4}</p><p>{s8}</p>{d8}{d16}{d4}')
+    sec4 = drawer("mc-weights", "Cost by workload and where the weights live", f'<p>{s4}</p><p>{s8}</p>{d8}<p>{s44}</p>{d44}{d16}{d4}')
 
 
     # ---- 5. what it needs

@@ -25,10 +25,10 @@ Cost per task against capacity-first at the same weight precision (8-bit), each 
 
 | Workload | Speed-first, SRAM weights | Hybrid, SRAM weights | LPDDR5X x16, DRAM weights (INV-51) | GDDR6 x16, DRAM weights (INV-51) | Capacity-first (3 HBM chips) |
 |---|---|---|---|---|---|
-| 70B coding, 2% tool share | 1.45x (3 seeds) | 1.82x (3 seeds) | 5.49x (3 seeds) | 6.11x (1 seed) | 1.00x |
-| 70B measured agent trace | 1.44x (1 seed) | 1.34x (1 seed) | 5.78x (1 seed) | 9.69x (1 seed) | 1.00x |
-| 70B coding, 90% tool share | 1.43x (1 seed) | 1.33x (1 seed) | 1.20x (1 seed) | 1.53x (1 seed) | 1.00x |
-| 70B reasoning | 11.3x (1 seed) | 8.07x (1 seed) | 7.10x (1 seed) | 6.97x (1 seed) | 1.00x |
+| 70B coding, 2% tool share | 1.45x (3 seeds) | 1.82x (3 seeds) | 5.87x (3 seeds) | 6.31x (1 seed) | 1.00x |
+| 70B measured agent trace | 1.44x (1 seed) | 1.34x (1 seed) | 6.19x (1 seed) | 10.0x (1 seed) | 1.00x |
+| 70B coding, 90% tool share | 1.43x (1 seed) | 1.33x (1 seed) | 1.29x (1 seed) | 1.58x (1 seed) | 1.00x |
+| 70B reasoning | 11.3x (1 seed) | 8.07x (1 seed) | 7.59x (1 seed) | 7.20x (1 seed) | 1.00x |
 | 8B coding, 2% tool share | 2.76x (1 seed) | 2.68x (1 seed) | not run at 8 bits | not run at 8 bits | 1.00x |
 
 ## 70B coding, 2% tool share, 0.4 microseconds a ring step
@@ -195,7 +195,7 @@ The share of calls inside the latency targets at the first failing session count
 
 ## Say aloud
 
-"At eight bits the chips that keep the weights on-chip are not cheaper than three ordinary chips with the big memory stacks. They were level or cheaper at sixteen bits, but halving the weights halves the cheap design's cost and barely moves theirs. What they still give you is speed: one user gets about 462 tokens a second instead of 124, for roughly 1.45x to 1.82x the cost per task. Against many chips that each carry their own memory, they are cheaper in coding (1.45x and 1.82x of capacity-first against 5.49x) and dearer at ninety per cent tool waits and on reasoning."
+"At eight bits the chips that keep the weights on-chip are not cheaper than three ordinary chips with the big memory stacks. They were level or cheaper at sixteen bits, but halving the weights halves the cheap design's cost and barely moves theirs. What they still give you is speed: one user gets about 462 tokens a second instead of 124, for roughly 1.45x to 1.82x the cost per task. Against many chips that each carry their own memory, they are cheaper in coding (1.45x and 1.82x of capacity-first against 5.87x) and dearer at ninety per cent tool waits and on reasoning."
 
 ## Result against the expectations (committed first, `inv52_expectations.md`)
 
@@ -207,7 +207,7 @@ The share of calls inside the latency targets at the first failing session count
 - **E6 held.** 8B: 2.76x and 2.68x (predicted 1.5x to 3x).
 - **E7 held.** 1.8 microseconds a ring step, coding cell, seed 1: speed-first 2.14x and hybrid 2.42x of capacity-first FP8 (at 0.4: 1.45x and 1.82x); dearer than capacity-first at both link values. On the measured trace: 2.22x and 1.62x; at 90% tool share: 1.68x and 1.51x; 8B: 2.99x and 2.79x.
 - **E8 (binding limit), from INV-25's doubling test:** 70B coding, 2% tool share: speed-first memory bandwidth and link latency, hybrid KV capacity; 70B measured agent trace: speed-first memory bandwidth, hybrid memory bandwidth; 70B coding, 90% tool share: speed-first KV capacity, hybrid KV capacity; 70B reasoning: speed-first link latency, hybrid memory bandwidth and link latency; 8B coding, 2% tool share: speed-first KV capacity, hybrid KV capacity; at 1.8 microseconds, 70B coding, 2% tool share: speed-first memory bandwidth and link latency, hybrid memory bandwidth and link latency. The limit named is the resource whose doubling lifts the share of calls inside the target the most at the design's first failing session count (memory bandwidth here is the HBM tier's, which holds the KV); the shares are in the table above. Predicted: link plus the scheduler term at the speed-first step, KV capacity at 90% tool share. Held for the speed-first coding cell (memory bandwidth and link latency, each alone clears it) and for 90% tool share (KV capacity); the hybrid in coding is limited by KV capacity, not the link, and the measured trace by memory bandwidth, which I did not predict.
-- **E9 failed in its first half.** The SRAM designs are not level with capacity-first FP8 in coding and the measured trace (1.3x to 1.8x), they lose by 8x or more in reasoning at 0.4 microseconds, and the DRAM many-chip design is not the dearest in every cell: it is cheaper than both SRAM designs at 90% tool share (1.20x, one seed) and on reasoning (7.10x). The like-for-like cheapest design at 8 bits in every cell run is capacity-first (B200 with FP8 weights, INV-51, is cheaper still at 90% tool share and was not rerun here).
+- **E9 failed in its first half.** The SRAM designs are not level with capacity-first FP8 in coding and the measured trace (1.3x to 1.8x), they lose by 8x or more in reasoning at 0.4 microseconds, and the DRAM many-chip design is not the dearest in every cell: it is cheaper than both SRAM designs at 90% tool share (1.29x, one seed) and on reasoning (7.59x). The like-for-like cheapest design at 8 bits in every cell run is capacity-first (B200 with FP8 weights, INV-51, is cheaper still at 90% tool share and was not rerun here).
 
 ## Limits and cuts
 

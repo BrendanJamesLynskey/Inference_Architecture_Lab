@@ -167,7 +167,11 @@ ANCHORS = {
     "ddr5_spot_die": (61.41 / 2, "DDR5 16 Gb die spot $61.41 on 2 Nov 2026 (DRAMeXchange / TrendForce board), 2 GB per die", "S8"),
     "lpddr5x_contract_q2_26": (145.9 / 12, "LPDDR5X 12 GB contract $145.9 in Q2 2026, +89% on the quarter (TrendForce data via a secondary aggregator, search summary)", "S13"),
     "lpddr5x_socamm_exit_26": (13.0, "SOCAMM (LPDDR5X-based) contract above $13/GB at the end of 2026; $8/GB in Q1 2026 (NextBigFuture of 1 May 2026, as an AI-generated summary; the original and the claimed SemiAnalysis origin are unverified)", "S19"),
-    "lpddr5x_estimate_26": (1.5 * 8, "2026 mobile LPDDR5X $1.5 per Gb, $12 per GB (Mirae Asset Securities estimate, Edaily 5 Jun 2026; page read by INV-39); replaces the SOCAMM figure as the 2026 middle (INV-40)", "S14"),
+    # 8 Dec 2026 (INV-54, owner-agreed): the 2026 middle moves from the $12.00 estimate to $13.00 a GB. Basis: the Q2 2026 contract of $145.9 for 12 GB ($12.16 a GB, S13) with the Q3 2026
+    # contract rise reported at +4.6% to +9.3% (TrendForce, as reported to the owner; the lab has not read that figure at source) = $12.72 to $13.29, middle $13.00. The low corner stays the
+    # Q2 contract ($12.16) and the high corner the Q2 contract with two further +15% quarters ($16.08): ordered, nothing inconsistent.
+    "lpddr5x_contract_q3_26_mid": (13.0, "LPDDR5X 2026 middle $13.00 a GB: the Q2 2026 12 GB contract ($145.9, $12.16 a GB) plus the Q3 2026 contract rise reported at +4.6% to +9.3% ($12.72 to $13.29); owner-agreed 8 Dec 2026", "S13"),
+    "lpddr5x_estimate_26": (1.5 * 8, "2026 mobile LPDDR5X $1.5 per Gb, $12 per GB (Mirae Asset Securities estimate, Edaily 5 Jun 2026; page read by INV-39); was the 2026 middle from INV-40 to 8 Dec 2026 and is now a cross-check (INV-54)", "S14"),
     "hbm3e_factory_gate": (300 / 36, "HBM3E 36 GB 12-high stack about $300, factory-gate component price (Silicon Analysts, page updated Nov 2026)", "S10"),
     "hbm3e_contract_blended": (12.20, "HBM3E blended 2026 contract estimate $11.10 to $13.90 per GB, middle $12.20 (Silicon Analysts estimate, Jul 2026)", "S10"),
     "hbm3e_resale": (2100 / 36, "HBM3E 36 GB stack at $2,100 on the spot market ('reportedly', Seoul Economic Daily, via TrendForce news of 1 Sep 2026; not on the Silicon Analysts page)", "S20"),
@@ -216,11 +220,11 @@ def price_table():
     T["ddr5"][2028] = {"values": [avg27[c] * Y28[c][0] for c in ("low", "mid", "high")], "status": ["derived", "assumed", "assumed"],
                        "basis": [f"2027 average times {Y28[c][0]}: {Y28[c][1]}" for c in ("low", "mid", "high")]}
     # LPDDR5X
-    # INV-40: the middle is the independent $12 estimate (the SOCAMM $13 has no verifiable origin); the low corner is the lower of it and the Q2 contract
-    lb = {"mid": A["lpddr5x_estimate_26"], "high": A["lpddr5x_contract_q2_26"] * 1.15 ** 2}
+    # INV-40: the middle was the independent $12 estimate (the SOCAMM $13 had no verifiable origin). INV-54 (8 Dec 2026): the middle is $13.00, the Q2 contract plus the reported Q3 rise; the low corner is the lower of it and the Q2 contract
+    lb = {"mid": A["lpddr5x_contract_q3_26_mid"], "high": A["lpddr5x_contract_q2_26"] * 1.15 ** 2}
     lb["low"] = min(A["lpddr5x_contract_q2_26"], lb["mid"])
     T["lpddr5x"][2026] = {"values": [lb[c] for c in ("low", "mid", "high")], "status": ["derived", "derived", "assumed"],
-                          "basis": ["the lower of the 12 GB LPDDR5X contract of Q2 2026 ($12.16, S13; Q3 and Q4 rises not found) and the middle", "Mirae Asset's 2026 mobile LPDDR5X estimate, $1.5 per Gb (S14); derived: an independent estimate, not a price list",
+                          "basis": ["the lower of the 12 GB LPDDR5X contract of Q2 2026 ($12.16, S13) and the middle", "the Q2 2026 contract ($12.16 a GB, S13) plus the Q3 2026 contract rise reported at +4.6% to +9.3% (TrendForce, as reported to the owner), middle $13.00; derived, owner-agreed 8 Dec 2026; Mirae Asset's 2026 mobile LPDDR5X estimate, $12.00 a GB (S14), is the cross-check",
                                     "Q2 2026 contract with two further quarters at +15%, the top of TrendForce's +10% to +15% for conventional DRAM in Q4 (S1, S9); assumed"]}
     a27, e27 = {}, {}
     for c in ("low", "mid", "high"):
@@ -284,7 +288,8 @@ PC_A = {
     "ddr5_rdimm_contract": ("secondary only", ["P6"], "A Chinese market tracker's quote (S9). TrendForce module spot for DDR5 RDIMM 32 GB (P6): $1,645.00 on 23 Nov 2026, $51.41 a GB, above this contract quote and above the lab's 2026 high of $30.70 a GB (a spot module, not a contract)."),
     "ddr5_spot_die": ("secondary only", ["P6"], "The 2 Nov value is an aggregator's copy of the board (S8) and is not archived at source. TrendForce's board (P6) now reads $57.833 for a 16 Gb die (weekly average to 4 Dec 2026), $28.92 a GB, 5.8% below the 2 Nov $61.41."),
     "lpddr5x_contract_q2_26": ("secondary only", ["P4"], "TrendForce's contract page lists LPDDR5X 12 GB without values (P6). Its release (P4) gives +78% to +83% QoQ for LPDDR5X in 2Q26 (an estimate, May), against the aggregator's +89% (final). An independent estimate, Mirae Asset's $1.5 per Gb for 2026 mobile LPDDR5X (S14, via Edaily), is $12 a GB, close to this $12.16."),
-    "lpddr5x_estimate_26": ("secondary only", [], "Edaily's page (S14, read by INV-39) reports Mirae Asset Securities' estimate of $1.5 per Gb for 2026 mobile LPDDR5X, $12 a GB: an analyst's estimate, not a price list. It is the 2026 middle since INV-40 and sits within 1.4% of the Q2 contract figure ($12.16)."),
+    "lpddr5x_contract_q3_26_mid": ("secondary only", [], "The 2026 middle since 8 Dec 2026 (INV-54, owner-agreed): the Q2 contract $12.16 a GB (S13) with the Q3 2026 rise reported at +4.6% to +9.3%, $12.72 to $13.29, middle $13.00. The Q3 rise was reported to the owner from TrendForce and has not been read at source by the lab."),
+    "lpddr5x_estimate_26": ("secondary only", [], "Edaily's page (S14, read by INV-39) reports Mirae Asset Securities' estimate of $1.5 per Gb for 2026 mobile LPDDR5X, $12 a GB: an analyst's estimate, not a price list. It was the 2026 middle from INV-40 to 8 Dec 2026 and now stands as a cross-check ($13.00 is 8% above it)."),
     "lpddr5x_socamm_exit_26": ("secondary only", [], "Not used in the price table since INV-40. Origin not verified. The cited Edaily page (S14) does not mention SemiAnalysis or $8 and $13; the figures trace to an AI-generated summary of a NextBigFuture piece (S19) that names no source; SemiAnalysis's pages are paywalled. Other estimates: SemiAnalysis LPDDR5 about $10 a GB (via Wccftech, S18); Mirae Asset SOCAMM $3.6 per Gb, $28.8 a GB (S14)."),
     "hbm3e_factory_gate": ("primary", [], "Silicon Analysts' own data page (S10): '$300 per stack ($8.33/GB)', 'factory-gate per-stack basis', a composite of supply agreements, teardown reports and disclosed contract pricing; no single source named. The tracker's estimate, not a price list."),
     "hbm3e_contract_blended": ("primary", [], "Silicon Analysts' own page (S10), labelled 'our model estimate', July 2026: $11.10 to $13.90 a GB. The tracker's model, not a reported price."),
@@ -295,7 +300,7 @@ INV39 = {
     "headline": [
         "Commodity DRAM first fall: stands. TrendForce's own release (P1) has the base case at 1Q28 and the bear case at 4Q27; the other dates (Goldman Sachs, Counterpoint, UBS, IDC) stay secondary.",
         "HBM '2027 sold out at all three makers': does not stand as worded. Micron's own remarks (P7) say agreements are complete for the vast majority of 2027 HBM bit supply; SK hynix's release (P9) says long-term agreements cover more than 50% of 2027 and 2028 capacity; 'sold out' is Samsung's, from press reports of a call with no public transcript. The site and the decisions now say 'almost all contracted'.",
-        "LPDDR5X price: the 2026 middle of $13.00 a GB had no verifiable origin and is replaced by an independent estimate, $12.00 (INV-40); the low corner is the lower of $12.16 and $12.00, so $12.00.",
+        "LPDDR5X price: the 2026 middle of $13.00 a GB had no verifiable origin and is replaced by an independent estimate, $12.00 (INV-40); the low corner is the lower of $12.16 and $12.00, so $12.00. (8 Dec 2026, INV-54: the middle is $13.00 again, now with an origin, the Q2 contract plus the reported Q3 rise; the low corner is $12.16.)",
     ],
     "corrections": [
         "Counterpoint Research was credited with an HBM blended ASP rise of 121% in 2027. The BigGo page (S12) does not say so; the figure is TrendForce's (P3). The Counterpoint HBM row is removed.",

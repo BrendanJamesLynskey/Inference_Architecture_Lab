@@ -39,10 +39,10 @@ def test_memory_price_moves_only_the_price():
     assert all(c["at"]["2026|high"]["ratio"] < c["rule"]["ratio"] for c in cells)
 
 
-def test_lpddr5x_2026_middle_is_twelve_dollars_and_ordered():
+def test_lpddr5x_2026_middle_is_thirteen_dollars_and_ordered():
     T = g33.price_table()
     lo, mid, hi = T["lpddr5x"][2026]["values"]
-    assert mid == 12.0 and lo <= mid <= hi and T["lpddr5x"][2026]["status"][1] == "derived"
+    assert mid == 13.0 and lo <= mid <= hi and T["lpddr5x"][2026]["status"][1] == "derived"
 
 
 def test_no_first_person_plural():

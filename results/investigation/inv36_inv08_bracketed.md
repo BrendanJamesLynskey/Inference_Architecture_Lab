@@ -122,7 +122,7 @@ The tables below repeat the sensitivities, the robustness table, the KV-parking 
 |---|---|---|---|---|---|---|
 | sram-only | $0.5612 ($0.2645 to $1.1454) | $0.5999 ($0.2827 to $1.2244) | 0.30 | n/a | 10% | 3 |
 | sram+hbm-kv | $0.0304 ($0.0303 to $0.0304) | $0.0281 ($0.0280 to $0.0281) | 7.51 | n/a | 9% | 3 |
-| sram+lpddr-kv | $0.0785 ($0.0783 to $0.0785) | $0.0512 ($0.0511 to $0.0512) | 3.76 | n/a | 9% | 3 |
+| sram+lpddr-kv | $0.0817 ($0.0816 to $0.0818) | $0.0512 ($0.0511 to $0.0512) | 3.76 | n/a | 9% | 3 |
 | sram-cache+hbm | $0.0207 ($0.0203 to $0.0210) | $0.0159 ($0.0156 to $0.0162) | 8.57 | n/a | 7% | 3 |
 | sram-cache+lpddr | no count of 4 sessions or more meets the target, at any seed | | | | | 3 of 3 |
 | hbm-1 | $0.0201 ($0.0197 to $0.0208) | $0.0140 ($0.0137 to $0.0144) | 8.57 | n/a | 7% | 3 |
@@ -136,7 +136,7 @@ The tables below repeat the sensitivities, the robustness table, the KV-parking 
 |---|---|---|---|---|---|---|
 | sram-only | $0.2972 ($0.2749 to $0.3113) | $0.2815 ($0.2604 to $0.2949) | 0.10 | n/a | 9% | 3 |
 | sram+hbm-kv | $0.0380 ($0.0379 to $0.0381) | $0.0351 ($0.0350 to $0.0352) | 3.13 | n/a | 9% | 3 |
-| sram+lpddr-kv | $0.0947 ($0.0943 to $0.0956) | $0.0618 ($0.0615 to $0.0624) | 1.55 | n/a | 10% | 3 |
+| sram+lpddr-kv | $0.0987 ($0.0982 to $0.0996) | $0.0618 ($0.0615 to $0.0624) | 1.55 | n/a | 10% | 3 |
 | sram-cache+hbm | $0.0327 ($0.0321 to $0.0333) | $0.0251 ($0.0247 to $0.0256) | 4.30 | n/a | 11% | 3 |
 | sram-cache+lpddr | no count of 4 sessions or more meets the target, at any seed | | | | | 3 of 3 |
 | hbm-1 | $0.0320 ($0.0314 to $0.0326) | $0.0222 ($0.0218 to $0.0226) | 4.30 | n/a | 11% | 3 |
@@ -150,7 +150,7 @@ The tables below repeat the sensitivities, the robustness table, the KV-parking 
 |---|---|---|---|---|---|---|
 | sram-only | $0.9913 ($0.9877 to $0.9946) | $1.0595 ($1.0557 to $1.0631) | 0.16 | n/a | 9% | 3 |
 | sram+hbm-kv | $0.2583 ($0.2577 to $0.2586) | $0.2385 ($0.2380 to $0.2389) | 1.07 | n/a | 6% | 3 |
-| sram+lpddr-kv | $0.6124 ($0.5974 to $0.6205) | $0.3994 ($0.3896 to $0.4047) | 0.57 | n/a | 10% | 3 |
+| sram+lpddr-kv | $0.6379 ($0.6222 to $0.6463) | $0.3994 ($0.3896 to $0.4047) | 0.57 | n/a | 10% | 3 |
 | sram-cache+hbm | no count of 4 sessions or more meets the target, at any seed | | | | | 3 of 3 |
 | sram-cache+lpddr | no count of 4 sessions or more meets the target, at any seed | | | | | 3 of 3 |
 | hbm-1 | no count of 4 sessions or more meets the target, at any seed | | | | | 3 of 3 |
@@ -164,7 +164,7 @@ The tables below repeat the sensitivities, the robustness table, the KV-parking 
 |---|---|---|---|---|---|---|
 | sram-only | $0.7434 ($0.7365 to $0.7483) | $0.7945 ($0.7872 to $0.7998) | 0.08 | 174 (169 to 183) | 8% | 3 |
 | sram+hbm-kv | $0.3219 ($0.3217 to $0.3221) | $0.2973 ($0.2971 to $0.2975) | 0.48 | 190 (183 to 202) | 5% | 3 |
-| sram+lpddr-kv | $0.7301 ($0.7276 to $0.7332) | $0.4761 ($0.4745 to $0.4782) | 0.25 | 216 (209 to 228) | 10% | 3 |
+| sram+lpddr-kv | $0.7605 ($0.7578 to $0.7637) | $0.4761 ($0.4745 to $0.4782) | 0.25 | 216 (209 to 228) | 10% | 3 |
 | sram-cache+hbm | no count of 4 sessions or more meets the target, at any seed | | | | | 3 of 3 |
 | sram-cache+lpddr | no count of 4 sessions or more meets the target, at any seed | | | | | 3 of 3 |
 | hbm-1 | no count of 4 sessions or more meets the target, at any seed | | | | | 3 of 3 |
@@ -178,7 +178,7 @@ The tables below repeat the sensitivities, the robustness table, the KV-parking 
 |---|---|---|---|---|---|---|
 | sram-only | $0.2415 ($0.2389 to $0.2432) | $0.2581 ($0.2554 to $0.2600) | 0.36 | n/a | 6% | 3 |
 | sram+hbm-kv | $0.0521 ($0.0520 to $0.0521) | $0.0481 ($0.0480 to $0.0481) | 3.82 | n/a | 8% | 3 |
-| sram+lpddr-kv | $0.0995 ($0.0979 to $0.1004) | $0.0649 ($0.0639 to $0.0655) | 3.03 | n/a | 10% | 3 |
+| sram+lpddr-kv | $0.1037 ($0.1020 to $0.1045) | $0.0649 ($0.0639 to $0.0655) | 3.03 | n/a | 10% | 3 |
 | sram-cache+hbm | $0.0362 ($0.0360 to $0.0365) | $0.0279 ($0.0277 to $0.0281) | 5.95 | n/a | 10% | 3 |
 | sram-cache+lpddr | no count of 4 sessions or more meets the target, at any seed | | | | | 3 of 3 |
 | hbm-1 | $0.0352 ($0.0348 to $0.0355) | $0.0245 ($0.0242 to $0.0247) | 5.95 | n/a | 10% | 3 |
@@ -192,7 +192,7 @@ The tables below repeat the sensitivities, the robustness table, the KV-parking 
 |---|---|---|---|---|---|---|
 | sram-only | $0.2417 ($0.2386 to $0.2468) | $0.2583 ($0.2550 to $0.2638) | 0.14 | n/a | 6% | 3 |
 | sram+hbm-kv | $0.0519 ($0.0518 to $0.0520) | $0.0479 ($0.0478 to $0.0480) | 2.50 | n/a | 10% | 3 |
-| sram+lpddr-kv | $0.1214 ($0.1186 to $0.1266) | $0.0792 ($0.0773 to $0.0826) | 1.31 | n/a | 10% | 3 |
+| sram+lpddr-kv | $0.1264 ($0.1235 to $0.1319) | $0.0792 ($0.0773 to $0.0826) | 1.31 | n/a | 10% | 3 |
 | sram-cache+hbm | $0.0377 ($0.0374 to $0.0384) | $0.0290 ($0.0288 to $0.0295) | 2.73 | n/a | 10% | 3 |
 | sram-cache+lpddr | no count of 4 sessions or more meets the target, at any seed | | | | | 3 of 3 |
 | hbm-1 | $0.0365 ($0.0362 to $0.0372) | $0.0254 ($0.0251 to $0.0258) | 2.73 | n/a | 10% | 3 |
@@ -252,7 +252,7 @@ Best bracketed configuration of each placement per cell at INV-33's 2026 middle 
 |---|---|---|---|---|---|---|---|---|---|
 | sram-only 1 GiB, KV park-lpddr | 32 | $1.10 | 30 to 32 | 25 | 0.39 | $0.2645 | $0.2827 | $0.6217 | 218 |
 | sram+hbm-kv 1 GiB, KV native | 24 | $1.70 | 440 to 480 | 360 | 7.50 | $0.0304 | $0.0281 | $0.1648 | 193 |
-| sram+lpddr-kv 1 GiB, KV park-host | 24 | $2.21 | 220 to 240 | 181 | 3.76 | $0.0783 | $0.0511 | $0.1658 | 199 |
+| sram+lpddr-kv 1 GiB, KV park-host | 24 | $2.30 | 220 to 240 | 181 | 3.76 | $0.0816 | $0.0511 | $0.1658 | 199 |
 | sram-cache+hbm 0.25 GiB, KV native | 2 | $1.46 | 42 to 45 | 34 | 8.59 | $0.0207 | $0.0159 | $0.0193 | 268 |
 | hbm-1, KV native | 2 | $1.40 | 42 to 45 | 34 | 8.59 | $0.0199 | $0.0138 | $0.0162 | 272 |
 | hbm-4, KV native | 1 | $2.67 | 100 to 110 | 82 | 41.20 | $0.0080 | $0.0064 | $0.0117 | 201 |
@@ -265,7 +265,7 @@ Best bracketed configuration of each placement per cell at INV-33's 2026 middle 
 |---|---|---|---|---|---|---|---|---|---|
 | sram-only 0.5 GiB, KV park-lpddr | 112 | $0.93 | 22 to 24 | 21 | 0.09 | $0.3113 | $0.2949 | $0.5109 | 93 |
 | sram+hbm-kv 1 GiB, KV native | 24 | $1.70 | 165 to 180 | 151 | 3.14 | $0.0379 | $0.0350 | $0.0678 | 107 |
-| sram+lpddr-kv 1 GiB, KV native | 24 | $2.21 | 82 to 90 | 75 | 1.56 | $0.0943 | $0.0615 | $0.0893 | 123 |
+| sram+lpddr-kv 1 GiB, KV native | 24 | $2.30 | 82 to 90 | 75 | 1.56 | $0.0982 | $0.0615 | $0.0893 | 123 |
 | sram-cache+hbm 0.25 GiB, KV native | 2 | $1.46 | 18 to 20 | 17 | 4.30 | $0.0321 | $0.0247 | $0.0359 | 255 |
 | hbm-1, KV native | 2 | $1.40 | 18 to 20 | 17 | 4.30 | $0.0314 | $0.0218 | $0.0306 | 259 |
 | hbm-4, KV native | 1 | $2.67 | 45 to 48 | 43 | 21.66 | $0.0097 | $0.0078 | $0.0201 | 141 |
@@ -278,7 +278,7 @@ Best bracketed configuration of each placement per cell at INV-33's 2026 middle 
 |---|---|---|---|---|---|---|---|---|---|
 | sram-only 1 GiB, KV park-host | 560 | $1.10 | 220 to 240 | 183 | 0.16 | $0.9877 | $1.0557 | $4.2054 | 278 |
 | sram+hbm-kv 1 GiB, KV native | 280 | $1.70 | 720 to 760 | 599 | 1.07 | $0.2584 | $0.2387 | $2.9546 | 278 |
-| sram+lpddr-kv 1 GiB, KV native | 280 | $2.21 | 380 to 400 | 316 | 0.56 | $0.6193 | $0.4040 | $2.8370 | 286 |
+| sram+lpddr-kv 1 GiB, KV native | 280 | $2.30 | 380 to 400 | 316 | 0.56 | $0.6451 | $0.4040 | $2.8370 | 286 |
 | hbm-4, KV park-lpddr | 3 | $2.67 | 40 to 42 | 34 | 5.67 | $0.0694 | $0.0557 | $0.0658 | 372 |
 | h100, KV native | 4 | $3.00 | 37 to 40 | 31 | 3.88 | $0.1119 | $0.1119 | $0.3922 | 409 |
 | b200, KV native | 2 | $5.00 | 65 to 70 | 54 | 13.50 | $0.0539 | $0.0539 | $0.0868 | 323 |
@@ -289,7 +289,7 @@ Best bracketed configuration of each placement per cell at INV-33's 2026 middle 
 |---|---|---|---|---|---|---|---|---|---|
 | sram-only 1 GiB, KV park-lpddr | 560 | $1.10 | 97 to 105 | 89 | 0.08 | $0.7365 | $0.7872 | $1.4251 | 169 |
 | sram+hbm-kv 1 GiB, KV native | 280 | $1.70 | 285 to 300 | 269 | 0.48 | $0.3221 | $0.2975 | $1.1623 | 185 |
-| sram+lpddr-kv 1 GiB, KV native | 280 | $2.21 | 150 to 165 | 139 | 0.25 | $0.7295 | $0.4758 | $1.2256 | 209 |
+| sram+lpddr-kv 1 GiB, KV native | 280 | $2.30 | 150 to 165 | 139 | 0.25 | $0.7599 | $0.4758 | $1.2256 | 209 |
 | hbm-4, KV native | 3 | $2.67 | 16 to 18 | 16 | 2.60 | $0.1171 | $0.0939 | $0.1219 | 291 |
 | h100, KV native | 4 | $3.00 | 16 to 18 | 16 | 1.95 | $0.1863 | $0.1863 | $0.2389 | 340 |
 | b200, KV native | 2 | $5.00 | 33 to 37 | 32 | 8.01 | $0.0531 | $0.0531 | $0.1556 | 251 |
@@ -300,7 +300,7 @@ Best bracketed configuration of each placement per cell at INV-33's 2026 middle 
 |---|---|---|---|---|---|---|---|---|---|
 | sram-only 1 GiB, KV native | 192 | $1.10 | 170 to 180 | 140 | 0.37 | $0.2389 | $0.2554 | $0.9576 | 183 |
 | sram+hbm-kv 1 GiB, KV native | 112 | $1.70 | 1040 to 1120 | 855 | 3.82 | $0.0521 | $0.0481 | $0.7394 | 193 |
-| sram+lpddr-kv 1 GiB, KV native | 112 | $2.21 | 880 to 960 | 722 | 3.22 | $0.0979 | $0.0639 | $0.7127 | 196 |
+| sram+lpddr-kv 1 GiB, KV native | 112 | $2.30 | 880 to 960 | 722 | 3.22 | $0.1020 | $0.0639 | $0.7127 | 196 |
 | sram-cache+hbm 0.25 GiB, KV native | 7 | $1.46 | 100 to 110 | 83 | 5.95 | $0.0362 | $0.0279 | $0.0635 | 295 |
 | hbm-1, KV native | 7 | $1.40 | 100 to 110 | 83 | 5.96 | $0.0353 | $0.0245 | $0.0553 | 311 |
 | hbm-4, KV native | 2 | $2.67 | 110 to 120 | 91 | 22.82 | $0.0172 | $0.0138 | $0.0288 | 238 |
@@ -313,7 +313,7 @@ Best bracketed configuration of each placement per cell at INV-33's 2026 middle 
 |---|---|---|---|---|---|---|---|---|---|
 | sram-only 1 GiB, KV park-lpddr | 192 | $1.10 | 63 to 67 | 55 | 0.14 | $0.2468 | $0.2638 | $0.2768 | 85 |
 | sram+hbm-kv 1 GiB, KV native | 112 | $1.70 | 600 to 660 | 562 | 2.51 | $0.0518 | $0.0478 | $0.2616 | 100 |
-| sram+lpddr-kv 1 GiB, KV native | 112 | $2.21 | 330 to 360 | 303 | 1.35 | $0.1190 | $0.0776 | $0.2658 | 111 |
+| sram+lpddr-kv 1 GiB, KV native | 112 | $2.30 | 330 to 360 | 303 | 1.35 | $0.1239 | $0.0776 | $0.2658 | 111 |
 | sram-cache+hbm 0.25 GiB, KV native | 7 | $1.46 | 41 to 45 | 38 | 2.73 | $0.0374 | $0.0288 | $0.0906 | 204 |
 | hbm-1, KV native | 7 | $1.40 | 41 to 45 | 38 | 2.73 | $0.0362 | $0.0251 | $0.0793 | 207 |
 | hbm-4, KV park-lpddr | 2 | $2.67 | 52 to 56 | 49 | 12.33 | $0.0168 | $0.0135 | $0.0424 | 153 |

@@ -29,8 +29,8 @@ import os
 
 INV = "results/investigation"
 F = {"51r": f"{INV}/inv51_raw.json", "51": f"{INV}/inv51_multichip_external_ram.json", "49": f"{INV}/inv49_link_latency_default.json", "48": f"{INV}/inv48_hybrid_sram_kv.json",
-     "52": f"{INV}/inv52_sram_fp8.json"}
-NAMES = {"51r": "INV-51", "51": "INV-51", "49": "INV-49", "48": "INV-48", "52": "INV-52"}
+     "52": f"{INV}/inv52_sram_fp8.json", "54": f"{INV}/inv54_4bit_weights.json"}
+NAMES = {"51r": "INV-51", "51": "INV-51", "49": "INV-49", "48": "INV-48", "52": "INV-52", "54": "INV-54"}
 
 # workload id, plain label, the cell's name in the result files
 WORKLOADS = [("w-code2", "70B coding, 2% tool share", "70B shape t=0, 2% tool share"),
@@ -47,6 +47,9 @@ D49 = ("capacity", "hyb-hbm1", "speed")
 D48 = ("capacity", "hyb-hbm1", "hyb-hbm2", "hyb-hbm4", "hyb-lpddr", "speed")
 SRAM = ("hyb-hbm1", "speed", "hyb-hbm2", "hyb-hbm4", "hyb-lpddr")
 SRAM8 = ("spd-fp8", "hyb-fp8")       # INV-52: the SRAM-weights designs at 8-bit weights, each against capacity-first at 8-bit weights run in the same file
+SRAM4 = ("spd-fp4", "hyb-fp4", "lp8-fp4")   # INV-54: the SRAM-weights designs and the 16-chip LPDDR5X design at 4-bit weights (8-bit KV cache), each against capacity-first at 4-bit weights run in the same file
+LOWBIT = {d: ("52", "cap-fp8", "capfp8", "fp8", "8-bit") for d in SRAM8}
+LOWBIT.update({d: ("54", "cap-fp4", "capfp4", "fp4", "4-bit") for d in SRAM4})   # design -> (file id, its same-precision reference, ratio key, flag in the file, precision label)
 FAM = [("lp8", "LPDDR5X on each chip, 8 channels"), ("lp4", "LPDDR5X on each chip, 4 channels"), ("gd", "GDDR6 on each chip")]
 CHIPS_OK = (4, 8, 16, 32)
 
@@ -128,6 +131,11 @@ def _has52(cell, l51, d):
     return e if e and e.get("seeds") else None
 
 
+def _has54(cell, l51, d):
+    e = J(F["54"])["cells"].get(cell, {}).get(l51, {}).get(d)
+    return e if e and e.get("seeds") else None
+
+
 def _has49(cell, l49, d):
     e = J(F["49"])["cost"].get(cell, {}).get("2026|middle", {}).get(l49, {}).get(d)
     return e if e and e.get("seeds") else None
@@ -137,8 +145,10 @@ def source_of(d, w, lid):
     """(ops source, cost source) for one combination, or None when it was not run."""
     cell = [x[2] for x in WORKLOADS if x[0] == w][0]
     _, l51, l49 = [x for x in LINKS if x[0] == lid][0]
-    if d in SRAM8:                      # INV-52: only where its own capacity-first 8-bit reference was run in the same cell and link
-        return ("52", "52") if _has52(cell, l51, d) and _has52(cell, l51, "cap-fp8") else None
+    if d in LOWBIT:                     # INV-52 and INV-54: only where the design's own same-precision capacity-first reference was run in the same cell and link
+        fid, refd = LOWBIT[d][0], LOWBIT[d][1]
+        has = _has52 if fid == "52" else _has54
+        return (fid, fid) if has(cell, l51, d) and has(cell, l51, refd) else None
     if lid == "5us" and d in D48 and _has48(cell, d):
         return ("48", "48")
     if _has51(cell, l51, d):
@@ -159,6 +169,8 @@ def designs():
     out = [("capacity", "Capacity-first reference")]
     out += [(d, "Weights in on-chip SRAM") for d in SRAM]
     out += [(d, "Weights in on-chip SRAM, 8-bit weights") for d in SRAM8]
+    out += [(d, "Weights in on-chip SRAM, 4-bit weights") for d in SRAM4 if d != "lp8-fp4"]
+    out += [("lp8-fp4", "LPDDR5X on each chip, 4-bit weights")]
     for fam, glabel in FAM:
         ns = sorted({int(m.group(1)) for d in found for m in [re.fullmatch(fam + r"-n(\d+)", d)] if m and int(m.group(1)) in CHIPS_OK})
         out += [(f"{fam}-n{n}", glabel) for n in ns]
@@ -182,6 +194,10 @@ def design_label(d):
         return f"Capacity-first, {ch}, 4 HBM3e stacks each, 16-bit weights (the reference)"
     if d in SRAM8:
         return f"SRAM weights, {ch}, 1 HBM stack, {'speed-first sizing' if d == 'spd-fp8' else 'hybrid sizing'}, 8-bit weights"
+    if d in ("spd-fp4", "hyb-fp4"):
+        return f"SRAM weights, {ch}, 1 HBM stack, {'speed-first sizing' if d == 'spd-fp4' else 'hybrid sizing'}, 4-bit weights, 8-bit KV cache"
+    if d == "lp8-fp4":
+        return f"LPDDR5X on each chip, 8 channels, {ch}, 4-bit weights, 8-bit KV cache"
     if d in SRAM:
         mem = {"hyb-hbm1": "1 HBM stack", "speed": "1 HBM stack, speed-first sizing", "hyb-hbm2": "2 HBM stacks", "hyb-hbm4": "4 HBM stacks", "hyb-lpddr": "an LPDDR5X pool"}[d]
         return f"SRAM weights, {ch}, {mem}, 16-bit weights"
@@ -215,9 +231,9 @@ def raw_index(key):
 def fp8_prov(d, w, lid):
     """Provenance of the 'weights are 8-bit' flag of a design's run (INV-51 raw row), or None when the source does not record it (INV-48: 16-bit designs)."""
     src = source_of(d, w, lid)
-    if src and src[0] == "52":
+    if src and src[0] in ("52", "54"):
         cell = [x[2] for x in WORKLOADS if x[0] == w][0]
-        return _p("52", ["cells", cell, [x for x in LINKS if x[0] == lid][0][1], d, "fp8"])
+        return _p(src[0], ["cells", cell, [x for x in LINKS if x[0] == lid][0][1], d, LOWBIT[d][3]])
     if not src or src[0] != "51":
         return None
     cell = [x[2] for x in WORKLOADS if x[0] == w][0]
@@ -231,8 +247,8 @@ def is8(d, w, lid):
     p = fp8_prov(d, w, lid)
     if not p or d == "capacity" or not resolve(p["f"], p["p"], p["a"]):
         return False
-    if p["f"] == "52":
-        return True                      # source_of already required the 8-bit reference in the same file
+    if p["f"] in ("52", "54"):
+        return True                      # source_of already required the same-precision reference in the same file
     cell = [x[2] for x in WORKLOADS if x[0] == w][0]
     l51 = [x for x in LINKS if x[0] == lid][0][1]
     return bool(_has51(cell, l51, "cap-fp8"))
@@ -240,7 +256,9 @@ def is8(d, w, lid):
 
 def design_bits(d, w, lid):
     p = fp8_prov(d, w, lid)
-    return "8-bit" if p and resolve(p["f"], p["p"], p["a"]) else "16-bit"
+    if p and resolve(p["f"], p["p"], p["a"]):
+        return LOWBIT[d][4] if d in LOWBIT else "8-bit"
+    return "16-bit"
 
 
 def prov_for(d, w, lid, kind):
@@ -249,7 +267,7 @@ def prov_for(d, w, lid, kind):
     cell = [x[2] for x in WORKLOADS if x[0] == w][0]
     _, l51, l49 = [x for x in LINKS if x[0] == lid][0]
     e8 = is8(d, w, lid)
-    dd = d if kind == "me" else ("cap-fp8" if e8 else "capacity")
+    dd = d if kind == "me" else (LOWBIT[d][1] if d in LOWBIT else "cap-fp8" if e8 else "capacity")
     ops_src, cost_src = src
     if kind == "ref" and cost_src == "49":
         pass
@@ -266,19 +284,20 @@ def prov_for(d, w, lid, kind):
         for k, (sec, fld) in OPS48.items():
             pv[k] = _p("48", ["cells", i, sec, dd, fld])
         return pv
-    if ops_src == "52":
-        fid = "52"
+    if ops_src in ("52", "54"):
+        fid = ops_src
+        rk = LOWBIT[d][2]
         base = ["cells", cell, l51, dd]
         for k, fld in OPS.items():
             pv[k] = _p(fid, base + ["seeds", "*", fld], "gm")
         pv["chips"] = _p(fid, base + ["seeds", "1", "chips_per_instance"])
         pv["cost"] = _p(fid, base + ["gmean_usd_2026_middle"])
-        if dd == "cap-fp8":
+        if dd in ("cap-fp8", "cap-fp4"):
             pv["ratio"] = _p(fid, [], "one")
             pv["n"] = _p(fid, base + ["seeds"], "len")
         else:
-            pv["ratio"] = _p(fid, base + ["ratio_to_capfp8_2026_middle"])
-            pv["n"] = _p(fid, base + ["ratio_seeds_capfp8_2026_middle"], "len")
+            pv["ratio"] = _p(fid, base + [f"ratio_to_{rk}_2026_middle"])
+            pv["n"] = _p(fid, base + [f"ratio_seeds_{rk}_2026_middle"], "len")
             if resolve(fid, base + ["ratio_to_capacity_2026_middle"], "val") is not None:
                 pv["ratio16"] = _p(fid, base + ["ratio_to_capacity_2026_middle"])
         return pv
@@ -386,7 +405,7 @@ def make(d, w, lid):
         s["verdict"] = C(f"No number of sessions met the latency target; the smallest tried, {e['hi']}, missed it.")
         s["state"] = "none"
         rec["fail"] = e["hi"]
-        bd = _binding(d, w, lid, src[0] if src[0] == "52" else "51")
+        bd = _binding(d, w, lid, src[0] if src[0] in ("52", "54") else "51")
         if bd:
             s["failbind"] = C(f"What limits it: {bd['named']} ({NAMES[src[0]]}'s doubling tests).")
         rec["s"] = s
@@ -398,10 +417,10 @@ def make(d, w, lid):
     e8 = is8(d, w, lid)
     bits = design_bits(d, w, lid)
     cross = bits == "8-bit" and not e8
-    refbits = "8-bit" if e8 else "16-bit"
+    refbits = bits if e8 else "16-bit"
     refn = f"capacity-first at {refbits} weights"
     rec["bits"] = refbits
-    s["prec"] = C(f"{bits.capitalize()} weights; compared with capacity-first at {refbits} weights" + (" (no 8-bit reference was run in this cell, so this compares across precisions)" if cross else " (same precision)"))
+    s["prec"] = C(f"{bits.capitalize()} weights; compared with capacity-first at {refbits} weights" + (" (no 8-bit reference was run in this cell, so this compares across precisions)" if cross else " (same precision" + (", 8-bit KV cache on both" if bits == "4-bit" else "") + ")"))
     if e8 and me.get("ratio16") is not None:
         s["ref16"] = C(f"{xr(me['ratio16'])} the cost per task of capacity-first at 16-bit weights (a different precision, shown for reference only)")
     if d == "capacity":
@@ -426,13 +445,13 @@ def make(d, w, lid):
     s["ttft"] = C(f"{tm(me['ttft'])} ({refn}: {tm(rf['ttft'])})")
     s["sess"] = C(f"{num(me['sess'])} sessions ({refn}: {num(rf['sess'])})")
     s["energy"] = C(f"{me['energy']:.1f} kJ a task ({refn}: {rf['energy']:.1f} kJ)") if me["energy"] else "not recorded"
-    b = _binding(d, w, lid, src[0] if src[0] == "52" else "51")
+    b = _binding(d, w, lid, src[0] if src[0] in ("52", "54") else "51")
     tr = _trace(d, w) if lid == "5us" else None
     if b:
         best = max(v for k, v in b["slo"].items() if k != "base")
         s["binding"] = C(f"{b['named']} ({NAMES[src[0]]}'s doubling tests)")
         s["why"] = C(f"With that limit removed the share of calls inside the targets rises from {b['slo']['base'] * 100:.0f}% to {best * 100:.0f}% at the first failing session count.")
-        rec["bind"] = {"key": b["key"], "base": b["slo"]["base"], "best": best, "f": src[0] if src[0] == "52" else "51"}
+        rec["bind"] = {"key": b["key"], "base": b["slo"]["base"], "best": best, "f": src[0] if src[0] in ("52", "54") else "51"}
     elif tr:
         share = tr["allreduce_latency_ms"] / tr["step_mixed_ms"]
         s["binding"] = C(f"link waiting ({tr['allreduce_latency_ms']:.2f} ms of a {tr['step_mixed_ms']:.2f} ms step)")

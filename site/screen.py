@@ -586,7 +586,6 @@ def gpu_answer():
 NO_GPU_RUN = {
     "park-resume": "Not measured on a GPU. A run would switch KV offload to host memory on and off in vLLM at the same concurrency, over the tool waits the harness replays; the first run did not have it. The test engine measures the mechanism.",
     "prefill-mode": "Not measured on a GPU. Serving stacks already compute the LM head only where a token is sampled (see the screen above), so a run would need a build with the skip switched off. The test engine measures the cycle cost.",
-    "precision": "Not measured on a GPU. A run would serve the same model at two weight precisions at the same concurrency; the first run changed only the precision of the KV cache.",
     "parallelism": "Not measured on a GPU. A run would serve the same model on one GPU and on two with tensor parallelism, which needs a rented machine with more than one GPU; the first run used one L4.",
     "weights-placement": "Not measured on a GPU. A run would serve the same model with part of its weights offloaded to host memory and without, at the same concurrency; the first run kept all weights on the GPU.",
 }
@@ -664,6 +663,8 @@ def _gpu_line(slug):
         sm = vs()["summary"]
         f = lambda v, nd=1: lab.fnum(v, nd, VS_WHY)
         return TAG_MEAS, f'Idle power measured ({f(sm["idle_power_w_min"])} to {f(sm["idle_power_w_max"])} W on the L4); the gating saving was not.'
+    if slug == "precision":
+        return TAG_MEAS, "Measured on a rented DGX Spark (INV-26b), Llama-3-8B at BF16 and FP8 weights, 1 to 16 sessions: per-user speed inside 10% of the prediction in 8 of 16 cells; with FP8 and a prefix cache within 0.3% to 2.4% at 4 to 16 sessions; without the cache FP8 ran 37% to 51% below it. No L4 run changed the weight precision."
     if slug == "concurrency":
         return TAG_MEAS, "Run at 2 and 8 sessions on one L4 as the setting for every GPU figure on this site; there is no result for this lever on its own."
     return '<span class="mtag rn">R1-GPU</span>', "Not measured on a GPU yet."
@@ -678,7 +679,7 @@ def _gpu_status(slug):
     if cfgs:
         signs = {r["sign"] for r in _vs_rows(cfgs)}
         return "differs" if "differs" in signs else ("agrees" if signs == {"agrees"} else "partial")
-    return "partial" if slug in ("idle-power", "concurrency") else "none"
+    return "partial" if slug in ("idle-power", "concurrency", "precision") else "none"
 
 
 def park_basis():

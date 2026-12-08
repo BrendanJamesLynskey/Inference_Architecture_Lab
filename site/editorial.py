@@ -302,6 +302,8 @@ def verdict(dt, txt):
         if "(robust)" in t:
             return "In simulation it helps in every case and under every moved input."
         return "In simulation: " + txt
+    if "rented dgx spark" in t:
+        return "A rented DGX Spark ran it at two weight precisions; the prediction held for speed in half the cells."
     if "not measured on a gpu" in t:
         return "It has not been measured on a GPU yet."
     if "disagrees with the simulation" in t:
