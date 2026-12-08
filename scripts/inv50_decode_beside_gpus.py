@@ -296,7 +296,8 @@ def md(R, V, LP):
     LPout = sec_links(R, V, w)
     sec_break_even(R, V, w)
     w(sec_expect(R, V))
-    w(LIMITS)
+    V_ = R.get('verify', [])
+    w(LIMITS.replace('{NV}', str(sum(1 for v in V_ if v.get('meets_sized')))).replace('{NT}', str(len([v for v in V_ if 'meets_sized' in v]))))
     return L
 
 
@@ -489,7 +490,7 @@ def answer(R, V):
     a.append(f"- **A configurable system (the same chips, colocated or disaggregated) is not worth building for cost: build it colocated.** In none of the {len(sf_all)} chip and cell pairs run does the disaggregated mode of the same chips win: a prefill group of the chip costs {xr(min(sf_all))} to {xr(max(sf_all))} of the chips alone (it adds chips for prefill work the chips already did), so picking the better mode per cell gains {xr(min(gain))} to {xr(max(gain))}. "
              f"It would also carry one 400G port on every chip: 2.8 to 7.5 W each, 5% to 14% of the SRAM-weights chips' idle power and 12% to 32% of an LPDDR5X chip's, which a low-power state at an assumed 20% cuts to about a fifth (section 7), and which can share the chip-to-chip links by volume (the hand-off needs under 0.01% of them) but not without a priority scheme for latency. "
              f"Beside GPUs that a customer already has, the option is free of this and costs about the same as the chips alone, so the hand-off is worth supporting as a software mode, not as extra hardware.")
-    a.append(f"- **Link bandwidth the design needs:** resident, {LS_R['rate'][0]:.1f} to {LS_R['rate'][1]:.0f} GB/s for a whole cluster at its capacity (one 400G port carries 50; the top figure is the 160-chip hybrid with 1,400 sessions in the coding cell), a hand-off of {LS_R['ho'][0] * 1000:.0f} ms to {LS_R['ho'][1]:.0f} s at the 95th percentile (the long end is the capacity-first chip in the reasoning cell, where a hand-off waits for room in the chips' memory); stateless, {LS_S['rate'][0]:.0f} to {LS_S['rate'][1]:,.0f} GB/s, from {LS_S['rate'][0] / 50:.0f} to {LS_S['rate'][1] / 50:.0f} 400G ports on average (the reason it loses). Streaming layer by layer and 800G change the hand-off by tens of milliseconds and the cost not at all (section 5).")
+    a.append(f"- **Link bandwidth the design needs:** resident, {LS_R['rate'][0]:.1f} to {LS_R['rate'][1]:.0f} GB/s for a whole cluster at its capacity (one 400G port carries 50; the top figure is the SRAM-weights hybrid, which holds the most sessions), a hand-off of {LS_R['ho'][0] * 1000:.0f} ms to {LS_R['ho'][1]:.0f} s at the 95th percentile (the long end is the capacity-first chip in the reasoning cell, where a hand-off waits for room in the chips' memory); stateless, {LS_S['rate'][0]:.0f} to {LS_S['rate'][1]:,.0f} GB/s, from {LS_S['rate'][0] / 50:.0f} to {LS_S['rate'][1] / 50:.0f} 400G ports on average (the reason it loses). Streaming layer by layer and 800G change the hand-off by tens of milliseconds and the cost not at all (section 5).")
     return "\n".join(a) + "\n"
 
 
@@ -538,7 +539,7 @@ LIMITS = """## 10. Limits and cuts
 
 - One seed in most cells; three seeds only in the 70B coding cell for some designs (see the seeds column). The hand-off runs are single runs at the edge of the target, where the share of calls inside the target moves by 3 to 6 points from noise alone, so they are read through hand-off times, not through whether the target was met.
 - The prefill pool in a run is 16 instances; where the utilisation law needs more (the stateless hybrid, 37), the bracket is a lower bound on capacity and the cost is an upper bound.
-- The prefill pool is priced as a share of a larger deployment; the rounded-up price of a one-cluster deployment is in the JSON (`cost_small_deployment`).
+- Verification (`--verify`): re-run at the bracketed count with the prefill pool the utilisation law priced, the target still held in {NV} of {NT} runs (seed 1; the misses are inside the run-to-run noise at the edge of the target). The priced pool is sized for the average load: in a burst of first calls it queues (median first-call time to first token of the hybrid in the coding cell was far above its light-load figure with one GPU instance), which the per-call target hides because first calls are about 2% of calls, and a pool sized for the burst needs more GPUs than the priced share (the GPUs are at most a few per cent of the many-chip designs' cost, so the cost does not move much, the first-call time to first token does).\n- The prefill pool is priced as a share of a larger deployment; the rounded-up price of a one-cluster deployment is in the JSON (`cost_small_deployment`).
 - A B200 is priced at the simulator's $5.00 an hour in every price point; Ethernet ports, switches and NICs are not priced (the hand-off links appear only as energy, 15 pJ per bit, and in section 7).
 - The simulator does not model the hand-off contending with all-reduce traffic on a shared link, GPU-side KV conversion, or a layout change between a GPU's KV format and the decode chips'.
 - Workloads are the lab's agent presets (decode-heavy, long contexts, prefix caching on). A workload dominated by long fresh prompts with short outputs (retrieval, summarisation) is not among them and is where a prefill pool would matter most; it is not run.
