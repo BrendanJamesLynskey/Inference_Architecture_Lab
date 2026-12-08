@@ -96,9 +96,19 @@ groups:
           The unit a transformer model repeats: an attention part, then a feed-forward part, each with a
           normalisation step and an add-back (residual) connection. A model is a stack of these blocks, all the same
           shape but each with its own weights: the 70B model in this lab has 80, the 8B has 32 and the test engine
-          has 2. Also called a layer or decoder layer; this site says "layer". Each layer keeps its own KV cache
-          entries, so KV size grows with the number of layers. On the test-engine page "block" has its hardware
-          sense instead: a circuit, such as the LayerNorm block.
+          has 2. Also called a layer or decoder layer; this site says "layer", as model specifications do ("80
+          layers" means 80 blocks). Each layer keeps its own KV cache entries, so KV size grows with the number of
+          layers. On the test-engine page "block" has its hardware sense instead: a circuit, such as the LayerNorm
+          block.
+      - id: layer
+        term: Layer
+        def: >-
+          Two meanings are in common use, and they are easy to confuse. In model specifications and on this site a
+          layer is a whole transformer block (attention, feed-forward, normalisation and add-back together): "80
+          layers" means 80 blocks. In neural-network code and textbooks a layer is often one component inside a
+          block, such as one matrix multiply (a linear layer) or one normalisation step; the original transformer
+          paper calls these sub-layers. So one 70B layer, in the site's sense, holds several layers in the
+          component sense. See transformer block.
       - id: kv-cache
         term: KV cache
         def: >-
