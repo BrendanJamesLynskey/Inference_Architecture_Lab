@@ -104,8 +104,9 @@ def test_blob_matches_the_rendered_default_panel():
     blob = json.loads(re.search(r'<script type="application/json" id="ps-data">(.*?)</script>', html, re.S).group(1).replace("<\\/", "</"))
     dk, wk, lk = blob["default"]
     r = blob["recs"][f"{dk}|{wk}|{lk}"]
-    for f in ("chips", "cost", "tok", "ttft", "sess", "energy", "binding", "why", "knee", "verdict", "badge"):
+    for f in ("chips", "cost", "tok", "ttft", "sess", "energy", "binding", "why", "knee", "verdict", "badge", "prec"):
         assert r["s"][f].replace("&", "&amp;")[:30] in html, f
+    assert "ref16" not in r["s"] and 'data-row="ref16" hidden' in html     # no row for a same-precision reference
     assert len(blob["recs"]) == len(D["recs"])
 
 
@@ -115,3 +116,14 @@ def test_unrun_designs_are_not_offered_and_wording_is_plain():
     for r in D["recs"].values():
         for t in r["s"].values():
             assert " we " not in f" {t} " and " our " not in f" {t} "
+
+
+def test_one_session_alone_only_where_inv49_ran_it_and_ref16_only_across_precisions():
+    for k, r in D["recs"].items():
+        if r.get("fail") is not None:
+            continue
+        assert ("alone" in r["s"]) == (r["d"] in ("capacity", "speed") and "alone" in r["prov"]["me"]), k
+        assert ("ref16" in r["s"]) == (r["bits"] == "8-bit"), k
+        if "alone" in r["s"]:
+            lv = {"lo": "low", "mid": "middle", "hi": "high", "5us": "5us"}[r["l"]]
+            assert r["me"]["alone"] == FILES["49"]["knees"][lv][r["d"]]["alone_tok_s"], k

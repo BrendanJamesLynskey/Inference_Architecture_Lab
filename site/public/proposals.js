@@ -70,6 +70,7 @@
       return;
     }
     Object.keys(rec.s).forEach(function (f) { if (f !== "state" && f !== "badge" && f !== "verdict" && f !== "failbind") set(f, rec.s[f]); });
+    panel.querySelectorAll("[data-row]").forEach(function (r) { r.hidden = rec.s[r.getAttribute("data-row")] == null; });
     panel.querySelectorAll("a[data-s]").forEach(function (a) {
       var f = rec.sf[a.getAttribute("data-s")], file = f && D.files[f];
       if (file) { a.hidden = false; a.href = file.url; a.textContent = file.name; a.parentNode.hidden = false; } else { a.hidden = true; a.parentNode.hidden = true; }

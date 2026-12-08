@@ -370,8 +370,6 @@ def make(d, w, lid):
     s["prec"] = C(f"{bits.capitalize()} weights; compared with capacity-first at {refbits} weights" + (" (no 8-bit reference was run in this cell, so this compares across precisions)" if cross else " (same precision)"))
     if e8:
         s["ref16"] = C(f"{xr(me['ratio16'])} the cost per task of capacity-first at 16-bit weights (a different precision, shown for reference only)")
-    else:
-        s["ref16"] = "not applicable: the design and the reference are both 16-bit" if not cross else "this panel's reference is already capacity-first at 16-bit weights"
     if d == "capacity":
         s["verdict"] = C(f"This is the reference (16-bit weights): every other design is compared with capacity-first at its own weight precision, {seeds_words(n)}")
         state = "ref"
@@ -417,6 +415,13 @@ def make(d, w, lid):
         rec["knee"] = {"level": [x for x in LINKS if x[0] == lid][0][2], "d": d}
     else:
         s["knee"] = "not simulated for this option"
+    lv = [x for x in LINKS if x[0] == lid][0][2]
+    al = J(F["49"])["knees"].get(lv, {})
+    if d in ("capacity", "speed") and d in al and "capacity" in al:
+        rec["prov"]["me"]["alone"] = _p("49", ["knees", lv, d, "alone_tok_s"])
+        rec["prov"]["ref"]["alone"] = _p("49", ["knees", lv, "capacity", "alone_tok_s"])
+        me["alone"], rf["alone"] = _val({"a": rec["prov"]["me"]["alone"]})["a"], _val({"a": rec["prov"]["ref"]["alone"]})["a"]
+        s["alone"] = C(f"{me['alone']:.0f} tokens a second (capacity-first: {rf['alone']:.0f})")
     rec["s"] = s
     rec["sf"] = {f: _src(rec, f) for f, _, _ in FIELDS}
     rec["cs"] = [list(x) for x in chart_rows(rec)]
@@ -465,7 +470,7 @@ def data():
 # ----------------------------------------------------------------------------------------------------------------------
 # The block
 # ----------------------------------------------------------------------------------------------------------------------
-FIELDS = [("prec", "Weight precision and reference", "prec"), ("ref16", "Against capacity-first at 16-bit weights", "ref16"), ("chips", "Chips per copy of the model", "chips"), ("cost", "Cost per finished task, 2026 middle prices", "cost"), ("tok", "Speed for one user", "tok"),
+FIELDS = [("prec", "Weight precision and reference", "prec"), ("ref16", "Against capacity-first at 16-bit weights", "ref16"), ("chips", "Chips per copy of the model", "chips"), ("cost", "Cost per finished task, 2026 middle prices", "cost"), ("alone", "One session alone, 70B interactive trace", "alone"), ("tok", "Per user at light load, this workload", "tok"),
           ("ttft", "First token", "ttft"), ("sess", "Sessions in flight at the latency target", "sess"), ("energy", "Energy per task", "energy"),
           ("binding", "What limits it", "binding"), ("knee", "At the interactive latency knee", "knee")]
 
@@ -483,6 +488,8 @@ def _src(rec, field):
         f = None
     elif field == "ref16":
         f = pv["ratio16"]["f"] if "ratio16" in pv else None
+    elif field == "alone":
+        f = pv["alone"]["f"] if "alone" in pv else None
     else:
         f = pv[key]["f"]
     return f
@@ -497,7 +504,7 @@ def chart_rows(rec):
     me, rf = rec["me"], rec["ref"]
     b = rec["bits"]
     return [("Cost a task", usd(me["cost"]), usd(rf["cost"]), me["cost"], rf["cost"], f"lower is cheaper; reference: capacity-first at {b} weights"),
-            ("Tokens a second, one user", f"{me['tok']:.0f}", f"{rf['tok']:.0f}", me["tok"], rf["tok"], "higher is faster"),
+            ("Tokens a second per user, light load", f"{me['tok']:.0f}", f"{rf['tok']:.0f}", me["tok"], rf["tok"], "higher is faster"),
             ("Sessions in flight", num(me["sess"]), num(rf["sess"]), me["sess"], rf["sess"], "higher holds more")]
 
 
@@ -527,12 +534,12 @@ def panel_html(rec, files, labels=None):
     fail = rec.get("fail") is not None
     rows = []
     for f, label, _ in FIELDS:
-        rows.append(f'<div class="psrow" data-row="{f}"><dt>{label}</dt><dd><span data-f="{f}">{escape(s.get(f, ""))}</span> {_srcs(rec, f, files)}</dd></div>')
+        rows.append(f'<div class="psrow" data-row="{f}"{"" if f in s else " hidden"}><dt>{label}</dt><dd><span data-f="{f}">{escape(s.get(f, ""))}</span> {_srcs(rec, f, files)}</dd></div>')
     fb = escape(s.get("failbind", ""))
     return (f'<p class="psbadge psb-{s["state"]}" data-f="badge">{escape(s["badge"])}</p>'
             f'<p class="psverdict"><b data-f="verdict">{escape(s["verdict"])}</b></p>'
             f'<div data-sec="fail"{"" if fail else " hidden"}><p class="psfb" data-f="failbind"{"" if fb else " hidden"}>{fb}</p>{near_html(rec, labels)}</div>'
-            f'<div data-sec="full"{" hidden" if fail else ""}><dl class="psdl">{"".join(rows)}<div class="psrow"><dt>Why</dt><dd><span data-f="why">{escape(s.get("why", ""))}</span></dd></div></dl>'
+            f'<div data-sec="full"{" hidden" if fail else ""}><p class="ps psnote">Two speeds, two runs: "one session alone" is INV-49\'s single-session run on the 70B interactive trace, run only for capacity-first and speed-first; "per user at light load" is INV-51\'s run of a few sessions in the chosen workload, so its context length and mix differ.</p><dl class="psdl">{"".join(rows)}<div class="psrow"><dt>Why</dt><dd><span data-f="why">{escape(s.get("why", ""))}</span></dd></div></dl>'
             f'<div class="pscharts" data-f="charts">{charts_html(rec)}</div></div>')
 
 
@@ -554,7 +561,7 @@ def table_html(D):
                     f'<td>{escape(seeds_words(me["n"]) if me.get("n") else "")}</td></tr>')
     # the strings above are all numbers from the result files; register them for the build's number check
     calc(" ".join(re.findall(r">([^<]+)<", "".join(rows))), "the selector's table, site/propsel.py")
-    th = "".join(f'<th scope="col">{h}</th>' for h in ("Design", "Workload", "Link step", "Cost against capacity-first at the same weight precision", "Cost a task", "Tokens a second, one user", "Sessions in flight", "Chips per copy", "Seeds"))
+    th = "".join(f'<th scope="col">{h}</th>' for h in ("Design", "Workload", "Link step", "Cost against capacity-first at the same weight precision", "Cost a task", "Tokens a second per user at light load", "Sessions in flight", "Chips per copy", "Seeds"))
     return (f'<div class="tw" tabindex="0" role="region" aria-label="Every simulated combination of the selector, scrolls sideways"><table class="screen"><thead><tr>{th}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
 

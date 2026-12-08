@@ -295,7 +295,7 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
     if (await page.$eval("#ps-d", (e) => e.form.hidden)) bad("selector: controls still hidden with scripts on");
     let steps = 0, greyed = 0, fails_seen = 0;
     const setv = async (id, v) => { await page.select("#" + id, v); };
-    const read = () => page.evaluate(() => { const g = (f) => document.querySelector(`#ps-panel [data-f="${f}"]`).textContent; return { chips: g("chips"), cost: g("cost"), tok: g("tok"), ttft: g("ttft"), sess: g("sess"), energy: g("energy"), verdict: g("verdict"), badge: g("badge"), why: g("why"), binding: g("binding"), knee: g("knee"), prec: g("prec"), ref16: g("ref16"), val: [...document.querySelectorAll("#ps-panel svg.chart text.val")].map((t) => t.textContent), bars: [...document.querySelectorAll("#ps-panel svg.chart rect.bar")].map((r) => +r.getAttribute("width")) }; });
+    const read = () => page.evaluate(() => { const g = (f) => document.querySelector(`#ps-panel [data-f="${f}"]`).textContent; return { chips: g("chips"), cost: g("cost"), tok: g("tok"), ttft: g("ttft"), sess: g("sess"), energy: g("energy"), verdict: g("verdict"), badge: g("badge"), why: g("why"), binding: g("binding"), knee: g("knee"), prec: g("prec"), ref16: g("ref16"), alone: g("alone"), rowvis: Object.fromEntries(["ref16", "alone"].map((f) => [f, !document.querySelector(`#ps-panel [data-row="${f}"]`).hidden])), val: [...document.querySelectorAll("#ps-panel svg.chart text.val")].map((t) => t.textContent), bars: [...document.querySelectorAll("#ps-panel svg.chart rect.bar")].map((r) => +r.getAttribute("width")) }; });
     for (const dsg of D.designs) {
       await setv("ps-d", dsg.id);
       for (const wl of D.workloads) {
@@ -312,7 +312,7 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
           await setv("ps-l", lk.id); steps++;
           const got = await read();
           const failing = rec.fail != null;
-          for (const f of (failing ? ["verdict", "badge"] : ["chips", "cost", "tok", "ttft", "sess", "energy", "verdict", "badge", "why", "binding", "knee", "prec", "ref16"])) if (got[f] !== rec.s[f]) bad(`selector ${key}: ${f} shows "${got[f]}", the data says "${rec.s[f]}"`);
+          for (const f of (failing ? ["verdict", "badge"] : ["chips", "cost", "tok", "ttft", "sess", "energy", "verdict", "badge", "why", "binding", "knee", "prec", "ref16", "alone"])) if (rec.s[f] === undefined ? (failing === false && got[f] !== undefined && got[f] !== null && got.rowvis[f]) : got[f] !== rec.s[f]) bad(`selector ${key}: ${f} shows "${got[f]}", the data says "${rec.s[f]}"`);
           const vis = await page.evaluate(() => ({ full: !document.querySelector('#ps-panel [data-sec="full"]').hidden, fail: !document.querySelector('#ps-panel [data-sec="fail"]').hidden, near: (document.querySelector("#ps-panel button[data-near]") || {}).textContent || "" }));
           if (vis.full === failing || vis.fail !== failing) bad(`selector ${key}: sections full=${vis.full} fail=${vis.fail} for a ${failing ? "missed" : "met"} target`);
           if (failing) { const want = rec.near ? "Nearest design that met it: " + D.designs.filter((x) => x.id === rec.near)[0].label : ""; if (vis.near !== want) bad(`selector ${key}: nearest-design button "${vis.near}", expected "${want}"`); fails_seen++; continue; }
