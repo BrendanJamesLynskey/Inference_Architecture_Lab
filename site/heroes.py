@@ -185,7 +185,7 @@ def decisions():
     chart = hchart(groups, 0, 8, "Decisions and investigations on each day", ticks=[(0, "0"), (2, "2"), (4, "4"), (6, "6")], right=30)
     for k, why in ((nd, "decision entries"), (no, "decisions taken by the owner"), (ni, "investigation entries")):
         sections.derived(k, f"count of {why} in docs/decisions.yaml")
-    title = f"The owner took {no} of the {nd} decisions; the log also holds {ni} investigations"
+    title = f"Log entries each day: the owner took {no} of the {nd} decisions, and the log also holds {ni} investigations"
     src = (f'Bars: entries in the log on each day, {sections.date_fmt(dates[0])} to {sections.date_fmt(dates[-1])}. The engineer took the one other decision, under acceptance rules the owner had set. '
            'The log itself is below, in date order.')
     return fig(title, chart, src, legend([("c2", "decisions taken by the owner"), ("c4", "decision taken by the engineer"), ("c1", "investigations")]), fid="decision-days")

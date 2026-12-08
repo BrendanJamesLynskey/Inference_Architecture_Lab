@@ -697,15 +697,41 @@ def engine_results(doc):
 # ======================================================================================================================
 # Method page
 # ======================================================================================================================
+START_HERE = ("token", "kv-cache", "prefill", "decode", "tool-wait", "cost-per-task")      # the six terms a new reader needs first (brief REF-PAGES, 8 Dec)
+
+GLOSS_JS = """<script>(function(){var box=document.getElementById("glfilter"),q=document.getElementById("glq");if(!box||!q)return;box.hidden=false;
+var drs=[].slice.call(document.querySelectorAll("details.glgrp")),st=document.getElementById("glcount");
+q.addEventListener("input",function(){var t=q.value.trim().toLowerCase(),shown=0;
+drs.forEach(function(d){var n=0;[].forEach.call(d.querySelectorAll("dt"),function(dt){var dd=dt.nextElementSibling,ok=!t||(dt.textContent+" "+dd.textContent).toLowerCase().indexOf(t)>-1;dt.hidden=!ok;dd.hidden=!ok;if(ok)n++});
+shown+=n;d.hidden=!!t&&!n;if(t){if(n&&!d.open){d.open=true;d.setAttribute("data-auto","1")}}else if(d.getAttribute("data-auto")){d.open=false;d.removeAttribute("data-auto")}});
+st.textContent=t?(shown+" terms match"):""})})()</script>"""
+
+
+def _first_sentence(text, limit=26):
+    s = re.split(r"(?<=[.!?])\s", text.strip(), maxsplit=1)[0]
+    w = s.split()
+    return s if len(w) <= limit else " ".join(w[:limit]).rstrip(",;:") + "\u2026"
+
+
 def glossary_html():
-    g, _ = glossary()
-    gl = []
+    g, byid = glossary()
+    gl, total = [], 0
     for grp in g["groups"]:
+        total += len(grp["terms"])
         items = "".join(f'<dt id="g-{t["id"]}">{escape(t["term"])}</dt><dd>{inline(" ".join(t["def"].split()))}</dd>' for t in grp["terms"])
-        gl.append(f'<h3>{escape(grp["name"])}</h3><dl class="gloss">{items}</dl>')
+        n = len(grp["terms"])
+        D(str(n), "count of the terms of a glossary group in site/glossary.yaml")
+        gid = re.sub(r"[^a-z0-9]+", "-", grp["name"].lower()).strip("-")
+        gl.append(f'<details class="drawer glgrp" id="gg-{gid}"><summary>{escape(grp["name"])}, {n} term{"" if n == 1 else "s"}</summary><dl class="gloss">{items}</dl></details>')
+    D(str(total), "count of the terms in site/glossary.yaml")
+    start = "".join(f'<li><a class="gterm" href="#g-{k}">{escape(byid[k]["term"])}</a><span>{inline(_first_sentence(" ".join(byid[k]["def"].split())))}</span></li>' for k in START_HERE)
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/method">Method</a> · glossary</p><h1>Glossary: every term the site uses</h1>'
-            '<p class="lead">Plain definitions of the terms, units and abbreviations on every page; each term on a page links here.</p></div></section>')
-    return hero + f'<section id="glossary" data-name="the glossary"><div class="wrap"><div class="reflist">{"".join(gl)}</div></div></section>'
+            f'<p class="lead">Plain definitions of the {total} terms, units and abbreviations on the site; each term on a page links here. Start with the six below, or open a group.</p></div></section>')
+    return (hero + f'<section id="start-here" data-name="the six core terms"><div class="wrap"><h2 class="h-sm">Start here</h2><ul class="starthere">{start}</ul></div></section>'
+            f'<section id="glossary" data-name="the glossary"><div class="wrap"><h2 class="h-sm">All terms, by group</h2>'
+            '<div class="glfilter" id="glfilter" hidden><label class="rsearch"><span>Search the glossary</span><input type="search" id="glq" placeholder="a term or a word in its definition" autocomplete="off" spellcheck="false"></label>'
+            '<p class="refcount" id="glcount" role="status" aria-live="polite"></p></div>'
+            f'<div class="glgroups">{"".join(gl)}</div>{GLOSS_JS}</div></section>')
 
 
 def method(doc):

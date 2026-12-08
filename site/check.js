@@ -88,6 +88,78 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
       if (!r) bad(`deep link ${u}#${hash}: no such id`); else if (r.closed) bad(`deep link ${u}#${hash}: ${r.closed} ancestor drawer(s) closed`);
       await p2.close();
     }
+    // ---- REF-PAGES: glossary terms open their drawer and scroll to the term; references and glossary filters; test-engine page text ----
+    const inView = (pg, id) => pg.evaluate((id) => { const t = document.getElementById(id); if (!t) return null; let closed = 0; for (let n = t; n; n = n.parentElement) if (n.tagName === "DETAILS" && !n.open) closed++; const r = t.getBoundingClientRect(); return { closed, top: r.top, h: window.innerHeight }; }, id);
+    for (const w of [375, 1280]) for (const id of ["g-token", "g-kv-cache", "g-ttft", "g-rack-swing", "g-v-star"]) {
+      const p2 = await browser.newPage(); await p2.setViewport({ width: w, height: 812 }); p2.on("pageerror", (e) => bad("glossary deep link: " + e.message));
+      await p2.goto(base + "/glossary#" + id, { waitUntil: "load" }); await wait(1800);
+      const r = await inView(p2, id);
+      if (!r) bad(`glossary#${id}: no such term`); else if (r.closed) bad(`glossary#${id} at ${w}px: its group drawer stayed closed`); else if (r.top < -2 || r.top > r.h - 20) bad(`glossary#${id} at ${w}px: the term is not scrolled into view (top ${Math.round(r.top)} of ${r.h})`);
+      await p2.close();
+    }
+    {   // a click on a term link on another page lands on the open term
+      const p2 = await browser.newPage(); await p2.setViewport({ width: 1280, height: 900 }); await hook(p2, "term click");
+      await p2.goto(base + "/levers/prefix-reuse", { waitUntil: "load" });
+      const href = await p2.evaluate(() => { document.querySelectorAll("details").forEach((d) => { d.open = true; }); const a = document.querySelector('a[href^="/glossary#g-"]'); return a ? a.getAttribute("href") : null; });
+      if (!href) bad("prefix-reuse: no link to a glossary term"); else {
+        await Promise.all([p2.waitForNavigation({ waitUntil: "load" }), p2.evaluate((h) => document.querySelector('a[href="' + h + '"]').click(), href)]); await wait(1800);
+        const r = await inView(p2, href.split("#")[1]);
+        if (!r || r.closed || r.top < -2 || r.top > r.h - 20) bad(`click to ${href}: drawer ${r ? "closed " + r.closed : "missing"}, top ${r && Math.round(r.top)}`);
+      }
+      await p2.close();
+    }
+    {
+      const p2 = await browser.newPage(); await p2.setViewport({ width: 1280, height: 900 }); await hook(p2, "glossary page");
+      await p2.goto(base + "/glossary", { waitUntil: "load" });
+      const g = await p2.evaluate(() => ({ groups: document.querySelectorAll("details.glgrp").length, open: document.querySelectorAll("details.glgrp[open]").length, start: document.querySelectorAll("ul.starthere li").length, box: !document.getElementById("glfilter").hidden }));
+      if (g.groups !== 8 || g.open || g.start !== 6 || !g.box) bad("glossary: expected 8 closed group drawers, six start-here terms and a search box, got " + JSON.stringify(g));
+      await p2.type("#glq", "tool wait");
+      const q = await p2.evaluate(() => ({ shown: document.querySelectorAll("dt:not([hidden])").length, opened: document.querySelectorAll("details.glgrp[open]").length, hiddenGroups: document.querySelectorAll("details.glgrp[hidden]").length }));
+      if (!q.shown || q.shown > 12 || !q.opened || !q.hiddenGroups) bad("glossary search 'tool wait': " + JSON.stringify(q));
+      await p2.close();
+    }
+    {
+      const p2 = await browser.newPage(); await p2.setViewport({ width: 1280, height: 900 }); await hook(p2, "references page");
+      await p2.goto(base + "/references", { waitUntil: "load" });
+      const g = await p2.evaluate(() => ({ groups: document.querySelectorAll("details.refgrp").length, open: document.querySelectorAll("details.refgrp[open]").length, chips: document.querySelectorAll(".kchip").length, box: !document.getElementById("reffilter").hidden, items: document.querySelectorAll(".reflist li[data-kind]").length }));
+      if (g.groups !== 13 || g.open || g.chips < 8 || !g.box || g.items < 90) bad("references: expected 13 closed drawers, kind chips and a filter box, got " + JSON.stringify(g));
+      await p2.type("#refq", "disaggregat");
+      const a = await p2.evaluate(() => ({ shown: document.querySelectorAll(".reflist li[data-kind]:not([hidden])").length, opened: document.querySelectorAll("details.refgrp[open]").length, hiddenGroups: document.querySelectorAll("details.refgrp[hidden]").length }));
+      if (!a.shown || a.shown > 30 || !a.opened || !a.hiddenGroups) bad("references filter 'disaggregat': " + JSON.stringify(a));
+      await p2.$eval("#refq", (e) => { e.value = ""; e.dispatchEvent(new Event("input", { bubbles: true })); });
+      await p2.click('.kchip[data-kind="dataset"]');
+      const b = await p2.evaluate(() => [...document.querySelectorAll(".reflist li[data-kind]:not([hidden])")].map((l) => l.getAttribute("data-kind")));
+      if (!b.length || b.some((k) => k !== "dataset")) bad("references kind chip 'dataset': " + JSON.stringify(b.slice(0, 5)));
+      await p2.click('.kchip[data-kind="dataset"]');
+      if ((await p2.evaluate(() => document.querySelectorAll(".reflist li[data-kind][hidden]").length)) !== 0) bad("references: clearing the kind chip left entries hidden");
+      await p2.goto(base + "/references#ref-tracelab", { waitUntil: "load" }); await wait(400);
+      const r = await inView(p2, "ref-tracelab");
+      if (!r || r.closed) bad("references#ref-tracelab: the topic drawer stayed closed");
+      await p2.close();
+    }
+    {
+      const p2 = await browser.newPage(); await p2.setViewport({ width: 375, height: 812 }); await hook(p2, "instrument text");
+      await p2.goto(base + "/instrument", { waitUntil: "load" });
+      const t = await p2.evaluate(() => {
+        const out = { ids: [], slash: false, subnav: document.querySelector(".subnav").getBoundingClientRect().height, shorts: 0, secs: 0, titles: [] };
+        const w = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+        for (let n = w.nextNode(); n; n = w.nextNode()) {
+          const el = n.parentElement; if (!el || el.closest("script,style")) continue;
+          let hid = false; for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) { const sm = el.closest("summary"); if (!d.open && !(sm && sm.parentElement === d)) hid = true; }
+          if (hid) continue;
+          if (/\b(INV|DEC|REQ)-[A-Z0-9]/.test(n.nodeValue)) out.ids.push(n.nodeValue.trim().slice(0, 60));
+          if (/\\'/.test(n.nodeValue)) out.slash = true;
+        }
+        document.querySelectorAll("section.qsec").forEach((s) => { out.secs++; if (s.querySelector(":scope > .wrap > p.inshort")) out.shorts++; const sm = s.querySelector(":scope > .wrap > details > summary"); if (sm) out.titles.push(sm.textContent.trim()); });
+        return out;
+      });
+      if (t.ids.length) bad("instrument: internal identifiers in visible text: " + JSON.stringify(t.ids.slice(0, 5)));
+      if (t.slash) bad("instrument: a stray backslash in visible text");
+      if (t.subnav > 70) bad(`instrument: the anchor bar is ${Math.round(t.subnav)} px tall at 375 px (it must scroll in one row)`);
+      if (!t.secs || t.shorts !== t.secs) bad(`instrument: ${t.shorts} of ${t.secs} sections have an In short line above their drawer`);
+      if (t.titles.some((x) => /^More\b/i.test(x))) bad("instrument: a drawer title starts with 'More'");
+      await p2.close();
+    }
     await page.evaluate(() => { window.dispatchEvent(new Event("beforeprint")); });
     if ((await page.$$eval("details", (d) => d.filter((x) => !x.open).length)) !== 0) bad("beforeprint left a drawer closed");
     await page.evaluate(() => { window.dispatchEvent(new Event("afterprint")); });

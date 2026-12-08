@@ -227,31 +227,64 @@ def cited_on(rid, used):
     return ", ".join(out)
 
 
+CHIP = {"preprint": "Preprint", "paper": "Paper", "market": "Market report", "primary": "Primary document", "blog": "Blog or report", "project": "Open-source project",
+        "docs": "Documentation", "benchmark": "Benchmark", "dataset": "Dataset", "discussion": "Discussion", "book": "Book"}
+assert set(CHIP) == set(KIND)
+COUNT_WHY = "count of references in site/references.yaml"
+
+# The filter script: a text box and the kind chips narrow the list and open the topic drawers that hold a match (brief REF-PAGES, 8 Dec). Without it the
+# drawers still open by hand and the kind row is plain text.
+FILTER_JS = """<script>(function(){var box=document.getElementById("reffilter"),q=document.getElementById("refq");if(!box||!q)return;box.hidden=false;
+var chips=[].slice.call(document.querySelectorAll(".kchip")),on={},drs=[].slice.call(document.querySelectorAll("details.refgrp")),st=document.getElementById("refcount");
+function toggle(c){var k=c.getAttribute("data-kind");if(on[k]){delete on[k];c.setAttribute("aria-pressed","false")}else{on[k]=1;c.setAttribute("aria-pressed","true")}apply()}
+chips.forEach(function(c){c.setAttribute("role","button");c.setAttribute("tabindex","0");c.setAttribute("aria-pressed","false");c.addEventListener("click",function(){toggle(c)});
+c.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(c)}})});
+function apply(){var t=q.value.trim().toLowerCase(),kinds=Object.keys(on).length,active=!!(t||kinds),shown=0,total=0;
+drs.forEach(function(d){var n=0,all=0;[].forEach.call(d.querySelectorAll(".reflist li[data-kind]"),function(li){all++;var ok=(!t||li.textContent.toLowerCase().indexOf(t)>-1)&&(!kinds||on[li.getAttribute("data-kind")]);li.hidden=!ok;if(ok)n++});
+total+=all;shown+=n;d.hidden=active&&!n;if(active){if(n&&!d.open){d.open=true;d.setAttribute("data-auto","1")}}else if(d.getAttribute("data-auto")){d.open=false;d.removeAttribute("data-auto")}});
+st.textContent=active?(shown+" of "+total+" sources match"):""}
+q.addEventListener("input",apply);window.addEventListener("hashchange",function(){var id=decodeURIComponent(location.hash.slice(1)),li=id&&document.getElementById(id);if(li&&li.hidden){q.value="";Object.keys(on).forEach(function(k){delete on[k]});chips.forEach(function(c){c.setAttribute("aria-pressed","false")});apply()}})})()</script>"""
+
+
 def references_body():
     byid, order, pw, used = load()
     groups = []
     for rid in order:
-        g = byid[rid]["group"]
+        g = byid[rid]["group"].strip()
         if not groups or groups[-1][0] != g:
             groups.append((g, []))
         groups[-1][1].append(byid[rid])
     from arch import calc
     n = len(order)
+    kinds = {}
+    for rid in order:
+        kinds[byid[rid]["kind"]] = kinds.get(byid[rid]["kind"], 0) + 1
+    ntxt = calc(str(n), COUNT_WHY)
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/techniques#t-literature">Techniques</a> · references</p>'
             '<h1>References: the published work the panels cite</h1>'
-            f'<p class="lead">{calc(str(n), "count of references in site/references.yaml")} sources, each defined once and numbered; a panel named "What published work says" links to them. Academic papers, open-source serving projects, published datasets and benchmarks, and GPU makers\' own documentation as baselines, with one group of market sources (trackers and press, read on 6 Dec 2026) for the DRAM outlook.</p>'
-            '<nav class="lnav" aria-label="On this page"><a href="#list">The list</a><a href="/techniques#t-literature">How the search was run →</a><a href="/questions#gaps">Where published work disagrees →</a></nav></div></section>')
+            f'<p class="lead">{ntxt} sources, each defined once and numbered; every "What published work says" panel on the site links here. Papers and preprints, open-source projects, datasets and benchmarks, '
+            'GPU makers\' documentation, and market sources read on 6 Dec 2026 for the DRAM outlook. Narrow the list by words or by kind, or open a topic.</p>'
+            '<nav class="lnav" aria-label="On this page"><a href="#list">The list</a><a href="/techniques#t-literature">How the search was run \u2192</a><a href="/questions#gaps">Where published work disagrees \u2192</a></nav></div></section>')
+    bar = "".join(f'<span class="kchip" data-kind="{k}" style="--w:{max(4, round(100 * v / n))}%"><span class="kn">{escape(CHIP[k])}</span> <b>{calc(str(v), COUNT_WHY)}</b></span>'
+                  for k, v in sorted(kinds.items(), key=lambda kv: (-kv[1], kv[0])))
+    flt = ('<div class="reffilter" id="reffilter" hidden><label class="rsearch"><span>Filter the list</span>'
+           '<input type="search" id="refq" placeholder="a title, an author or a topic" autocomplete="off" spellcheck="false"></label>'
+           '<p class="refcount" id="refcount" role="status" aria-live="polite"></p></div>')
     secs = []
     for gi, (g, rs) in enumerate(groups):
         lis = []
         for r in rs:
-            lis.append(f'<li id="ref-{r["id"]}"><span class="refwho">{escape(r["who"])}</span>, <a href="{escape(r["url"])}">{escape(r["title"])}</a>. {escape(r["venue"])}, {r["year"]}. '
+            lis.append(f'<li id="ref-{r["id"]}" data-kind="{r["kind"]}"><span class="refwho">{escape(r["who"])}</span>, <a href="{escape(r["url"])}">{escape(r["title"])}</a>. {escape(r["venue"])}, {r["year"]}. '
                        f'<span class="pwflag">{KIND[r["kind"]]}</span> <span class="refon">Cited on: {cited_on(r["id"], used)}.</span></li>')
-        secs.append(f'<h3>{escape(g)}</h3><ol class="reflist" start="{rs[0]["n"]}">{"".join(lis)}</ol>')
+        cnt = calc(str(len(rs)), COUNT_WHY)
+        secs.append(f'<details class="drawer refgrp" id="rg-{re.sub(r"[^a-z0-9]+", "-", g.lower()).strip("-")[:48]}"><summary>{escape(g)}, {cnt} {"source" if len(rs) == 1 else "sources"}</summary>'
+                    f'<ol class="reflist" start="{rs[0]["n"]}">{"".join(lis)}</ol></details>')
     sec = ('<section id="list" data-name="the reference list"><div class="wrap"><h2>The reference list, by topic</h2>'
-           '<p>The first author or the project, the title as linked, the venue and the year. A tag marks the kind of source (paper, preprint, dataset, benchmark, open-source project, documentation or standard, blog or report, market report or primary document); preprints and blogs are not peer reviewed. The venue is the one the source states.</p>'
-           + "".join(secs) +
-           '<p class="src">Arrow numbers [n] in a panel are the numbers of this list. Titles were checked against arXiv on 5 Dec 2026; a result quoted from a paper body, not its abstract, is marked in the panel where the search read only the abstract.</p></div></section>')
+           f'<p class="src kindlabel">Sources by kind</p><div class="kindrow" role="group" aria-label="Sources by kind">{bar}</div>{flt}'
+           + '<div class="refgroups">' + "".join(secs) + '</div>' +
+           '<p class="src">Each entry gives the first author or the project, the title as linked, the venue and the year, and a tag for the kind of source; preprints and blogs are not peer reviewed. '
+           'Arrow numbers [n] in a panel are the numbers of this list. Titles were checked against arXiv on 5 Dec 2026; a result quoted from a paper body, not its abstract, is marked in the panel where the search read only the abstract.</p>'
+           + FILTER_JS + '</div></section>')
     return hero + sec
 
 

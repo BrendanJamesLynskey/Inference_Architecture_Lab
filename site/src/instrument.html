@@ -3,7 +3,7 @@
   <h1>The test engine: a decoder on an FPGA</h1>
   <p class="lead">The test engine is a tiny language-model decoder built on an FPGA chip (two layers, 140,544 parameters). It is too small to show gains at scale; its job is to measure what one hardware feature costs in clock cycles and power. Today the design is complete and checked in simulation, meets its 50 MHz clock in the design tools, and has not yet been run on a board.</p>
   <p>Number formats, LayerNorm designs and features for agents are tried on it. Each choice is measured; the ones taken are built as RTL and checked bit for bit against a Python model. Its cycle counts calibrate the engine model (R3) behind every result on this page, and the <a href="/">screen on the home page</a> says which mechanisms are worth measuring here. This page holds its results, its build record and its full documentation.</p>
-  <nav class="subnav" aria-label="On this page"><a href="#first-results">First results</a><a href="#pipeline">Pipeline</a><a href="#engine">Engine</a><a href="#agents">Agents</a><a href="#spec" class="key">Specification</a><a href="#verification" class="key">Verification</a><a href="#bugs">Bugs found</a><a href="#power">Power</a><a href="#layernorm">LayerNorm</a><a href="#formats">Number formats</a><a href="#next">Next</a><a href="/decisions" class="key">Decisions</a></nav>
+  <nav class="subnav scrollrow" aria-label="On this page"><a href="#first-results">First results</a><a href="#pipeline">Pipeline</a><a href="#engine">Engine</a><a href="#agents">Agents</a><a href="#spec" class="key">Specification</a><a href="#verification" class="key">Verification</a><a href="#bugs">Bugs found</a><a href="#power">Power</a><a href="#layernorm">LayerNorm</a><a href="#formats">Number formats</a><a href="#next">Next</a><a href="/decisions" class="key">Decisions</a></nav>
   <p>The testbed is a complete token engine: embedding, decoder layers, KV cache, LM head and sampler all run in the fabric, token in and token out. Every decision, investigation and figure on this page links to its evidence.</p>
   <p><span class="badge">STATUS</span> The whole engine is built, bit-exact against its golden model in simulation, and meets 50 MHz in an out-of-context build. Every figure below states its method (simulation or Vivado tool run); board measurements are the next step.</p>
   <div class="stats">
@@ -25,15 +25,15 @@
   <p>Where a requirement is not met the page says so, in the same words as the specification, and gives the next step.</p>
 </div></section>
 
-<section id="first-results"><div class="wrap">
+<section id="first-results" class="qsec"><div class="wrap">
   <h2>First results on the test engine</h2>
+  <p class="inshort"><b>In short.</b> On small synthetic agent tasks, keeping the KV cache over a tool wait saves about half the energy per task, while a prefix snapshot sent over the board's UART is slower than recomputing.</p>
+  <figure class="fig"><figcaption><b>Keeping the KV cache over a tool wait saves about half the energy per task; stacked levers do not add up</b>. Change in energy per task against no levers, small synthetic tasks.</figcaption>{{inv01energy}}</figure>
+  <div class="legend"><span><i class="sw c2"></i>R2-measured mechanism (cycles from RTL)</span><span><i class="sw c1"></i>R3 modelled</span><span><i class="sw c4"></i>Levers stacked, run together</span><span><i class="sw whk"></i>Sensitivity: link bandwidth ×0.5 to ×2</span></div>
+  <details class="drawer secd" id="d-first-results"><summary>What else do the first results show, and how were they measured?</summary>
   <p class="lead">INV-01 (R3): tiny agent tasks run through the calibrated engine model with each lever on and off. Small and synthetic, with a context of 128 tokens, so these are the cost of a mechanism and never a system-scale gain; every cycle count rests on the RTL. The lever pages cite them under "on the test engine".</p>
   <p class="method">{{inv01method}}</p>
-  <div class="grid2">
-    <figure class="fig"><figcaption><b>Energy per task</b>, change against no levers</figcaption>{{inv01energy}}</figure>
-    <figure class="fig"><figcaption><b>Wall time per task</b>, change against no levers</figcaption>{{inv01wall}}</figure>
-  </div>
-  <div class="legend"><span><i class="sw c2"></i>R2-measured mechanism (cycles from RTL)</span><span><i class="sw c1"></i>R3 modelled</span><span><i class="sw c4"></i>Levers stacked, run together</span><span><i class="sw whk"></i>Sensitivity: link bandwidth ×0.5 to ×2</span></div>
+  <figure class="fig"><figcaption><b>Wall time per task</b>, change against no levers</figcaption>{{inv01wall}}<p class="src">Colours as in the energy chart above the drawer.</p></figure>
   <h3>What it says</h3>
   <ul>
     <li><b>Keeping the KV cache over a tool wait is the largest single lever here</b> (about half the energy per task), because the baseline recomputes the whole context at every step. It needs no new hardware on a one-session engine.</li>
@@ -52,10 +52,13 @@
     <figure class="fig"><figcaption><b>Energy per task against the tool-wait share</b>, log scale</figcaption>{{chartwaitenergy}}</figure>
   </div>
   <p class="src">All four trend charts: R3 model, tiny traces, the method line above. Sizes other than the built engine are not yet validated against RTL (the RTL cannot yet be resized through its package alone; phase P4).</p>
+</details>
 </div></section>
 
-<section id="pipeline"><div class="wrap">
+<section id="pipeline" class="qsec"><div class="wrap">
   <h2>The pipeline of the project</h2>
+  <p class="inshort"><b>In short.</b> Five stages run from the model to agents: two are built, one is partly met and two are pending.</p>
+  <details class="drawer secd" id="d-pipeline"><summary>Where does each of the five stages stand?</summary>
   <p class="lead">From the model and its number formats, to a trade-off space, to hardware, to silicon estimates, to agents that call it. Each stage links to its section and states where it stands.</p>
   <ol class="stages">
     <li><b>Model and numerics</b><span class="st met">Built</span> Trained model, bit-exact golden model, quantisation-aware fine-tuning. <span class="st prog">In progress</span> The precision sweep. <a href="#formats">Number formats</a></li>
@@ -65,10 +68,13 @@
     <li><b>Agents</b><span class="st met">Built</span> Token mask and prefill mode in the engine. <span class="st prog">In progress</span> A LayerNorm built by an FPGA design agent: accepted alone, back out of the engine until it meets 50 MHz there. <a href="#agents">Built for agents</a>, <a href="#layernorm">LayerNorm</a></li>
   </ol>
   <p>The human work is specification, verification and validation. People write and approve the requirements and the verification plan, and review the evidence against each requirement (verification: does the engine meet its specification). They also validate: that the requirements serve the goals, including any an agent drafts, and that the checks are the right ones, since a passing test counts only if it tests what the engine is for. Agents write RTL, benches and scripts under those requirements. The work goes round in short loops: specify, build, verify, validate, and each round's evidence sharpens the requirements and the checks for the next. See the <a href="#spec">specification</a>, the <a href="#verification">verification plan</a> and the <a href="#decisions">decision log</a>, which records who chose what.</p>
+</details>
 </div></section>
 
-<section id="engine"><div class="wrap">
+<section id="engine" class="qsec"><div class="wrap">
   <h2>The engine</h2>
+  <p class="inshort"><b>In short.</b> A two-layer decoder with all weights in block RAM is bit-exact against its golden model in simulation and meets 50 MHz in the design tools; a token takes {{fact:fcyc}} cycles, against a target of at most {{fact:fperf2}}, which is not met.</p>
+  <details class="drawer secd" id="d-engine"><summary>What is in the engine, and how fast, small and accurate is it?</summary>
   <p class="lead">A pre-norm decoder-only transformer: 2 layers, d_model 64, 4 heads of 16, FFN 256 with ReLU, context 128, vocabulary 512, tied embedding, all weights in block RAM. One decoder core is time-shared by the two layers. Arithmetic is Q8.8 fixed point.</p>
   {{enginenote}}
   <div class="grid2">
@@ -80,26 +86,33 @@
   <figure class="fig"><figcaption><b>Cycles per token against position</b> (simulation, greedy)</figcaption>{{chart_cycles}}
     <p class="src">A full token costs {{fact:fcyc}} cycles plus {{fact:fperpos}} per position; a prefill token {{fact:fpre}} plus the same. <span class="badge neg">NOT MET</span> REQ-PERF-2 asks for at most {{fact:fperf2}}. <b>Next:</b> widen the LM head to 4 multiply-accumulates per cycle (about {{fact:flmhead}} cycles) and parallelise the QKV and FFN projections.</p></figure>
   <div class="drawers">{{enginedrawers}}</div>
+</details>
 </div></section>
 
-<section id="agents"><div class="wrap">
+<section id="agents" class="qsec"><div class="wrap">
   <h2>Built for agents</h2>
+  <p class="inshort"><b>In short.</b> Two features for agent workloads are built into the engine, a token mask and a prefill mode; both are bit-exact in simulation, and prefill mode takes {{fact:fprefill}} fewer cycles per prompt token.</p>
+  <details class="drawer secd" id="d-agents"><summary>What do the token mask and prefill mode do for an agent?</summary>
   {{agentlead}}
   <div class="stats">{{agenttiles}}</div>
   <div class="drawers">{{agentdrawers}}</div>
+</details>
 </div></section>
 
-<section id="spec" class="keysec"><div class="wrap">
+<section id="spec" class="qsec keysec"><div class="wrap">
   <h2>Specification: what the engine must do</h2>
+  <p class="inshort"><b>In short.</b> Every requirement has an acceptance criterion that can be measured, a verification method and a status in plain words; a target that proves infeasible is changed only through the change record.</p>
+  <details class="drawer secd" id="d-spec"><summary>What must the engine do, group by group?</summary>
   <p class="lead">{{specsummary}}. Each has an acceptance criterion that can be measured, a verification method (T test, A analysis, I inspection, D demonstration) and a status in plain words. Open a group for the table, and a requirement's <i>Why</i> for the reasoning behind it.</p>
   <p>The specification was approved by the owner on 1 Dec 2026. A target that proves infeasible is revised only through the change record, which keeps the original target, the new one, the reason and the evidence. A failed result is never relabelled as a pass. Requirements marked <i>SHOULD, stretch</i> or <i>SHOULD, later</i> are stretch goals; all others are core.</p>
   {{specwords}}
   <div class="drawers">{{specgroups}}</div>
+</details>
 </div></section>
 
-<section id="verification" class="keysec"><div class="wrap">
+<section id="verification" class="qsec keysec"><div class="wrap">
   <h2>Verification</h2>
-  <p class="lead">A bit-exact golden model is the oracle; every number on this page rests on it agreeing with the RTL to the last bit. The plan below says how each requirement is checked and what the check does and does not prove.</p>
+  <p class="inshort"><b>In short.</b> Of seven checks, three are met in simulation, two partly and two are pending; every number on this page rests on the golden model agreeing with the RTL to the last bit.</p>
   <h3>Where it stands</h3>
   <div class="tw" tabindex="0" role="region" aria-label="Verification state, scrolls sideways"><table>
     <thead><tr><th scope="col">Check</th><th scope="col">State</th><th scope="col">Evidence (simulation)</th></tr></thead>
@@ -113,22 +126,31 @@
     <tr><th scope="row">Block harness and soak on the board</th><td><span class="st pend">Pending</span></td><td><b>Next:</b> golden vectors in block RAM on the Nexys A7 (REQ-VER-5, REQ-VER-6), then at least 10,000 prompts (REQ-ACC-2)</td></tr>
     </tbody></table></div>
   <div class="dr-ctl"><button type="button" data-open="#verification">Expand all</button><button type="button" data-close="#verification">Collapse all</button></div>
+  <details class="drawer secd" id="d-verification"><summary>How is each requirement checked, and what does a check prove?</summary>
+  <p class="lead">A bit-exact golden model is the oracle; every number on this page rests on it agreeing with the RTL to the last bit. The plan below says how each requirement is checked and what the check does and does not prove.</p>
   <div class="drawers">{{verdrawers}}</div>
   <div class="src">{{verintro}}</div>
+</details>
 </div></section>
 
-<section id="bugs"><div class="wrap">
+<section id="bugs" class="qsec"><div class="wrap">
   <h2>Bugs the verification found</h2>
+  <p class="inshort"><b>In short.</b> Verification found twelve defects in the inherited decoder; all twelve are fixed in the RTL and the golden model together, each with a regression in CI.</p>
+  <details class="drawer secd" id="d-bugs"><summary>Which defects were found, and how was each fixed?</summary>
   <div class="lead-block">{{bugintro}}</div>
   {{bugtable}}
   <h3>Each defect</h3>
   <div class="drawers">{{bugdrawers}}</div>
   <h3>Evidence and measurements</h3>
   <div class="drawers">{{bugevidence}}</div>
+</details>
 </div></section>
 
-<section id="power"><div class="wrap">
+<section id="power" class="qsec"><div class="wrap">
   <h2>Power: measuring it properly</h2>
+  <p class="inshort"><b>In short.</b> A power figure is only as good as the switching activity behind it: the default tool estimate overstates the LayerNorm block's active power sixfold, and the clock draws most of what remains.</p>
+  <figure class="fig"><figcaption><b>The clock draws most of the LayerNorm block's dynamic power</b>. Dynamic power of the fallback and of FPGA Force's candidate A3 at 50 MHz, in milliwatts, by what draws it (tool estimates; active and idle with switching activity from the routed netlist, every net annotated; vectorless without)</figcaption>{{powerchart}}</figure>
+  <details class="drawer secd" id="d-power"><summary>How was the power measured, and why does the method matter?</summary>
   <p class="lead">A power figure is only as good as the switching activity behind it. The hand-written LayerNorm block was measured three ways, and the way matters more than the block.</p>
   <div class="stats">
     <div class="stat"><div class="n">{{fact:f46}}</div><div class="l">Of the routed nets matched by activity from RTL simulation. Discarded: it gave 12 mW active and could not be trusted.</div></div>
@@ -136,13 +158,15 @@
     <div class="stat"><div class="n">{{fact:f302}}</div><div class="l">Dynamic power of the block, active, at 50 MHz, one vector every 20,000 clocks. Tool estimate with switching activity. Idle: {{fact:f287}}.</div></div>
     <div class="stat"><div class="n">{{fact:f288}}</div><div class="l">Of that is the clock reaching 3,050 flip-flops on every edge. The vectorless figure, {{fact:f1878}}, overstates the active power sixfold.</div></div>
   </div>
-  <figure class="fig"><figcaption><b>Dynamic power of the fallback LayerNorm and FPGA Force's candidate A3</b> at 50 MHz, in milliwatts, by what draws it (tool estimates; active and idle with switching activity from the routed netlist, every net annotated; vectorless without)</figcaption>{{powerchart}}</figure>
   <p>The clock dominates, so idle power cannot reach its target without stopping the clock. That is why the owner allowed one BUFGCE per block (decision DEC-06 below), with the power targets unchanged and the clock included. The agent's block uses that BUFGCE, but Vivado's estimate still charges the full clock to its idle run. Its clock figure is lower only because it has fewer flip-flops. A clock gate can therefore show its saving only on the board, which is why DEC-11 proposes moving the absolute targets there.</p>
   <div class="drawers">{{powerdrawers}}</div>
+</details>
 </div></section>
 
-<section id="layernorm"><div class="wrap">
+<section id="layernorm" class="qsec"><div class="wrap">
   <h2>Agent-built LayerNorm</h2>
+  <p class="inshort"><b>In short.</b> An FPGA design agent built the engine's LayerNorm; version 2.3 is accepted and in the engine since 4 Dec 2026, with the hand-written block kept as the fallback.</p>
+  <details class="drawer secd" id="d-layernorm"><summary>How was the agent-built LayerNorm built, and how does it compare with the fallback?</summary>
   <p class="lead">LayerNorm is the block holding back the clock, and it has a crisp specification and a bit-exact oracle, so it is a fair test of an FPGA design agent. A person writes the sub-specification and owns acceptance; the agent writes RTL and tests; a hand-written block stays as the fallback.</p>
   <p><span class="st met">Accepted at v2.3</span> In the engine since 4 Dec 2026; see <a href="#ln-v23">the v2.3 acceptance section</a> below. The paragraphs here are the history up to version 2.2. FPGA Force's agent built the block in several runs and handed over its best, run A3, then a version 2.1 with the VEC_LEN and EPS_SHIFT parameters that the engine and the INT8 arithmetic need. This repository's own acceptance checks passed it at both EPS_SHIFT values: bit-exact on the spec's 2,026 vectors and the repository's 10,000, and the engine benches pass with it as a literal drop-in. It takes {{fact:fa3lat}} against the fallback's 262, uses {{fact:fa3lut}} and {{fact:fa3ff}} against 2,032 and 3,050, and meets 50 MHz alone with +9.493 ns of slack. Its power, {{fact:fa3act}} active and {{fact:fa3idle}} idle, is below the fallback's but above the original targets of 2 mW and 0.2 mW. Vivado's estimate cannot credit its clock gate, so the owner judged power against the fallback in the same flow and moved the absolute goals to the board (DEC-11 below).</p>
   <p>In the engine it did not fit. Its outputs leave from its gated clock, which on the board lags the engine's clock by about 2 ns, and with the clock buffer modelled the whole engine missed 50 MHz by 0.125 ns (INV-12). The block passed every test of its own specification; the specification never said which clock drives the outputs, and its acceptance judged the block alone. The hand-written block is back in the engine. Version 2.2 of the specification asks for outputs registered on the engine's clock and adds the whole engine's timing to acceptance (DEC-12).</p>
@@ -150,10 +174,13 @@
   <p class="src">Bold marks a missed target. Both blocks measured by this repository's scripts: Vivado 2025.2 out of context on xc7a100t (2026.1 gives the same area and power), power as tool estimates with switching activity at 50 MHz, every net annotated.</p>
   {{lntargets}}
   <div class="drawers">{{lndrawers}}</div>
+</details>
 </div></section>
 
-<section id="ln-v23"><div class="wrap">
-  <h2>LayerNorm acceptance and top-k timing (INV-14, DEC-15)</h2>
+<section id="ln-v23" class="qsec"><div class="wrap">
+  <h2>LayerNorm acceptance and top-k timing</h2>
+  <p class="inshort"><b>In short.</b> Putting the agent's block in the engine exposed a slow path in the engine's own top-k logic; after the fix the engine meets 50 MHz with about 1.4 to 2.1 ns of slack with either block.</p>
+  <details class="drawer secd" id="d-ln-v23"><summary>What did accepting the agent's LayerNorm find, and what was fixed?</summary>
   <p class="lead">Engine-build history, 4 Dec 2026. The engine's LayerNorm is now the block written by the owner's design agent, FPGA Force, accepted under the owner's rules (DEC-15). Putting it in the engine exposed a slow path in the engine's own top-k logic, which was fixed (INV-14). This is a record of how the build changed; it is not part of the agent-workload results above.</p>
   <h3>What the acceptance found</h3>
   <p class="src">Method: unit benches in iverilog 12 (R2) against the golden model; area, timing and power from Vivado 2026.1, out of context, post-route, xc7a100tcsg324-1 at 20 ns; power from switching activity of a simulation of the routed netlist with every net annotated. Block alone unless stated.</p>
@@ -181,13 +208,16 @@
   <p class="src">Rows (a) are the engine with the hand-written block and rows (b) with the agent's block, both with the top-k fix. The (b) builds contain no clock primitive and no flip-flop off the engine clock; the (a) builds contain one buffer the tool added on the hand-written block's reset, not a clock.</p>
   <h3>Evidence</h3>
   {{ln272links}}
+</details>
 </div></section>
 
-<section id="formats"><div class="wrap">
+<section id="formats" class="qsec"><div class="wrap">
   <h2>Number formats</h2>
+  <p class="inshort"><b>In short.</b> INT8 with fitted scales beats the built Q8.8 on accuracy, memory and multiplier size, so it is the next baseline for RTL; 4-bit weights stay out.</p>
+  <div class="fmtfig"><p class="figtitle"><b>After fine-tuning, INT8 with scales agrees with the float model on 96.9% of next tokens, against 95.4% for the Q8.8 format as built</b></p>{{fmtchart}}</div>
+  <details class="drawer secd" id="d-formats"><summary>Which number formats were tried, and why INT8?</summary>
   <p class="lead">The engine uses Q8.8 throughout. Precision sets memory, multiplier size and energy per token, so the sweep asks which formats are worth building: eleven configurations on a GPU first, in RTL only for a short list the owner approves. The answer: INT8 with fitted scales beats the built Q8.8 on accuracy, memory and multiplier size, so it is the next baseline in RTL, with a 4-bit KV cache as an option. 4-bit weights stay out: ten times longer fine-tuning lifts them by only half a point, to 80.0% (INV-11).</p>
   {{fmtresults}}
-  {{fmtchart}}
   <div class="stats">
     <div class="stat"><div class="n">96.9%</div><div class="l">Agreement with the float model of INT8 weights (scale per row), activations (scale per token) and KV cache, after fine-tuning; Q8.8 as built scores 95.4% with the same recipe. Simulation of the numerics on a GPU.</div></div>
     <div class="stat"><div class="n">142.8 KB</div><div class="l">Weight storage for INT8 with scales, against 274.5 KB for Q8.8; KV cache 288 bytes per token against 512.</div></div>
@@ -208,10 +238,13 @@
     <details class="drawer" id="fmt-dec10"><summary><span class="did">DEC-10</span> The residual stream 4 times larger</summary>{{fmtdec10}}</details>
     {{fmtintfind}}
   </div>
+</details>
 </div></section>
 
-<section id="next"><div class="wrap">
+<section id="next" class="qsec"><div class="wrap">
   <h2>Next</h2>
+  <p class="inshort"><b>In short.</b> Open work is stated as targets, not results: the board build, cycles per token, accuracy margin, whole-engine power and more for agents.</p>
+  <details class="drawer secd" id="d-next"><summary>What is still open?</summary>
   <p class="lead">What is open, each stated as a target and not as a result.</p>
   <ul class="nextlist">
     <li><b>Next: the board.</b> A full build with the soft RISC-V core at 50 MHz (REQ-PERF-1, REQ-RES-1), the block harness, and a soak of at least 10,000 prompts with zero mismatches (REQ-ACC-2). No board result exists yet.</li>
@@ -225,4 +258,5 @@
     <li><b>Next: the architecture catalogue.</b> The tier-B components, each with a bit-exact model, a bench, board test and PPA row (REQ-ARCH-1 to REQ-ARCH-4), and a page per variant.</li>
     <li><b>Next: this page.</b> An animation of a token through the engine timed by recorded cycle counts, and the share image.</li>
   </ul>
+</details>
 </div></section>

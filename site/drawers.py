@@ -127,7 +127,7 @@ def answers(approaches=False):
 
 
 SECT = re.compile(r'(<section\b[^>]*\bid="([^"]+)"[^>]*><div class="wrap">\s*)(<h2[^>]*>.*?</h2>)(.*?)(\s*</div>\s*</section>)', re.S)
-KEEP = {"spec", "verification"}
+KEEP = {"spec", "verification", "first-results", "pipeline", "engine", "agents", "bugs", "power", "layernorm", "ln-v23", "formats", "next", "r4", "node-energy"}   # sections whose drawer is authored in the template (instrument.html) or whose parent is (method.html): brief REF-PAGES, 8 Dec
 
 
 def fold_sections(body, min_chars=2500):

@@ -79,6 +79,17 @@ groups:
           wait and link time.
   - name: Inside the model
     terms:
+      - id: token
+        term: Token
+        def: >-
+          The unit a language model reads and writes: a word, part of a word or a symbol. A call takes in many tokens
+          and writes new ones one at a time. Cost, speed and memory in this lab are counted in tokens.
+      - id: decode
+        term: Decode
+        def: >-
+          The part of a call that writes the output, one token after another, each depending on the last. Every new
+          token needs the model's weights and the whole KV cache read once, so at small batch decode is limited by
+          memory bandwidth, not arithmetic. Prefill is the other part: the whole input handled at once.
       - id: kv-cache
         term: KV cache
         def: >-

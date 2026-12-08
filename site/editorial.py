@@ -164,7 +164,7 @@ SPEC["method.html"] = dict(
     finds=[("The lab's cost model for the small test decoder matches the circuit simulation exactly, to the cycle, on all 117 tokens it was not fitted to. It has only been checked at the size that was built, so results at other sizes are estimates.", "exact to the cycle", ("R2",)),
            ("Each figure is tagged with where it came from: a real GPU or board (R1), a circuit simulation (R2), a fitted model of the small engine (R3) or a simulation of whole systems (R4); counted traces of real agent sessions feed the workload.", "four tags, R1 to R4", ("R1", "R2", "R3", "R4", "trace")),
            ("Where the lab has no source for an input, it says \"assumed\". Averages across cases are geometric means (the right average for ratios), shown with the lowest and highest case.", "unsourced inputs: assumed", ("judg",))],
-    detail="The detail: metrics, workload, the ladder, calibration, limits, phases and the glossary", graphic=None)
+    detail="The detail: metrics, workload, the ladder, calibration, limits, phases and the glossary", graphic=None, flat=True)
 
 # Levers whose page has no summary box: the answer and the findings are the page's own section headlines (indices into its h2 list).
 LEVER_H2 = {"tool-calls": dict(a=[1, 3], f=[1, 2, 3], tags=("R4",)), "memory-hierarchy": dict(a=[0, 2], f=[2, 3, 4], tags=("R4", "judg"))}
@@ -539,4 +539,6 @@ def frame(body, path):
             cards += mc.group(0)
             rest = rest[:mc.start()] + rest[mc.end():]
     detail = f'<details class="drawer detail" id="detail"><summary>{html.escape(sp["detail"])}</summary>{rest}</details>'
+    if sp.get("flat"):      # /method: eight topic drawers, each with its own "In short" line, in place of one outer drawer (brief REF-PAGES, 8 Dec)
+        detail = rest
     return body[:m.start()] + hero + f'<section class="keyfind" id="key-findings"><div class="wrap">{fig}{raw_findings(sp["finds"]) if path.startswith("levers/") else findings(sp["finds"])}</div></section>' + cards + detail + next_question(path)

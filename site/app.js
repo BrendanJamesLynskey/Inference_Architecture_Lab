@@ -50,7 +50,7 @@
     t.scrollIntoView();
   }
   window.addEventListener("hashchange", function () { openFor(decodeURIComponent(location.hash.slice(1))); });
-  if (location.hash) openFor(decodeURIComponent(location.hash.slice(1)));
+  if (location.hash) { openFor(decodeURIComponent(location.hash.slice(1))); window.addEventListener("load", function () { setTimeout(function () { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }, 150); }); }   /* a term inside a closed drawer: scroll again once the page has settled */
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href^='#']");
     if (a && a.getAttribute("href").length > 1) setTimeout(function () { openFor(a.getAttribute("href").slice(1)); }, 0);
