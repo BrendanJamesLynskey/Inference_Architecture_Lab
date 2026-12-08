@@ -82,9 +82,9 @@ SPEC = {
         detail="The detail: every row, predicted against measured", graphic="gpu"),
     "levers/speed-vs-capacity.html": dict(
         q="Should a chip be built for speed per user or for capacity per chip, and where does the answer change?",
-        a="With 0.4 microseconds per hop between chips, a speed-first chip (many chips, weights in on-chip SRAM) costs 0.72 times a capacity-first chip (few chips, much HBM) per finished task in the 70B coding corner and 10.3 times in the reasoning corner. "
+        a="At 0.4 microseconds per hop, a speed-first chip (weights in on-chip SRAM) costs 0.72 times a capacity-first chip (much HBM) per finished 70B coding task at 16-bit weights, 1.45 times at 8-bit, and 10.3 times in reasoning. "
           "At 5 microseconds a hop capacity-first is cheaper in all 36 simulated workloads (31 of 36 at HBM spot price). Speed-first finishes tasks sooner everywhere.",
-        finds=[("At 5 microseconds a hop capacity-first is cheaper in 36 of 36 simulated 70B workloads; at 0.4 speed-first costs 0.72 times as much in the coding corner.", "0.72 times the cost", ("R4",)),
+        finds=[("At 0.4 microseconds a link step and 8-bit weights, speed-first costs 1.45 times as much as capacity-first per 70B coding task (0.72 times at 16-bit).", "1.45 times the cost", ("R4",)),
                ("Tasks finish 3% to 39% sooner on the speed-first chip at light load; the gap narrows as tool waits take over.", "3% to 39% sooner", ("R4",)),
                ("Speed-first has the lower total cost only if a waiting person's time is worth more than this; an unattended agent has no such time.", "$57 to $147 an hour", ("R4",)),
                ("For coding agents, a stage-by-stage simulation puts speed-first at 2.1 to 6.5 times the capacity-first cost per task.", "2.1x to 6.5x the cost", ("R4",)),
@@ -367,7 +367,7 @@ def raw_findings(items):
 def architect_spec():
     return dict(q="Which decisions does the architect of a token-in, token-out inference system take before tape-out, and what does the evidence say about each?",
                 a="Most decisions rest on a simulation or on an input nobody has measured. Partial: a result on assumed inputs or part of the question. Assumed: only an assumption.",
-                finds=[("A capacity-first chip costs less than a speed-first one in 36 of 36 simulated 70B workloads at 5 microseconds a link step; at 0.4 microseconds speed-first costs 0.72 times as much in the coding corner.", "36 of 36 workloads", ("R4",)),
+                finds=[("At 0.4 microseconds a link step and 8-bit weights, speed-first costs 1.45 times as much as capacity-first per 70B coding task (0.72 times at 16-bit).", "1.45 times the cost", ("R4",)),
                        ("97% to 98.5% of each later step's input was already sent earlier, so a chip that reuses earlier work avoids almost all of it.", "97% to 98.5% reused", ("trace",)),
                        ("An agent waits for tools 1.1 times as long as the model computes in interactive use, 7.1 times in unattended use.", "7.1 times as long", ("trace",))],
                 detail="The detail: each decision, its evidence, what is not done", graphic=None)

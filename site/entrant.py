@@ -133,7 +133,7 @@ def exception_short():
     w = "cells of the 70B map, " + INV + "/inv20_crossover_map.json"
     r = repriced.facts()
     return (f'simulated 70B workloads where capacity-first costs less per finished task at 2026 middle memory prices and 5 microseconds a link step ({repriced.c(str(r["n_hi"]))} at HBM spot price); at 0.4 microseconds '
-            f'speed-first costs 0.72 times as much in the coding corner and {exc_mid().replace("x", " times")} as much on short interactive turns.')
+            f'speed-first costs 0.72 times as much in the coding corner at 16-bit weights (1.45 at 8-bit) and {exc_mid().replace("x", " times")} as much on short interactive turns.')
 
 
 def exception_lead():

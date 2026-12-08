@@ -481,7 +481,7 @@ def card1():
     ]
     n_ = repriced.c(str(rf["n"]))
     key_full = (f'{n_} of {n_} at 5 microseconds', f'tested 70B cases (a workload shape with a tool-wait share) where it is cheaper per task than speed-first, at 5 microseconds a ring step ({rp["n_hi"]} of {n_} if HBM is bought at its spot price). '
-                                              f'At {l49} speed-first is {sp49["x"]} in the coding corner ({pct_cheaper(sp49["raw"])}); capacity-first stays cheaper in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) and at the interactive knee', tag("R4"))
+                                              f'At {l49} and 16-bit weights speed-first is {sp49["x"]} in the coding corner ({pct_cheaper(sp49["raw"])}); capacity-first stays cheaper in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) and at the interactive knee', tag("R4"))
     key = (w8s["x"], f'what the many-chip speed-first design costs per task against this one on 70B coding with 8-bit weights on both, and more in every other workload simulated (reasoning {r8})', tag("R4"))
     exc_pct = pct_cheaper(float(entrant.exc_mid().rstrip("x")), 1)
     best = [f'cheapest per task at 8-bit weights in all {q["nw"]} workloads simulated', "reasoning and long-context work", "not depending on fast chip-to-chip links", "cheapest per task with many interactive sessions in flight"]
