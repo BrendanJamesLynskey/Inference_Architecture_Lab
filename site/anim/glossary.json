@@ -144,6 +144,14 @@
   "def": "The unit a transformer model repeats: an attention part, then a feed-forward part, each with a normalisation step and an add-back (residual) connection."
  },
  {
+  "id": "layer",
+  "term": "Layer",
+  "names": [
+   "Layer"
+  ],
+  "def": "Two meanings are in common use, and they are easy to confuse."
+ },
+ {
   "id": "kv-cache",
   "term": "KV cache",
   "names": [
