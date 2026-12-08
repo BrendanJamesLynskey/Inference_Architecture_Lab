@@ -1,0 +1,388 @@
+{
+ "contexts": [
+  4096,
+  32768,
+  131072
+ ],
+ "shapes": [
+  {
+   "against_gqa70": 8.0,
+   "attention_layers": 80.0,
+   "cached_values_per_token_per_attention_layer": 16384,
+   "contexts": {
+    "131072": {
+     "attention_flop_against_gqa70": 1.0,
+     "attention_gflop_per_decode_token": 343.59738368,
+     "flop_per_kv_byte_read": 2.0,
+     "kv_bytes_read_per_decode_token_8bit": 171798691840.0,
+     "session_kv_against_gqa70": 8.0,
+     "session_kv_gib_16bit": 320.0,
+     "session_kv_gib_8bit": 160.0
+    },
+    "32768": {
+     "attention_flop_against_gqa70": 1.0,
+     "attention_gflop_per_decode_token": 85.89934592,
+     "flop_per_kv_byte_read": 2.0,
+     "kv_bytes_read_per_decode_token_8bit": 42949672960.0,
+     "session_kv_against_gqa70": 8.0,
+     "session_kv_gib_16bit": 80.0,
+     "session_kv_gib_8bit": 40.0
+    },
+    "4096": {
+     "attention_flop_against_gqa70": 1.0,
+     "attention_gflop_per_decode_token": 10.73741824,
+     "flop_per_kv_byte_read": 2.0,
+     "kv_bytes_read_per_decode_token_8bit": 5368709120.0,
+     "session_kv_against_gqa70": 8.0,
+     "session_kv_gib_16bit": 10.0,
+     "session_kv_gib_8bit": 5.0
+    }
+   },
+   "heads": 64,
+   "key": "mha70",
+   "kv_bytes_per_token_16bit": 2621440.0,
+   "kv_bytes_per_token_8bit": 1310720.0,
+   "label": "full multi-head attention (70B body, 64 KV heads; a reference shape, not a released model)",
+   "layers": 80,
+   "source": "Llama-3-70B config.json body (80 layers, 64 heads, head dim 128) with every head keeping its own K and V",
+   "values_per_token_all_layers": 1310720.0
+  },
+  {
+   "against_gqa70": 1.0,
+   "attention_layers": 80.0,
+   "cached_values_per_token_per_attention_layer": 2048,
+   "contexts": {
+    "131072": {
+     "attention_flop_against_gqa70": 1.0,
+     "attention_gflop_per_decode_token": 343.59738368,
+     "flop_per_kv_byte_read": 16.0,
+     "kv_bytes_read_per_decode_token_8bit": 21474836480.0,
+     "session_kv_against_gqa70": 1.0,
+     "session_kv_gib_16bit": 40.0,
+     "session_kv_gib_8bit": 20.0
+    },
+    "32768": {
+     "attention_flop_against_gqa70": 1.0,
+     "attention_gflop_per_decode_token": 85.89934592,
+     "flop_per_kv_byte_read": 16.0,
+     "kv_bytes_read_per_decode_token_8bit": 5368709120.0,
+     "session_kv_against_gqa70": 1.0,
+     "session_kv_gib_16bit": 10.0,
+     "session_kv_gib_8bit": 5.0
+    },
+    "4096": {
+     "attention_flop_against_gqa70": 1.0,
+     "attention_gflop_per_decode_token": 10.73741824,
+     "flop_per_kv_byte_read": 16.0,
+     "kv_bytes_read_per_decode_token_8bit": 671088640.0,
+     "session_kv_against_gqa70": 1.0,
+     "session_kv_gib_16bit": 1.25,
+     "session_kv_gib_8bit": 0.625
+    }
+   },
+   "heads": 64,
+   "key": "gqa70",
+   "kv_bytes_per_token_16bit": 327680.0,
+   "kv_bytes_per_token_8bit": 163840.0,
+   "label": "grouped-query attention, Llama-3-70B (the reference)",
+   "layers": 80,
+   "source": "Llama-3-70B config.json: 80 layers, 64 query heads, 8 KV heads, head dim 128 (arXiv:2407.21783, Table 3)",
+   "values_per_token_all_layers": 163840.0
+  },
+  {
+   "against_gqa70": 0.4,
+   "attention_layers": 32.0,
+   "cached_values_per_token_per_attention_layer": 2048,
+   "contexts": {
+    "131072": {
+     "attention_flop_against_gqa70": 0.2,
+     "attention_gflop_per_decode_token": 68.719476736,
+     "flop_per_kv_byte_read": 8.0,
+     "kv_bytes_read_per_decode_token_8bit": 8589934592.0,
+     "session_kv_against_gqa70": 0.4,
+     "session_kv_gib_16bit": 16.0,
+     "session_kv_gib_8bit": 8.0
+    },
+    "32768": {
+     "attention_flop_against_gqa70": 0.2,
+     "attention_gflop_per_decode_token": 17.179869184,
+     "flop_per_kv_byte_read": 8.0,
+     "kv_bytes_read_per_decode_token_8bit": 2147483648.0,
+     "session_kv_against_gqa70": 0.4,
+     "session_kv_gib_16bit": 4.0,
+     "session_kv_gib_8bit": 2.0
+    },
+    "4096": {
+     "attention_flop_against_gqa70": 0.2,
+     "attention_gflop_per_decode_token": 2.147483648,
+     "flop_per_kv_byte_read": 8.0,
+     "kv_bytes_read_per_decode_token_8bit": 268435456.0,
+     "session_kv_against_gqa70": 0.4,
+     "session_kv_gib_16bit": 0.5,
+     "session_kv_gib_8bit": 0.25
+    }
+   },
+   "heads": 32,
+   "key": "gqa8",
+   "kv_bytes_per_token_16bit": 131072.0,
+   "kv_bytes_per_token_8bit": 65536.0,
+   "label": "grouped-query attention, Llama-3-8B",
+   "layers": 32,
+   "source": "Llama-3-8B config.json: 32 layers, 32 query heads, 8 KV heads, head dim 128 (arXiv:2407.21783, Table 3)",
+   "values_per_token_all_layers": 65536.0
+  },
+  {
+   "against_gqa70": 0.28125,
+   "attention_layers": 80.0,
+   "cached_values_per_token_per_attention_layer": 576,
+   "contexts": {
+    "131072": {
+     "attention_flop_against_gqa70": 4.25,
+     "attention_gflop_per_decode_token": 1460.28888064,
+     "flop_per_kv_byte_read": 241.77777777777777,
+     "kv_bytes_read_per_decode_token_8bit": 6039797760.0,
+     "session_kv_against_gqa70": 0.28125,
+     "session_kv_gib_16bit": 11.25,
+     "session_kv_gib_8bit": 5.625
+    },
+    "32768": {
+     "attention_flop_against_gqa70": 4.25,
+     "attention_gflop_per_decode_token": 365.07222016,
+     "flop_per_kv_byte_read": 241.77777777777777,
+     "kv_bytes_read_per_decode_token_8bit": 1509949440.0,
+     "session_kv_against_gqa70": 0.28125,
+     "session_kv_gib_16bit": 2.8125,
+     "session_kv_gib_8bit": 1.40625
+    },
+    "4096": {
+     "attention_flop_against_gqa70": 4.25,
+     "attention_gflop_per_decode_token": 45.63402752,
+     "flop_per_kv_byte_read": 241.77777777777777,
+     "kv_bytes_read_per_decode_token_8bit": 188743680.0,
+     "session_kv_against_gqa70": 0.28125,
+     "session_kv_gib_16bit": 0.3515625,
+     "session_kv_gib_8bit": 0.17578125
+    }
+   },
+   "heads": 64,
+   "key": "mla70",
+   "kv_bytes_per_token_16bit": 92160.0,
+   "kv_bytes_per_token_8bit": 46080.0,
+   "label": "multi-head latent attention, on the 70B body (the simulator's shape)",
+   "layers": 80,
+   "source": "DeepSeek-V3 config.json cache size per token per layer: kv_lora_rank 512 + qk_rope_head_dim 64 (arXiv:2412.19437; MLA is arXiv:2405.04434), on the 70B body's 80 layers and 64 heads",
+   "values_per_token_all_layers": 46080.0
+  },
+  {
+   "against_gqa70": 0.214453125,
+   "attention_layers": 61.0,
+   "cached_values_per_token_per_attention_layer": 576,
+   "contexts": {
+    "131072": {
+     "attention_flop_against_gqa70": 6.48125,
+     "attention_gflop_per_decode_token": 2226.940542976,
+     "flop_per_kv_byte_read": 483.55555555555554,
+     "kv_bytes_read_per_decode_token_8bit": 4605345792.0,
+     "session_kv_against_gqa70": 0.214453125,
+     "session_kv_gib_16bit": 8.578125,
+     "session_kv_gib_8bit": 4.2890625
+    },
+    "32768": {
+     "attention_flop_against_gqa70": 6.48125,
+     "attention_gflop_per_decode_token": 556.735135744,
+     "flop_per_kv_byte_read": 483.55555555555554,
+     "kv_bytes_read_per_decode_token_8bit": 1151336448.0,
+     "session_kv_against_gqa70": 0.214453125,
+     "session_kv_gib_16bit": 2.14453125,
+     "session_kv_gib_8bit": 1.072265625
+    },
+    "4096": {
+     "attention_flop_against_gqa70": 6.48125,
+     "attention_gflop_per_decode_token": 69.591891968,
+     "flop_per_kv_byte_read": 483.55555555555554,
+     "kv_bytes_read_per_decode_token_8bit": 143917056.0,
+     "session_kv_against_gqa70": 0.214453125,
+     "session_kv_gib_16bit": 0.26806640625,
+     "session_kv_gib_8bit": 0.134033203125
+    }
+   },
+   "heads": 128,
+   "key": "mlads",
+   "kv_bytes_per_token_16bit": 70272.0,
+   "kv_bytes_per_token_8bit": 35136.0,
+   "label": "multi-head latent attention, DeepSeek-V3 shape",
+   "layers": 61,
+   "source": "DeepSeek-V3 config.json: 61 layers, 128 heads, kv_lora_rank 512, qk_rope_head_dim 64 (arXiv:2412.19437)",
+   "values_per_token_all_layers": 35136.0
+  },
+  {
+   "against_gqa70": 1.0,
+   "attention_layers": 80.0,
+   "cached_values_per_token_per_attention_layer": 2048,
+   "contexts": {
+    "131072": {
+     "attention_flop_against_gqa70": 0.0625,
+     "attention_gflop_per_decode_token": 21.47483648,
+     "flop_per_kv_byte_read": 16.0,
+     "kv_bytes_read_per_decode_token_8bit": 1342177280.0,
+     "session_kv_against_gqa70": 0.0625,
+     "session_kv_gib_16bit": 2.5,
+     "session_kv_gib_8bit": 1.25
+    },
+    "32768": {
+     "attention_flop_against_gqa70": 0.25,
+     "attention_gflop_per_decode_token": 21.47483648,
+     "flop_per_kv_byte_read": 16.0,
+     "kv_bytes_read_per_decode_token_8bit": 1342177280.0,
+     "session_kv_against_gqa70": 0.25,
+     "session_kv_gib_16bit": 2.5,
+     "session_kv_gib_8bit": 1.25
+    },
+    "4096": {
+     "attention_flop_against_gqa70": 1.0,
+     "attention_gflop_per_decode_token": 10.73741824,
+     "flop_per_kv_byte_read": 16.0,
+     "kv_bytes_read_per_decode_token_8bit": 671088640.0,
+     "session_kv_against_gqa70": 1.0,
+     "session_kv_gib_16bit": 1.25,
+     "session_kv_gib_8bit": 0.625
+    }
+   },
+   "heads": 64,
+   "key": "sw8k",
+   "kv_bytes_per_token_16bit": 327680.0,
+   "kv_bytes_per_token_8bit": 163840.0,
+   "label": "sliding window 8,192 tokens in every layer (70B shape)",
+   "layers": 80,
+   "source": "window range from the lab's book notes, section 3.3; the released windows are Mistral-7B's 4,096 (arXiv:2310.06825) and Gemma 3's 1,024 in five of every six layers (arXiv:2503.19786); 8K and 32K are the study's assumed range",
+   "values_per_token_all_layers": 163840.0
+  },
+  {
+   "against_gqa70": 1.0,
+   "attention_layers": 80.0,
+   "cached_values_per_token_per_attention_layer": 2048,
+   "contexts": {
+    "131072": {
+     "attention_flop_against_gqa70": 0.25,
+     "attention_gflop_per_decode_token": 85.89934592,
+     "flop_per_kv_byte_read": 16.0,
+     "kv_bytes_read_per_decode_token_8bit": 5368709120.0,
+     "session_kv_against_gqa70": 0.25,
+     "session_kv_gib_16bit": 10.0,
+     "session_kv_gib_8bit": 5.0
+    },
+    "32768": {
+     "attention_flop_against_gqa70": 1.0,
+     "attention_gflop_per_decode_token": 85.89934592,
+     "flop_per_kv_byte_read": 16.0,
+     "kv_bytes_read_per_decode_token_8bit": 5368709120.0,
+     "session_kv_against_gqa70": 1.0,
+     "session_kv_gib_16bit": 10.0,
+     "session_kv_gib_8bit": 5.0
+    },
+    "4096": {
+     "attention_flop_against_gqa70": 1.0,
+     "attention_gflop_per_decode_token": 10.73741824,
+     "flop_per_kv_byte_read": 16.0,
+     "kv_bytes_read_per_decode_token_8bit": 671088640.0,
+     "session_kv_against_gqa70": 1.0,
+     "session_kv_gib_16bit": 1.25,
+     "session_kv_gib_8bit": 0.625
+    }
+   },
+   "heads": 64,
+   "key": "sw32k",
+   "kv_bytes_per_token_16bit": 327680.0,
+   "kv_bytes_per_token_8bit": 163840.0,
+   "label": "sliding window 32,768 tokens in every layer (70B shape)",
+   "layers": 80,
+   "source": "as the 8,192 row",
+   "values_per_token_all_layers": 163840.0
+  },
+  {
+   "against_gqa70": 0.25,
+   "attention_layers": 20.0,
+   "cached_values_per_token_per_attention_layer": 2048,
+   "contexts": {
+    "131072": {
+     "attention_flop_against_gqa70": 0.25018310546875,
+     "attention_gflop_per_decode_token": 85.96226048,
+     "flop_per_kv_byte_read": 15.964946445959104,
+     "kv_bytes_read_per_decode_token_8bit": 5384437760.0,
+     "session_kv_against_gqa70": 0.250732421875,
+     "session_kv_gib_16bit": 10.029296875,
+     "session_kv_gib_8bit": 5.0146484375
+    },
+    "32768": {
+     "attention_flop_against_gqa70": 0.250732421875,
+     "attention_gflop_per_decode_token": 21.53775104,
+     "flop_per_kv_byte_read": 15.86100386100386,
+     "kv_bytes_read_per_decode_token_8bit": 1357905920.0,
+     "session_kv_against_gqa70": 0.2529296875,
+     "session_kv_gib_16bit": 2.529296875,
+     "session_kv_gib_8bit": 1.2646484375
+    },
+    "4096": {
+     "attention_flop_against_gqa70": 0.255859375,
+     "attention_gflop_per_decode_token": 2.74726912,
+     "flop_per_kv_byte_read": 14.971428571428572,
+     "kv_bytes_read_per_decode_token_8bit": 183500800.0,
+     "session_kv_against_gqa70": 0.2734375,
+     "session_kv_gib_16bit": 0.341796875,
+     "session_kv_gib_8bit": 0.1708984375
+    }
+   },
+   "heads": 64,
+   "key": "h4",
+   "kv_bytes_per_token_16bit": 81920.0,
+   "kv_bytes_per_token_8bit": 40960.0,
+   "label": "hybrid: one layer in 4 keeps full attention, the rest hold a constant state (70B body)",
+   "layers": 80,
+   "source": "layer ratios of released hybrids: Jamba 1 attention to 7 Mamba layers (arXiv:2403.19887); Qwen3-Next 1 in 4 (3 gated-DeltaNet layers to 1 attention layer, Qwen3-Next-80B-A3B config.json); the 70B body is this study's assumption",
+   "values_per_token_all_layers": 40960.0
+  },
+  {
+   "against_gqa70": 0.125,
+   "attention_layers": 10.0,
+   "cached_values_per_token_per_attention_layer": 2048,
+   "contexts": {
+    "131072": {
+     "attention_flop_against_gqa70": 0.125213623046875,
+     "attention_gflop_per_decode_token": 43.02307328,
+     "flop_per_kv_byte_read": 15.918525703200777,
+     "kv_bytes_read_per_decode_token_8bit": 2702704640.0,
+     "session_kv_against_gqa70": 0.1258544921875,
+     "session_kv_gib_16bit": 5.0341796875,
+     "session_kv_gib_8bit": 2.51708984375
+    },
+    "32768": {
+     "attention_flop_against_gqa70": 0.1258544921875,
+     "attention_gflop_per_decode_token": 10.81081856,
+     "flop_per_kv_byte_read": 15.680608365019012,
+     "kv_bytes_read_per_decode_token_8bit": 689438720.0,
+     "session_kv_against_gqa70": 0.12841796875,
+     "session_kv_gib_16bit": 1.2841796875,
+     "session_kv_gib_8bit": 0.64208984375
+    },
+    "4096": {
+     "attention_flop_against_gqa70": 0.1318359375,
+     "attention_gflop_per_decode_token": 1.4155776,
+     "flop_per_kv_byte_read": 13.846153846153847,
+     "kv_bytes_read_per_decode_token_8bit": 102236160.0,
+     "session_kv_against_gqa70": 0.15234375,
+     "session_kv_gib_16bit": 0.1904296875,
+     "session_kv_gib_8bit": 0.09521484375
+    }
+   },
+   "heads": 64,
+   "key": "h8",
+   "kv_bytes_per_token_16bit": 40960.0,
+   "kv_bytes_per_token_8bit": 20480.0,
+   "label": "hybrid: one layer in 8 keeps full attention, the rest hold a constant state (70B body)",
+   "layers": 80,
+   "source": "as the 1-in-4 row; Jamba's ratio is 1 in 8",
+   "values_per_token_all_layers": 20480.0
+  }
+ ],
+ "state_values_per_constant_layer": 262144
+}
