@@ -5385,6 +5385,11 @@
  "noise": 0.28,
  "rung": "R4 (system-level simulation priced with a die-cost model; nothing measured on hardware)",
  "schema": "inv50_decode_beside_gpus_v1",
+ "text_answer": [
+  "Beside GPUs, many-chip decode costs 0.92x to 1.40x of the same chips alone, and beats no single design.",
+  "Sending every tool result back to the GPUs puts 372 GB on the link per coding task, not 1.7, and costs 1.1x to 36x more.",
+  "A system that runs either way gains nothing: its prefill group costs 1.00x to 1.15x of the chips alone."
+ ],
  "u_max": 0.7,
  "usd_per_device_hour_2026_middle": {
   "b200": 5.0,

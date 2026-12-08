@@ -493,6 +493,19 @@ def answer(R, V):
     return "\n".join(a) + "\n"
 
 
+def text_answer(R, V):
+    """Five plain lines for the pages that quote the result (the many-chips page reads this key)."""
+    lo = {ch: ratio_range(V, ch, "res_vs_alone") for ch in CHIPS}
+    mc = [lo[ch][0] for ch in ("hyb", "lp16")] + [lo[ch][1] for ch in ("hyb", "lp16")]
+    stl = [t[0] for c in CELLS for ch in CHIPS for t in [V[c][ch]["stl_vs_res"]] if t and t[0]]
+    sf = [t[0] for c in CELLS for ch in ("hyb", "lp16") for t in [V[c][ch]["self_vs_alone"]] if t and t[0]]
+    ta, _ = light_ttft(R, MEAS, "hyb-hbm1-mid")
+    tp, _ = light_ttft(R, MEAS, "dg-hyb-res")
+    return [f"Beside GPUs, many-chip decode costs {min(mc):.2f}x to {max(mc):.2f}x of the same chips alone, and beats no single design.",
+            f"Sending every tool result back to the GPUs puts {one(R, CODING, 'hyb', 'gpu-stl', 'link_gb_per_task'):.0f} GB on the link per coding task, not {one(R, CODING, 'hyb', 'gpu-res', 'link_gb_per_task'):.1f}, and costs {min(stl):.1f}x to {max(stl):.0f}x more.",
+            f"A system that runs either way gains nothing: its prefill group costs {min(sf):.2f}x to {max(sf):.2f}x of the chips alone."]
+
+
 def sec_expect(R, V):
     cod = {ch: V[CODING][ch] for ch in CHIPS}
     pf_sh = [R["cells"][c]["chips"][ch]["gpu-res"]["seeds"]["1"]["cost"]["pf_share_of_capital"] for c in CELLS for ch in ("hyb", "lp16")
@@ -542,6 +555,7 @@ def main():
     LP = link_provisioning(R)
     R["verdicts"] = {c: {ch: {k: (list(v) if isinstance(v, tuple) else v) for k, v in d.items()} for ch, d in per.items()} for c, per in V.items()}
     R["links"] = LP
+    R["text_answer"] = text_answer(R, V)
     json.dump(R, open(OUT_JSON, "w", encoding="utf-8"), indent=1, sort_keys=True)
     open(OUT_MD, "w", encoding="utf-8").write("\n".join(md(R, V, LP)) + "\n")
     print("wrote", OUT_JSON)
