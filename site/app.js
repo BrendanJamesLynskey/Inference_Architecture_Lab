@@ -26,6 +26,10 @@
   groups.forEach(function (d) { d.firstElementChild.addEventListener("click", function () { groups.forEach(function (o) { if (o !== d) o.open = false; }); }); });
   document.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest("nav details.ng")) groups.forEach(function (o) { o.open = false; }); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") groups.forEach(function (o) { o.open = false; }); });
+  var printing = false;                                  /* print opens every drawer, nav groups included, and may scroll: leave them alone until afterprint */
+  window.addEventListener("beforeprint", function () { printing = true; });
+  window.addEventListener("afterprint", function () { printing = false; });
+  window.addEventListener("scroll", function () { if (!printing) groups.forEach(function (o) { if (o.open) o.open = false; }); }, { passive: true });
 
   /* nav highlight: the section nearest the top of the window */
   var links = $$("nav a").filter(function (a) { return /^#[\w-]+$/.test(a.getAttribute("href")); }), secs = links.map(function (a) { return $(a.getAttribute("href")); });

@@ -289,10 +289,11 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
     const within = (shown, want, unit = 1) => Math.abs(parseFloat(shown.replace(/,/g, "")) - want * unit) <= 0.5 * Math.pow(10, -dec(shown)) + 1e-12;
     const page = await browser.newPage(); await page.setViewport({ width: 1280, height: 900 }); await hook(page, "selector");
     await page.goto(base + "/proposals", { waitUntil: "load" });
-    await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+    await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { if (!d.closest("nav")) d.open = true; }));
     const D = await page.evaluate(() => JSON.parse(document.getElementById("ps-data").textContent));
+    if (await page.evaluate(() => document.querySelectorAll("nav details.ng[open]").length)) bad("selector: a nav group menu is open on load");
     if (await page.$eval("#ps-d", (e) => e.form.hidden)) bad("selector: controls still hidden with scripts on");
-    let steps = 0, greyed = 0;
+    let steps = 0, greyed = 0, fails_seen = 0;
     const setv = async (id, v) => { await page.select("#" + id, v); };
     const read = () => page.evaluate(() => { const g = (f) => document.querySelector(`#ps-panel [data-f="${f}"]`).textContent; return { chips: g("chips"), cost: g("cost"), tok: g("tok"), ttft: g("ttft"), sess: g("sess"), energy: g("energy"), verdict: g("verdict"), badge: g("badge"), why: g("why"), binding: g("binding"), knee: g("knee"), prec: g("prec"), ref16: g("ref16"), val: [...document.querySelectorAll("#ps-panel svg.chart text.val")].map((t) => t.textContent), bars: [...document.querySelectorAll("#ps-panel svg.chart rect.bar")].map((r) => +r.getAttribute("width")) }; });
     for (const dsg of D.designs) {
@@ -310,8 +311,11 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
           if (!rec) { greyed++; if (!/not run/.test(lOpt.t)) bad(`selector ${key}: greyed without "not run"`); continue; }
           await setv("ps-l", lk.id); steps++;
           const got = await read();
-          for (const f of ["chips", "cost", "tok", "ttft", "sess", "energy", "verdict", "badge", "why", "binding", "knee", "prec", "ref16"]) if (got[f] !== rec.s[f]) bad(`selector ${key}: ${f} shows "${got[f]}", the data says "${rec.s[f]}"`);
-          if (rec.fail != null) continue;
+          const failing = rec.fail != null;
+          for (const f of (failing ? ["verdict", "badge"] : ["chips", "cost", "tok", "ttft", "sess", "energy", "verdict", "badge", "why", "binding", "knee", "prec", "ref16"])) if (got[f] !== rec.s[f]) bad(`selector ${key}: ${f} shows "${got[f]}", the data says "${rec.s[f]}"`);
+          const vis = await page.evaluate(() => ({ full: !document.querySelector('#ps-panel [data-sec="full"]').hidden, fail: !document.querySelector('#ps-panel [data-sec="fail"]').hidden, near: (document.querySelector("#ps-panel button[data-near]") || {}).textContent || "" }));
+          if (vis.full === failing || vis.fail !== failing) bad(`selector ${key}: sections full=${vis.full} fail=${vis.fail} for a ${failing ? "missed" : "met"} target`);
+          if (failing) { const want = rec.near ? "Nearest design that met it: " + D.designs.filter((x) => x.id === rec.near)[0].label : ""; if (vis.near !== want) bad(`selector ${key}: nearest-design button "${vis.near}", expected "${want}"`); fails_seen++; continue; }
           // numbers against the result files, resolved here by this script's own reader
           const me = {}, rf = {};
           for (const [k, pv] of Object.entries(rec.prov.me)) me[k] = resolve(D.files, pv);
@@ -344,15 +348,30 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
     for (const [w, scheme] of [[375, "light"], [375, "dark"], [1280, "dark"]]) {
       const p2 = await browser.newPage(); await p2.setViewport({ width: w, height: 900 }); await p2.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }]); await hook(p2, "selector-" + w);
       await p2.goto(base + "/proposals", { waitUntil: "load" });
-      await p2.evaluate(() => document.querySelectorAll("details").forEach((d) => { if (d.id !== "ps-table") d.open = true; }));
+      await p2.evaluate(() => document.querySelectorAll("details").forEach((d) => { if (d.id !== "ps-table" && !d.closest("nav")) d.open = true; }));
       await p2.select("#ps-d", "lp4-n4"); await wait(100);
       const sw2 = await p2.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
       if (sw2[0] > sw2[1] + 1) bad(`selector ${w} ${scheme}: horizontal scroll ${sw2[0]} > ${sw2[1]}`);
       const el = await p2.$("#psel"); await el.screenshot({ path: `${SHOTS}/selector-${w}-${scheme}.png` });
       await p2.close();
     }
+    // nav group menus close on Escape, on an outside click and on scroll; the sticky header never covers the selector's heading
+    {
+      const p3 = await browser.newPage(); await p3.setViewport({ width: 1280, height: 900 }); await hook(p3, "selector-nav");
+      await p3.goto(base + "/proposals", { waitUntil: "load" });
+      const open = async () => { await p3.evaluate(() => { document.querySelector("nav details.ng > summary").click(); }); return p3.evaluate(() => document.querySelectorAll("nav details.ng[open]").length); };
+      if ((await open()) !== 1) bad("nav: a group did not open");
+      await p3.keyboard.press("Escape"); if (await p3.evaluate(() => document.querySelectorAll("nav details.ng[open]").length)) bad("nav: Escape left a group open");
+      await open(); await p3.mouse.click(5, 600); if (await p3.evaluate(() => document.querySelectorAll("nav details.ng[open]").length)) bad("nav: an outside click left a group open");
+      await open(); await p3.evaluate(() => window.scrollBy(0, 400)); await wait(200); if (await p3.evaluate(() => document.querySelectorAll("nav details.ng[open]").length)) bad("nav: scrolling left a group open");
+      await p3.goto(base + "/proposals#psel", { waitUntil: "load" }); await wait(900);
+      const g = await p3.evaluate(() => ({ h: document.querySelector("header.top").getBoundingClientRect().bottom, t: document.querySelector("#psel .pselh").getBoundingClientRect().top, open: document.querySelectorAll("nav details.ng[open]").length }));
+      if (g.t < g.h - 1) bad(`selector heading at ${g.t}px sits under the sticky header (${g.h}px)`);
+      if (g.open) bad("nav: a group is open after jumping to the selector");
+      await p3.close();
+    }
     await page.close();
-    console.log(`  selector: ${steps} options stepped through and matched the result files, ${greyed} unrun combinations greyed "not run"`);
+    console.log(`  selector: ${steps} options stepped through and matched the result files, ${greyed} unrun combinations greyed "not run", ${fails_seen} missed-target panels compact`);
   }
   if (process.argv.includes("--links")) {
     const urls = new Set();

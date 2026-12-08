@@ -53,14 +53,28 @@
     }).join("");
   }
   function render(rec) {
+    var fail = rec.fail != null;
     var set = function (f, t) { var n = panel.querySelector('[data-f="' + f + '"]'); if (n) n.textContent = t; };
-    Object.keys(rec.s).forEach(function (f) { if (f !== "state") set(f, rec.s[f]); });
+    ["badge", "verdict"].forEach(function (f) { set(f, rec.s[f]); });
     var b = panel.querySelector('[data-f="badge"]'); b.className = "psbadge psb-" + rec.s.state;
+    panel.querySelector('[data-sec="fail"]').hidden = !fail;
+    panel.querySelector('[data-sec="full"]').hidden = fail;
+    if (fail) {
+      var fb = panel.querySelector('[data-f="failbind"]'); fb.textContent = rec.s.failbind || ""; fb.hidden = !rec.s.failbind;
+      var wrap = panel.querySelector("[data-near-wrap]");
+      if (rec.near) {
+        var d = D.designs.filter(function (x) { return x.id === rec.near; })[0];
+        wrap.innerHTML = '<button type="button" class="psnearb" data-near="' + rec.near + '">Nearest design that met it: ' + esc(d.label) + "</button>";
+      } else { wrap.textContent = "No design of this family with more chips met the target in this workload and link step."; }
+      wrap.hidden = false;
+      return;
+    }
+    Object.keys(rec.s).forEach(function (f) { if (f !== "state" && f !== "badge" && f !== "verdict" && f !== "failbind") set(f, rec.s[f]); });
     panel.querySelectorAll("a[data-s]").forEach(function (a) {
       var f = rec.sf[a.getAttribute("data-s")], file = f && D.files[f];
       if (file) { a.hidden = false; a.href = file.url; a.textContent = file.name; a.parentNode.hidden = false; } else { a.hidden = true; a.parentNode.hidden = true; }
     });
-    panel.querySelector('[data-f="charts"]').innerHTML = rec.fail != null ? "" : charts(rec);
+    panel.querySelector('[data-f="charts"]').innerHTML = charts(rec);
   }
   function opts(sel, items, ok, cur) {
     sel.innerHTML = items.map(function (it) {
@@ -80,8 +94,16 @@
     }
     opts(sw, D.workloads, function (id) { return anyL(d, id); }, w);
     opts(sl, D.links, function (id) { return has(d, w, id); }, l);
+    D.designs.forEach(function (x) {                // mark the designs that missed the latency target for this workload and link step
+      var o = sd.querySelector('option[value="' + x.id + '"]'), r = has(x.id, w, l);
+      if (o) o.textContent = x.label + (r && r.fail != null ? " (misses target)" : "");
+    });
     render(R[d + "|" + w + "|" + l]);
   }
   [sd, sw, sl].forEach(function (s) { s.addEventListener("change", update); });
+  panel.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-near]");
+    if (b && b.getAttribute("data-near")) { sd.value = b.getAttribute("data-near"); update(); sd.focus(); }
+  });
   update();
 })();

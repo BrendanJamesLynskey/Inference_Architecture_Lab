@@ -348,12 +348,13 @@ def make(d, w, lid):
     s = {}
     if me["cost"] is None or me["sess"] is None:
         e = J(F["51"])["cells"][cell][[x for x in LINKS if x[0] == lid][0][1]][d]["seeds"]["1"]
-        s["badge"] = C(f"No result: no count of sessions met the latency target at {link_label(lid)}")
-        s["verdict"] = C(f"No count of sessions met the latency target (the smallest tried, {e['hi']}, missed it)")
+        s["badge"] = C(f"No result at {link_label(lid)}; R4 system simulation. The design missed the latency target.")
+        s["verdict"] = C(f"No number of sessions met the latency target; the smallest tried, {e['hi']}, missed it.")
         s["state"] = "none"
         rec["fail"] = e["hi"]
-        for k in ("chips", "cost", "tok", "ttft", "sess", "energy", "binding", "why", "knee", "prec", "ref16"):
-            s[k] = "no result" if k not in ("binding", "why", "knee", "prec", "ref16") else "not applicable: the design did not reach the target"
+        bd = _binding(d, w, lid)
+        if bd:
+            s["failbind"] = C(f"What limits it: {bd['named']} (INV-51's doubling tests).")
         rec["s"] = s
         rec["sf"] = {}
         rec["cs"] = []
@@ -432,6 +433,17 @@ def build():
                 r = make(d, w, lid)
                 if r:
                     recs[f"{d}|{w}|{lid}"] = r
+    for k, r in recs.items():
+        if r.get("fail") is None:
+            continue
+        m = re.fullmatch(r"(\w+)-n(\d+)", r["d"])
+        cands = []
+        if m:
+            for k2, r2 in recs.items():
+                m2 = re.fullmatch(r"(\w+)-n(\d+)", r2["d"])
+                if m2 and m2.group(1) == m.group(1) and int(m2.group(2)) > int(m.group(2)) and r2["w"] == r["w"] and r2["l"] == r["l"] and r2.get("fail") is None:
+                    cands.append((int(m2.group(2)), r2["d"]))
+        r["near"] = min(cands)[1] if cands else None
     used = {x for d, _ in ds for x in [d] if any(k.startswith(d + "|") for k in recs)}
     ds = [x for x in ds if x[0] in used]
     return {"designs": [{"id": d, "g": g, "label": design_label(d)} for d, g in ds],
@@ -500,15 +512,28 @@ def charts_html(rec):
     return "".join(out)
 
 
-def panel_html(rec, files):
+def near_html(rec, labels):
+    if rec.get("fail") is None:
+        return '<p class="psnear" data-near-wrap hidden><button type="button" class="psnearb" data-near=""></button></p>'
+    n = rec.get("near")
+    if n:
+        return f'<p class="psnear" data-near-wrap><button type="button" class="psnearb" data-near="{n}">Nearest design that met it: {escape(labels[n])}</button></p>'
+    return '<p class="psnear" data-near-wrap>No design of this family with more chips met the target in this workload and link step.</p>'
+
+
+def panel_html(rec, files, labels=None):
     s = rec["s"]
+    labels = labels or {x["id"]: x["label"] for x in data()["designs"]}
+    fail = rec.get("fail") is not None
     rows = []
     for f, label, _ in FIELDS:
-        rows.append(f'<div class="psrow" data-row="{f}"><dt>{label}</dt><dd><span data-f="{f}">{escape(s[f])}</span> {_srcs(rec, f, files)}</dd></div>')
+        rows.append(f'<div class="psrow" data-row="{f}"><dt>{label}</dt><dd><span data-f="{f}">{escape(s.get(f, ""))}</span> {_srcs(rec, f, files)}</dd></div>')
+    fb = escape(s.get("failbind", ""))
     return (f'<p class="psbadge psb-{s["state"]}" data-f="badge">{escape(s["badge"])}</p>'
             f'<p class="psverdict"><b data-f="verdict">{escape(s["verdict"])}</b></p>'
-            f'<dl class="psdl">{"".join(rows)}<div class="psrow"><dt>Why</dt><dd><span data-f="why">{escape(s["why"])}</span></dd></div></dl>'
-            f'<div class="pscharts" data-f="charts">{charts_html(rec)}</div>')
+            f'<div data-sec="fail"{"" if fail else " hidden"}><p class="psfb" data-f="failbind"{"" if fb else " hidden"}>{fb}</p>{near_html(rec, labels)}</div>'
+            f'<div data-sec="full"{" hidden" if fail else ""}><dl class="psdl">{"".join(rows)}<div class="psrow"><dt>Why</dt><dd><span data-f="why">{escape(s.get("why", ""))}</span></dd></div></dl>'
+            f'<div class="pscharts" data-f="charts">{charts_html(rec)}</div></div>')
 
 
 def table_html(D):
@@ -572,7 +597,7 @@ def block(guard_link=None):
     n = len(D["recs"])
     calc(str(n), "the number of simulated combinations the selector lists")
     blob = json.dumps({"designs": D["designs"], "workloads": D["workloads"], "links": D["links"], "files": files, "default": D["default"], "noise": D["noise"],
-                       "recs": {k: {"d": r["d"], "w": r["w"], "l": r["l"], "src": r["src"], "prov": r["prov"], "me": r["me"], "ref": r["ref"], "s": r["s"], **{x: r[x] for x in ("fail", "bind", "trace", "knee", "sf", "cs") if x in r}} for k, r in D["recs"].items()}},
+                       "recs": {k: {"d": r["d"], "w": r["w"], "l": r["l"], "src": r["src"], "prov": r["prov"], "me": r["me"], "ref": r["ref"], "s": r["s"], **{x: r[x] for x in ("fail", "bind", "trace", "knee", "sf", "cs", "near") if x in r}} for k, r in D["recs"].items()}},
                       separators=(",", ":"), ensure_ascii=False)
     more = ""
     if guard_link:

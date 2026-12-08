@@ -1066,3 +1066,6 @@ svg.chart.mc .pt{stroke:var(--bg2);stroke-width:1.5}svg.chart.mc text.endl.mc1{f
 .psmore{margin:8px 0 0;font-weight:600}
 #ps-table{margin-top:8px}
 @media (min-width:900px){.pbody>.psel{grid-column:1 / -1;grid-row:3}.psdl{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}}
+.psfb{margin:0 0 6px}.psnear{margin:6px 0 0}[data-sec][hidden],.psfb[hidden],.psnear[hidden]{display:none}
+.psnearb{font:inherit;font-weight:600;color:var(--fg);background:var(--bg2);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 12px;text-align:left;cursor:pointer}
+.psel{scroll-margin-top:72px}.pselh{scroll-margin-top:72px}
