@@ -324,12 +324,10 @@ def entry():
 
     # ---- 1. answer
     dr = [R[k]["dram"] for k in ("coding", "measured", "reasoning")]
-    answer = P(f'The chips must be joined by links, and for decode the <b>latency</b> of those links, not their bandwidth, sets the speed and often the cost. '
-               f'At the same weight precision and the evidenced {mid_:g} microseconds a ring step, many chips with the weights in on-chip SRAM beat capacity-first on 70B coding ({fx(c["sram"])}) and on the measured agent trace ({fx(R["measured"]["sram"])}, both 16-bit weights), '
-               f'and serve one user {min(R[k]["sram_speed"] / R[k]["sram_ref_speed"] for k in ("coding", "measured")):.0f} to {max(R[k]["sram_speed"] / R[k]["sram_ref_speed"] for k in ("coding", "measured")):.0f} times faster. '
-               f'At 8-bit weights the comparison reverses: capacity-first, with its cost per task cut to about half, is cheaper than the SRAM many-chip designs ({fx(R8["coding"]["spd"])} and {fx(R8["coding"]["hyb"])} of it on 70B coding), which stay about {R8["coding"]["spd_speed"] / R8["coding"]["ref_speed"]:.1f} times faster for one user.')
-    answer2 = P(f'Many chips with the weights in DRAM on each chip are level with capacity-first at best ({fx(R["coding90"]["dram"])} for {TW90}, 8-bit weights, one seed) and {min(dr):.1f} to {max(dr):.1f} times dearer on 70B coding, the measured trace and reasoning (8-bit). '
-                f'Capacity-first stays cheaper on 70B reasoning and on 8B.')
+    answer = P(f'The chips must be joined by links, and for decode the <b>latency</b> of those links, not their bandwidth, sets the speed. '
+               f'At 8-bit weights capacity-first, with three HBM chips a copy, is the cheapest design per task in every workload run: many chips with the weights in on-chip SRAM cost {fx(R8["coding"]["spd"])} and {fx(R8["coding"]["hyb"])} of it on 70B coding '
+               f'and serve one user {R8["coding"]["spd_speed"] / R8["coding"]["ref_speed"]:.1f} times faster.')
+    answer2 = P(f'Many chips with the weights in DRAM on each chip are level with capacity-first at best ({fx(R["coding90"]["dram"])} at 90% tool waits, 8-bit) and {min(dr):.1f} to {max(dr):.1f} times dearer on 70B coding, the measured trace and reasoning (8-bit).')
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/proposals">Designs</a> · many chips</p>'
             '<h1>Many chips joined by fast links: what decides the speed and the cost</h1>'
             '<p class="lead qline"><b>Question.</b> When a model is too big for one chip, how should the chips be joined, and where should the weights live?</p>'
@@ -400,9 +398,7 @@ def entry():
     # the sentences below state these orderings; the page does not build if the data stops supporting them
     assert all(R8[k][d] > 1 + NOISE for k in R8 for d in ("spd", "hyb") if R8[k][d] is not None and k != "coding90"), "capacity-first is no longer the cheapest outside the 90% cell"
     assert all(R8[k]["lp"] < min(R8[k]["spd"], R8[k]["hyb"]) for k in ("coding90", "reasoning")) and all(R8[k]["lp"] > max(R8[k]["spd"], R8[k]["hyb"]) for k in ("coding", "measured")), "DRAM against SRAM ordering changed"
-    s8 = P(f'Capacity-first is the cheapest design in every workload run. Many chips with SRAM weights cost {fx(R8["coding"]["spd"])} (speed-first, {R8["coding"]["spd_chips"]} chips a copy) and {fx(R8["coding"]["hyb"])} (hybrid, {R8["coding"]["hyb_chips"]} chips) of it on 70B coding, '
-           f'{fx(R8["measured"]["spd"])} and {fx(R8["measured"]["hyb"])} on the measured trace, and {min(R8["reasoning"]["hyb"], R8["reasoning"]["spd"]):.0f} times or more on reasoning, but serve one user {R8["coding"]["spd_speed"] / R8["coding"]["ref_speed"]:.1f} times faster. '
-           f'The LPDDR5X design is dearer than both on coding and the measured trace, and cheaper than both at 90% tool share ({fx(R8["coding90"]["lp"])}) and on reasoning.')
+    s8 = P(f'Capacity-first is the cheapest design in every workload run. The LPDDR5X design is dearer than both SRAM designs on coding and the measured trace, and cheaper than both at 90% tool share ({fx(R8["coding90"]["lp"])}) and on reasoning.')
     fig8 = (f'<figure class="fig" id="mc-fig-cost8"><figcaption><b>At 8-bit weights: cost per successful task against capacity-first at 8-bit weights, every many-chip design</b></figcaption>{wrap(chart_cost8(rows8_), "Cost against capacity-first at 8-bit weights by workload and design")}'
             + legend([("mc1", "SRAM weights, speed-first"), ("mc3", "SRAM weights, hybrid"), ("mc2", "DRAM weights, LPDDR5X, 16 chips"), ("mc4", "DRAM weights, GDDR6, 16 chips")])
             + f'<p class="src">{tag("R4")} Link {mid_:g} microseconds a ring step, 2026 middle prices, 8-bit weights in every design and in the reference; a point is missing where a design was not run at 8 bits in that workload (8B for the DRAM designs); seed noise {calc(f"{NOISE * 100:.0f}", J49)}%. Sources: {blob(M52)}, {blob(M51)}.</p></figure>')
@@ -432,7 +428,7 @@ def entry():
         f'<li><b>KV room per chip for waiting sessions.</b> For {TW90} the hybrid SRAM-weights design goes from {fx(kv48[0][1])} with {kv48[0][0] / 1.2 * 24:.0f} GB of KV tier a chip to {fx(kv48[1][1])} with {kv48[1][0] / 1.2 * 24:.0f} GB, at the {five:g}-microsecond link ({blob(M48)}).</li>'
         f'<li><b>DRAM bandwidth, for the DRAM form.</b> {lp8["bw_tb_s"]:.2f} TB/s a chip over {lp8["mem_gb"]:.0f} GB is bandwidth-bound in every cell tried: doubling it clears every cell, doubling capacity gains nothing, and {calc("77", J51)}% to {calc("94", J51)}% of the memory sits unused in the 2% cells ({blob(M51)}).</li>'
         '</ul>')
-    sec5 = f'<section id="needs" data-name="what it needs from the hardware"><div class="wrap"><h2>4. What it needs from the hardware</h2>{needs}{bg("cost")}</div></section>'
+    sec5 = f'<section id="needs" data-name="what it needs from the hardware"><div class="wrap"><h2>5. What it needs from the hardware</h2>{needs}{bg("cost")}</div></section>'
 
     # ---- 6. prefill and decode
     i50 = inv50()
@@ -447,7 +443,7 @@ def entry():
     d6 = (f'<details class="drawer" id="mc-handoff"><summary>What the hand-off has to carry</summary>'
           + P(f'<p>A 70B session\'s KV is {DL["disagg"]["kv_gb"]["70b"]["27000"]:.1f} GB at 27,000 tokens and {DL["disagg"]["kv_gb"]["70b"]["65000"]:.1f} GB at 65,000. Streamed layer by layer during a prefill that takes {DL["disagg"]["rows"][0]["budget_s"]:.1f} s, it needs {DL["disagg"]["rows"][0]["rate_gbs"]:.1f} GB/s '
               f'for the instance; moved whole after prefill within 25% of a 2 s first token it needs {DL["disagg"]["rows"][3]["rate_gbs"]:.0f} GB/s. {DER} Source: {blob(ML)}. The single-lever result is {blob(f"{INV}/inv06_screening.md")}.</p>') + '</details>')
-    sec6 = (f'<section id="prefill-decode" data-name="prefill and decode"><div class="wrap"><h2>5. Prefill and decode: together, apart, or configurable</h2><p>{s6}</p>'
+    sec6 = (f'<section id="prefill-decode" data-name="prefill and decode"><div class="wrap"><h2>6. Prefill and decode: together, apart, or configurable</h2><p>{s6}</p>'
             f'<figure class="fig" id="mc-fig-modes"><figcaption><b>Three ways to run prefill and decode</b></figcaption>{wrap(diagram_modes(), "Together, apart, configurable")}</figure>{body50}{d6}{bg("pd")}</div></section>')
 
     # ---- 7. not known
@@ -458,13 +454,142 @@ def entry():
             '<li><b>Past 8 chips.</b> The ring all-reduce is extended past 8 chips for the 16- and 32-chip designs, with no layout check.</li>'
             '<li><b>Assumed prices.</b> The GDDR6 chip is priced like LPDDR5X per GB; its link and energy figures are assumed.</li>'
             '<li><b>The chip itself.</b> The link value is a calibration to rack-scale GPU systems, not a measurement of a chip that is not built.</li></ul>')
-    sec7 = f'<section id="unknown" data-name="what is not known yet"><div class="wrap"><h2>6. What is not known yet</h2>{unk}</div></section>'
+    sec7 = f'<section id="unknown" data-name="what is not known yet"><div class="wrap"><h2>7. What is not known yet</h2>{unk}</div></section>'
 
+    secw, _w = why_section()
     css = '<link rel="stylesheet" href="/anim/anim.css">'
-    body = css + hero + sec2 + sec3 + sec4 + sec4b + sec5 + sec6 + sec7
+    body = css + hero + sec2 + sec3 + sec4 + sec4b + secw + sec5 + sec6 + sec7
     return ("Many chips joined by fast links: Inference Architecture Lab",
             "When a model is too big for one chip: why decode speed and cost are set by the latency of the links between chips, and where the weights should live (on-chip SRAM across many chips, DRAM on each chip, or a few chips with HBM).",
             body, False)
+
+
+# ------------------------------------------------------------------------------------------------ why a builder would pick capacity-first
+
+
+def why_facts():
+    """Every figure of the 'why capacity-first' section and of the proposal-2 drawer, read from the results JSON, with asserts that stop the build if the data
+    stops supporting a sentence. 8-bit weights unless a figure says otherwise."""
+    D52, D49, D27M = J(J52), J(J49), open(os.path.join(ROOT, f"{INV}/inv27_physical_feasibility.md"), encoding="utf-8").read()
+    R8 = {r["key"]: r for r in rows8()}
+    spd = [R8[k]["spd"] for k in R8]
+    hyb = [R8[k]["hyb"] for k in R8]
+    lps = [R8[k][d] for k in R8 for d in ("lp", "gd") if R8[k][d] is not None]
+    assert len(R8) == 5 and min(spd + hyb + lps) > 1 + NOISE * 0 and min(spd + hyb) > 1.2, "INV-52: capacity-first is no longer the cheapest in every workload run; the text needs rewording"
+    cod = D52["cells"][CELLS[0][2]]
+    tr = D52["cells"][CELLS[2][2]]
+    avg = lambda e, k: sum(x[k] for x in e["seeds"].values()) / len(e["seeds"])   # noqa: E731
+    cap, sp_, hy_ = cod["mid"]["cap-fp8"], cod["mid"]["spd-fp8"], cod["mid"]["hyb-fp8"]
+    cap_b, sp_b, hy_b = cod["mid"]["capacity"], cod["mid"]["speed"], cod["mid"]["hyb-hbm1"]
+    # one user's speed
+    f_spd, f_hyb = avg(sp_, "tok_s_user") / avg(cap, "tok_s_user"), avg(hy_, "tok_s_user") / avg(cap, "tok_s_user")
+    assert 3.5 < f_spd < 4.0 and 3.4 < f_hyb < 4.0, "INV-52: the one-user speed ratio moved"
+    # the interactive knee (INV-47 via INV-49): capacity-first the cheapest, speed-first dearer
+    kn = D49["knees"]["middle"]
+    knee = kn["speed"]["usd_per_task"] / kn["capacity"]["usd_per_task"]
+    assert kn["capacity"]["usd_per_task"] < min(kn["speed"]["usd_per_task"], kn["b200"]["usd_per_task"]) and 1.3 < knee < 1.6, "INV-49: the knee verdict moved"
+    # links: 8-bit at 0.4 and 1.8 us (INV-52), 16-bit at 0.17, 0.4, 1.8 and 5 us (INV-49)
+    hi = cod["hi"]
+    c_lo, c_hi = cap["gmean_usd_2026_middle"], hi["cap-fp8"]["gmean_usd_2026_middle"]
+    s_lo, s_hi = sp_["gmean_usd_2026_middle"], hi["spd-fp8"]["gmean_usd_2026_middle"]
+    c_move, s_move = c_hi / c_lo - 1, s_hi / s_lo - 1
+    assert abs(c_move) < 0.05 and s_move > 0.3, "INV-52: capacity-first's cost now moves with the link, or the SRAM design's no longer does"
+    u_c8, u_s8 = avg(hi["cap-fp8"], "tok_s_user"), avg(hi["spd-fp8"], "tok_s_user")
+    C49 = D49["cost"][CELLS[0][1]]["2026|middle"]
+    c16 = {lv: C49[lv]["capacity"]["gmean"] for lv in ("low", "middle", "high", "5us")}
+    s16 = {lv: C49[lv]["speed"]["gmean"] for lv in ("low", "middle", "high", "5us")}
+    r16 = {lv: C49[lv]["speed"]["ratio_to_capacity"] for lv in ("low", "middle", "high", "5us")}
+    c16_move, s16_move = c16["high"] / c16["low"] - 1, s16["high"] / s16["low"] - 1
+    assert r16["low"] < 1 - NOISE and r16["5us"] > 1.1 and c16_move < 0.15 and s16_move > 0.4, "INV-49: the link sensitivity moved; the text needs rewording"
+    assert hi["spd-fp8"]["ratio_to_capfp8_2026_middle"] > 1 + NOISE and hi["hyb-fp8"]["ratio_to_capfp8_2026_middle"] > 1 + NOISE, "INV-52: the SRAM designs are no longer dearer at 1.8 microseconds"
+    # chips a copy
+    chips = lambda e: e["seeds"]["1"]["chips_per_instance"]   # noqa: E731
+    n_cap, n_spd, n_hyb = chips(cap), chips(sp_), chips(hy_)
+    n_spd16, n_hyb16 = chips(sp_b), chips(hy_b)
+    assert (n_cap, n_spd, n_hyb, n_spd16, n_hyb16) == (3, 112, 80, 280, 160), "INV-52: chips a copy moved"
+    ch = J(f"{INV}/inv16_model_churn.json")["shapes"]
+    moe = ch["moe-gqa"]["grid"]["cells"][0]["designs"]
+    moe_cap, moe_spd = moe["capacity"]["chips_per_instance"], ch["moe-gqa"]["speed_chips_per_instance"]
+    assert (moe_cap, moe_spd) == (6, 392) and ch["dense-gqa"]["speed_chips_per_instance"] == 280, "INV-16: chips per copy moved"
+    # packaging
+    assert "2.5D" in D27M and "committed to a few large buyers" in D27M and "814 mm2" in D27M and "no source states that a small buyer is refused" in D27M, "INV-27: the packaging text moved"
+    # KV room: sessions per chip, 8 bits against 16 bits
+    spc = lambda e: avg(e, "sessions_per_chip")   # noqa: E731
+    k_cap, k_spd, k_hyb = spc(cap), spc(sp_), spc(hy_)
+    k_cap16 = spc(cap_b)
+    assert k_cap > 1.8 * k_cap16 and k_cap > 2 * max(k_spd, k_hyb), "INV-52: sessions per chip moved; the KV sentence needs rewording"
+    half = cap["gmean_usd_2026_middle"] / cap_b["gmean_usd_2026_middle"]
+    sp_move, hy_move = sp_["gmean_usd_2026_middle"] / sp_b["gmean_usd_2026_middle"], hy_["gmean_usd_2026_middle"] / hy_b["gmean_usd_2026_middle"]
+    assert half < 0.5 and sp_move > 0.9 and hy_move > 1.2, "INV-52: the 8-bit gain no longer favours capacity-first"
+    bind = {b["key"]: b["named"] for b in D52["binding"]}
+    assert "KV" in (bind.get(f"{CELLS[0][2]}|1|hyb-fp8-mid") or ""), "INV-52: the hybrid's binding limit in coding is no longer KV capacity"
+    return dict(spd=(min(spd), max(spd)), hyb=(min(hyb), max(hyb)), R8=R8, fast=f_spd, fast_h=f_hyb, tok=(avg(sp_, "tok_s_user"), avg(hy_, "tok_s_user"), avg(cap, "tok_s_user")),
+                coding=(R8["coding"]["spd"], R8["coding"]["hyb"]), knee=knee, c_move=c_move, s_move=s_move, c_cost=(c_lo, c_hi), s_cost=(s_lo, s_hi), u_c8=u_c8, u_s8=u_s8,
+                s_ratio_hi=(hi["spd-fp8"]["ratio_to_capfp8_2026_middle"], hi["hyb-fp8"]["ratio_to_capfp8_2026_middle"]), c16=c16, s16=s16, r16=r16, c16_move=c16_move, s16_move=s16_move,
+                chips=(n_cap, n_spd, n_hyb, n_spd16, n_hyb16), moe=(moe_cap, moe_spd), kv=(k_cap, k_spd, k_hyb, k_cap16), half=half, sp_move=sp_move, hy_move=hy_move)
+
+
+def why_section():
+    """The section 'Why a builder would pick capacity-first': answer first, one bullet per reason with its number and source, then when speed-first is still right."""
+    w = why_facts()
+    R8 = w["R8"]
+    mid_ = 0.4
+    c = lambda t: P(t)   # noqa: E731
+    lo, hi_ = w["spd"], w["hyb"]
+    q = lambda n: f'<a class="rql" href="/questions#q-rq{n}">RQ-{n}</a>'   # noqa: E731
+    answer = c(f'At 8-bit weights it is the cheapest design per task in all five workloads run; it does not need fast chip-to-chip links; it takes {w["chips"][0]} chips a copy where the SRAM designs take {w["chips"][2]} to {w["chips"][1]}; '
+               f'and it is built from a memory and packaging that already ship. What it gives up is one user\'s speed: {w["tok"][2]:.0f} tokens a second against {w["tok"][0]:.0f}.')
+    items = [
+        ('Cheapest per task at 8-bit weights, in every workload run.',
+         f'Against capacity-first (1x), speed-first costs {fx(lo[0])} to {fx(lo[1])} and the hybrid {fx(hi_[0])} to {fx(hi_[1])} per task, and the DRAM many-chip designs {fx(min(x for r in R8.values() for x in (r["lp"], r["gd"]) if x is not None))} or more, '
+         f'at {mid_:g} microseconds a ring step and 2026 middle prices (INV-52, INV-51; 70B coding, the measured trace, 90% tool share, reasoning and 8B).'),
+        ('Robust across workloads.',
+         f'The narrowest margin is 90% tool share ({fx(R8["coding90"]["hyb"])} to {fx(R8["coding90"]["spd"])}); reasoning is {fx(min(R8["reasoning"]["hyb"], R8["reasoning"]["spd"]))} to {fx(max(R8["reasoning"]["hyb"], R8["reasoning"]["spd"]))} and 8B coding {fx(R8["8b"]["hyb"])} to {fx(R8["8b"]["spd"])} (INV-52). '
+         f'At the 70B interactive knee, 8-bit weights, speed-first costs {fx(w["knee"])} (INV-47, INV-49).'),
+        ('No dependence on fast links.',
+         f'From {mid_:g} to 1.8 microseconds a step, capacity-first\'s cost per task moves {abs(w["c_move"]) * 100:.0f}% and one user\'s speed goes from {w["tok"][2]:.0f} to {w["u_c8"]:.0f}; speed-first\'s cost rises {w["s_move"] * 100:.0f}% and its speed falls from {w["tok"][0]:.0f} to {w["u_s8"]:.0f}, and it stays dearer ({fx(w["s_ratio_hi"][0])}, hybrid {fx(w["s_ratio_hi"][1])}; INV-52, one seed at 1.8). '
+         f'At 16-bit weights the speed-first result moves with the link: {fx(w["r16"]["low"])} of capacity-first at 0.17, {fx(w["r16"]["middle"])} at {mid_:g}, {fx(w["r16"]["high"])} at 1.8 and {fx(w["r16"]["5us"])} at 5 microseconds, while capacity-first\'s own cost rises {w["c16_move"] * 100:.0f}% from 0.17 to 1.8 and {(w["c16"]["5us"] / w["c16"]["low"] - 1) * 100:.0f}% at 5 (INV-49, INV-47b).'),
+        ('Few chips a copy.',
+         f'One 70B copy is {w["chips"][0]} chips, against {w["chips"][2]} for the hybrid and {w["chips"][1]} for speed-first ({w["chips"][4]} and {w["chips"][3]} at 16-bit weights). A larger mixture-of-experts shape (39B active) is {w["moe"][0]} chips against {w["moe"][1]} at 16-bit weights (INV-16): '
+         f'a change of model changes capacity-first\'s copy by a few chips and the SRAM designs\' by over a hundred, so a fleet is not sized to one model for the chip\'s life ({q(18)} asks which parts of a chip can be fixed when models change).'),
+        ('Known parts and packaging.',
+         f'The memory is HBM on a 2.5D interposer, the capacity tier shipped accelerators use, on a 350 mm2 logic die; the speed-first chip is a die of 814 mm2 against a reticle limit of 830 mm2, in {w["chips"][1]} to {w["chips"][3]} copies (INV-27, a first estimate). '
+         f'Supply of HBM and interposer slots is reported committed to a few large buyers, and no source says a small buyer is refused or served; that holds for both designs, each uses HBM.'),
+        ('KV room for waiting agent sessions.',
+         f'On 70B coding at 8-bit weights capacity-first holds {w["kv"][0]:.1f} sessions a chip against {w["kv"][1]:.1f} (speed-first) and {w["kv"][2]:.1f} (hybrid); halving the weights doubled its sessions a chip ({w["kv"][3]:.1f} to {w["kv"][0]:.1f}) and halved its cost per task ({w["half"]:.2f}x of its 16-bit cost), '
+         f'while the SRAM designs\' cost per task changed to {w["sp_move"]:.2f}x and {w["hy_move"]:.2f}x of theirs (INV-52). The hybrid\'s binding limit in this cell is KV capacity.'),
+    ]
+    lis = "".join(f'<li><b>{t}</b> {c(x)}</li>' for t, x in items)
+    short = c(f'<ul class="mcneeds"><li>Cost per task: {fx(lo[0])} to {fx(lo[1])} (speed-first) and {fx(hi_[0])} to {fx(hi_[1])} (hybrid) of capacity-first, in all five workloads, 8-bit weights.</li>'
+              f'<li>Robust: the narrowest margin is {fx(R8["coding90"]["hyb"])}; reasoning is {fx(min(R8["reasoning"]["hyb"], R8["reasoning"]["spd"]))} or more.</li>'
+              f'<li>Links: its cost moves {abs(w["c_move"]) * 100:.0f}% from 0.4 to 1.8 microseconds a step; speed-first\'s moves {w["s_move"] * 100:.0f}%.</li>'
+              f'<li>Chips: {w["chips"][0]} a copy against {w["chips"][2]} to {w["chips"][1]}.</li>'
+              '<li>Parts: HBM on a 2.5D interposer, no new packaging.</li>'
+              f'<li>KV room: {w["kv"][0]:.1f} sessions a chip against {w["kv"][1]:.1f} and {w["kv"][2]:.1f}.</li></ul>')
+    still = c(f'A product sold on one user\'s speed. At 8-bit weights the SRAM many-chip designs serve one user {w["tok"][0]:.0f} (speed-first) and {w["tok"][1]:.0f} (hybrid) tokens a second against {w["tok"][2]:.0f}, {w["fast"]:.1f} times faster, '
+              f'for {fx(w["coding"][0])} to {fx(w["coding"][1])} the cost per task on 70B coding. That premium is a price for latency, and capacity-first cannot buy it with more memory, because bandwidth binds first.')
+    drawer = ('<details class="drawer" id="mc-why-detail"><summary>Each reason with its number, its workload and its source</summary>'
+              f'<p class="inshort"><b>In short.</b> Six reasons, each read from the results files named below; every cost is per successful task against capacity-first at the same 8-bit weights unless a figure says 16-bit.</p><ul class="mcneeds">{lis}</ul>'
+              f'<p class="src">{tag("R4")} Sources: {blob(M52)}, {blob(M51)}, {blob(M49)}, {blob(M47)}, {blob(f"{INV}/inv16_model_churn.md")}, {blob(f"{INV}/inv27_physical_feasibility.md")}.</p></details>')
+    return (f'<section id="why-capacity-first" data-name="why capacity-first"><div class="wrap"><h2>4. Why a builder would pick capacity-first</h2>'
+            f'<p><b>Answer.</b> {answer}</p>{drawer}'
+            f'<h3>When speed-first is still right</h3><p>{still}</p></div></section>'), w
+
+
+def why_card():
+    """The closed 'Why pick it' drawer on proposal 2: the six reasons in one line each, linking to the section."""
+    w = why_facts()
+    R8 = w["R8"]
+    lo, hi_ = w["spd"], w["hyb"]
+    li = [f'Cheapest per task at 8-bit weights in all five workloads run: speed-first {fx(lo[0])} to {fx(lo[1])}, hybrid {fx(hi_[0])} to {fx(hi_[1])} of its cost (INV-52).',
+          f'Robust across workloads: the narrowest margin is {fx(R8["coding90"]["hyb"])} (90% tool share), reasoning {fx(min(R8["reasoning"]["hyb"], R8["reasoning"]["spd"]))} or more, the interactive knee {fx(w["knee"])} (INV-52, INV-47).',
+          f'No dependence on fast links: its cost per task moves {abs(w["c_move"]) * 100:.0f}% from 0.4 to 1.8 microseconds a step, speed-first\'s {w["s_move"] * 100:.0f}% (INV-52, INV-49).',
+          f'Few chips a copy: {w["chips"][0]} against {w["chips"][2]} to {w["chips"][1]} for one 70B copy, so a fleet survives a change of model.',
+          'Known parts: HBM on a 2.5D interposer, no new packaging; supply to a small buyer is not shown either way (INV-27).',
+          f'KV room for waiting agent sessions: {w["kv"][0]:.1f} sessions a chip against {w["kv"][1]:.1f} and {w["kv"][2]:.1f} at 8-bit weights (INV-52).']
+    return ('<details class="drawer" id="p-capacity-why"><summary>Why pick it</summary>' + P("<ul>" + "".join(f"<li>{x}</li>" for x in li) + "</ul>")
+            + f'<p class="src">Cost is per successful task, 70B coding unless stated, 8-bit weights on every design. Speed-first is {w["fast"]:.1f} times faster for one user at {fx(w["coding"][0])} to {fx(w["coding"][1])} the cost per task. '
+            'More in <a href="/many-chips#why-capacity-first">why a builder would pick capacity-first</a>.</p></details>')
 
 
 def pointer(prefix="Many chips joined by fast links"):

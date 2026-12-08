@@ -21,6 +21,7 @@ import arch
 import entrant
 import flow
 import lab
+import manychip
 import propsel
 import rackswing
 import refs
@@ -255,26 +256,29 @@ def diagram4():
 
 
 def diagram5():
-    """Weights stay in SRAM across a row of chips; each chip's KV tier holds the waiting sessions; the KV is read from the tier on every pass."""
-    body = [_t(200, 20, "Weights stay in SRAM across the chips", "b", "middle")]
-    xs = [14 + i * 78 for i in range(5)]
+    """A dataflow sketch, not a hardware block diagram: each chip has its own logic and a compiled schedule that generates its SRAM addresses; each chip's KV sits in its own memory."""
+    body = [_t(200, 18, "How data flows (sketch, not a hardware block diagram)", "b", "middle")]
+    xs = [14 + i * 128 for i in range(3)]
     for i, x in enumerate(xs):
-        body.append(f'<rect class="chip" x="{x}" y="34" width="66" height="54" rx="8"/>' + _t(x + 33, 58, "SRAM", "b", "middle") + _t(x + 33, 75, "weights", "s mut", "middle"))
-        if i < 4:
-            body.append(f'<path class="lnk" d="M{x + 66} 61 H{x + 78}" marker-end="url(#d5-ah)"/>')
-    body.append(_t(200, 106, "a row of chips, one pipeline: links between them", "s mut", "middle"))
-    body.append('<rect class="host" x="14" y="150" width="374" height="76" rx="8"/>' + _t(24, 168, "KV tier per chip: HBM or LPDDR5X", "s b"))
+        body.append(f'<rect class="chip" x="{x}" y="28" width="112" height="90" rx="8"/>' + _t(x + 56, 44, f"Chip {i + 1}" if i < 2 else "Chip k", "b", "middle")
+                    + _t(x + 56, 58, "compute + controller", "s mut", "middle") + _t(x + 56, 70, "(1,000 TFLOP/s)", "s mut", "middle")
+                    + _t(x + 56, 86, "SRAM: its layers'", "s", "middle") + _t(x + 56, 99, "weights", "s", "middle"))
+        if i < 2:
+            body.append(f'<path class="lnk" d="M{x + 112} 73 H{x + 128}" marker-end="url(#d5-ah)"/>')
     cls = ["sA", "sB", "sC", "sE"]
+    _c = J(M48J)["chips"]
+    assert _c["hyb-hbm1"]["70b"] == 160 and _c["speed"]["70b"] == 280, "INV-48: chips a copy moved; the diagram caption needs rewording"
     for i, x in enumerate(xs):
-        body.append(f'<path class="lnk" d="M{x + 33} 90 V148"/>')
+        body.append(f'<path class="lnk" d="M{x + 56} 120 V136"/>')
+        body.append(f'<rect class="host" x="{x}" y="138" width="112" height="50" rx="6"/>' + _t(x + 56, 153, "own memory: KV", "s b", "middle"))
         for j in range(3):
-            body.append(f'<rect class="kb {cls[(i + j) % 4]}" x="{x + 4 + j * 20}" y="184" width="16" height="30" rx="3"/>')
-        body.append(f'<circle class="dot a3d" r="3.5" cx="{x + 33}" cy="118" style="--sx:0px;--sy:44px"/>')
-    body.append(_t(200, 252, "Each pass reads the KV it needs from the tier;", "cap2", "middle"))
-    body.append(_t(200, 270, "the weights never leave the chips.", "cap2", "middle"))
-    body.append('<rect class="nb" x="96" y="278" width="208" height="18" rx="4"/>' + _t(200, 291, "The lab's speed-first chip, resized", "s mut", "middle"))
-    svg = _svg("d5", "Weights resident in SRAM, KV in a memory tier", "A row of five chips joined by links, each holding a slice of the model in SRAM. Under each chip is a memory tier holding the KV of sessions that are waiting; data pulses move from the tier to the chip on each pass while the weights stay where they are.", "".join(body))
-    return _diag("pd5", 5, svg, "Still: KV in the tier. Illustration, not to scale.")
+            body.append(f'<rect class="kb {cls[(i + j) % 4]}" x="{x + 20 + j * 25}" y="161" width="19" height="20" rx="3"/>')
+        body.append(f'<circle class="dot a3d" r="3.5" cx="{x + 56}" cy="128" style="--sx:0px;--sy:30px"/>')
+    for k, tx in enumerate(("Each box is one chip (160 to 280 at 70B, INV-48 data).", "Activations pass chip to chip over the links; each chip's", "controller reads its own weights from SRAM and its own KV", "from its memory stack (HBM or LPDDR5X). Each chip has its", "own logic and a compiled schedule; nothing outside it", "drives the addresses.")):
+        body.append(_t(200, 208 + k * 13, tx, "cap2", "middle"))
+    body.append('<rect class="nb" x="96" y="284" width="208" height="14" rx="4"/>' + _t(200, 294, "The lab's speed-first chip, resized", "s mut", "middle"))
+    svg = _svg("d5", "Weights resident in SRAM, KV in each chip's own memory", "A dataflow sketch of three chips in a row joined by links. Each chip has its own compute and controller and holds its layers' weights in SRAM; under each chip is its own memory box holding the KV for those layers, and data pulses move from the box to its chip on each pass.", "".join(body))
+    return _diag("pd5", 5, svg, "Still: KV in each chip's own memory. Illustration, not to scale.")
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -531,7 +535,7 @@ def card1():
                 diag=diagram1(), short=('A chip and runtime built to hold many sessions cheaply. It parks the KV of sessions in a tool wait in cheap host memory and returns it layer by layer when the tool answers. '
                                         'It optimises cost per successful task, not the speed of one session. The idle-power measure sits here: gating saves energy, not cost per task.'),
                 how=how, ev=ev, nofix=nofix, risks=risks, nxt=nxt, dec=(3, 4, 6, 8, 12), rqs=(15, 17, 24, 25), tags=tag("R4") + " " + R1G + " " + LIT + " " + JT,
-                best=best, weak=weak, choose=choose, choose3=choose3, tkey=tkey, hline=hline, why_full=why_full, key_full=key_full, link=True)
+                best=best, weak=weak, choose=choose, choose3=choose3, tkey=tkey, hline=hline, why_full=why_full, key_full=key_full, link=True, whydraw=manychip.why_card())
 
 
 def card2():
@@ -839,6 +843,7 @@ def card_html(c):
               f'<dt>What would test it next</dt><dd>{li(c["nxt"])}</dd>'
               f'<dt>Draws on</dt><dd>{dec(*c["dec"])} of <a href="/architect">the 14</a>; {", ".join(rq(n) for n in c["rqs"])} on <a href="/questions">Questions</a>.</dd></dl></details>')
     drawer = once(drawer)
+    drawer = c.get("whydraw", "") + drawer
     flags = "".join(f'<li class="bf"><span class="bfk">Best for:</span> {escape(b)}</li>' for b in c["best"])
     weak = f'<p class="weak"><b>Weak at:</b> {c["weak"]}.</p>' if c.get("weak") else ""
     badge = ('<p class="linkbadge">Figures at a 0.4 \u00b5s link step, the evidenced default; range 0.17 to 1.8 \u00b5s.</p>' if c.get("link") else "")
