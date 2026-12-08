@@ -831,3 +831,62 @@ def lever_pages(doc, r3):
         pages[f"levers/{lv['slug']}.html"] = {"title": f"{lv['name']}: Inference Architecture Lab", "desc": f"{lv['short']}: what it is, why agentic workloads care, and the evidence on each rung.",
                                               "body": head + body, "script": lv["page"] == "full"}
     return pages
+
+
+# ======================================================================================================================
+# Decision log as a timeline (APPEAL-FIX-4): date, kind, title and a one-line why on each row; the full entry in a closed drawer
+# ======================================================================================================================
+DEC_WHY = {
+    "DEC-01": "A failed result can never be relabelled as a pass.",
+    "DEC-02": "Options are only fairly compared when each is built and measured the same way.",
+    "DEC-03": "Wider studies are stretch goals, so the project stands on what is finished.",
+    "INV-01": "A bit-exact Python model found six defects in the inherited design; all were fixed.",
+    "INV-02": "Agreement with the float model rose from 59.9% to 93.2% once the arithmetic defects were fixed.",
+    "INV-03": "Fine-tuning through the hardware's own arithmetic reached 95.7% agreement, which meets the accuracy target.",
+    "INV-04": "The engine went from 33.2 MHz to 50 MHz by pipelining three blocks.",
+    "DEC-04": "Agents need valid structured output and read long tool results, so the token mask and prefill mode come first.",
+    "INV-05": "Prefill mode takes 33,545 fewer cycles than a full token; masking saves 64 cycles per disallowed vocabulary entry.",
+    "INV-06": "Only a simulation of the routed netlist gave usable power: 3.02 mW active and 2.87 mW idle.",
+    "DEC-05": "The point is that the design agent must produce a better block than the hand-written one, so the targets stay.",
+    "DEC-06": "The clock is about three quarters of a block's dynamic power, so a block may stop its own clock.",
+    "DEC-07": "A GPU answers the accuracy question in hours; RTL takes days per format.",
+    "DEC-08": "Only the smaller components can be built here, so projections from measured trends reach full-size models.",
+    "INV-07": "INT8 with scales scored 96.9% after fine-tuning, with half the weight memory.",
+    "DEC-09": "INT8 with scales was best on every axis measured, so it is the next baseline in RTL.",
+    "INV-08": "In exact integer arithmetic INT8 scored 95.57%, no better than the built Q8.8 engine's 95.51%.",
+    "DEC-10": "Carrying the residual stream 4 times larger recovers 96.30% for the cost of one constant.",
+    "INV-09": "The agent-built block passes every check except power: 2.50 mW active against a 2 mW target.",
+    "DEC-11": "The agent's block draws less than the hand-written one (2.50 against 3.02 mW active), so power is judged against it.",
+    "INV-10": "The rebuilt block is bit-exact at both EPS_SHIFT values, 26 and 30, and draws less power than the fallback.",
+    "INV-11": "A ten times longer fine-tune does not close the gap: 4-bit weights reach 80.0%, INT8 reaches 97.0%.",
+    "INV-12": "With the clock buffer modelled, the engine misses 50 MHz by -0.125 ns.",
+    "DEC-12": "The hand-written block goes back into the engine while the agent's block is repaired under test.",
+    "INV-13": "Four ways of clocking the block were compared; the agent's own version missed timing by -0.030 ns.",
+    "DEC-13": "A hand edit would weaken the claim that the design agent built the block, so the agent re-runs against v2.3.",
+    "DEC-14": "The project becomes an investigation of how much each lever improves agentic inference, with the engine as the measuring instrument.",
+    "INV-14": "The agent's v2.3 block is bit-exact on 10,000 vectors and draws 2.53 mW active against the fallback's 3.02 mW.",
+    "DEC-15": "All six acceptance items pass, so the agent's block becomes the engine's LayerNorm.",
+}
+
+
+def decisions_timeline():
+    import sections
+    es = sections.load_decisions()
+    assert {e["id"] for e in es} == set(DEC_WHY), "DEC_WHY in site/lab.py must have one line for every entry of docs/decisions.yaml"
+    rows, last = [], None
+    for e in es:
+        line = DEC_WHY[e["id"]]
+        blob_text = " ".join(str(v) for v in e.values())
+        for n in re.findall(r"\d[\d,.]*\d|\d", line):
+            assert n.rstrip(".,") in blob_text, f"{e['id']}: the number {n} in its one-line why is not in its entry in docs/decisions.yaml"
+        ds = sections.date_fmt(e["date"])
+        if ds != last:
+            rows.append(f'<li class="tl-date" aria-hidden="true">{ds}</li>')
+            last = ds
+        kind = "Decision" if e["kind"] == "decision" else "Investigation"
+        st = (' <span class="st prog">' + ("proposed" if str(e.get("status", "")).startswith("proposed") else "in progress") + "</span>") if e.get("status") else ""
+        by = f' <span class="dr-n">decided by {escape(e["decided_by"])}</span>' if e.get("decided_by") else ""
+        summ = (f'<span class="did">{sections.did_label(e["id"])}</span> <span class="kind {e["kind"]}">{kind}</span>{st} '
+                f'{sections.inline(sections.pub(e["title"]))}{by}<span class="tl-why">{escape(line)}</span>')
+        rows.append(f'<li class="tl-item">{sections.drawer(summ, sections.entry_body(e), did=e["id"])}</li>')
+    return f'<ol class="timeline tlog">{"".join(rows)}</ol>'

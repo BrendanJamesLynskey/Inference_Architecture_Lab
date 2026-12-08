@@ -1134,3 +1134,36 @@ svg.chart.h2 .grid{stroke:var(--line);stroke-width:1}
 
 .cards .ku{display:block;font-size:14px;color:var(--mut);margin:-4px 0 8px}
 .cardnote{max-width:72ch}
+
+/* APPEAL-FIX-4: questions as compact rows, decisions timeline, home bottom strip, phone swipe rows */
+.qstrip{margin:10px 0 6px}
+.qstrip .qcount{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 8px;max-width:none}
+.qstrip .qcount b{font:600 18px var(--mono);margin-right:10px}
+.qstrip .qdots{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px;max-width:none}
+.qdot{display:block;width:28px;height:18px;border:1px solid var(--line);border-radius:3px;min-height:0}
+.qdot.met{background:var(--c-ok)}.qdot.part{background:var(--c-a)}.qdot.pend{background:transparent;border:2px dashed var(--mut)}
+.qdot:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.qleg{max-width:none}
+ul.qrows{list-style:none;margin:10px 0 18px;padding:0;max-width:none;border-top:1px solid var(--line)}
+li.qrow{padding:12px 0 10px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+li.qrow .qmain{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+li.qrow .qmain .st{flex:none;margin:0}
+li.qrow h3{font-size:17px;line-height:1.3;margin:0;flex:1 1 260px}
+li.qrow p{margin:0;max-width:none}
+li.qrow .qans{font-size:15px}
+li.qrow .qans .kn{font:600 16px var(--mono)}
+li.qrow .qmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+li.qrow .drawer{margin:2px 0 0}
+li.qrow dl.rec{grid-template-columns:minmax(0,1fr);gap:2px 0}
+ol.tlog .tl-why{display:block;font-weight:400;font-size:14px;color:var(--mut);margin-top:2px}
+ol.tlog details.drawer>summary{align-items:flex-start}
+ul.golinks{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:10px 0 12px}
+@media (min-width:1000px){ul.golinks{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.gotile{padding:12px 14px;gap:6px;font-size:14px}
+.gotile a{min-height:0}.gotile b{font-size:16px}.gotile span{color:var(--mut)}
+@media (max-width:760px){
+  #five-proposals ul.hpgrid,#answers ol.anslist.cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:10px;-webkit-overflow-scrolling:touch}
+  #five-proposals ul.hpgrid>li,#answers ol.anslist.cards>li{flex:0 0 82%;scroll-snap-align:start;min-width:0}
+  ul.golinks{grid-template-columns:minmax(0,1fr)}
+}

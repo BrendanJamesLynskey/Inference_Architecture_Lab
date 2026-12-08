@@ -13,7 +13,16 @@
 {{answers}}
 
 <section id="more"><div class="wrap">
-<details class="drawer" id="more-site"><summary>More: the fourteen levers, approaches in the field, the method and the test engine</summary>
+  <h2>Go further</h2>
+  <p class="lead">Each tile gives its answer first; the detail is in the drawers below.</p>
+  <ul class="lgrid golinks">
+    <li class="lcard gotile"><a href="/levers"><b>Fourteen levers</b></a><span>Twelve single levers and two whole-system studies, each with its own page and the evidence it has.</span></li>
+    <li class="lcard gotile"><a href="/approaches"><b>Approaches in the field</b></a><span>Six classes of design, not companies, compared with the lab's own results.</span></li>
+    <li class="lcard gotile"><a href="/method"><b>Method</b></a><span>Every figure carries its rung and a line for how it was obtained.</span></li>
+    <li class="lcard gotile"><a href="/instrument"><b>The test engine</b></a><span>A small decoder on an FPGA that measures what one mechanism costs.</span></li>
+    <li class="lcard gotile"><a href="/decisions"><b>Decisions and investigations</b></a><span>Every choice behind the test engine, in date order, with who chose.</span></li>
+  </ul>
+<details class="drawer" id="levers-detail"><summary>The fourteen levers, and what the rung squares mean</summary>
 <section id="levers"><div class="wrap">
   <h2>Twelve single levers and two whole-system studies, each with its own page</h2>
   <p class="lead">Each lever has the rungs it can reach and where it stands; every page leads with the simulation and GPU evidence, then shows the mechanism on the test engine. Three have an animation and a calculator. The decisions an architect takes are on <a href="/architect">their own page</a>.</p>
@@ -21,9 +30,9 @@
   {{levergrid}}
   <details class="drawer" id="rung-legend"><summary>What the rung squares mean</summary>{{rlegend}}</details>
 </div></section>
-
+</details>
+<details class="drawer" id="method-detail"><summary>Method, the test engine and its specification</summary>
 <section id="method-links"><div class="wrap">
-  <h2>Method and the test engine</h2>
   <ul class="jump">
     <li><a href="/method"><b>Method</b>: the evidence ladder, how each figure is obtained, calibration of the engine model, the limits of each rung, research questions and the glossary</a></li>
     <li><a href="/instrument"><b>The test engine</b>: first results on the engine, its pipeline, number formats, LayerNorm and features for agents, with its build record</a></li>

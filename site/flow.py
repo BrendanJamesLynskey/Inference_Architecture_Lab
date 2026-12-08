@@ -15,9 +15,9 @@ BUDGET = {"many-chips.html": 350, "proposals.html": 600, "index.html": 700, "ins
 # What --check enforces (site-14): words outside closed drawers, counted two ways. A is the fold pass's count (paragraphs and lists, not
 # tables, figures or cards); B is all visible text outside closed drawers, tables, figure captions and cards included.
 CHECK_A = {"many-chips.html": 350, "proposals.html": 540, "index.html": 620, "levers.html": 595, "instrument.html": 500, "pitfalls.html": 305, "decisions.html": 500}   # every other page: 300
-CHECK_B = {"many-chips.html": 1520, "index.html": 1020, "questions.html": 975, "hardware.html": 430, "proposals.html": 700, "approaches.html": 380, "what-pays.html": 290,
+CHECK_B = {"many-chips.html": 1520, "index.html": 1095, "questions.html": 1110, "hardware.html": 430, "proposals.html": 700, "approaches.html": 380, "what-pays.html": 290,
            "gpu-check.html": 280, "levers/speed-vs-capacity.html": 440, "decisions.html": 400, "architect.html": 350, "levers.html": 715}   # APPEAL-FIX-2 (8 Dec): the hero figure's title, legend and one-line source now sit outside the drawer: what-pays 210 -> 290, architect 210 -> 350 (its 14 tile labels are the page's content), decisions 340 -> 400; levers 660 -> 715 (A 530 -> 595) for the one-line note and the unit line (lower hardware cost per task) that say what a card's large figure counts and against what
-   # SITE-CLARITY (8 Dec): index.html 800 -> 1020 (rule 2 520 -> 620): the four-step story strip above the hero graphic and the success and doubling-test definition; many-chips.html 1440 -> 1520: the answer now states the two conditions (one user alone, full load); hardware.html 415 -> 430: the success and doubling-test definition; levers/speed-vs-capacity.html 400 -> 440: the answer names the memory and the workload   # before site-14: 1159, 1393, 1035, 2010, 607, 426, 455, 899, 327, 203   # questions.html 830 -> 870 and hardware.html 340 -> 360: the RQ-26 card and finding (INV-32)   # questions.html 932 -> 975 and hardware.html 360 -> 390: the RQ-29 card and finding (INV-42)   # hardware.html 390 -> 415: the chip-to-chip links finding and section (RQ-30)   # proposals.html 620 -> 700 (PROP-FLOW, 8 Dec): the page is no longer inside one closed drawer; the answer, the compact choose box and the five cards are visible, the comparison and terms are closed drawers (brief target under 900)   # many-chips.html 1400 -> 1440: the electricity-share clause in the 8-bit cost paragraph (PROP-FLOW, 8 Dec)   # proposals.html 240 -> 295: the fifth proposal (its card and a comparison row)   # proposals.html 295 -> 620 (rule 2 300 -> 540): the "Choose by what matters most" box, now visible above the drawer, and the Best-for lines of the summary; index.html 520 -> 800 (rule 2 480 -> 520): the five-proposals block: the "Choose by what matters most" box and the "Best for" flags
+   # APPEAL-FIX-4 (8 Dec): questions.html 975 -> 1110: the 18 questions are now compact rows (question, status, one-line answer, evidence chips) outside the drawer, with the status strip and the evidence legend; before, 15 of the 18 sat inside a drawer   # APPEAL-FIX-4 (8 Dec): index.html 1020 -> 1095: the bottom drawer is replaced by five visible answer-first tiles (Go further)   # SITE-CLARITY (8 Dec): index.html 800 -> 1020 (rule 2 520 -> 620): the four-step story strip above the hero graphic and the success and doubling-test definition; many-chips.html 1440 -> 1520: the answer now states the two conditions (one user alone, full load); hardware.html 415 -> 430: the success and doubling-test definition; levers/speed-vs-capacity.html 400 -> 440: the answer names the memory and the workload   # before site-14: 1159, 1393, 1035, 2010, 607, 426, 455, 899, 327, 203   # questions.html 830 -> 870 and hardware.html 340 -> 360: the RQ-26 card and finding (INV-32)   # questions.html 932 -> 975 and hardware.html 360 -> 390: the RQ-29 card and finding (INV-42)   # hardware.html 390 -> 415: the chip-to-chip links finding and section (RQ-30)   # proposals.html 620 -> 700 (PROP-FLOW, 8 Dec): the page is no longer inside one closed drawer; the answer, the compact choose box and the five cards are visible, the comparison and terms are closed drawers (brief target under 900)   # many-chips.html 1400 -> 1440: the electricity-share clause in the 8-bit cost paragraph (PROP-FLOW, 8 Dec)   # proposals.html 240 -> 295: the fifth proposal (its card and a comparison row)   # proposals.html 295 -> 620 (rule 2 300 -> 540): the "Choose by what matters most" box, now visible above the drawer, and the Best-for lines of the summary; index.html 520 -> 800 (rule 2 480 -> 520): the five-proposals block: the "Choose by what matters most" box and the "Best for" flags
 PARA_MAX = 70
 DRAWER_SHORT = 150
 
@@ -52,7 +52,7 @@ def head_of(block):
 
 def skip_in_count(name, attrs):
     return (name in ("details", "svg", "figure", "table", "script", "style", "nav", "header", "footer", "canvas", "h1", "h2")
-            or re.search(r'class="[^"]*\b(anim|calc|tw|fig|only-wide|only-narrow|whatgrid|rchips|sr|lgrid|jump|tcards|bnlists|reflist|gaplist|termspanel)\b', attrs) is not None
+            or re.search(r'class="[^"]*\b(anim|calc|tw|fig|only-wide|only-narrow|whatgrid|rchips|sr|lgrid|qrows|tlog|jump|tcards|bnlists|reflist|gaplist|termspanel)\b', attrs) is not None
             or re.search(r'id="(anim|calc)-', attrs) is not None)
 
 
@@ -208,7 +208,7 @@ def strip_nontext(s):
 
 # ---- 4. the budget fold ---------------------------------------------------------------------------------------------
 SECT = re.compile(r'(<section\b([^>]*)>\s*<div class="wrap">)(.*?)(</div>\s*</section>)', re.S)
-EXEMPT_ID = {"choose", "story", "five-proposals", "top", "answers", "summary", "hero-graphic", "levers", "more", "topics"}
+EXEMPT_ID = {"decisions", "choose", "story", "five-proposals", "top", "answers", "summary", "hero-graphic", "levers", "more", "topics"}
 
 
 def first_sentence(p_html):
@@ -285,7 +285,7 @@ def sectionise(body, level, ids_taken):
         pre, attrs, inner, post = m.groups()
         sid = re.search(r'id="([^"]+)"', attrs)
         hero = bool(sid and sid.group(1) == "top" and "stats" in inner)
-        if not hero and ((sid and sid.group(1) in EXEMPT_ID) or re.search(r'class="[^"]*\b(hero|answers|lsum)\b', attrs)):
+        if not hero and ((sid and sid.group(1) in EXEMPT_ID) or re.search(r'class="[^"]*\b(hero|answers|lsum|qsec)\b', attrs)):
             return m.group(0)
         h = re.search(r"<h2[^>]*>(.*?)</h2>", inner, re.S)
         title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h.group(1)))).strip() if h else "this section"

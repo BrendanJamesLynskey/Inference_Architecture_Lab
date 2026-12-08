@@ -430,6 +430,52 @@ def blob_link(path):
     return blob_url(path)
 
 
+QSHORT = {8: "Prompt-lookup speculation", 13: "Workload shape", 14: "Share of time in tools", 15: "Interactive to unattended use", 16: "Unattended against interactive calls",
+          17: "First limit on a GPU system", 18: "What to harden in silicon", 19: "Capacity-first without HBM", 20: "GPUs and software by 2028", 21: "An older process node",
+          22: "Proof from a first board", 23: "Memory packages round a chip", 24: "Cooling", 25: "Packaging", 26: "The worst load release", 27: "The DRAM shortage",
+          28: "The host CPU limit", 29: "Memory and rack power swings"}
+QSTATUS = {"met": ("Answered", "met"), "part": ("Partly answered", "part"), "pend": ("Open", "pend")}
+EV_LEGEND = ("Evidence: Simulated is the system simulation; Counted from recorded traces is statistics of real agent sessions; Measured is a real GPU or board; Judgement is a written assessment.")
+
+
+def q_status(c):
+    in_part = c["status"] == "part" or (c["status"] == "met" and c["status_t"].startswith("Answered in part"))
+    return QSTATUS["part" if in_part else c["status"]]
+
+
+def evidence_chips(rung_html):
+    out = []
+    for cls, old, new in (("r4", "R4 system sim", "Simulated"), ("rn", "trace statistics", "Counted from recorded traces"), ("rn", "GPU", "Measured on a GPU"),
+                          ("r1", "R1 board", "Measured on a board"), ("rn", "judgement", "Judgement, not measured")):
+        if f">{old}</span>" in rung_html:
+            out.append(f'<span class="mtag {cls}">{new}</span>')
+    assert out, f"no evidence tag recognised in {rung_html!r}"
+    return "".join(out)
+
+
+def question_row(c):
+    st_t, st_c = q_status(c)
+    exp_t = c["exp_t"].split(":")[0]
+    exp = f'Expectation: {escape(exp_t[0].lower() + exp_t[1:])}' if c["exp"] else "Expectation: not yet tested"
+    full = card_html(c)
+    drawer = re.search(r'<details class="drawer" id="rq\d+"><summary>.*?</summary>', full)
+    assert drawer, c["rq"]
+    body = full[drawer.end():full.rindex("</details>")]
+    d = f'<details class="drawer" id="rq{c["rq"]}"><summary>Result, method and limits: {escape(QSHORT[c["rq"]])}</summary>{body}</details>'
+    return (f'<li class="qrow" id="q-rq{c["rq"]}"><div class="qmain"><span class="st {st_c}" title="Status of the question">{st_t}</span>'
+            f'<h3>{escape(c["q"])}</h3></div>'
+            f'<p class="qans"><b class="kn">{c["big"]}</b> {escape(c["big_l"])}</p>'
+            f'<p class="qmeta">{evidence_chips(c["rung"])}<span class="qexp">{exp}</span></p>{d}</li>')
+
+
+def status_strip(cs, n_ans, n_part, n_open, held, partly, contr):
+    cells = "".join(f'<a class="qdot {q_status(c)[1]}" href="#q-rq{c["rq"]}" title="{escape(QSHORT[c["rq"]])}"><span class="vh">{escape(QSHORT[c["rq"]])}</span></a>' for c in cs)
+    return ('<div class="qstrip" role="group" aria-label="Status of the questions">'
+            f'<p class="qcount"><span class="st met">Answered</span> <b>{n_ans}</b> <span class="st part">Partly answered</span> <b>{n_part}</b> <span class="st pend">Open</span> <b>{n_open}</b></p>'
+            f'<p class="qdots">{cells}</p>'
+            f'<p class="src">Each box is one question. The lab\'s expectation, written before each test, held for {held}, held in part for {partly} and was contradicted for {contr}.</p></div>')
+
+
 def questions_body():
     cs = cards()
     in_part = lambda c: c["status"] == "part" or (c["status"] == "met" and c["status_t"].startswith("Answered in part"))  # noqa: E731
@@ -453,20 +499,20 @@ def questions_body():
         ("On real agent text, prompt-lookup speculation gets 2.79 guessed tokens right per attempt, against 3.80 where a 1B model repeated itself.", "2.79 tokens", ("trace",)),
         ("The long tool tail holds in public Claude Code sessions, but the tool share does not: 46% of task time there against 53% for the author.", "46% of task time", ("trace",))])
     hero += f'<section class="keyfind" id="key-findings"><div class="wrap">{finds}</div></section>'
-    VAL = (13, 14, 16)
+    arch = [c for c in cs if c["rq"] not in (13, 14, 16)]
+    val = [c for c in cs if c["rq"] in (13, 14, 16)]
     icon = ('<svg class="gico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2"/></svg>')
 
     def grp(cls, title, desc, items, ico=""):
-        n = len(items)
         got = sum(1 for c in items if c["status"] in ("met", "part"))
-        return (f'<div class="qgrp {cls}"><h3 class="qgh">{ico}{title} <span>· {desc}: {n} questions, {got} with a result</span></h3>'
-                f'<ul class="lgrid tqgrid">{"".join(card_html(c) for c in items)}</ul></div>')
-    arch = grp("arch", "Architecture", "What to build, and why", [c for c in cs if c["rq"] not in VAL])
-    val = grp("valid", "Is this study valid?", "How far the answers can be trusted", [c for c in cs if c["rq"] in VAL], icon)
-    sec = ('<section id="questions"><div class="wrap"><h2>The questions</h2><p class="src">On each card the first chip is the question\'s status; the second is whether the lab\'s expectation, written before the test, held.</p>'
-           f'{arch}{val}'
-           '<p class="src">Every result is simulated (R4) or counted from recorded traces unless its tag says otherwise. The expectation and the result of each question are copied from '
-           f'<a href="{blob_link(DOC)}"><code>docs/investigation.md</code></a>; open a card to read them in full, with the published work set beside each result.</p></div></section>')
+        return (f'<div class="qgrp {cls}"><h3 class="qgh">{ico}{title} <span>· {desc}: {len(items)} questions, {got} with a result</span></h3>'
+                f'<ul class="qrows">{"".join(question_row(c) for c in items)}</ul></div>')
+    sec = ('<section id="questions" class="qsec"><div class="wrap"><h2>The questions</h2>'
+           f'{status_strip(cs, n_ans, n_part, n_open, held, partly, contr)}'
+           f'<p class="src qleg">{EV_LEGEND}</p>'
+           f'{grp("arch", "Architecture", "What to build, and why", arch)}{grp("valid", "Is this study valid?", "How far the answers can be trusted", val, icon)}'
+           '<p class="src">Every result is simulated or counted from recorded traces unless its tag says otherwise. The expectation and the result of each question are copied from '
+           f'<a href="{blob_link(DOC)}"><code>docs/investigation.md</code></a>; open a row to read them in full, with the published work set beside each result.</p></div></section>')
     gaps = ('<section id="gaps" data-name="where published work disagrees"><div class="wrap"><h2>Where published work disagrees with the lab</h2>'
             '<details class="drawer" id="gap-list"><summary>Where published work disagrees with the lab, or shows a gap in it</summary>'
             '<p>The literature mostly agrees with the lab. These points do not, or show something the lab\'s results lack.</p>'

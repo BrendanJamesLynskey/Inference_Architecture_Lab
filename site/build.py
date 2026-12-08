@@ -253,7 +253,7 @@ def build():
                             "A two-layer decoder on an Artix-7 that measures what one mechanism costs in cycles and power: first results, number formats, LayerNorm designs and agent features, with the specification, verification, defects and the evidence behind each figure.",
                             fill(read("site/src/instrument.html"), {**parts, **lab.engine_results(doc)}), False),
         "decisions.html": ("How the test engine was built: decision log: Inference Architecture Lab", "Every decision and investigation behind the small decoder test engine: what was asked, which options were weighed, what was chosen and by whom, and the evidence.",
-                           fill(read("site/src/decisions.html"), {**parts, "decisionschart": heroes.decisions()}), False),
+                           fill(read("site/src/decisions.html"), {**parts, "decisionschart": heroes.decisions(), "decisionlog": lab.decisions_timeline()}), False),
     }
     bodies["approaches.html"] = approaches.entry()
     bodies["techniques.html"] = techniques.entry()
