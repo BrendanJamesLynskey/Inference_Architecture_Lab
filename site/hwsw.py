@@ -120,12 +120,12 @@ def body():
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/questions">Questions</a> · hardware or software</p>'
             '<h1>Harden data movement, memory and arithmetic; keep what defines the model programmable</h1>'
             '<p class="lead">What should a first agentic-inference chip harden in silicon, and what must stay programmable?</p>'
-            '<nav class="lnav" aria-label="Other pages"><a href="/before-tape-out">Before tape-out →</a><a href="/questions#q-rq18">The question, RQ-18 →</a></nav></div></section>')
+            '<nav class="lnav" aria-label="Other pages"><a href="/before-tape-out">Before tape-out →</a><a href="/questions#q-rq18">The question on the questions page →</a></nav></div></section>')
     rows = findings([
         ("In 9 of 12 simulated cases decode waits for memory bandwidth first, so fixed blocks belong at the memory system.", "9 of 12 cases", ("R4",)),
         ("Serial KV swaps stalled a task by over 5% in 5 of 16 cases while the host link was at most 19% busy. An overlapped copy engine removes the stall.", "5 of 16 cases", ("R4", "judg")),
         ("Idle power was 45% to 73% of a task's energy on a measured GPU: power states that hold weights and KV address it.", "45% to 73%", ("R1",)),
-        ("With latent, windowed or hybrid attention, a 70B coding agent with short tool waits needs 0.37x to 0.71x the hardware cost per task, and compute becomes the first limit.", "0.37x to 0.71x", ("R4",)),
+        ("With latent, windowed or hybrid attention, a 70B coding agent with short tool waits costs 0.37x to 0.71x of the hardware cost per task with grouped-query attention, on the same chips, and compute becomes the first limit.", "0.37x to 0.71x", ("R4",)),
         ("The vocabulary mask is stable but small: 1% to 4% of energy per task at most, on an assumed parse-failure rate.", "1% to 4%", ("R4",)),
         ("Keeping weights in on-chip SRAM across many chips costs 1.45x the hardware cost per task of capacity-first (HBM) for a 70B coding agent with short tool waits, but serves one user alone 3.7x faster.", "1.45x cost, 3.7x speed", ("R4",)),
     ])
