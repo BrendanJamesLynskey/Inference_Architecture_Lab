@@ -839,6 +839,29 @@ def _inv50():
 K50 = _inv50()
 
 
+def _inv52():
+    """INV-52 sentences for decisions 9 and 12 (read from the result file; empty if it is absent)."""
+    p52 = os.path.join(ROOT, "results", "investigation", "inv52_sram_fp8.json")
+    K = {}
+    if not os.path.exists(p52):
+        return K
+    o = json.load(open(p52))
+    c = o["cells"]
+    r = lambda cell, d, lv="mid": c[cell][lv][d]["ratio_to_capfp8_2026_middle"]
+    cod, rea, c9, mea = "70B shape t=0, 2% tool share", "70B shape t=1, 2% tool share", "70B shape t=0, 90% tool share", "70B `agent-measured` preset"
+    z = o["sizing"]
+    K["r9"] = (f" INV-52 (R4): at 8-bit weights the SRAM-weights many-chip designs need {z['llama3-70b|fp8']['speed']['chips']} chips a copy at 70B for speed-first and {z['llama3-70b|fp8']['hybrid']['chips']} for the hybrid "
+               f"(280 and 160 at 16-bit), and serve one user {c[cod]['mid']['spd-fp8']['seeds']['1']['tok_s_user']:.0f} tokens a second against {c[cod]['mid']['cap-fp8']['seeds']['1']['tok_s_user']:.0f} for capacity-first at 8-bit weights.")
+    K["r12"] = (f" INV-52 (R4, 2026 middle prices, 0.4 microsecond link, each against capacity-first at 8-bit weights): speed-first over {z['llama3-70b|fp8']['speed']['chips']} chips a copy costs {r(cod, 'spd-fp8'):.2f}x and the hybrid over {z['llama3-70b|fp8']['hybrid']['chips']} costs {r(cod, 'hyb-fp8'):.2f}x "
+                f"in the 70B coding corner at 2% tool share (three seeds), {r(mea, 'spd-fp8'):.2f}x and {r(mea, 'hyb-fp8'):.2f}x on the measured agent trace, {r(c9, 'spd-fp8'):.2f}x and {r(c9, 'hyb-fp8'):.2f}x at 90% tool share, {r(rea, 'spd-fp8'):.1f}x and {r(rea, 'hyb-fp8'):.1f}x in reasoning: "
+                f"at 8 bits capacity-first is the cheapest of the three many-chip forms in every workload run, and the 16-bit result that the SRAM designs beat it in coding does not carry over (8-bit weights cut capacity-first's cost to {c[cod]['mid']['cap-fp8']['gmean_usd_2026_middle'] / c[cod]['mid']['capacity']['gmean_usd_2026_middle']:.2f}x of its 16-bit value, speed-first's to "
+                f"{c[cod]['mid']['spd-fp8']['gmean_usd_2026_middle'] / c[cod]['mid']['speed']['gmean_usd_2026_middle']:.2f}x).")
+    return K
+
+
+K52 = _inv52()
+
+
 ROWS = [
     dict(id=1, decision="What the workload looks like to the chip",
          answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes); INV-11 statistics of three published trajectory datasets (second source); INV-23 statistics of TraceLab, a timed public corpus (third source)",
@@ -960,7 +983,7 @@ ROWS = [
          current_answer="Chips per model from the rule: Llama-3-8B 1 (H100, B200, four-stack chip), 2 (one HBM stack), 24 (1 GiB SRAM per chip, KV in HBM), 32 (SRAM only); 70B 4 H100, 2 B200, 3 four-stack chips, 280 or 560 SRAM chips; Mixtral-8x7B 2, 1, 2, 112 or 192. "
                         "The embedding table (first stage) and LM head (last) set the split, which can double an SRAM placement's chips. The chip-to-chip link is the NVLink 5 preset (900 GB/s one way) and the host link PCIe Gen5 x16 per chip, both illustrative and not varied; link time is not broken out. INV-10 (R4) models the activation hop between stages (tokens per micro-batch x hidden x 2 bytes over the chip-to-chip link) and shows that, with pipelining modelled, the stage count of an all-SRAM instance (4 to 80) sets how many sequences must be in flight to keep its chips busy: the stage busy fraction is 2% to 33% across the runs. R4, INV-08 and INV-10. "
                         + K["r9"]
-                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", "") + K37.get("r9", "") + K42.get("r9", "") + K43.get("r9", "") + K46.get("r9", "") + K48.get("r9", "") + K50.get("r9", ""),
+                        + (" " + K25["r9"] if K25 else "") + K27.get("r9", "") + K32.get("r9", "") + K37.get("r9", "") + K42.get("r9", "") + K43.get("r9", "") + K46.get("r9", "") + K48.get("r9", "") + K50.get("r9", "") + K52.get("r9", ""),
          sources=["results/investigation/inv48_hybrid_sram_kv.md", "results/investigation/inv37_host_cpu.md", "results/investigation/inv32_load_release.md", "results/investigation/inv42_memory_rail_rack_swings.md", "results/investigation/inv43_memory_staging_speed_rack_draws.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
          confidence="assumed", next_step="Vary link bandwidth and latency; report the share of step time in communication (INV-10 charges one activation hop per stage boundary and per-stage busy time, but does not vary the link).",
          rqs=["RQ-17", "RQ-26", "RQ-28", "RQ-29"]),
@@ -992,7 +1015,7 @@ ROWS = [
          rungs=["R4"],
          current_answer=K36.get("r12", "")
                         + K["r12a"]
-                        + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", "") + K28.get("r12", "") + K29.get("r12", "") + K33.get("r12", "") + K35.get("r12", "") + K40.get("r12", "") + K48.get("r12", "") + K50.get("r12", ""),
+                        + K["r12b"] + K24.get("r12", "") + K26.get("r12", "") + K27.get("r12", "") + K28.get("r12", "") + K29.get("r12", "") + K33.get("r12", "") + K35.get("r12", "") + K40.get("r12", "") + K48.get("r12", "") + K50.get("r12", "") + K52.get("r12", ""),
          sources=["results/investigation/inv33_dram_supply_outlook.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv17_value_of_latency.md", "results/investigation/inv20_crossover_map.md",
                   "results/investigation/inv28_agentic_scenario.md", "results/investigation/inv29_die_cost.md"],

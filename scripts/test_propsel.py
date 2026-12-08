@@ -80,6 +80,10 @@ def test_options_are_exactly_the_runs():
         for w, _, cell in propsel.WORKLOADS:
             for lid, l51, l49 in propsel.LINKS:
                 has = f"{d}|{w}|{lid}" in D["recs"]
+                if d in propsel.SRAM8:        # INV-52: the design and its own 8-bit capacity-first reference in the same file, cell and link
+                    c52 = FILES["52"]["cells"].get(cell, {}).get(l51, {})
+                    assert has == bool(c52.get(d, {}).get("seeds") and c52.get("cap-fp8", {}).get("seeds")), (d, w, lid)
+                    continue
                 c51 = FILES["51"]["cells"].get(cell, {}).get(l51, {}).get(d)
                 i48 = [i for i, c in enumerate(FILES["48"]["cells"]) if c["cell"] == cell][0]
                 c48 = FILES["48"]["cells"][i48]["at"]["2026|middle"].get(d)
@@ -123,7 +127,8 @@ def test_one_session_alone_only_where_inv49_ran_it_and_ref16_only_across_precisi
         if r.get("fail") is not None:
             continue
         assert ("alone" in r["s"]) == (r["d"] in ("capacity", "speed") and "alone" in r["prov"]["me"]), k
-        assert ("ref16" in r["s"]) == (r["bits"] == "8-bit"), k
+        has16 = "ratio16" in r["prov"]["me"]
+        assert ("ref16" in r["s"]) == (r["bits"] == "8-bit" and (r["d"] not in propsel.SRAM8 or has16)), k
         if "alone" in r["s"]:
             lv = {"lo": "low", "mid": "middle", "hi": "high", "5us": "5us"}[r["l"]]
             assert r["me"]["alone"] == FILES["49"]["knees"][lv][r["d"]]["alone_tok_s"], k

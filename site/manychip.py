@@ -28,6 +28,7 @@ J47, M47 = f"{INV}/inv47b_step_trace.json", f"{INV}/inv47b_step_trace.md"
 J49, M49 = f"{INV}/inv49_link_latency_default.json", f"{INV}/inv49_link_latency_default.md"
 J48, M48 = f"{INV}/inv48_hybrid_sram_kv.json", f"{INV}/inv48_hybrid_sram_kv.md"
 J51, M51 = f"{INV}/inv51_multichip_external_ram.json", f"{INV}/inv51_multichip_external_ram.md"
+J52, M52 = f"{INV}/inv52_sram_fp8.json", f"{INV}/inv52_sram_fp8.md"
 JL, ML = f"{INV}/links_arithmetic.json", f"{INV}/links_arithmetic.md"
 J03 = f"{INV}/inv03_trace_stats.json"
 DER = '<span class="mtag rn" title="Arithmetic on the lab\'s inputs and published link figures; nothing is simulated or measured here">derived</span>'
@@ -118,6 +119,36 @@ def workload_rows():
     return out
 
 
+def rows8():
+    """The like-for-like table at 8 bits (INV-52): per workload, cost per task of each many-chip design against capacity-first at 8-bit weights, one seed count per entry,
+    one-user speed against the same reference. The SRAM designs come from INV-52 (8-bit, with its own capacity-first 8-bit reference); the DRAM designs from INV-51 where
+    it ran them at 8 bits (70B; at 8B it ran 16-bit weights, so there is no 8-bit DRAM entry). Every ratio goes through same_precision()."""
+    D52, D51 = J(J52), J(J51)
+    out = []
+    for label, _c49, c, key in CELLS:
+        s52 = D52["cells"][c]["mid"]
+        ref = s52["cap-fp8"]
+        spd, hyb = s52.get("spd-fp8"), s52.get("hyb-fp8")
+        c51 = D51["cells"][c]["mid"]
+        lp, gd = c51.get("lp8-n16"), c51.get("gd-n16")
+        d8 = dram_precision(c51)
+        sp = "8-bit" if spd and spd["fp8"] else "16-bit"
+        avg = lambda e: sum(x["tok_s_user"] for x in e["seeds"].values()) / len(e["seeds"]) if e else None   # noqa: E731
+        row = dict(label=label, key=key, ref_speed=avg(ref))
+        for nm, e in (("spd", spd), ("hyb", hyb)):
+            row[nm] = same_precision("SRAM weights", "8-bit" if e and e["fp8"] else "16-bit", "capacity-first FP8", "8-bit", e["ratio_to_capfp8_2026_middle"]) if e else None
+            row[nm + "_seeds"] = len(e["seeds"]) if e else 0
+            row[nm + "_speed"] = avg(e)
+            row[nm + "_chips"] = e["seeds"]["1"]["chips_per_instance"] if e else None
+        for nm, e in (("lp", lp), ("gd", gd)):
+            row[nm] = same_precision("DRAM weights", d8, "capacity-first FP8", "8-bit", e["ratio_to_capfp8_2026_middle"]) if e and d8 == "8-bit" else None
+            row[nm + "_seeds"] = len(e["seeds"]) if e else 0
+        bind = [b for b in D52["binding"] if b["key"] == f"{c}|1|spd-fp8-mid"]
+        row["bind"] = bind[0]["named"] if bind else None
+        out.append(row)
+    return out
+
+
 def word(r):
     """A ratio to capacity-first in words, against the seed noise of INV-19 (28%)."""
     if r < 1 - NOISE:
@@ -195,6 +226,33 @@ def chart_cost(rows):
     return "".join(s)
 
 
+def chart_cost8(rows):
+    """INV-52: cost per task of each many-chip design against capacity-first at 8-bit weights (the line at 1), five workloads, log scale; a design not run at 8 bits in a workload has no point."""
+    W, left, top, rh = 560, 190, 24, 70
+    H = top + len(rows) * rh + 44
+    lo, hi = 0.5, 16.0
+    X = lambda v: left + (math.log10(v) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)) * (W - left - 24)   # noqa: E731
+    s = [f'<svg class="chart mc" viewBox="0 0 {W} {H}" role="img" aria-label="Cost per successful task of each many-chip design against capacity-first at 8-bit weights, five workloads, on a log scale">']
+    for v in (0.5, 1, 2, 4, 8, 16):
+        s.append(f'<line class="grid" x1="{X(v):.1f}" y1="{top - 6}" x2="{X(v):.1f}" y2="{H - 34}"/><text x="{X(v):.1f}" y="{H - 20}" text-anchor="middle" class="lab">{v:g}</text>')
+    s.append(f'<text x="{(left + W - 24) / 2:.0f}" y="{H - 4}" text-anchor="middle" class="lab">cost per task, times capacity-first at 8-bit weights (log scale; left is cheaper)</text>')
+    s.append(f'<line class="tgt" x1="{X(1):.1f}" y1="{top - 10}" x2="{X(1):.1f}" y2="{H - 34}"/><text x="{X(1) + 4:.1f}" y="{top - 12}" class="lab">1 = capacity-first, 8-bit</text>')
+    series = (("spd", "mc1", "SRAM weights, speed-first"), ("hyb", "mc3", "SRAM weights, hybrid"), ("lp", "mc2", "DRAM weights, LPDDR5X, 16 chips"), ("gd", "mc4", "DRAM weights, GDDR6, 16 chips"))
+    for i, r in enumerate(rows):
+        y = top + i * rh + rh / 2
+        s.append(f'<text x="{left - 10}" y="{y + 4:.1f}" text-anchor="end" class="lab">{escape(r["label"].replace(", ", ": ", 1) if r["key"] != "measured" else "70B measured agent trace")}</text>')
+        for j, (k, cls, nm) in enumerate(series):
+            v = r[k]
+            if v is None:
+                continue
+            dy = (j - 1.5) * 13
+            t = f'{r["label"]}: {nm} (8-bit) against capacity-first (8-bit): {v:.2f} times'
+            s.append(f'<circle class="pt {cls}" cx="{X(min(max(v, lo), hi)):.1f}" cy="{y + dy:.1f}" r="4.5"><title>{escape(calc(t, "read from " + J52 + " and " + J51))}</title></circle>')
+            s.append(f'<text x="{X(min(max(v, lo), hi)) + 8:.1f}" y="{y + dy + 4:.1f}" class="val">{calc(fx(v), "read from " + J52 + " and " + J51)}</text>')
+    s.append("</svg>")
+    return "".join(s)
+
+
 def legend(items):
     return '<p class="mclegend">' + " ".join(f'<span class="sw mcsw {cls}"></span> {escape(t)}' for cls, t in items) + "</p>"
 
@@ -240,6 +298,9 @@ def entry():
     lo, mid_, hi, five = su["low"], su["middle"], su["high"], 5.0
     rows = workload_rows()
     R = {r["key"]: r for r in rows}
+    rows8_ = rows8()
+    R8 = {r["key"]: r for r in rows8_}
+    D52 = J(J52)
     af = anim.anim5()["facts"]
     n_ar = DL["tp"]["allreduces"]["70b"]
     sp, cp = T["terms"]["70b/speed"], T["terms"]["70b/capacity"]
@@ -258,7 +319,8 @@ def entry():
     dr = [R[k]["dram"] for k in ("coding", "measured", "reasoning")]
     answer = P(f'The chips must be joined by links, and for decode the <b>latency</b> of those links, not their bandwidth, sets the speed and often the cost. '
                f'At the same weight precision and the evidenced {mid_:g} microseconds a ring step, many chips with the weights in on-chip SRAM beat capacity-first on 70B coding ({fx(c["sram"])}) and on the measured agent trace ({fx(R["measured"]["sram"])}, both 16-bit weights), '
-               f'and serve one user {min(R[k]["sram_speed"] / R[k]["sram_ref_speed"] for k in ("coding", "measured")):.0f} to {max(R[k]["sram_speed"] / R[k]["sram_ref_speed"] for k in ("coding", "measured")):.0f} times faster.')
+               f'and serve one user {min(R[k]["sram_speed"] / R[k]["sram_ref_speed"] for k in ("coding", "measured")):.0f} to {max(R[k]["sram_speed"] / R[k]["sram_ref_speed"] for k in ("coding", "measured")):.0f} times faster. '
+               f'At 8-bit weights the comparison reverses: capacity-first, with its cost per task cut to about half, is cheaper than the SRAM many-chip designs ({fx(R8["coding"]["spd"])} and {fx(R8["coding"]["hyb"])} of it on 70B coding), which stay about {R8["coding"]["spd_speed"] / R8["coding"]["ref_speed"]:.1f} times faster for one user.')
     answer2 = P(f'Many chips with the weights in DRAM on each chip are level with capacity-first at best ({fx(R["coding90"]["dram"])} for {TW90}, 8-bit weights, one seed) and {min(dr):.1f} to {max(dr):.1f} times dearer on 70B coding, the measured trace and reasoning (8-bit). '
                 f'Capacity-first stays cheaper on 70B reasoning and on 8B.')
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/proposals">Designs</a> · many chips</p>'
@@ -307,9 +369,9 @@ def entry():
         t = f"{part('SRAM-weight chips', r['sram'], r['sram_prec'])}, one user {r['sram_speed'] / r['sram_ref_speed']:.1f} times faster; {part('DRAM-weight chips', r['dram'], r['dram_prec'])}."
         return t
     vrows = "".join(f'<li><b>{escape(r["label"])}.</b> {P(verdict(r))}</li>' for r in rows)
-    s4 = P(f'Each many-chip design is compared only with capacity-first (three HBM chips) at the same weight precision: SRAM weights ({ch48["speed"]["70b"]} chips at 70B) hold 16-bit weights, DRAM weights in LPDDR5X ({c["dram_chips"]} chips) hold 8-bit weights at 70B and 16-bit at 8B. '
-           f'The link is {mid_:g} microseconds a ring step and memory prices are the 2026 middle. '
-           f'8-bit weights lower every design\'s cost; the SRAM many-chip design has not yet been simulated at 8 bits, so the like-for-like comparison at 8 bits is open (next test).')
+    s4_16 = (f'At 16-bit weights each SRAM design is compared with capacity-first at 16-bit weights, and the DRAM design (8-bit at 70B, 16-bit at 8B) with capacity-first at its own precision. '
+             f'The SRAM designs ({ch48["speed"]["70b"]} chips a copy at 70B) beat capacity-first in the coding cell at 16 bits ({fx(c["sram"])}); at 8 bits they do not (the figure above).')
+    s4 = P('Every design is compared only with capacity-first (three HBM chips) at the same weight precision, here 8-bit weights, at the evidenced link and 2026 middle prices. The 16-bit comparison is in the first drawer.')
     fig4 = (f'<figure class="fig" id="mc-fig-cost"><figcaption><b>Cost per successful task against capacity-first, by workload and where the weights live</b></figcaption>{wrap(chart_cost(rows), "Cost against capacity-first by workload and placement")}'
             + legend([("mc1", "many chips, SRAM weights, 16-bit"), ("mc2", "many chips, DRAM weights, 8-bit (8B: 16-bit)")])
             + f'<p class="src">{tag("R4")} Link {mid_:g} microseconds a ring step, 2026 middle prices; each design against capacity-first at its own weight precision; seeds as in the drawer; the seed noise is {calc(f"{NOISE * 100:.0f}", J49)}%. Sources: {blob(M49)}, {blob(M51)}.</p></figure>')
@@ -325,7 +387,32 @@ def entry():
           + P(f'<p class="src">Cost against capacity-first (three HBM chips) at the same weight precision: 16-bit for the SRAM design, 8-bit for the DRAM design at 70B and 16-bit at 8B ({calc("1", J51)} by definition). SRAM weights: the speed-first chip over {ch48["speed"]["70b"]} chips at 70B (INV-49); DRAM weights: the best LPDDR5X design, 8 channels, '
               f'{c["dram_chips"]} chips at 70B, tensor split (INV-51); a GDDR6 many-chip design is within 11% of it. The binding limit is the resource whose doubling brings the share of calls inside the latency target back to 100% at the first failing count; '
               f'for the SRAM-weights chip the link and, at high tool share, KV room per chip are the limits (INV-48), and in reasoning the limit is not isolated. {DER} {blob(M49)}, {blob(M51)}, {blob(M48)}.</p>') + '</details>')
-    sec4 = f'<section id="weights-live" data-name="where the weights live"><div class="wrap"><h2>3. Where the weights live</h2><p>{s4}</p>{fig4}{tbl}{d4}</div></section>'
+
+    # ---- 4b. at 8 bits
+    lab = {"coding": "70B coding, 2% tool share", "coding90": "70B coding, 90% tool share", "measured": "the measured agent trace", "reasoning": "70B reasoning", "8b": "8B coding"}
+    # the sentences below state these orderings; the page does not build if the data stops supporting them
+    assert all(R8[k][d] > 1 + NOISE for k in R8 for d in ("spd", "hyb") if R8[k][d] is not None and k != "coding90"), "capacity-first is no longer the cheapest outside the 90% cell"
+    assert all(R8[k]["lp"] < min(R8[k]["spd"], R8[k]["hyb"]) for k in ("coding90", "reasoning")) and all(R8[k]["lp"] > max(R8[k]["spd"], R8[k]["hyb"]) for k in ("coding", "measured")), "DRAM against SRAM ordering changed"
+    s8 = P(f'Capacity-first is the cheapest design in every workload run. Many chips with SRAM weights cost {fx(R8["coding"]["spd"])} (speed-first, {R8["coding"]["spd_chips"]} chips a copy) and {fx(R8["coding"]["hyb"])} (hybrid, {R8["coding"]["hyb_chips"]} chips) of it on 70B coding, '
+           f'{fx(R8["measured"]["spd"])} and {fx(R8["measured"]["hyb"])} on the measured trace, and {min(R8["reasoning"]["hyb"], R8["reasoning"]["spd"]):.0f} times or more on reasoning, but serve one user {R8["coding"]["spd_speed"] / R8["coding"]["ref_speed"]:.1f} times faster. '
+           f'The LPDDR5X design is dearer than both on coding and the measured trace, and cheaper than both at 90% tool share ({fx(R8["coding90"]["lp"])}) and on reasoning.')
+    fig8 = (f'<figure class="fig" id="mc-fig-cost8"><figcaption><b>At 8-bit weights: cost per successful task against capacity-first at 8-bit weights, every many-chip design</b></figcaption>{wrap(chart_cost8(rows8_), "Cost against capacity-first at 8-bit weights by workload and design")}'
+            + legend([("mc1", "SRAM weights, speed-first"), ("mc3", "SRAM weights, hybrid"), ("mc2", "DRAM weights, LPDDR5X, 16 chips"), ("mc4", "DRAM weights, GDDR6, 16 chips")])
+            + f'<p class="src">{tag("R4")} Link {mid_:g} microseconds a ring step, 2026 middle prices, 8-bit weights in every design and in the reference; a point is missing where a design was not run at 8 bits in that workload (8B for the DRAM designs); seed noise {calc(f"{NOISE * 100:.0f}", J49)}%. Sources: {blob(M52)}, {blob(M51)}.</p></figure>')
+    cnt = lambda n: f'{n} seed' + ('s' if n > 1 else '')   # noqa: E731
+    cell8 = lambda v, n: (calc(fx(v), "read from " + J52 + " and " + J51) + f' ({cnt(n)})') if v is not None else "not run at 8 bits"
+    d8rows = "".join(f'<tr><th scope="row">{escape(r["label"])}</th><td>{cell8(r["spd"], r["spd_seeds"])}</td><td>{cell8(r["hyb"], r["hyb_seeds"])}</td><td>{cell8(r["lp"], r["lp_seeds"])}</td><td>{cell8(r["gd"], r["gd_seeds"])}</td>'
+                     f'<td>{calc(f"{r["spd_speed"]:.0f}", "read from " + J52)} / {calc(f"{r["hyb_speed"]:.0f}", "read from " + J52)} against {calc(f"{r["ref_speed"]:.0f}", "read from " + J52)}</td><td>{escape(r["bind"] or "not isolated")}</td></tr>' for r in rows8_)
+    d8 = ('<details class="drawer" id="mc-cost8-table"><summary>The 8-bit numbers per workload: cost, seeds, one-user speed and what limits the speed-first design</summary>'
+          '<div class="tw" tabindex="0" role="region" aria-label="Cost at 8-bit weights, seeds, speed and binding limit, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Workload</th><th scope="col">Speed-first, SRAM weights</th><th scope="col">Hybrid, SRAM weights</th>'
+          '<th scope="col">LPDDR5X, 16 chips</th><th scope="col">GDDR6, 16 chips</th><th scope="col">One user, tokens a second: speed-first / hybrid against capacity-first</th><th scope="col">What limits the speed-first design (doubling test)</th></tr></thead><tbody>'
+          + d8rows + '</tbody></table></div>'
+          + P(f'<p class="src">Cost per task against capacity-first at 8-bit weights ({calc("1", J52)} by definition), 2026 middle prices. SRAM designs: the speed-first chip over {R8["coding"]["spd_chips"]} chips and the hybrid over {R8["coding"]["hyb_chips"]} chips a copy at 70B (INV-52), '
+              f'each with its own capacity-first 8-bit reference run in the same file; DRAM designs: INV-51. Ratios of a different precision are not shown. {DER} {blob(M52)}, {blob(M51)}.</p>') + '</details>')
+    d16 = ('<details class="drawer" id="mc-cost16"><summary>The same comparison at 16-bit weights for the SRAM designs, and what changed</summary>' + P(s4_16) + fig4 + tbl + '</details>')
+    sec4 = f'<section id="weights-live" data-name="where the weights live"><div class="wrap"><h2>3. Where the weights live, at 8-bit weights</h2><p>{s4}</p>{fig8}<p>{s8}</p>{d8}{d16}{d4}</div></section>'
+    sec4b = ""
+
 
     # ---- 5. what it needs
     kv48 = D48["kv_need"]["70B shape t=0, 90% tool share"]["points"]
@@ -359,7 +446,7 @@ def entry():
     # ---- 7. not known
     unk = P('<ul class="mcunk">'
             f'<li><b>Seeds.</b> Most DRAM-weight, 90% and 8B cells are one seed; the seed noise is {NOISE * 100:.0f}%.</li>'
-            f'<li><b>SRAM weights at 8 bits.</b> The SRAM many-chip design has not been simulated at 8-bit weights, so the like-for-like comparison with the 8-bit DRAM design and capacity-first is open.</li>'
+            f'<li><b>SRAM weights at 8 bits.</b> Simulated (INV-52), one seed outside the coding cell, with micro-batch counts as in INV-47 and INV-48 and not tuned; the DRAM designs have no 8-bit run at 8B.</li>'
             f'<li><b>Cells not run at {mid_:g} microseconds.</b> Of the 36 cells of the map, 4 columns were run at the evidenced default.</li>'
             '<li><b>Past 8 chips.</b> The ring all-reduce is extended past 8 chips for the 16- and 32-chip designs, with no layout check.</li>'
             '<li><b>Assumed prices.</b> The GDDR6 chip is priced like LPDDR5X per GB; its link and energy figures are assumed.</li>'
@@ -367,7 +454,7 @@ def entry():
     sec7 = f'<section id="unknown" data-name="what is not known yet"><div class="wrap"><h2>6. What is not known yet</h2>{unk}</div></section>'
 
     css = '<link rel="stylesheet" href="/anim/anim.css">'
-    body = css + hero + sec2 + sec3 + sec4 + sec5 + sec6 + sec7
+    body = css + hero + sec2 + sec3 + sec4 + sec4b + sec5 + sec6 + sec7
     return ("Many chips joined by fast links: Inference Architecture Lab",
             "When a model is too big for one chip: why decode speed and cost are set by the latency of the links between chips, and where the weights should live (on-chip SRAM across many chips, DRAM on each chip, or a few chips with HBM).",
             body, False)

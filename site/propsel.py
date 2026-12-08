@@ -10,7 +10,8 @@ combination was run, and the rest are listed greyed out as "not run". No value i
 Sources, in order of precedence for a cost figure at the evidenced link range (low, default, high): INV-49 for the three designs it
 re-ran (capacity-first, the hybrid and speed-first), otherwise INV-51. At the old 5 microsecond step: INV-48 for its designs,
 otherwise INV-51. Speed, first token, sessions and energy come from the run that produced the cost (INV-51, or INV-48 at 5 microseconds).
-Weight precision: the SRAM designs and capacity-first run 16-bit weights; the external-DRAM designs ran 8-bit weights where INV-51 also ran capacity-first at 8-bit
+INV-52 adds the SRAM-weights designs at 8-bit weights (speed-first and hybrid), read from its own file together with its own capacity-first 8-bit reference.
+Weight precision: the other SRAM designs and capacity-first run 16-bit weights; the external-DRAM designs ran 8-bit weights where INV-51 also ran capacity-first at 8-bit
 (read from the raw rows), and each panel is then compared with capacity-first at 8-bit, the 16-bit ratio shown as a separate line; a comparison across precisions is never silent.
 A future result (INV-50, disaggregation) joins by adding a loader to LOADERS; its designs and values then appear without other code.
 
@@ -27,8 +28,9 @@ from mdlite import blob_url, ROOT   # noqa: F401
 import os
 
 INV = "results/investigation"
-F = {"51r": f"{INV}/inv51_raw.json", "51": f"{INV}/inv51_multichip_external_ram.json", "49": f"{INV}/inv49_link_latency_default.json", "48": f"{INV}/inv48_hybrid_sram_kv.json"}
-NAMES = {"51r": "INV-51", "51": "INV-51", "49": "INV-49", "48": "INV-48"}
+F = {"51r": f"{INV}/inv51_raw.json", "51": f"{INV}/inv51_multichip_external_ram.json", "49": f"{INV}/inv49_link_latency_default.json", "48": f"{INV}/inv48_hybrid_sram_kv.json",
+     "52": f"{INV}/inv52_sram_fp8.json"}
+NAMES = {"51r": "INV-51", "51": "INV-51", "49": "INV-49", "48": "INV-48", "52": "INV-52"}
 
 # workload id, plain label, the cell's name in the result files
 WORKLOADS = [("w-code2", "70B coding, 2% tool share", "70B shape t=0, 2% tool share"),
@@ -44,6 +46,7 @@ OPS48 = {"tok": ("light", "tok_s_user_p50"), "ttft": ("light", "ttft_p50_s"), "s
 D49 = ("capacity", "hyb-hbm1", "speed")
 D48 = ("capacity", "hyb-hbm1", "hyb-hbm2", "hyb-hbm4", "hyb-lpddr", "speed")
 SRAM = ("hyb-hbm1", "speed", "hyb-hbm2", "hyb-hbm4", "hyb-lpddr")
+SRAM8 = ("spd-fp8", "hyb-fp8")       # INV-52: the SRAM-weights designs at 8-bit weights, each against capacity-first at 8-bit weights run in the same file
 FAM = [("lp8", "LPDDR5X on each chip, 8 channels"), ("lp4", "LPDDR5X on each chip, 4 channels"), ("gd", "GDDR6 on each chip")]
 CHIPS_OK = (4, 8, 16, 32)
 
@@ -120,6 +123,11 @@ def _has48(cell, d):
     return None
 
 
+def _has52(cell, l51, d):
+    e = J(F["52"])["cells"].get(cell, {}).get(l51, {}).get(d)
+    return e if e and e.get("seeds") else None
+
+
 def _has49(cell, l49, d):
     e = J(F["49"])["cost"].get(cell, {}).get("2026|middle", {}).get(l49, {}).get(d)
     return e if e and e.get("seeds") else None
@@ -129,6 +137,8 @@ def source_of(d, w, lid):
     """(ops source, cost source) for one combination, or None when it was not run."""
     cell = [x[2] for x in WORKLOADS if x[0] == w][0]
     _, l51, l49 = [x for x in LINKS if x[0] == lid][0]
+    if d in SRAM8:                      # INV-52: only where its own capacity-first 8-bit reference was run in the same cell and link
+        return ("52", "52") if _has52(cell, l51, d) and _has52(cell, l51, "cap-fp8") else None
     if lid == "5us" and d in D48 and _has48(cell, d):
         return ("48", "48")
     if _has51(cell, l51, d):
@@ -148,6 +158,7 @@ def designs():
                 found.setdefault(d, set()).add(cell)
     out = [("capacity", "Capacity-first reference")]
     out += [(d, "Weights in on-chip SRAM") for d in SRAM]
+    out += [(d, "Weights in on-chip SRAM, 8-bit weights") for d in SRAM8]
     for fam, glabel in FAM:
         ns = sorted({int(m.group(1)) for d in found for m in [re.fullmatch(fam + r"-n(\d+)", d)] if m and int(m.group(1)) in CHIPS_OK})
         out += [(f"{fam}-n{n}", glabel) for n in ns]
@@ -169,6 +180,8 @@ def design_label(d):
     ch = f"{chips} chips" if chips else ""
     if d == "capacity":
         return f"Capacity-first, {ch}, 4 HBM3e stacks each, 16-bit weights (the reference)"
+    if d in SRAM8:
+        return f"SRAM weights, {ch}, 1 HBM stack, {'speed-first sizing' if d == 'spd-fp8' else 'hybrid sizing'}, 8-bit weights"
     if d in SRAM:
         mem = {"hyb-hbm1": "1 HBM stack", "speed": "1 HBM stack, speed-first sizing", "hyb-hbm2": "2 HBM stacks", "hyb-hbm4": "4 HBM stacks", "hyb-lpddr": "an LPDDR5X pool"}[d]
         return f"SRAM weights, {ch}, {mem}, 16-bit weights"
@@ -182,7 +195,7 @@ def _chips(d, w, lid, src):
     if src[0] == "48":
         return resolve("48", ["cells", cell_index48(cell), "light", d, "chips_per_instance"], "val")
     l51 = [x for x in LINKS if x[0] == lid][0][1]
-    return resolve("51", ["cells", cell, l51, d, "seeds", "1", "chips_per_instance"], "val")
+    return resolve(src[0], ["cells", cell, l51, d, "seeds", "1", "chips_per_instance"], "val")
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -202,6 +215,9 @@ def raw_index(key):
 def fp8_prov(d, w, lid):
     """Provenance of the 'weights are 8-bit' flag of a design's run (INV-51 raw row), or None when the source does not record it (INV-48: 16-bit designs)."""
     src = source_of(d, w, lid)
+    if src and src[0] == "52":
+        cell = [x[2] for x in WORKLOADS if x[0] == w][0]
+        return _p("52", ["cells", cell, [x for x in LINKS if x[0] == lid][0][1], d, "fp8"])
     if not src or src[0] != "51":
         return None
     cell = [x[2] for x in WORKLOADS if x[0] == w][0]
@@ -215,6 +231,8 @@ def is8(d, w, lid):
     p = fp8_prov(d, w, lid)
     if not p or d == "capacity" or not resolve(p["f"], p["p"], p["a"]):
         return False
+    if p["f"] == "52":
+        return True                      # source_of already required the 8-bit reference in the same file
     cell = [x[2] for x in WORKLOADS if x[0] == w][0]
     l51 = [x for x in LINKS if x[0] == lid][0][1]
     return bool(_has51(cell, l51, "cap-fp8"))
@@ -247,6 +265,22 @@ def prov_for(d, w, lid, kind):
         pv["chips"] = _p("48", ["cells", i, "light", dd, "chips_per_instance"])
         for k, (sec, fld) in OPS48.items():
             pv[k] = _p("48", ["cells", i, sec, dd, fld])
+        return pv
+    if ops_src == "52":
+        fid = "52"
+        base = ["cells", cell, l51, dd]
+        for k, fld in OPS.items():
+            pv[k] = _p(fid, base + ["seeds", "*", fld], "gm")
+        pv["chips"] = _p(fid, base + ["seeds", "1", "chips_per_instance"])
+        pv["cost"] = _p(fid, base + ["gmean_usd_2026_middle"])
+        if dd == "cap-fp8":
+            pv["ratio"] = _p(fid, [], "one")
+            pv["n"] = _p(fid, base + ["seeds"], "len")
+        else:
+            pv["ratio"] = _p(fid, base + ["ratio_to_capfp8_2026_middle"])
+            pv["n"] = _p(fid, base + ["ratio_seeds_capfp8_2026_middle"], "len")
+            if resolve(fid, base + ["ratio_to_capacity_2026_middle"], "val") is not None:
+                pv["ratio16"] = _p(fid, base + ["ratio_to_capacity_2026_middle"])
         return pv
     base = ["cells", cell, l51, dd]
     for k, fld in OPS.items():
@@ -315,11 +349,11 @@ def link_label(lid):
     return {"lo": f'{st["low"]:g} µs a step (low)', "mid": f'{st["middle"]:g} µs a step (evidenced default)', "hi": f'{st["high"]:g} µs a step (high)', "5us": f"{old:g} µs a step (old assumption)"}[lid]
 
 
-def _binding(d, w, lid):
+def _binding(d, w, lid, fid="51"):
     cell = [x[2] for x in WORKLOADS if x[0] == w][0]
     if lid not in ("mid", "hi"):
         return None
-    for b in J(F["51"])["binding"]:
+    for b in J(F[fid])["binding"]:
         if b["key"] == f"{cell}|1|{d}-{lid}":
             return b
     return None
@@ -347,14 +381,14 @@ def make(d, w, lid):
     rec = {"d": d, "w": w, "l": lid, "src": list(src), "prov": {"me": me_p, "ref": ref_p}, "me": me, "ref": rf}
     s = {}
     if me["cost"] is None or me["sess"] is None:
-        e = J(F["51"])["cells"][cell][[x for x in LINKS if x[0] == lid][0][1]][d]["seeds"]["1"]
+        e = J(F[src[0]])["cells"][cell][[x for x in LINKS if x[0] == lid][0][1]][d]["seeds"]["1"]
         s["badge"] = C(f"No result at {link_label(lid)}; R4 system simulation. The design missed the latency target.")
         s["verdict"] = C(f"No number of sessions met the latency target; the smallest tried, {e['hi']}, missed it.")
         s["state"] = "none"
         rec["fail"] = e["hi"]
-        bd = _binding(d, w, lid)
+        bd = _binding(d, w, lid, src[0] if src[0] == "52" else "51")
         if bd:
-            s["failbind"] = C(f"What limits it: {bd['named']} (INV-51's doubling tests).")
+            s["failbind"] = C(f"What limits it: {bd['named']} ({NAMES[src[0]]}'s doubling tests).")
         rec["s"] = s
         rec["sf"] = {}
         rec["cs"] = []
@@ -368,7 +402,7 @@ def make(d, w, lid):
     refn = f"capacity-first at {refbits} weights"
     rec["bits"] = refbits
     s["prec"] = C(f"{bits.capitalize()} weights; compared with capacity-first at {refbits} weights" + (" (no 8-bit reference was run in this cell, so this compares across precisions)" if cross else " (same precision)"))
-    if e8:
+    if e8 and me.get("ratio16") is not None:
         s["ref16"] = C(f"{xr(me['ratio16'])} the cost per task of capacity-first at 16-bit weights (a different precision, shown for reference only)")
     if d == "capacity":
         s["verdict"] = C(f"This is the reference (16-bit weights): every other design is compared with capacity-first at its own weight precision, {seeds_words(n)}")
@@ -392,13 +426,13 @@ def make(d, w, lid):
     s["ttft"] = C(f"{tm(me['ttft'])} ({refn}: {tm(rf['ttft'])})")
     s["sess"] = C(f"{num(me['sess'])} sessions ({refn}: {num(rf['sess'])})")
     s["energy"] = C(f"{me['energy']:.1f} kJ a task ({refn}: {rf['energy']:.1f} kJ)") if me["energy"] else "not recorded"
-    b = _binding(d, w, lid)
+    b = _binding(d, w, lid, src[0] if src[0] == "52" else "51")
     tr = _trace(d, w) if lid == "5us" else None
     if b:
         best = max(v for k, v in b["slo"].items() if k != "base")
-        s["binding"] = C(f"{b['named']} (INV-51's doubling tests)")
+        s["binding"] = C(f"{b['named']} ({NAMES[src[0]]}'s doubling tests)")
         s["why"] = C(f"With that limit removed the share of calls inside the targets rises from {b['slo']['base'] * 100:.0f}% to {best * 100:.0f}% at the first failing session count.")
-        rec["bind"] = {"key": b["key"], "base": b["slo"]["base"], "best": best}
+        rec["bind"] = {"key": b["key"], "base": b["slo"]["base"], "best": best, "f": src[0] if src[0] == "52" else "51"}
     elif tr:
         share = tr["allreduce_latency_ms"] / tr["step_mixed_ms"]
         s["binding"] = C(f"link waiting ({tr['allreduce_latency_ms']:.2f} ms of a {tr['step_mixed_ms']:.2f} ms step)")
@@ -479,7 +513,7 @@ def _src(rec, field):
     pv = rec["prov"]["me"]
     key = {"binding": None, "knee": None}.get(field, field)
     if field in ("binding",):
-        f = "51" if rec.get("bind") else "48" if rec.get("trace") else None
+        f = rec["bind"]["f"] if rec.get("bind") else "48" if rec.get("trace") else None
     elif field == "knee":
         f = "49" if rec.get("knee") else None
     elif field == "chips":
@@ -539,7 +573,7 @@ def panel_html(rec, files, labels=None):
     return (f'<p class="psbadge psb-{s["state"]}" data-f="badge">{escape(s["badge"])}</p>'
             f'<p class="psverdict"><b data-f="verdict">{escape(s["verdict"])}</b></p>'
             f'<div data-sec="fail"{"" if fail else " hidden"}><p class="psfb" data-f="failbind"{"" if fb else " hidden"}>{fb}</p>{near_html(rec, labels)}</div>'
-            f'<div data-sec="full"{" hidden" if fail else ""}><p class="ps psnote">Two speeds, two runs: "one session alone" is INV-49\'s single-session run on the 70B interactive trace, run only for capacity-first and speed-first; "per user at light load" is INV-51\'s run of a few sessions in the chosen workload, so its context length and mix differ.</p><dl class="psdl">{"".join(rows)}<div class="psrow"><dt>Why</dt><dd><span data-f="why">{escape(s.get("why", ""))}</span></dd></div></dl>'
+            f'<div data-sec="full"{" hidden" if fail else ""}><p class="ps psnote">Two speeds, two runs: "one session alone" is INV-49\'s single-session run on the 70B interactive trace, run only for capacity-first and speed-first; "per user at light load" is the simulator run of a few sessions in the chosen workload (INV-51, or INV-52 for the 8-bit SRAM designs), so its context length and mix differ.</p><dl class="psdl">{"".join(rows)}<div class="psrow"><dt>Why</dt><dd><span data-f="why">{escape(s.get("why", ""))}</span></dd></div></dl>'
             f'<div class="pscharts" data-f="charts">{charts_html(rec)}</div></div>')
 
 

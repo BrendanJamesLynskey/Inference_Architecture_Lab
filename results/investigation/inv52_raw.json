@@ -1,0 +1,7819 @@
+{
+ "meta": {
+  "class": "scale-up-switch",
+  "levels_us_per_step": {
+   "board-serdes": {
+    "high": 1.0,
+    "low": 0.15,
+    "middle": 0.35
+   },
+   "ethernet-scale-up": {
+    "high": 3.0,
+    "low": 0.4,
+    "middle": 0.8
+   },
+   "in-package": {
+    "high": 0.5,
+    "low": 0.15,
+    "middle": 0.25
+   },
+   "scale-up-switch": {
+    "high": 1.8,
+    "low": 0.17,
+    "middle": 0.4
+   }
+  },
+  "sizing": {
+   "llama3-70b|bf16": {
+    "hybrid": {
+     "chips": 160,
+     "pp": 20,
+     "tp": 8
+    },
+    "speed": {
+     "chips": 280,
+     "pp": 40,
+     "tp": 7
+    }
+   },
+   "llama3-70b|fp8": {
+    "hybrid": {
+     "chips": 80,
+     "pp": 10,
+     "tp": 8
+    },
+    "speed": {
+     "chips": 112,
+     "pp": 16,
+     "tp": 7
+    }
+   },
+   "llama3-8b|bf16": {
+    "hybrid": {
+     "chips": 20,
+     "pp": 4,
+     "tp": 5
+    },
+    "speed": {
+     "chips": 24,
+     "pp": 4,
+     "tp": 6
+    }
+   },
+   "llama3-8b|fp8": {
+    "hybrid": {
+     "chips": 10,
+     "pp": 2,
+     "tp": 5
+    },
+    "speed": {
+     "chips": 10,
+     "pp": 2,
+     "tp": 5
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "busy_frac": 0.9422569617258028,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "capacity-mid",
+   "devices": 6,
+   "fp8": false,
+   "hi": 45,
+   "key": "70B shape t=0, 2% tool share|1|capacity-mid",
+   "kv_peak_frac": 0.9904548380652178,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 88.85045005111128,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 68.91252962491394,
+   "light_tool_share": 0.02358818399084289,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.08421500689050276,
+   "light_ttft_p95_s": 0.39958046318716356,
+   "limit": "measured",
+   "lo": 42,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 36.508335761066434,
+     "meets": true,
+     "n": 40,
+     "slo": 0.9236509758897818,
+     "window": "steady"
+    },
+    {
+     "in_progress": 36.96927834321658,
+     "meets": true,
+     "n": 42,
+     "slo": 0.9226361031518625,
+     "window": "steady"
+    },
+    {
+     "in_progress": 40.04618910327599,
+     "meets": false,
+     "n": 45,
+     "slo": 0.7587448559670782,
+     "window": "steady"
+    },
+    {
+     "in_progress": 43.94195393380525,
+     "meets": false,
+     "n": 50,
+     "slo": 0.7958191541079241,
+     "window": "steady"
+    },
+    {
+     "in_progress": 52.45810874694194,
+     "meets": false,
+     "n": 60,
+     "slo": 0.6177096636866751,
+     "window": "steady"
+    },
+    {
+     "in_progress": 69.8963574414539,
+     "meets": false,
+     "n": 80,
+     "slo": 0.16361071932299012,
+     "window": "steady"
+    }
+   ],
+   "seconds": 14.5,
+   "seed": 1,
+   "sessions_in_progress": 36.96927834321658,
+   "sessions_per_chip": 6.161546390536096,
+   "share": 0.02,
+   "simulated": 7,
+   "size": "70b",
+   "slo_at_probe": 0.9226361031518625,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.01887193842793566,
+   "usd_energy": 0.00034877356469360625,
+   "usd_per_task": 0.019220711992629265,
+   "wait_ms": 47.307,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9954406654998113,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 280,
+   "design": "speed-mid",
+   "devices": 560,
+   "fp8": false,
+   "hi": 2400,
+   "key": "70B shape t=0, 2% tool share|1|speed-mid",
+   "kv_peak_frac": 0.9900291617976983,
+   "light_chips_per_instance": 280,
+   "light_latency_p50_s": 12.765149181319078,
+   "light_pp": 40,
+   "light_tok_s_user_p50": 499.6152616085702,
+   "light_tool_share": 0.1450998115593605,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.0024322039167472553,
+   "light_ttft_p95_s": 0.008285790911148894,
+   "limit": "measured",
+   "lo": 2240,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.40830239330819,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 22.030340664105616,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 43.971769807617115,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 91.0397288793426,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 197.84182115937082,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 983.4249870982404,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1522.6234684219548,
+     "meets": true,
+     "n": 1920,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1793.1749286234287,
+     "meets": true,
+     "n": 2240,
+     "slo": 0.9982245039841703,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1928.865950613581,
+     "meets": false,
+     "n": 2400,
+     "slo": 0.830016509079994,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2062.613757428312,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.6154950996958432,
+     "window": "steady"
+    }
+   ],
+   "seconds": 391.3,
+   "seed": 1,
+   "sessions_in_progress": 1793.1749286234287,
+   "sessions_per_chip": 3.2020980868275513,
+   "share": 0.02,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9982245039841703,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.015911039963793047,
+   "usd_energy": 0.00022829238194054067,
+   "usd_per_task": 0.016139332345733587,
+   "wait_ms": 47.307,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9249839187185396,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 160,
+   "design": "hyb-hbm1-mid",
+   "devices": 320,
+   "fp8": false,
+   "hi": 1920,
+   "key": "70B shape t=0, 2% tool share|1|hyb-hbm1-mid",
+   "kv_peak_frac": 0.9900352604323831,
+   "light_chips_per_instance": 160,
+   "light_latency_p50_s": 12.925718571120825,
+   "light_pp": 20,
+   "light_tok_s_user_p50": 492.32800327348684,
+   "light_tool_share": 0.14484269301117625,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.003217857701798721,
+   "light_ttft_p95_s": 0.011346583705272195,
+   "limit": "measured",
+   "lo": 1760,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.446134509694506,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 22.949345937005095,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 47.21121324860229,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 102.22521200065127,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 210.6264083951804,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 1013.7942435108691,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1283.6572625211804,
+     "meets": true,
+     "n": 1600,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1417.867594863978,
+     "meets": true,
+     "n": 1760,
+     "slo": 0.9277609991021141,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1554.7368966824388,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.5974535994797139,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2097.3325454014957,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.1398088693627727,
+     "window": "steady"
+    }
+   ],
+   "seconds": 605.1,
+   "seed": 1,
+   "sessions_in_progress": 1417.867594863978,
+   "sessions_per_chip": 4.430836233949931,
+   "share": 0.02,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9277609991021141,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.01491547910920439,
+   "usd_energy": 0.00021948162589109933,
+   "usd_per_task": 0.015134960735095489,
+   "wait_ms": 47.307,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9456528504537026,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "capacity-hi",
+   "devices": 6,
+   "fp8": false,
+   "hi": 42,
+   "key": "70B shape t=0, 2% tool share|1|capacity-hi",
+   "kv_peak_frac": 0.9907878088303846,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 93.90808751134202,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 64.12718601881215,
+   "light_tool_share": 0.022350487353034052,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.08629516352526423,
+   "light_ttft_p95_s": 0.443630933848425,
+   "limit": "measured",
+   "lo": 40,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 36.59660221476303,
+     "meets": true,
+     "n": 40,
+     "slo": 0.9052812858783008,
+     "window": "steady"
+    },
+    {
+     "in_progress": 37.07655290040779,
+     "meets": false,
+     "n": 42,
+     "slo": 0.8991404011461318,
+     "window": "steady"
+    },
+    {
+     "in_progress": 39.927524006398954,
+     "meets": false,
+     "n": 45,
+     "slo": 0.7906378600823045,
+     "window": "steady"
+    },
+    {
+     "in_progress": 44.15211176168578,
+     "meets": false,
+     "n": 50,
+     "slo": 0.7540106951871658,
+     "window": "steady"
+    },
+    {
+     "in_progress": 52.70780474086022,
+     "meets": false,
+     "n": 60,
+     "slo": 0.5781183482332908,
+     "window": "steady"
+    },
+    {
+     "in_progress": 69.81077132491724,
+     "meets": false,
+     "n": 80,
+     "slo": 0.12976022566995768,
+     "window": "steady"
+    }
+   ],
+   "seconds": 14.2,
+   "seed": 1,
+   "sessions_in_progress": 36.59660221476303,
+   "sessions_per_chip": 6.099433702460505,
+   "share": 0.02,
+   "simulated": 7,
+   "size": "70b",
+   "slo_at_probe": 0.9052812858783008,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.020678467291918152,
+   "usd_energy": 0.00037208077786480556,
+   "usd_per_task": 0.021050548069782956,
+   "wait_ms": 47.307,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9706642684773512,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 280,
+   "design": "speed-hi",
+   "devices": 560,
+   "fp8": false,
+   "hi": 1760,
+   "key": "70B shape t=0, 2% tool share|1|speed-hi",
+   "kv_peak_frac": 0.9900048891955713,
+   "light_chips_per_instance": 280,
+   "light_latency_p50_s": 27.62367815151931,
+   "light_pp": 40,
+   "light_tok_s_user_p50": 205.01915854285707,
+   "light_tool_share": 0.07176245710682336,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.005996503680243848,
+   "light_ttft_p95_s": 0.014055125564070181,
+   "limit": "measured",
+   "lo": 1600,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 13.030494941334874,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 25.748058793203842,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 50.06252561790533,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 103.00085532387105,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 214.20067795882198,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 1029.6359411511337,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1302.1814508465204,
+     "meets": true,
+     "n": 1600,
+     "slo": 0.9876175878339795,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1439.0377184630454,
+     "meets": false,
+     "n": 1760,
+     "slo": 0.8685957608902675,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1575.842204952304,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.7085146830756917,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2120.3669271225754,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.46548195711764484,
+     "window": "steady"
+    }
+   ],
+   "seconds": 348.5,
+   "seed": 1,
+   "sessions_in_progress": 1302.1814508465204,
+   "sessions_per_chip": 2.3253240193687863,
+   "share": 0.02,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9876175878339795,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.022494560741039768,
+   "usd_energy": 0.00025201090929861546,
+   "usd_per_task": 0.022746571650338384,
+   "wait_ms": 47.307,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8852250340341864,
+   "cell": "70B `agent-measured` preset",
+   "chips_per_instance": 3,
+   "design": "capacity-mid",
+   "devices": 6,
+   "fp8": false,
+   "hi": 22,
+   "key": "70B `agent-measured` preset|1|capacity-mid",
+   "kv_peak_frac": 0.9904992341672401,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 264.9984659659407,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 57.80919983021744,
+   "light_tool_share": 0.17059715051600277,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.09783817889496049,
+   "light_ttft_p95_s": 7.7972177555887185,
+   "limit": "measured",
+   "lo": 20,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": "agent-measured",
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 19.194668952025324,
+     "meets": true,
+     "n": 20,
+     "slo": 0.9389312977099237,
+     "window": "steady"
+    },
+    {
+     "in_progress": 21.731741240860973,
+     "meets": false,
+     "n": 22,
+     "slo": 0.8913043478260869,
+     "window": "steady"
+    },
+    {
+     "in_progress": 23.99462118523552,
+     "meets": false,
+     "n": 25,
+     "slo": 0.8996539792387543,
+     "window": "steady"
+    },
+    {
+     "in_progress": 29.159089122869428,
+     "meets": false,
+     "n": 30,
+     "slo": 0.8516129032258064,
+     "window": "steady"
+    },
+    {
+     "in_progress": 37.79518492484141,
+     "meets": false,
+     "n": 40,
+     "slo": 0.6416040100250626,
+     "window": "steady"
+    }
+   ],
+   "seconds": 13.4,
+   "seed": 1,
+   "sessions_in_progress": 19.194668952025324,
+   "sessions_per_chip": 3.1991114920042207,
+   "share": null,
+   "simulated": 6,
+   "size": "70b",
+   "slo_at_probe": 0.9389312977099237,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": null,
+   "tp_force": null,
+   "usd_capital": 0.06492168219352759,
+   "usd_energy": 0.0009123358100095696,
+   "usd_per_task": 0.06583401800353716,
+   "wait_ms": null,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8883606687497134,
+   "cell": "70B `agent-measured` preset",
+   "chips_per_instance": 280,
+   "design": "speed-mid",
+   "devices": 560,
+   "fp8": false,
+   "hi": 800,
+   "key": "70B `agent-measured` preset|1|speed-mid",
+   "kv_peak_frac": 0.6650844686554018,
+   "light_chips_per_instance": 280,
+   "light_latency_p50_s": 72.80432014158312,
+   "light_pp": 40,
+   "light_tok_s_user_p50": 310.5938508775357,
+   "light_tool_share": 0.5507074725500515,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.004274095999974747,
+   "light_ttft_p95_s": 0.11197239188409469,
+   "limit": "measured",
+   "lo": 760,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": "agent-measured",
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.221474218504783,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 18.17909002822825,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 39.80963301138971,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 287.09212596299494,
+     "meets": true,
+     "n": 320,
+     "slo": 0.9721983376325595,
+     "window": "steady"
+    },
+    {
+     "in_progress": 597.0564094981027,
+     "meets": true,
+     "n": 640,
+     "slo": 0.9484098939929329,
+     "window": "steady"
+    },
+    {
+     "in_progress": 673.0722163483691,
+     "meets": true,
+     "n": 720,
+     "slo": 0.9325145606482654,
+     "window": "steady"
+    },
+    {
+     "in_progress": 711.7733446062724,
+     "meets": true,
+     "n": 760,
+     "slo": 0.9156321562010366,
+     "window": "steady"
+    },
+    {
+     "in_progress": 750.9266910542194,
+     "meets": false,
+     "n": 800,
+     "slo": 0.8783413296778616,
+     "window": "steady"
+    },
+    {
+     "in_progress": 900.5880603519498,
+     "meets": false,
+     "n": 960,
+     "slo": 0.7962962962962963,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1203.330693918362,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.6389186104572366,
+     "window": "steady"
+    }
+   ],
+   "seconds": 243.1,
+   "seed": 1,
+   "sessions_in_progress": 711.7733446062724,
+   "sessions_per_chip": 1.271023829654058,
+   "share": null,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9156321562010366,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": null,
+   "tp_force": null,
+   "usd_capital": 0.04946111126134175,
+   "usd_energy": 0.0005003119568141703,
+   "usd_per_task": 0.04996142321815592,
+   "wait_ms": null,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8862172941844813,
+   "cell": "70B `agent-measured` preset",
+   "chips_per_instance": 160,
+   "design": "hyb-hbm1-mid",
+   "devices": 320,
+   "fp8": false,
+   "hi": 720,
+   "key": "70B `agent-measured` preset|1|hyb-hbm1-mid",
+   "kv_peak_frac": 0.990343095636417,
+   "light_chips_per_instance": 160,
+   "light_latency_p50_s": 71.69255006510599,
+   "light_pp": 20,
+   "light_tok_s_user_p50": 320.55907338794697,
+   "light_tool_share": 0.5596111266929373,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.004810196318899784,
+   "light_ttft_p95_s": 0.1635872441493973,
+   "limit": "measured",
+   "lo": 680,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": "agent-measured",
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.265375048069126,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 18.4182791652864,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 143.4961834733265,
+     "meets": true,
+     "n": 160,
+     "slo": 0.9994475138121547,
+     "window": "steady"
+    },
+    {
+     "in_progress": 293.8358518378244,
+     "meets": true,
+     "n": 320,
+     "slo": 0.9690455717970765,
+     "window": "steady"
+    },
+    {
+     "in_progress": 601.2096247639938,
+     "meets": true,
+     "n": 640,
+     "slo": 0.9358303886925795,
+     "window": "steady"
+    },
+    {
+     "in_progress": 638.9301416694832,
+     "meets": true,
+     "n": 680,
+     "slo": 0.9020735785953177,
+     "window": "steady"
+    },
+    {
+     "in_progress": 676.3356070000099,
+     "meets": false,
+     "n": 720,
+     "slo": 0.8457837427196758,
+     "window": "steady"
+    },
+    {
+     "in_progress": 753.3221190744443,
+     "meets": false,
+     "n": 800,
+     "slo": 0.8176833447566827,
+     "window": "steady"
+    },
+    {
+     "in_progress": 904.1252291651052,
+     "meets": false,
+     "n": 960,
+     "slo": 0.7278252611585945,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1179.2042746839452,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.42506598188173195,
+     "window": "steady"
+    }
+   ],
+   "seconds": 246.9,
+   "seed": 1,
+   "sessions_in_progress": 638.9301416694832,
+   "sessions_per_chip": 1.996656692717135,
+   "share": null,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9020735785953177,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": null,
+   "tp_force": null,
+   "usd_capital": 0.044083445818543864,
+   "usd_energy": 0.0004658390267515781,
+   "usd_per_task": 0.04454928484529544,
+   "wait_ms": null,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.98369411302143,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 160,
+   "design": "hyb-hbm1-hi",
+   "devices": 320,
+   "fp8": false,
+   "hi": 1440,
+   "key": "70B shape t=0, 2% tool share|1|hyb-hbm1-hi",
+   "kv_peak_frac": 0.9900671840831717,
+   "light_chips_per_instance": 160,
+   "light_latency_p50_s": 30.883019654223386,
+   "light_pp": 20,
+   "light_tok_s_user_p50": 189.54610493311148,
+   "light_tool_share": 0.0662846204059725,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.007716791217418972,
+   "light_ttft_p95_s": 0.018363558690884574,
+   "limit": "measured",
+   "lo": 1360,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 13.277049549822943,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 26.770759006652163,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 52.47444228645036,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 249.39501732636714,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 506.6136546297203,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1046.9901110582568,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1116.9178099098299,
+     "meets": true,
+     "n": 1360,
+     "slo": 0.967162965058707,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1184.4740155913594,
+     "meets": false,
+     "n": 1440,
+     "slo": 0.8860539963646672,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1319.228974969602,
+     "meets": false,
+     "n": 1600,
+     "slo": 0.6670573738466624,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1592.111793664937,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.49772374806143377,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2137.298215977298,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.11210619203184259,
+     "window": "steady"
+    }
+   ],
+   "seconds": 677.1,
+   "seed": 1,
+   "sessions_in_progress": 1116.9178099098299,
+   "sessions_per_chip": 3.4903681559682185,
+   "share": 0.02,
+   "simulated": 12,
+   "size": "70b",
+   "slo_at_probe": 0.967162965058707,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.01921526409114876,
+   "usd_energy": 0.00023445494705772382,
+   "usd_per_task": 0.019449719038206484,
+   "wait_ms": 47.307,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.893089042007083,
+   "cell": "70B `agent-measured` preset",
+   "chips_per_instance": 3,
+   "design": "capacity-hi",
+   "devices": 6,
+   "fp8": false,
+   "hi": 25,
+   "key": "70B `agent-measured` preset|1|capacity-hi",
+   "kv_peak_frac": 0.9936069613087971,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 270.87078411880714,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 54.142394135720984,
+   "light_tool_share": 0.16404499406270065,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.1280594225152072,
+   "light_ttft_p95_s": 7.2200147949088205,
+   "limit": "measured",
+   "lo": 22,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": "agent-measured",
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 19.18115178395752,
+     "meets": true,
+     "n": 20,
+     "slo": 0.9389312977099237,
+     "window": "steady"
+    },
+    {
+     "in_progress": 21.72606514245788,
+     "meets": true,
+     "n": 22,
+     "slo": 0.9021739130434783,
+     "window": "steady"
+    },
+    {
+     "in_progress": 23.978157995458204,
+     "meets": false,
+     "n": 25,
+     "slo": 0.8823529411764706,
+     "window": "steady"
+    },
+    {
+     "in_progress": 29.144883739173796,
+     "meets": false,
+     "n": 30,
+     "slo": 0.8290322580645161,
+     "window": "steady"
+    },
+    {
+     "in_progress": 37.98459399659529,
+     "meets": false,
+     "n": 40,
+     "slo": 0.6741854636591479,
+     "window": "steady"
+    }
+   ],
+   "seconds": 14.2,
+   "seed": 1,
+   "sessions_in_progress": 21.72606514245788,
+   "sessions_per_chip": 3.6210108570763135,
+   "share": null,
+   "simulated": 6,
+   "size": "70b",
+   "slo_at_probe": 0.9021739130434783,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": null,
+   "tp_force": null,
+   "usd_capital": 0.05948111473156494,
+   "usd_energy": 0.000853055335460013,
+   "usd_per_task": 0.060334170067024954,
+   "wait_ms": null,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9378113089743579,
+   "cell": "70B `agent-measured` preset",
+   "chips_per_instance": 280,
+   "design": "speed-hi",
+   "devices": 560,
+   "fp8": false,
+   "hi": 760,
+   "key": "70B `agent-measured` preset|1|speed-hi",
+   "kv_peak_frac": 0.6344390081521268,
+   "light_chips_per_instance": 280,
+   "light_latency_p50_s": 104.8552437280461,
+   "light_pp": 40,
+   "light_tok_s_user_p50": 167.1402827175146,
+   "light_tool_share": 0.4013500403571323,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.008529478202007112,
+   "light_ttft_p95_s": 0.16423722154691234,
+   "limit": "measured",
+   "lo": 720,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": "agent-measured",
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.567943876280284,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 70.13984818586162,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 143.28006446053615,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 293.48517713049057,
+     "meets": true,
+     "n": 320,
+     "slo": 0.9693321868730295,
+     "window": "steady"
+    },
+    {
+     "in_progress": 604.0641712396082,
+     "meets": true,
+     "n": 640,
+     "slo": 0.9484098939929329,
+     "window": "steady"
+    },
+    {
+     "in_progress": 680.8436097412638,
+     "meets": true,
+     "n": 720,
+     "slo": 0.9030134211192707,
+     "window": "steady"
+    },
+    {
+     "in_progress": 718.5015720434768,
+     "meets": false,
+     "n": 760,
+     "slo": 0.8636856695191033,
+     "window": "steady"
+    },
+    {
+     "in_progress": 757.4936777281814,
+     "meets": false,
+     "n": 800,
+     "slo": 0.8334475668265936,
+     "window": "steady"
+    },
+    {
+     "in_progress": 909.13862913113,
+     "meets": false,
+     "n": 960,
+     "slo": 0.7598290598290598,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1211.6258156155513,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.5621656323560882,
+     "window": "steady"
+    }
+   ],
+   "seconds": 258.3,
+   "seed": 1,
+   "sessions_in_progress": 680.8436097412638,
+   "sessions_per_chip": 1.2157921602522568,
+   "share": null,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9030134211192707,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": null,
+   "tp_force": null,
+   "usd_capital": 0.06713601808297545,
+   "usd_energy": 0.0005600900300147785,
+   "usd_per_task": 0.06769610811299023,
+   "wait_ms": null,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9331129062937061,
+   "cell": "70B `agent-measured` preset",
+   "chips_per_instance": 160,
+   "design": "hyb-hbm1-hi",
+   "devices": 320,
+   "fp8": false,
+   "hi": 680,
+   "key": "70B `agent-measured` preset|1|hyb-hbm1-hi",
+   "kv_peak_frac": 0.9726368707525392,
+   "light_chips_per_instance": 160,
+   "light_latency_p50_s": 108.50432610091198,
+   "light_pp": 20,
+   "light_tok_s_user_p50": 159.04803993826275,
+   "light_tool_share": 0.3897344213277612,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.009795850813077323,
+   "light_ttft_p95_s": 0.2234674368718288,
+   "limit": "measured",
+   "lo": 640,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": "agent-measured",
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.619349213010029,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 70.85701861781166,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 146.55001707554678,
+     "meets": true,
+     "n": 160,
+     "slo": 0.9994475138121547,
+     "window": "steady"
+    },
+    {
+     "in_progress": 296.7955375834186,
+     "meets": true,
+     "n": 320,
+     "slo": 0.9658928059615935,
+     "window": "steady"
+    },
+    {
+     "in_progress": 605.5925197334585,
+     "meets": true,
+     "n": 640,
+     "slo": 0.9265017667844523,
+     "window": "steady"
+    },
+    {
+     "in_progress": 642.9177645592692,
+     "meets": false,
+     "n": 680,
+     "slo": 0.8630100334448161,
+     "window": "steady"
+    },
+    {
+     "in_progress": 681.6904197346324,
+     "meets": false,
+     "n": 720,
+     "slo": 0.8337553811091416,
+     "window": "steady"
+    },
+    {
+     "in_progress": 758.0451751447121,
+     "meets": false,
+     "n": 800,
+     "slo": 0.798492117888965,
+     "window": "steady"
+    },
+    {
+     "in_progress": 909.3308222349555,
+     "meets": false,
+     "n": 960,
+     "slo": 0.7234567901234568,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1179.9564419543572,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.4334831300378058,
+     "window": "steady"
+    }
+   ],
+   "seconds": 261.7,
+   "seed": 1,
+   "sessions_in_progress": 605.5925197334585,
+   "sessions_per_chip": 1.8924766241670579,
+   "share": null,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9265017667844523,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": null,
+   "tp_force": null,
+   "usd_capital": 0.0566213443644657,
+   "usd_energy": 0.0005057560625447236,
+   "usd_per_task": 0.05712710042701042,
+   "wait_ms": null,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9949543425244944,
+   "cell": "70B shape t=1, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "capacity-mid",
+   "devices": 6,
+   "fp8": false,
+   "hi": 260,
+   "key": "70B shape t=1, 2% tool share|1|capacity-mid",
+   "kv_peak_frac": 1.0,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 156.32207790043313,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 75.96681624878667,
+   "light_tool_share": 0.024251241241463693,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.03157119729711155,
+   "light_ttft_p95_s": 0.05391932219216167,
+   "limit": "measured",
+   "lo": 240,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 37.24448604257094,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 74.36540549770758,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 149.082926661024,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 223.06165157154174,
+     "meets": true,
+     "n": 240,
+     "slo": 0.9441176470588235,
+     "window": "steady"
+    },
+    {
+     "in_progress": 241.97064721980203,
+     "meets": false,
+     "n": 260,
+     "slo": 0.8613037447988904,
+     "window": "steady"
+    },
+    {
+     "in_progress": 259.683786519737,
+     "meets": false,
+     "n": 280,
+     "slo": 0.8345959595959596,
+     "window": "steady"
+    },
+    {
+     "in_progress": 297.5470607597032,
+     "meets": false,
+     "n": 320,
+     "slo": 0.6510590858416946,
+     "window": "steady"
+    }
+   ],
+   "seconds": 85.9,
+   "seed": 1,
+   "sessions_in_progress": 223.06165157154174,
+   "sessions_per_chip": 37.17694192859029,
+   "share": 0.02,
+   "simulated": 8,
+   "size": "70b",
+   "slo_at_probe": 0.9441176470588235,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 1.0,
+   "tp_force": null,
+   "usd_capital": 0.005044717426437881,
+   "usd_energy": 0.0001513978644816277,
+   "usd_per_task": 0.005196115290919509,
+   "wait_ms": 1427.873,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9918414554108177,
+   "cell": "70B shape t=1, 2% tool share",
+   "chips_per_instance": 280,
+   "design": "speed-mid",
+   "devices": 560,
+   "fp8": false,
+   "hi": 880,
+   "key": "70B shape t=1, 2% tool share|1|speed-mid",
+   "kv_peak_frac": 0.16137942931644886,
+   "light_chips_per_instance": 280,
+   "light_latency_p50_s": 25.34033214516525,
+   "light_pp": 40,
+   "light_tok_s_user_p50": 523.600154567392,
+   "light_tool_share": 0.14643540911910838,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.002399240928554036,
+   "light_ttft_p95_s": 0.003820962496703828,
+   "limit": "measured",
+   "lo": 800,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 7.889795517085957,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 14.497116129365722,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 31.727573375700434,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 64.02557552529626,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 128.81307822098276,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 161.39879609389905,
+     "meets": true,
+     "n": 800,
+     "slo": 0.988031914893617,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 181.65835666484386,
+     "meets": false,
+     "n": 880,
+     "slo": 0.8981481481481481,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 201.23409789999974,
+     "meets": false,
+     "n": 960,
+     "slo": 0.8263428991905813,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 294.0314156625135,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.49294605809128633,
+     "window": "whole run"
+    }
+   ],
+   "seconds": 291.3,
+   "seed": 1,
+   "sessions_in_progress": 161.39879609389905,
+   "sessions_per_chip": 0.2882121358819626,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "70b",
+   "slo_at_probe": 0.988031914893617,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 1.0,
+   "tp_force": null,
+   "usd_capital": 0.06115625789788632,
+   "usd_energy": 0.00032282685896293763,
+   "usd_per_task": 0.06147908475684926,
+   "wait_ms": 1427.873,
+   "window": "whole run"
+  },
+  {
+   "busy_frac": 0.9784394698082964,
+   "cell": "70B shape t=1, 2% tool share",
+   "chips_per_instance": 160,
+   "design": "hyb-hbm1-mid",
+   "devices": 320,
+   "fp8": false,
+   "hi": 880,
+   "key": "70B shape t=1, 2% tool share|1|hyb-hbm1-mid",
+   "kv_peak_frac": 0.28117971571228884,
+   "light_chips_per_instance": 160,
+   "light_latency_p50_s": 25.854896637838735,
+   "light_pp": 20,
+   "light_tok_s_user_p50": 512.2884324814725,
+   "light_tool_share": 0.14376322215589268,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.0027742588198789164,
+   "light_ttft_p95_s": 0.0039280938368051466,
+   "limit": "measured",
+   "lo": 800,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 7.984054384728958,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 14.94085988418954,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 31.74314886909655,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 62.42773349706315,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 135.59684614789302,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 171.07706313140704,
+     "meets": true,
+     "n": 800,
+     "slo": 0.9844858156028369,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 192.07209523661297,
+     "meets": false,
+     "n": 880,
+     "slo": 0.894122383252818,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 216.82694295828716,
+     "meets": false,
+     "n": 960,
+     "slo": 0.7689477557027226,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 303.53515880950164,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.46998616874135546,
+     "window": "whole run"
+    }
+   ],
+   "seconds": 285.9,
+   "seed": 1,
+   "sessions_in_progress": 171.07706313140704,
+   "sessions_per_chip": 0.534615822285647,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "70b",
+   "slo_at_probe": 0.9844858156028369,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 1.0,
+   "tp_force": null,
+   "usd_capital": 0.03999206748280444,
+   "usd_energy": 0.00022786923397564608,
+   "usd_per_task": 0.040219936716780084,
+   "wait_ms": 1427.873,
+   "window": "whole run"
+  },
+  {
+   "busy_frac": 0.9960827832803388,
+   "cell": "70B shape t=1, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "capacity-hi",
+   "devices": 6,
+   "fp8": false,
+   "hi": 260,
+   "key": "70B shape t=1, 2% tool share|1|capacity-hi",
+   "kv_peak_frac": 1.0,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 166.61309781431854,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 71.10616853163299,
+   "light_tool_share": 0.022847022739834816,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.02922340766194864,
+   "light_ttft_p95_s": 0.054815322192161675,
+   "limit": "measured",
+   "lo": 240,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 37.30249364040328,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 74.4657130702075,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 149.163349700436,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 223.33185613795914,
+     "meets": true,
+     "n": 240,
+     "slo": 0.9205882352941176,
+     "window": "steady"
+    },
+    {
+     "in_progress": 242.41036043679952,
+     "meets": false,
+     "n": 260,
+     "slo": 0.8280166435506241,
+     "window": "steady"
+    },
+    {
+     "in_progress": 260.02233570566534,
+     "meets": false,
+     "n": 280,
+     "slo": 0.8093434343434344,
+     "window": "steady"
+    },
+    {
+     "in_progress": 297.8658512406339,
+     "meets": false,
+     "n": 320,
+     "slo": 0.6220735785953178,
+     "window": "steady"
+    }
+   ],
+   "seconds": 70.0,
+   "seed": 1,
+   "sessions_in_progress": 223.33185613795914,
+   "sessions_per_chip": 37.22197602299319,
+   "share": 0.02,
+   "simulated": 8,
+   "size": "70b",
+   "slo_at_probe": 0.9205882352941176,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 1.0,
+   "tp_force": null,
+   "usd_capital": 0.005253683426173799,
+   "usd_energy": 0.0001518279070228712,
+   "usd_per_task": 0.00540551133319667,
+   "wait_ms": 1427.873,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9907146044426925,
+   "cell": "70B shape t=1, 2% tool share",
+   "chips_per_instance": 280,
+   "design": "speed-hi",
+   "devices": 560,
+   "fp8": false,
+   "hi": 680,
+   "key": "70B shape t=1, 2% tool share|1|speed-hi",
+   "kv_peak_frac": 0.13076647676245098,
+   "light_chips_per_instance": 280,
+   "light_latency_p50_s": 58.86526041718761,
+   "light_pp": 40,
+   "light_tok_s_user_p50": 214.93649062436447,
+   "light_tool_share": 0.06581171175701506,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.007441064058696156,
+   "light_ttft_p95_s": 0.009407387058118388,
+   "limit": "measured",
+   "lo": 640,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 8.451713906405095,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 15.764982751931468,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 32.951076401320954,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 66.4117465415938,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 133.90266762443756,
+     "meets": true,
+     "n": 640,
+     "slo": 0.9412416851441242,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 142.7100498307417,
+     "meets": false,
+     "n": 680,
+     "slo": 0.886576482830385,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 153.04292357520413,
+     "meets": false,
+     "n": 720,
+     "slo": 0.834232466895537,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 172.12432835294254,
+     "meets": false,
+     "n": 800,
+     "slo": 0.75177304964539,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 833.4185232188187,
+     "meets": false,
+     "n": 960,
+     "slo": 0.5978660779985283,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1115.303332920971,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.3759336099585062,
+     "window": "steady"
+    }
+   ],
+   "seconds": 272.9,
+   "seed": 1,
+   "sessions_in_progress": 133.90266762443756,
+   "sessions_per_chip": 0.23911190647220992,
+   "share": 0.02,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9412416851441242,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 1.0,
+   "tp_force": null,
+   "usd_capital": 0.14769174602181875,
+   "usd_energy": 0.0006297737804074064,
+   "usd_per_task": 0.14832151980222616,
+   "wait_ms": 1427.873,
+   "window": "whole run"
+  },
+  {
+   "busy_frac": 0.9737723600953405,
+   "cell": "8B shape t=0, 2% tool share",
+   "chips_per_instance": 1,
+   "design": "capacity-mid",
+   "devices": 2,
+   "fp8": false,
+   "hi": 95,
+   "key": "8B shape t=0, 2% tool share|1|capacity-mid",
+   "kv_peak_frac": 0.9905338322326739,
+   "light_chips_per_instance": 1,
+   "light_latency_p50_s": 32.60206487244761,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 183.13036303372346,
+   "light_tool_share": 0.02017479132448475,
+   "light_tp": 1,
+   "light_ttft_p50_s": 0.03201171317545004,
+   "light_ttft_p95_s": 0.16578144299008102,
+   "limit": "measured",
+   "lo": 90,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 34.20582078818505,
+     "meets": true,
+     "n": 40,
+     "slo": 0.9994259471871412,
+     "window": "steady"
+    },
+    {
+     "in_progress": 66.7640018470306,
+     "meets": true,
+     "n": 80,
+     "slo": 0.9703808180535967,
+     "window": "steady"
+    },
+    {
+     "in_progress": 75.98193142126019,
+     "meets": true,
+     "n": 90,
+     "slo": 0.9556623931623932,
+     "window": "steady"
+    },
+    {
+     "in_progress": 80.3882699557675,
+     "meets": false,
+     "n": 95,
+     "slo": 0.7870903177383037,
+     "window": "steady"
+    },
+    {
+     "in_progress": 85.75660288047186,
+     "meets": false,
+     "n": 100,
+     "slo": 0.8770788141720897,
+     "window": "steady"
+    },
+    {
+     "in_progress": 102.12807485416074,
+     "meets": false,
+     "n": 120,
+     "slo": 0.43133088661386904,
+     "window": "steady"
+    },
+    {
+     "in_progress": 138.79448107334292,
+     "meets": false,
+     "n": 160,
+     "slo": 0.07204742362061103,
+     "window": "steady"
+    }
+   ],
+   "seconds": 28.3,
+   "seed": 1,
+   "sessions_in_progress": 75.98193142126019,
+   "sessions_per_chip": 37.99096571063009,
+   "share": 0.02,
+   "simulated": 8,
+   "size": "8b",
+   "slo_at_probe": 0.9556623931623932,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.0028038506978169384,
+   "usd_energy": 5.397611286217015e-05,
+   "usd_per_task": 0.0028578268106791084,
+   "wait_ms": 14.804,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9871150870154742,
+   "cell": "70B shape t=1, 2% tool share",
+   "chips_per_instance": 160,
+   "design": "hyb-hbm1-hi",
+   "devices": 320,
+   "fp8": false,
+   "hi": 680,
+   "key": "70B shape t=1, 2% tool share|1|hyb-hbm1-hi",
+   "kv_peak_frac": 0.23328511848615008,
+   "light_chips_per_instance": 160,
+   "light_latency_p50_s": 64.10897190971093,
+   "light_pp": 20,
+   "light_tok_s_user_p50": 195.51623819179989,
+   "light_tool_share": 0.060272914424936194,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.007273218545350346,
+   "light_ttft_p95_s": 0.009987084485828746,
+   "limit": "measured",
+   "lo": 640,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 8.511816640588751,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 16.066146566617196,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 32.987653757024766,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 66.58270821395374,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 137.33663909780037,
+     "meets": true,
+     "n": 640,
+     "slo": 0.9246119733924612,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 147.06931363282126,
+     "meets": false,
+     "n": 680,
+     "slo": 0.8761706555671176,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 159.47054954696338,
+     "meets": false,
+     "n": 720,
+     "slo": 0.8033349681216283,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 702.286796842511,
+     "meets": false,
+     "n": 800,
+     "slo": 0.726063829787234,
+     "window": "steady"
+    },
+    {
+     "in_progress": 839.9373769266339,
+     "meets": false,
+     "n": 960,
+     "slo": 0.5309050772626932,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1121.1612261637783,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.3656984785615491,
+     "window": "steady"
+    }
+   ],
+   "seconds": 272.1,
+   "seed": 1,
+   "sessions_in_progress": 137.33663909780037,
+   "sessions_per_chip": 0.4291769971806262,
+   "share": 0.02,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9246119733924612,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 1.0,
+   "tp_force": null,
+   "usd_capital": 0.09614205779639733,
+   "usd_energy": 0.00042767054466316115,
+   "usd_per_task": 0.09656972834106049,
+   "wait_ms": 1427.873,
+   "window": "whole run"
+  },
+  {
+   "busy_frac": 0.9402414232587423,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "capacity-mid",
+   "devices": 6,
+   "fp8": false,
+   "hi": 45,
+   "key": "70B shape t=0, 2% tool share|2|capacity-mid",
+   "kv_peak_frac": 0.990477036116229,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 58.69470249708123,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 68.12922957359875,
+   "light_tool_share": 0.02287484003971331,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.09177778973656814,
+   "light_ttft_p95_s": 0.444101844431259,
+   "limit": "measured",
+   "lo": 42,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 34.22675005848508,
+     "meets": true,
+     "n": 40,
+     "slo": 0.9373202990224266,
+     "window": "steady"
+    },
+    {
+     "in_progress": 36.09857462178298,
+     "meets": true,
+     "n": 42,
+     "slo": 0.9368302312464749,
+     "window": "steady"
+    },
+    {
+     "in_progress": 38.79968091317092,
+     "meets": false,
+     "n": 45,
+     "slo": 0.8673057517658931,
+     "window": "steady"
+    },
+    {
+     "in_progress": 43.176113346391965,
+     "meets": false,
+     "n": 50,
+     "slo": 0.7478841870824053,
+     "window": "steady"
+    },
+    {
+     "in_progress": 51.63601574888738,
+     "meets": false,
+     "n": 60,
+     "slo": 0.5412172573189522,
+     "window": "steady"
+    },
+    {
+     "in_progress": 68.80818639212423,
+     "meets": false,
+     "n": 80,
+     "slo": 0.13944108326130797,
+     "window": "steady"
+    }
+   ],
+   "seconds": 15.0,
+   "seed": 2,
+   "sessions_in_progress": 36.09857462178298,
+   "sessions_per_chip": 6.016429103630497,
+   "share": 0.02,
+   "simulated": 7,
+   "size": "70b",
+   "slo_at_probe": 0.9368302312464749,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.01993841569228968,
+   "usd_energy": 0.0003511430623015132,
+   "usd_per_task": 0.020289558754591194,
+   "wait_ms": 36.134,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9984366098445918,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 280,
+   "design": "speed-mid",
+   "devices": 560,
+   "fp8": false,
+   "hi": 2080,
+   "key": "70B shape t=0, 2% tool share|2|speed-mid",
+   "kv_peak_frac": 0.9900113907854268,
+   "light_chips_per_instance": 280,
+   "light_latency_p50_s": 8.397308957389374,
+   "light_pp": 40,
+   "light_tok_s_user_p50": 428.32549071890884,
+   "light_tool_share": 0.12901028808208156,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.0025276189877274646,
+   "light_ttft_p95_s": 0.00810732058641861,
+   "limit": "measured",
+   "lo": 1920,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.270855490736414,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 20.9285072751474,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 44.24867489568831,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 95.80260551580261,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 214.2497402989743,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 1051.8778288069318,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1617.622259799501,
+     "meets": true,
+     "n": 1920,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1757.6483661475759,
+     "meets": false,
+     "n": 2080,
+     "slo": 0.8774337974337975,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1898.0266248617377,
+     "meets": false,
+     "n": 2240,
+     "slo": 0.6851772876812477,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2182.40283524957,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.5492816512703104,
+     "window": "steady"
+    }
+   ],
+   "seconds": 377.4,
+   "seed": 2,
+   "sessions_in_progress": 1617.622259799501,
+   "sessions_per_chip": 2.8886111782133947,
+   "share": 0.02,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 1.0,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.01751643890916222,
+   "usd_energy": 0.000244146744970388,
+   "usd_per_task": 0.017760585654132608,
+   "wait_ms": 36.134,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9196356223317613,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "capacity-mid",
+   "devices": 6,
+   "fp8": false,
+   "hi": 45,
+   "key": "70B shape t=0, 2% tool share|3|capacity-mid",
+   "kv_peak_frac": 0.9908766010344292,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 47.531978666782855,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 68.50089006910446,
+   "light_tool_share": 0.023128516206528386,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.08320648006421294,
+   "light_ttft_p95_s": 0.4392983383566502,
+   "limit": "measured",
+   "lo": 42,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 34.16343385032668,
+     "meets": true,
+     "n": 40,
+     "slo": 0.9440188568061285,
+     "window": "steady"
+    },
+    {
+     "in_progress": 36.03824863547117,
+     "meets": true,
+     "n": 42,
+     "slo": 0.9301939058171745,
+     "window": "steady"
+    },
+    {
+     "in_progress": 38.6519139778305,
+     "meets": false,
+     "n": 45,
+     "slo": 0.865192206424434,
+     "window": "steady"
+    },
+    {
+     "in_progress": 43.08644141123269,
+     "meets": false,
+     "n": 50,
+     "slo": 0.7301745635910224,
+     "window": "steady"
+    },
+    {
+     "in_progress": 50.33033125146482,
+     "meets": false,
+     "n": 60,
+     "slo": 0.6740899357601713,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.13311347762607,
+     "meets": false,
+     "n": 80,
+     "slo": 0.2884267631103074,
+     "window": "steady"
+    }
+   ],
+   "seconds": 14.2,
+   "seed": 3,
+   "sessions_in_progress": 36.03824863547117,
+   "sessions_per_chip": 6.006374772578528,
+   "share": 0.02,
+   "simulated": 7,
+   "size": "70b",
+   "slo_at_probe": 0.9301939058171745,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.02051970802427061,
+   "usd_energy": 0.00037561806491482724,
+   "usd_per_task": 0.02089532608918544,
+   "wait_ms": 40.147,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9827962560599863,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 160,
+   "design": "hyb-hbm1-mid",
+   "devices": 320,
+   "fp8": false,
+   "hi": 1600,
+   "key": "70B shape t=0, 2% tool share|2|hyb-hbm1-mid",
+   "kv_peak_frac": 0.9900383007800773,
+   "light_chips_per_instance": 160,
+   "light_latency_p50_s": 8.560825048661574,
+   "light_pp": 20,
+   "light_tok_s_user_p50": 430.3404112766923,
+   "light_tool_share": 0.1305780016614867,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.0033328521024600377,
+   "light_ttft_p95_s": 0.011586334421878064,
+   "limit": "measured",
+   "lo": 1520,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.316581285837366,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 21.627832779458128,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 48.00711974994195,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 106.58241776957738,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 518.4853714478422,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1073.484035165312,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1214.43013049918,
+     "meets": true,
+     "n": 1440,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1285.278622080425,
+     "meets": true,
+     "n": 1520,
+     "slo": 0.9725053507550926,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1356.2560551587635,
+     "meets": false,
+     "n": 1600,
+     "slo": 0.782163182469735,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1638.6251896352703,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.559012977171545,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2200.798902117837,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.13348241620743817,
+     "window": "steady"
+    }
+   ],
+   "seconds": 687.7,
+   "seed": 2,
+   "sessions_in_progress": 1285.278622080425,
+   "sessions_per_chip": 4.016495694001328,
+   "share": 0.02,
+   "simulated": 12,
+   "size": "70b",
+   "slo_at_probe": 0.9725053507550926,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.01632317589446238,
+   "usd_energy": 0.0002335281377270641,
+   "usd_per_task": 0.016556704032189444,
+   "wait_ms": 36.134,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9987226808972888,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 280,
+   "design": "speed-mid",
+   "devices": 560,
+   "fp8": false,
+   "hi": 2400,
+   "key": "70B shape t=0, 2% tool share|3|speed-mid",
+   "kv_peak_frac": 0.9900161586179874,
+   "light_chips_per_instance": 280,
+   "light_latency_p50_s": 6.989404580293488,
+   "light_pp": 40,
+   "light_tok_s_user_p50": 457.4600842597517,
+   "light_tool_share": 0.13403483845234282,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.0029509441633734923,
+   "light_ttft_p95_s": 0.008442474303606673,
+   "limit": "measured",
+   "lo": 2240,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 9.671569719088408,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 17.746335984880556,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 38.25186122578246,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 80.58152756922507,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 183.5585835271709,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 414.99132456807894,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 1521.1155887555517,
+     "meets": true,
+     "n": 1920,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1790.6147668441424,
+     "meets": true,
+     "n": 2240,
+     "slo": 0.9781672682990475,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1925.922717138832,
+     "meets": false,
+     "n": 2400,
+     "slo": 0.8161413126237247,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2064.0084720271034,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.6810753671218788,
+     "window": "steady"
+    }
+   ],
+   "seconds": 355.4,
+   "seed": 3,
+   "sessions_in_progress": 1790.6147668441424,
+   "sessions_per_chip": 3.19752636936454,
+   "share": 0.02,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9781672682990475,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.015636026598119208,
+   "usd_energy": 0.00022781075636144852,
+   "usd_per_task": 0.015863837354480655,
+   "wait_ms": 40.147,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.7206146052522846,
+   "cell": "8B shape t=0, 2% tool share",
+   "chips_per_instance": 24,
+   "design": "speed-mid",
+   "devices": 48,
+   "fp8": false,
+   "hi": 880,
+   "key": "8B shape t=0, 2% tool share|1|speed-mid",
+   "kv_peak_frac": 0.9902019482831159,
+   "light_chips_per_instance": 24,
+   "light_latency_p50_s": 6.283966229902074,
+   "light_pp": 4,
+   "light_tok_s_user_p50": 887.5508660003128,
+   "light_tool_share": 0.09210014414724081,
+   "light_tp": 6,
+   "light_ttft_p50_s": 0.0025040080244025376,
+   "light_ttft_p95_s": 0.009638500457434418,
+   "limit": "measured",
+   "lo": 800,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.084901881308825,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 24.537698830459533,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 51.5557297231593,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 238.15944583624326,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 503.5384250387167,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 636.6829808129871,
+     "meets": true,
+     "n": 800,
+     "slo": 0.9408255786208543,
+     "window": "steady"
+    },
+    {
+     "in_progress": 703.0319482714617,
+     "meets": false,
+     "n": 880,
+     "slo": 0.8234280556847086,
+     "window": "steady"
+    },
+    {
+     "in_progress": 773.2476253438645,
+     "meets": false,
+     "n": 960,
+     "slo": 0.6413277302516384,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1040.7780270332532,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.024384774931330233,
+     "window": "steady"
+    }
+   ],
+   "seconds": 344.0,
+   "seed": 1,
+   "sessions_in_progress": 636.6829808129871,
+   "sessions_per_chip": 13.264228766937231,
+   "share": 0.02,
+   "simulated": 6,
+   "size": "8b",
+   "slo_at_probe": 0.9408255786208543,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.00756794336729483,
+   "usd_energy": 0.00013655693326093264,
+   "usd_per_task": 0.007704500300555762,
+   "wait_ms": 14.804,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9916873374287682,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 160,
+   "design": "hyb-hbm1-mid",
+   "devices": 320,
+   "fp8": false,
+   "hi": 1760,
+   "key": "70B shape t=0, 2% tool share|3|hyb-hbm1-mid",
+   "kv_peak_frac": 0.9900459016493126,
+   "light_chips_per_instance": 160,
+   "light_latency_p50_s": 7.341341260809751,
+   "light_pp": 20,
+   "light_tok_s_user_p50": 465.0325453336062,
+   "light_tool_share": 0.1348611887419114,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.003764014118374348,
+   "light_ttft_p95_s": 0.012089167295869174,
+   "limit": "measured",
+   "lo": 1600,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 9.897932533407978,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 18.48879922586067,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 41.11804689465057,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 90.8250955797461,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 192.19570960252682,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 1013.2110272983938,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1282.7033117113237,
+     "meets": true,
+     "n": 1600,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1420.947924847679,
+     "meets": false,
+     "n": 1760,
+     "slo": 0.8708195541780244,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1558.2913910723357,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.6607532612557738,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2108.036072473683,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.25740433879968766,
+     "window": "steady"
+    }
+   ],
+   "seconds": 97.2,
+   "seed": 3,
+   "sessions_in_progress": 1282.7033117113237,
+   "sessions_per_chip": 4.0084478490978865,
+   "share": 0.02,
+   "simulated": 2,
+   "size": "70b",
+   "slo_at_probe": 1.0,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.014638859522098032,
+   "usd_energy": 0.00021883650844041312,
+   "usd_per_task": 0.014857696030538445,
+   "wait_ms": 40.147,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.49494421247445913,
+   "cell": "70B shape t=0, 90% tool share",
+   "chips_per_instance": 3,
+   "design": "capacity-mid",
+   "devices": 6,
+   "fp8": false,
+   "hi": 75,
+   "key": "70B shape t=0, 90% tool share|1|capacity-mid",
+   "kv_peak_frac": 0.9908544029834181,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 926.9444339732092,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 73.968965521911,
+   "light_tool_share": 0.9219092983061801,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.07676261785644556,
+   "light_ttft_p95_s": 0.38779323524522624,
+   "limit": "measured",
+   "lo": 70,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 36.46450031503667,
+     "meets": true,
+     "n": 40,
+     "slo": 0.9971297359357061,
+     "window": "steady"
+    },
+    {
+     "in_progress": 52.51569734913965,
+     "meets": true,
+     "n": 60,
+     "slo": 0.9919114516815666,
+     "window": "steady"
+    },
+    {
+     "in_progress": 58.97515341934172,
+     "meets": true,
+     "n": 70,
+     "slo": 0.9701593760596813,
+     "window": "steady"
+    },
+    {
+     "in_progress": 63.03330969962776,
+     "meets": false,
+     "n": 75,
+     "slo": 0.8979713603818615,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.70402399275874,
+     "meets": false,
+     "n": 80,
+     "slo": 0.8541607898448519,
+     "window": "steady"
+    }
+   ],
+   "seconds": 43.3,
+   "seed": 1,
+   "sessions_in_progress": 58.97515341934172,
+   "sessions_per_chip": 9.829192236556954,
+   "share": 0.9,
+   "simulated": 6,
+   "size": "70b",
+   "slo_at_probe": 0.9701593760596813,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.09574105375986813,
+   "usd_energy": 0.0010366903780607583,
+   "usd_per_task": 0.09677774413792889,
+   "wait_ms": 20862.478,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.951028254693774,
+   "cell": "8B shape t=0, 2% tool share",
+   "chips_per_instance": 20,
+   "design": "hyb-hbm1-mid",
+   "devices": 40,
+   "fp8": false,
+   "hi": 720,
+   "key": "8B shape t=0, 2% tool share|1|hyb-hbm1-mid",
+   "kv_peak_frac": 0.9901768745130307,
+   "light_chips_per_instance": 20,
+   "light_latency_p50_s": 6.3435422524194,
+   "light_pp": 4,
+   "light_tok_s_user_p50": 866.0207169275718,
+   "light_tool_share": 0.08973037287498191,
+   "light_tp": 5,
+   "light_ttft_p50_s": 0.0027426717991261285,
+   "light_ttft_p95_s": 0.011008890995146459,
+   "limit": "measured",
+   "lo": 680,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 10.672931551295234,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 24.057108805610792,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 49.160282225734775,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 242.56336825880575,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 507.8232412565325,
+     "meets": true,
+     "n": 640,
+     "slo": 0.9998118036735922,
+     "window": "steady"
+    },
+    {
+     "in_progress": 543.2328669689831,
+     "meets": true,
+     "n": 680,
+     "slo": 0.9174753842884465,
+     "window": "steady"
+    },
+    {
+     "in_progress": 575.1153205312868,
+     "meets": false,
+     "n": 720,
+     "slo": 0.8429162219850587,
+     "window": "steady"
+    },
+    {
+     "in_progress": 643.0943660123606,
+     "meets": false,
+     "n": 800,
+     "slo": 0.710510617990933,
+     "window": "steady"
+    },
+    {
+     "in_progress": 778.593035106371,
+     "meets": false,
+     "n": 960,
+     "slo": 0.3903897143428886,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1049.4893196098226,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.018592223031933777,
+     "window": "steady"
+    }
+   ],
+   "seconds": 387.8,
+   "seed": 1,
+   "sessions_in_progress": 543.2328669689831,
+   "sessions_per_chip": 13.580821674224577,
+   "share": 0.02,
+   "simulated": 7,
+   "size": "8b",
+   "slo_at_probe": 0.9174753842884465,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.00786000146840183,
+   "usd_energy": 0.00015258111120350723,
+   "usd_per_task": 0.008012582579605337,
+   "wait_ms": 14.804,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8588675307229775,
+   "cell": "70B shape t=0, 90% tool share",
+   "chips_per_instance": 280,
+   "design": "speed-mid",
+   "devices": 560,
+   "fp8": false,
+   "hi": 4800,
+   "key": "70B shape t=0, 90% tool share|1|speed-mid",
+   "kv_peak_frac": 0.9902302776438932,
+   "light_chips_per_instance": 280,
+   "light_latency_p50_s": 839.9322744238102,
+   "light_pp": 40,
+   "light_tok_s_user_p50": 499.3306055699527,
+   "light_tool_share": 0.986814254415438,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.0024468917825970493,
+   "light_ttft_p95_s": 0.008320207757151366,
+   "limit": "measured",
+   "lo": 4480,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 36.201641238401194,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.820006332871,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 134.09465736431554,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 266.2236142053402,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 534.8810782634696,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1071.0217684697855,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2139.508726594434,
+     "meets": true,
+     "n": 2560,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 3208.8874285290294,
+     "meets": true,
+     "n": 3840,
+     "slo": 0.9958477162439342,
+     "window": "steady"
+    },
+    {
+     "in_progress": 3743.724868802533,
+     "meets": true,
+     "n": 4480,
+     "slo": 0.9216859716859717,
+     "window": "steady"
+    },
+    {
+     "in_progress": 4011.104059530564,
+     "meets": false,
+     "n": 4800,
+     "slo": 0.864565511031067,
+     "window": "steady"
+    },
+    {
+     "in_progress": 4280.071533676903,
+     "meets": false,
+     "n": 5120,
+     "slo": 0.8098196589966686,
+     "window": "steady"
+    }
+   ],
+   "seconds": 3135.0,
+   "seed": 1,
+   "sessions_in_progress": 3743.724868802533,
+   "sessions_per_chip": 6.685222980004523,
+   "share": 0.9,
+   "simulated": 12,
+   "size": "70b",
+   "slo_at_probe": 0.9216859716859717,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.10151211514320488,
+   "usd_energy": 0.0008798297542525369,
+   "usd_per_task": 0.10239194489745741,
+   "wait_ms": 20862.478,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9441760180475536,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "capacity-hi",
+   "devices": 6,
+   "fp8": false,
+   "hi": 42,
+   "key": "70B shape t=0, 2% tool share|2|capacity-hi",
+   "kv_peak_frac": 0.9906102244222957,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 62.13118986808392,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 64.7103909556687,
+   "light_tool_share": 0.02229556814958872,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.09111904046170594,
+   "light_ttft_p95_s": 0.4300289227398082,
+   "limit": "measured",
+   "lo": 40,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 34.33863731393447,
+     "meets": true,
+     "n": 40,
+     "slo": 0.9143185738930419,
+     "window": "steady"
+    },
+    {
+     "in_progress": 36.1802136975937,
+     "meets": false,
+     "n": 42,
+     "slo": 0.856175972927242,
+     "window": "steady"
+    },
+    {
+     "in_progress": 38.684417002019366,
+     "meets": false,
+     "n": 45,
+     "slo": 0.8304742684157417,
+     "window": "steady"
+    },
+    {
+     "in_progress": 43.49123122728816,
+     "meets": false,
+     "n": 50,
+     "slo": 0.6636971046770601,
+     "window": "steady"
+    },
+    {
+     "in_progress": 51.71287545659884,
+     "meets": false,
+     "n": 60,
+     "slo": 0.5019260400616333,
+     "window": "steady"
+    },
+    {
+     "in_progress": 68.85071857181283,
+     "meets": false,
+     "n": 80,
+     "slo": 0.12071449150100835,
+     "window": "steady"
+    }
+   ],
+   "seconds": 16.7,
+   "seed": 2,
+   "sessions_in_progress": 34.33863731393447,
+   "sessions_per_chip": 5.723106218989078,
+   "share": 0.02,
+   "simulated": 7,
+   "size": "70b",
+   "slo_at_probe": 0.9143185738930419,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.022051334131815706,
+   "usd_energy": 0.0003690478654869594,
+   "usd_per_task": 0.022420381997302667,
+   "wait_ms": 36.134,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.7809304936786515,
+   "cell": "70B shape t=0, 90% tool share",
+   "chips_per_instance": 160,
+   "design": "hyb-hbm1-mid",
+   "devices": 320,
+   "fp8": false,
+   "hi": 2720,
+   "key": "70B shape t=0, 90% tool share|1|hyb-hbm1-mid",
+   "kv_peak_frac": 0.990652451014298,
+   "light_chips_per_instance": 160,
+   "light_latency_p50_s": 840.0265907585091,
+   "light_pp": 20,
+   "light_tok_s_user_p50": 492.32800327192115,
+   "light_tool_share": 0.986787994884866,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.003197798293982146,
+   "light_ttft_p95_s": 0.011587765936724281,
+   "limit": "measured",
+   "lo": 2560,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 36.20257313938515,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.81951512089019,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 134.09528104929203,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 266.22258893184505,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 534.8869084312115,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1071.0315750014238,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2139.3965203740445,
+     "meets": true,
+     "n": 2560,
+     "slo": 0.9524426420337201,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2274.27404267794,
+     "meets": false,
+     "n": 2720,
+     "slo": 0.8932977336012125,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2406.5310489154563,
+     "meets": false,
+     "n": 2880,
+     "slo": 0.8451565027431754,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2675.434341553896,
+     "meets": false,
+     "n": 3200,
+     "slo": 0.7681104043514418,
+     "window": "steady"
+    },
+    {
+     "in_progress": 3208.985270606036,
+     "meets": false,
+     "n": 3840,
+     "slo": 0.4674133273300315,
+     "window": "steady"
+    },
+    {
+     "in_progress": 4280.60955732688,
+     "meets": false,
+     "n": 5120,
+     "slo": 0.26998674032113723,
+     "window": "steady"
+    }
+   ],
+   "seconds": 4086.6,
+   "seed": 1,
+   "sessions_in_progress": 2139.3965203740445,
+   "sessions_per_chip": 6.685614126168889,
+   "share": 0.9,
+   "simulated": 13,
+   "size": "70b",
+   "slo_at_probe": 0.9524426420337201,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.09740105984892625,
+   "usd_energy": 0.0007631379568577083,
+   "usd_per_task": 0.09816419780578396,
+   "wait_ms": 20862.478,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9737723600953405,
+   "cell": "8B shape t=0, 2% tool share",
+   "chips_per_instance": 1,
+   "design": "capacity-hi",
+   "devices": 2,
+   "fp8": false,
+   "hi": 95,
+   "key": "8B shape t=0, 2% tool share|1|capacity-hi",
+   "kv_peak_frac": 0.9905338322326739,
+   "light_chips_per_instance": 1,
+   "light_latency_p50_s": 32.60206487244761,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 183.13036303372346,
+   "light_tool_share": 0.02017479132448475,
+   "light_tp": 1,
+   "light_ttft_p50_s": 0.03201171317545004,
+   "light_ttft_p95_s": 0.16578144299008102,
+   "limit": "measured",
+   "lo": 90,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 34.20582078818505,
+     "meets": true,
+     "n": 40,
+     "slo": 0.9994259471871412,
+     "window": "steady"
+    },
+    {
+     "in_progress": 66.7640018470306,
+     "meets": true,
+     "n": 80,
+     "slo": 0.9703808180535967,
+     "window": "steady"
+    },
+    {
+     "in_progress": 75.98193142126019,
+     "meets": true,
+     "n": 90,
+     "slo": 0.9556623931623932,
+     "window": "steady"
+    },
+    {
+     "in_progress": 80.3882699557675,
+     "meets": false,
+     "n": 95,
+     "slo": 0.7870903177383037,
+     "window": "steady"
+    },
+    {
+     "in_progress": 85.75660288047186,
+     "meets": false,
+     "n": 100,
+     "slo": 0.8770788141720897,
+     "window": "steady"
+    },
+    {
+     "in_progress": 102.12807485416074,
+     "meets": false,
+     "n": 120,
+     "slo": 0.43133088661386904,
+     "window": "steady"
+    },
+    {
+     "in_progress": 138.79448107334292,
+     "meets": false,
+     "n": 160,
+     "slo": 0.07204742362061103,
+     "window": "steady"
+    }
+   ],
+   "seconds": 30.5,
+   "seed": 1,
+   "sessions_in_progress": 75.98193142126019,
+   "sessions_per_chip": 37.99096571063009,
+   "share": 0.02,
+   "simulated": 8,
+   "size": "8b",
+   "slo_at_probe": 0.9556623931623932,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.0028038506978169384,
+   "usd_energy": 5.397611286217015e-05,
+   "usd_per_task": 0.0028578268106791084,
+   "wait_ms": 14.804,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9921821065988704,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 280,
+   "design": "speed-hi",
+   "devices": 560,
+   "fp8": false,
+   "hi": 1600,
+   "key": "70B shape t=0, 2% tool share|2|speed-hi",
+   "kv_peak_frac": 0.9672228849027882,
+   "light_chips_per_instance": 280,
+   "light_latency_p50_s": 18.699892157383264,
+   "light_pp": 40,
+   "light_tok_s_user_p50": 201.13606838506266,
+   "light_tool_share": 0.06734893935455045,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.006171060126973771,
+   "light_ttft_p95_s": 0.013574160251636158,
+   "limit": "measured",
+   "lo": 1520,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 13.317218973199676,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 25.136518829785444,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 52.578597537016,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 107.35154054072119,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 531.3737410044783,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1086.9953235338608,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1228.9336331611485,
+     "meets": true,
+     "n": 1440,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1300.41446257537,
+     "meets": true,
+     "n": 1520,
+     "slo": 0.9402661158756529,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1371.868007237891,
+     "meets": false,
+     "n": 1600,
+     "slo": 0.7787712351513604,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1654.2883824361477,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.6373851472956332,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2219.402565763432,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.3963918394874389,
+     "window": "steady"
+    }
+   ],
+   "seconds": 414.4,
+   "seed": 2,
+   "sessions_in_progress": 1300.41446257537,
+   "sessions_per_chip": 2.3221686831703034,
+   "share": 0.02,
+   "simulated": 12,
+   "size": "70b",
+   "slo_at_probe": 0.9402661158756529,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.024798988422446662,
+   "usd_energy": 0.000270325847591413,
+   "usd_per_task": 0.025069314270038074,
+   "wait_ms": 36.134,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.7606308037700376,
+   "cell": "8B shape t=0, 2% tool share",
+   "chips_per_instance": 24,
+   "design": "speed-hi",
+   "devices": 48,
+   "fp8": false,
+   "hi": 880,
+   "key": "8B shape t=0, 2% tool share|1|speed-hi",
+   "kv_peak_frac": 0.9901513803035698,
+   "light_chips_per_instance": 24,
+   "light_latency_p50_s": 11.051259529902083,
+   "light_pp": 4,
+   "light_tok_s_user_p50": 492.19652237250347,
+   "light_tool_share": 0.05452514886851489,
+   "light_tp": 6,
+   "light_ttft_p50_s": 0.003474251626869318,
+   "light_ttft_p95_s": 0.01143050045743621,
+   "limit": "measured",
+   "lo": 800,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 12.259079770946682,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 25.59365756731914,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 52.000065715610155,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 244.09056039387332,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 506.29732083475176,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 643.14203751844,
+     "meets": true,
+     "n": 800,
+     "slo": 0.9029766165592937,
+     "window": "steady"
+    },
+    {
+     "in_progress": 710.3914881618011,
+     "meets": false,
+     "n": 880,
+     "slo": 0.8186144462981703,
+     "window": "steady"
+    },
+    {
+     "in_progress": 777.436086540655,
+     "meets": false,
+     "n": 960,
+     "slo": 0.6278953424383411,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1047.959449000193,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.025113515331576883,
+     "window": "steady"
+    }
+   ],
+   "seconds": 410.5,
+   "seed": 1,
+   "sessions_in_progress": 643.14203751844,
+   "sessions_per_chip": 13.398792448300833,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "8b",
+   "slo_at_probe": 0.9029766165592937,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.009225943232509467,
+   "usd_energy": 0.0001758167547200233,
+   "usd_per_task": 0.00940175998722949,
+   "wait_ms": 14.804,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8990759756299039,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "capacity-hi",
+   "devices": 6,
+   "fp8": false,
+   "hi": 42,
+   "key": "70B shape t=0, 2% tool share|3|capacity-hi",
+   "kv_peak_frac": 0.9906102244222957,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 49.522028252408276,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 64.40940881346252,
+   "light_tool_share": 0.02192761115915255,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.08499638284246203,
+   "light_ttft_p95_s": 0.4334961243728799,
+   "limit": "measured",
+   "lo": 40,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 34.08950775666423,
+     "meets": true,
+     "n": 40,
+     "slo": 0.901591043017089,
+     "window": "steady"
+    },
+    {
+     "in_progress": 36.17442459471113,
+     "meets": false,
+     "n": 42,
+     "slo": 0.8914127423822714,
+     "window": "steady"
+    },
+    {
+     "in_progress": 37.68697108551946,
+     "meets": false,
+     "n": 45,
+     "slo": 0.880463401790416,
+     "window": "steady"
+    },
+    {
+     "in_progress": 43.10946240878396,
+     "meets": false,
+     "n": 50,
+     "slo": 0.7456359102244389,
+     "window": "steady"
+    },
+    {
+     "in_progress": 50.240892618596895,
+     "meets": false,
+     "n": 60,
+     "slo": 0.6423982869379015,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.14946683462453,
+     "meets": false,
+     "n": 80,
+     "slo": 0.26009644364074747,
+     "window": "steady"
+    }
+   ],
+   "seconds": 16.0,
+   "seed": 3,
+   "sessions_in_progress": 34.08950775666423,
+   "sessions_per_chip": 5.6815846261107055,
+   "share": 0.02,
+   "simulated": 7,
+   "size": "70b",
+   "slo_at_probe": 0.901591043017089,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.02159644431223318,
+   "usd_energy": 0.00038297279700879856,
+   "usd_per_task": 0.021979417109241978,
+   "wait_ms": 40.147,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8893364750797588,
+   "cell": "8B shape t=0, 2% tool share",
+   "chips_per_instance": 20,
+   "design": "hyb-hbm1-hi",
+   "devices": 40,
+   "fp8": false,
+   "hi": 720,
+   "key": "8B shape t=0, 2% tool share|1|hyb-hbm1-hi",
+   "kv_peak_frac": 0.9901404655972155,
+   "light_chips_per_instance": 20,
+   "light_latency_p50_s": 10.161792352419475,
+   "light_pp": 4,
+   "light_tok_s_user_p50": 533.0547648202388,
+   "light_tool_share": 0.058369355853796254,
+   "light_tp": 5,
+   "light_ttft_p50_s": 0.0035294629019775314,
+   "light_ttft_p95_s": 0.011956949070835776,
+   "limit": "measured",
+   "lo": 680,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.99611239133032,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 26.185620348136943,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 49.419000392158,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 245.17631968782615,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 512.7070312947925,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 547.6501339842717,
+     "meets": true,
+     "n": 680,
+     "slo": 0.907699936247078,
+     "window": "steady"
+    },
+    {
+     "in_progress": 580.4983239215975,
+     "meets": false,
+     "n": 720,
+     "slo": 0.8526547491995731,
+     "window": "steady"
+    },
+    {
+     "in_progress": 647.4220642862667,
+     "meets": false,
+     "n": 800,
+     "slo": 0.6433727034120735,
+     "window": "steady"
+    },
+    {
+     "in_progress": 783.9462654149944,
+     "meets": false,
+     "n": 960,
+     "slo": 0.39464205312922107,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1053.279718237873,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.01728422744174748,
+     "window": "steady"
+    }
+   ],
+   "seconds": 485.7,
+   "seed": 1,
+   "sessions_in_progress": 547.6501339842717,
+   "sessions_per_chip": 13.691253349606793,
+   "share": 0.02,
+   "simulated": 11,
+   "size": "8b",
+   "slo_at_probe": 0.907699936247078,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.008418247714183242,
+   "usd_energy": 0.00015984264984091436,
+   "usd_per_task": 0.008578090364024156,
+   "wait_ms": 14.804,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9904336778709539,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 280,
+   "design": "speed-hi",
+   "devices": 560,
+   "fp8": false,
+   "hi": 1760,
+   "key": "70B shape t=0, 2% tool share|3|speed-hi",
+   "kv_peak_frac": 0.9588319330353583,
+   "light_chips_per_instance": 280,
+   "light_latency_p50_s": 15.212975322378496,
+   "light_pp": 40,
+   "light_tok_s_user_p50": 205.01768718615025,
+   "light_tool_share": 0.06774278045873101,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.007091875195513353,
+   "light_ttft_p95_s": 0.014886747384764476,
+   "limit": "measured",
+   "lo": 1600,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.16197636790481,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 21.12317756269779,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 43.395798607048654,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 90.4284378196063,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 192.2103006772443,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 1029.2690523537758,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1298.8854084754012,
+     "meets": true,
+     "n": 1600,
+     "slo": 0.9905493567465399,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1437.5369984355652,
+     "meets": false,
+     "n": 1760,
+     "slo": 0.8439207981071246,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1577.7807171954184,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.7544033297802142,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2129.9250473183365,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.4249661924080529,
+     "window": "steady"
+    }
+   ],
+   "seconds": 385.5,
+   "seed": 3,
+   "sessions_in_progress": 1298.8854084754012,
+   "sessions_per_chip": 2.319438229420359,
+   "share": 0.02,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9905493567465399,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.02219481606893154,
+   "usd_energy": 0.0002519176692429225,
+   "usd_per_task": 0.022446733738174462,
+   "wait_ms": 40.147,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.957948351825822,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "cap-fp8-mid",
+   "devices": 6,
+   "fp8": true,
+   "hi": 95,
+   "key": "70B shape t=0, 2% tool share|1|cap-fp8-mid",
+   "kv_peak_frac": 0.9905506996651057,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 49.227752267934704,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 125.627964875807,
+   "light_tool_share": 0.04355433863462411,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.041034219539170635,
+   "light_ttft_p95_s": 0.19890974585436538,
+   "limit": "measured",
+   "lo": 90,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 35.78405659342519,
+     "meets": true,
+     "n": 40,
+     "slo": 0.9959816303099885,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.3845837403849,
+     "meets": true,
+     "n": 80,
+     "slo": 0.945839210155148,
+     "window": "steady"
+    },
+    {
+     "in_progress": 77.36814125859014,
+     "meets": true,
+     "n": 90,
+     "slo": 0.9126602564102564,
+     "window": "steady"
+    },
+    {
+     "in_progress": 81.92250112211828,
+     "meets": false,
+     "n": 95,
+     "slo": 0.8749061796347261,
+     "window": "steady"
+    },
+    {
+     "in_progress": 86.76057271201083,
+     "meets": false,
+     "n": 100,
+     "slo": 0.8681610026512413,
+     "window": "steady"
+    },
+    {
+     "in_progress": 103.14784656954922,
+     "meets": false,
+     "n": 120,
+     "slo": 0.3757002124782693,
+     "window": "steady"
+    },
+    {
+     "in_progress": 139.39815431133368,
+     "meets": false,
+     "n": 160,
+     "slo": 0.04164766681866545,
+     "window": "steady"
+    }
+   ],
+   "seconds": 34.2,
+   "seed": 1,
+   "sessions_in_progress": 77.36814125859014,
+   "sessions_per_chip": 12.894690209765024,
+   "share": 0.02,
+   "simulated": 8,
+   "size": "70b",
+   "slo_at_probe": 0.9126602564102564,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": 3,
+   "usd_capital": 0.0089146800979535,
+   "usd_energy": 0.00016747562036414232,
+   "usd_per_task": 0.009082155718317643,
+   "wait_ms": 47.307,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8328791404185576,
+   "cell": "70B `agent-measured` preset",
+   "chips_per_instance": 3,
+   "design": "cap-fp8-mid",
+   "devices": 6,
+   "fp8": true,
+   "hi": 50,
+   "key": "70B `agent-measured` preset|1|cap-fp8-mid",
+   "kv_peak_frac": 0.9913288773397441,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 167.05010634266128,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 93.17192571105556,
+   "light_tool_share": 0.2612542798754411,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.04738183581804378,
+   "light_ttft_p95_s": 3.2268353669293717,
+   "limit": "measured",
+   "lo": 45,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": "agent-measured",
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 38.524413524261995,
+     "meets": true,
+     "n": 40,
+     "slo": 0.974937343358396,
+     "window": "steady"
+    },
+    {
+     "in_progress": 43.539271250082436,
+     "meets": true,
+     "n": 45,
+     "slo": 0.9181636726546906,
+     "window": "steady"
+    },
+    {
+     "in_progress": 47.723816267650115,
+     "meets": false,
+     "n": 50,
+     "slo": 0.8791208791208791,
+     "window": "steady"
+    },
+    {
+     "in_progress": 56.36593964191005,
+     "meets": false,
+     "n": 60,
+     "slo": 0.6622807017543859,
+     "window": "steady"
+    },
+    {
+     "in_progress": 74.51179576556778,
+     "meets": false,
+     "n": 80,
+     "slo": 0.375,
+     "window": "steady"
+    }
+   ],
+   "seconds": 24.7,
+   "seed": 1,
+   "sessions_in_progress": 43.539271250082436,
+   "sessions_per_chip": 7.256545208347073,
+   "share": null,
+   "simulated": 6,
+   "size": "70b",
+   "slo_at_probe": 0.9181636726546906,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": null,
+   "tp_force": 3,
+   "usd_capital": 0.02422315917762502,
+   "usd_energy": 0.0003889819311100854,
+   "usd_per_task": 0.024612141108735105,
+   "wait_ms": null,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.887078171429254,
+   "cell": "70B shape t=1, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "cap-fp8-mid",
+   "devices": 6,
+   "fp8": true,
+   "hi": 400,
+   "key": "70B shape t=1, 2% tool share|1|cap-fp8-mid",
+   "kv_peak_frac": 1.0,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 87.77725044535872,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 139.5988921449965,
+   "light_tool_share": 0.04399329274201025,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.01466511967935702,
+   "light_ttft_p95_s": 0.028502745540525343,
+   "limit": "measured",
+   "lo": 380,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 8.958190579902835,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 72.82631084936713,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 146.88871375755411,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 293.2330969853119,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 330.35190579340616,
+     "meets": true,
+     "n": 360,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 348.677819147939,
+     "meets": true,
+     "n": 380,
+     "slo": 0.9730983302411874,
+     "window": "steady"
+    },
+    {
+     "in_progress": 366.9825448907243,
+     "meets": false,
+     "n": 400,
+     "slo": 0.8986666666666666,
+     "window": "steady"
+    },
+    {
+     "in_progress": 440.4720126185272,
+     "meets": false,
+     "n": 480,
+     "slo": 0.811626195732156,
+     "window": "steady"
+    },
+    {
+     "in_progress": 582.4386510061406,
+     "meets": false,
+     "n": 640,
+     "slo": 0.35476718403547675,
+     "window": "steady"
+    }
+   ],
+   "seconds": 152.4,
+   "seed": 1,
+   "sessions_in_progress": 348.677819147939,
+   "sessions_per_chip": 58.11296985798983,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "70b",
+   "slo_at_probe": 0.9730983302411874,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 1.0,
+   "tp_force": 3,
+   "usd_capital": 0.002911762949146667,
+   "usd_energy": 7.980867380514447e-05,
+   "usd_per_task": 0.0029915716229518114,
+   "wait_ms": 1427.873,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.5633251757681453,
+   "cell": "70B shape t=0, 90% tool share",
+   "chips_per_instance": 3,
+   "design": "cap-fp8-mid",
+   "devices": 6,
+   "fp8": true,
+   "hi": 140,
+   "key": "70B shape t=0, 90% tool share|1|cap-fp8-mid",
+   "kv_peak_frac": 0.9921904311938079,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 880.4510762181025,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 136.75452777044757,
+   "light_tool_share": 0.9560570943397837,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.039064297973084194,
+   "light_ttft_p95_s": 0.1946595872812793,
+   "limit": "measured",
+   "lo": 130,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 36.32016925477186,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.7399116432394,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 100.73276705645131,
+     "meets": true,
+     "n": 120,
+     "slo": 0.9576975082093877,
+     "window": "steady"
+    },
+    {
+     "in_progress": 110.07595944575213,
+     "meets": true,
+     "n": 130,
+     "slo": 0.908273381294964,
+     "window": "steady"
+    },
+    {
+     "in_progress": 117.87283694431412,
+     "meets": false,
+     "n": 140,
+     "slo": 0.8757497857754927,
+     "window": "steady"
+    },
+    {
+     "in_progress": 134.46870967563726,
+     "meets": false,
+     "n": 160,
+     "slo": 0.781577747378021,
+     "window": "steady"
+    }
+   ],
+   "seconds": 98.1,
+   "seed": 1,
+   "sessions_in_progress": 110.07595944575213,
+   "sessions_per_chip": 18.345993240958688,
+   "share": 0.9,
+   "simulated": 7,
+   "size": "70b",
+   "slo_at_probe": 0.908273381294964,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": 3,
+   "usd_capital": 0.05256710197575889,
+   "usd_energy": 0.0006327032753405365,
+   "usd_per_task": 0.05319980525109942,
+   "wait_ms": 20862.478,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9837248536542018,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "cap-fp8-hi",
+   "devices": 6,
+   "fp8": true,
+   "hi": 95,
+   "key": "70B shape t=0, 2% tool share|1|cap-fp8-hi",
+   "kv_peak_frac": 0.9905784917249142,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 53.975508289531476,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 111.9898560450356,
+   "light_tool_share": 0.03877264362600041,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.04325629508477391,
+   "light_ttft_p95_s": 0.1976296293956743,
+   "limit": "measured",
+   "lo": 90,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 36.105705179048,
+     "meets": true,
+     "n": 40,
+     "slo": 0.9977037887485649,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.60647788524957,
+     "meets": true,
+     "n": 80,
+     "slo": 0.9071932299012694,
+     "window": "steady"
+    },
+    {
+     "in_progress": 77.65257592769055,
+     "meets": true,
+     "n": 90,
+     "slo": 0.9201388888888888,
+     "window": "steady"
+    },
+    {
+     "in_progress": 82.36467310264362,
+     "meets": false,
+     "n": 95,
+     "slo": 0.8316237177883412,
+     "window": "steady"
+    },
+    {
+     "in_progress": 86.63503441445941,
+     "meets": false,
+     "n": 100,
+     "slo": 0.7985056640154254,
+     "window": "steady"
+    },
+    {
+     "in_progress": 103.49666494450318,
+     "meets": false,
+     "n": 120,
+     "slo": 0.2713926984740197,
+     "window": "steady"
+    },
+    {
+     "in_progress": 139.81437961112272,
+     "meets": false,
+     "n": 160,
+     "slo": 0.03602371181030552,
+     "window": "steady"
+    }
+   ],
+   "seconds": 32.3,
+   "seed": 1,
+   "sessions_in_progress": 77.65257592769055,
+   "sessions_per_chip": 12.942095987948425,
+   "share": 0.02,
+   "simulated": 8,
+   "size": "70b",
+   "slo_at_probe": 0.9201388888888888,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": 3,
+   "usd_capital": 0.009131529207603335,
+   "usd_energy": 0.00016637807157773076,
+   "usd_per_task": 0.009297907279181067,
+   "wait_ms": 47.307,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9758843637035872,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "cap-fp8-mid",
+   "devices": 6,
+   "fp8": true,
+   "hi": 95,
+   "key": "70B shape t=0, 2% tool share|2|cap-fp8-mid",
+   "kv_peak_frac": 0.9904673234856801,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 29.944035340480447,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 125.39218961589607,
+   "light_tool_share": 0.04258373140680865,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.04624337719141636,
+   "light_ttft_p95_s": 0.21367807843365938,
+   "limit": "measured",
+   "lo": 90,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 34.157784855453336,
+     "meets": true,
+     "n": 40,
+     "slo": 0.9994249568717654,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.7687131382592,
+     "meets": true,
+     "n": 80,
+     "slo": 0.9533275713050994,
+     "window": "steady"
+    },
+    {
+     "in_progress": 77.0577019943777,
+     "meets": true,
+     "n": 90,
+     "slo": 0.9379505664263645,
+     "window": "steady"
+    },
+    {
+     "in_progress": 81.5346267268752,
+     "meets": false,
+     "n": 95,
+     "slo": 0.7932947419199228,
+     "window": "steady"
+    },
+    {
+     "in_progress": 85.84093503953505,
+     "meets": false,
+     "n": 100,
+     "slo": 0.7447488584474886,
+     "window": "steady"
+    },
+    {
+     "in_progress": 103.68028348869248,
+     "meets": false,
+     "n": 120,
+     "slo": 0.28313030638612036,
+     "window": "steady"
+    },
+    {
+     "in_progress": 138.08192633657922,
+     "meets": false,
+     "n": 160,
+     "slo": 0.049726085124315214,
+     "window": "steady"
+    }
+   ],
+   "seconds": 34.8,
+   "seed": 2,
+   "sessions_in_progress": 77.0577019943777,
+   "sessions_per_chip": 12.842950332396283,
+   "share": 0.02,
+   "simulated": 8,
+   "size": "70b",
+   "slo_at_probe": 0.9379505664263645,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": 3,
+   "usd_capital": 0.00958552781040478,
+   "usd_energy": 0.00017216993191354583,
+   "usd_per_task": 0.009757697742318326,
+   "wait_ms": 36.134,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9542269281210112,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "cap-fp8-mid",
+   "devices": 6,
+   "fp8": true,
+   "hi": 95,
+   "key": "70B shape t=0, 2% tool share|3|cap-fp8-mid",
+   "kv_peak_frac": 0.9903978433361589,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 26.121730505760986,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 120.42983925274487,
+   "light_tool_share": 0.04065250338580796,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.044113510449570015,
+   "light_ttft_p95_s": 0.22629344396108309,
+   "limit": "measured",
+   "lo": 90,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 33.04456402684417,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 65.8452523636904,
+     "meets": true,
+     "n": 80,
+     "slo": 0.9342977697408077,
+     "window": "steady"
+    },
+    {
+     "in_progress": 75.0103846410242,
+     "meets": true,
+     "n": 90,
+     "slo": 0.9570860927152318,
+     "window": "steady"
+    },
+    {
+     "in_progress": 79.65481002443435,
+     "meets": false,
+     "n": 95,
+     "slo": 0.8049218149192515,
+     "window": "steady"
+    },
+    {
+     "in_progress": 85.08399566512621,
+     "meets": false,
+     "n": 100,
+     "slo": 0.7634803921568627,
+     "window": "steady"
+    },
+    {
+     "in_progress": 102.22824132009544,
+     "meets": false,
+     "n": 120,
+     "slo": 0.5375203915171288,
+     "window": "steady"
+    },
+    {
+     "in_progress": 137.29336156933786,
+     "meets": false,
+     "n": 160,
+     "slo": 0.09829257037378865,
+     "window": "steady"
+    }
+   ],
+   "seconds": 33.6,
+   "seed": 3,
+   "sessions_in_progress": 75.0103846410242,
+   "sessions_per_chip": 12.501730773504034,
+   "share": 0.02,
+   "simulated": 8,
+   "size": "70b",
+   "slo_at_probe": 0.9570860927152318,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": 3,
+   "usd_capital": 0.009300243983759011,
+   "usd_energy": 0.0001741784900191149,
+   "usd_per_task": 0.009474422473778126,
+   "wait_ms": 40.147,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8783966828812196,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 80,
+   "design": "hyb-fp8-mid",
+   "devices": 160,
+   "fp8": true,
+   "hi": 1120,
+   "key": "70B shape t=0, 2% tool share|1|hyb-fp8-mid",
+   "kv_peak_frac": 0.9902924698754056,
+   "light_chips_per_instance": 80,
+   "light_latency_p50_s": 12.45778450606442,
+   "light_pp": 10,
+   "light_tok_s_user_p50": 480.10268410592386,
+   "light_tool_share": 0.14918598439313516,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.0033560981651916677,
+   "light_ttft_p95_s": 0.01163609705523072,
+   "limit": "measured",
+   "lo": 1040,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.43181445022275,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 23.818866874687103,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 49.903161313497144,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 107.17983506896256,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 500.10441918118113,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 766.9562582231122,
+     "meets": true,
+     "n": 960,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 834.9454210479535,
+     "meets": true,
+     "n": 1040,
+     "slo": 0.9465110401396962,
+     "window": "steady"
+    },
+    {
+     "in_progress": 902.6382114787389,
+     "meets": false,
+     "n": 1120,
+     "slo": 0.874991945357304,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1036.599486960139,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.5984266681615188,
+     "window": "steady"
+    }
+   ],
+   "seconds": 297.1,
+   "seed": 1,
+   "sessions_in_progress": 834.9454210479535,
+   "sessions_per_chip": 5.218408881549709,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "70b",
+   "slo_at_probe": 0.9465110401396962,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.02033628786263127,
+   "usd_energy": 0.000343929652184339,
+   "usd_per_task": 0.020680217514815608,
+   "wait_ms": 47.307,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9913233624198955,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 112,
+   "design": "spd-fp8-hi",
+   "devices": 224,
+   "fp8": true,
+   "hi": 1120,
+   "key": "70B shape t=0, 2% tool share|1|spd-fp8-hi",
+   "kv_peak_frac": 0.9900514817668291,
+   "light_chips_per_instance": 112,
+   "light_latency_p50_s": 26.920545925793224,
+   "light_pp": 16,
+   "light_tok_s_user_p50": 208.7457910898351,
+   "light_tool_share": 0.07214196160220157,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.012055599116166604,
+   "light_ttft_p95_s": 0.026683576786240337,
+   "limit": "measured",
+   "lo": 1040,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 13.12444455412851,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 64.2980568242072,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 130.92625351678632,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 259.93063652879925,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 525.2189282125082,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 796.373742823806,
+     "meets": true,
+     "n": 960,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 863.4024751272268,
+     "meets": true,
+     "n": 1040,
+     "slo": 0.9767019736690945,
+     "window": "steady"
+    },
+    {
+     "in_progress": 932.8707743875868,
+     "meets": false,
+     "n": 1120,
+     "slo": 0.8671735721803381,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1070.0054169565512,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.5567950370910179,
+     "window": "steady"
+    }
+   ],
+   "seconds": 185.6,
+   "seed": 1,
+   "sessions_in_progress": 863.4024751272268,
+   "sessions_per_chip": 3.8544753353894055,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "70b",
+   "slo_at_probe": 0.9767019736690945,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.022687779558105366,
+   "usd_energy": 0.00019814589026970856,
+   "usd_per_task": 0.022885925448375075,
+   "wait_ms": 47.307,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9331399122004295,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 80,
+   "design": "hyb-fp8-hi",
+   "devices": 160,
+   "fp8": true,
+   "hi": 1120,
+   "key": "70B shape t=0, 2% tool share|1|hyb-fp8-hi",
+   "kv_peak_frac": 0.9902955039526441,
+   "light_chips_per_instance": 80,
+   "light_latency_p50_s": 29.64502735085868,
+   "light_pp": 10,
+   "light_tok_s_user_p50": 189.44063874385955,
+   "light_tool_share": 0.06705894201323509,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.008152237928825912,
+   "light_ttft_p95_s": 0.019591192156944714,
+   "limit": "measured",
+   "lo": 1040,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 13.246155142386629,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 27.405159127760513,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 54.32852305646949,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 252.68185917152016,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 516.6563547529282,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 785.4184092654563,
+     "meets": true,
+     "n": 960,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 852.7784319364341,
+     "meets": true,
+     "n": 1040,
+     "slo": 0.9395492038692186,
+     "window": "steady"
+    },
+    {
+     "in_progress": 920.9635435172372,
+     "meets": false,
+     "n": 1120,
+     "slo": 0.8187597998152802,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1056.221617023916,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.25319057495749014,
+     "window": "steady"
+    }
+   ],
+   "seconds": 404.2,
+   "seed": 1,
+   "sessions_in_progress": 852.7784319364341,
+   "sessions_per_chip": 5.329865199602713,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "70b",
+   "slo_at_probe": 0.9395492038692186,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.0255102394632774,
+   "usd_energy": 0.0003775746441487472,
+   "usd_per_task": 0.025887814107426146,
+   "wait_ms": 47.307,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9515331220446447,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 112,
+   "design": "spd-fp8-mid",
+   "devices": 224,
+   "fp8": true,
+   "hi": 1440,
+   "key": "70B shape t=0, 2% tool share|1|spd-fp8-mid",
+   "kv_peak_frac": 0.9903137126144957,
+   "light_chips_per_instance": 112,
+   "light_latency_p50_s": 12.250475843841514,
+   "light_pp": 16,
+   "light_tok_s_user_p50": 499.0410133006559,
+   "light_tool_share": 0.14999898209920667,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.0037577307914915536,
+   "light_ttft_p95_s": 0.01130854124832581,
+   "limit": "measured",
+   "lo": 1360,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.36196642675625,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 22.94661240118022,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 51.2763918632685,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 109.70312642570885,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 496.42291276009763,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1030.343972232526,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1100.3280957322886,
+     "meets": true,
+     "n": 1360,
+     "slo": 0.9984615928702787,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1169.472581247592,
+     "meets": false,
+     "n": 1440,
+     "slo": 0.8175496523087699,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1305.2263601063419,
+     "meets": false,
+     "n": 1600,
+     "slo": 0.43125056351997115,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1572.5677099275983,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.1025063785081795,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2116.949902882384,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.02342195186061357,
+     "window": "steady"
+    }
+   ],
+   "seconds": 1228.2,
+   "seed": 1,
+   "sessions_in_progress": 1100.3280957322886,
+   "sessions_per_chip": 4.91217899880486,
+   "share": 0.02,
+   "simulated": 12,
+   "size": "70b",
+   "slo_at_probe": 0.9984615928702787,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.015114021039949466,
+   "usd_energy": 0.0001700984292754452,
+   "usd_per_task": 0.015284119469224911,
+   "wait_ms": 47.307,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8995667329220404,
+   "cell": "70B `agent-measured` preset",
+   "chips_per_instance": 80,
+   "design": "hyb-fp8-mid",
+   "devices": 160,
+   "fp8": true,
+   "hi": 480,
+   "key": "70B `agent-measured` preset|1|hyb-fp8-mid",
+   "kv_peak_frac": 0.9904472078145693,
+   "light_chips_per_instance": 80,
+   "light_latency_p50_s": 71.64624751263548,
+   "light_pp": 10,
+   "light_tok_s_user_p50": 320.9829468930911,
+   "light_tool_share": 0.5599659527077795,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.004518809343299068,
+   "light_ttft_p95_s": 0.16448189130090185,
+   "limit": "measured",
+   "lo": 440,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": "agent-measured",
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.29134006145733,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 19.215838834747203,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 144.01270543603496,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 291.34974543564874,
+     "meets": true,
+     "n": 320,
+     "slo": 0.9676124964173115,
+     "window": "steady"
+    },
+    {
+     "in_progress": 368.26347886378824,
+     "meets": true,
+     "n": 400,
+     "slo": 0.9597119063695702,
+     "window": "steady"
+    },
+    {
+     "in_progress": 405.9649910290266,
+     "meets": true,
+     "n": 440,
+     "slo": 0.9537381247418422,
+     "window": "steady"
+    },
+    {
+     "in_progress": 443.2469439341034,
+     "meets": false,
+     "n": 480,
+     "slo": 0.8765432098765432,
+     "window": "steady"
+    },
+    {
+     "in_progress": 589.261496948347,
+     "meets": false,
+     "n": 640,
+     "slo": 0.5564664310954064,
+     "window": "steady"
+    }
+   ],
+   "seconds": 112.9,
+   "seed": 1,
+   "sessions_in_progress": 405.9649910290266,
+   "sessions_per_chip": 2.537281193931416,
+   "share": null,
+   "simulated": 9,
+   "size": "70b",
+   "slo_at_probe": 0.9537381247418422,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": null,
+   "tp_force": null,
+   "usd_capital": 0.0377549185412182,
+   "usd_energy": 0.0003458203837748467,
+   "usd_per_task": 0.03810073892499305,
+   "wait_ms": null,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9075734854407684,
+   "cell": "70B `agent-measured` preset",
+   "chips_per_instance": 112,
+   "design": "spd-fp8-mid",
+   "devices": 224,
+   "fp8": true,
+   "hi": 680,
+   "key": "70B `agent-measured` preset|1|spd-fp8-mid",
+   "kv_peak_frac": 0.9902313591251459,
+   "light_chips_per_instance": 112,
+   "light_latency_p50_s": 72.81630518284473,
+   "light_pp": 16,
+   "light_tok_s_user_p50": 311.40483941600905,
+   "light_tool_share": 0.5507139123602436,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.00550885711555793,
+   "light_ttft_p95_s": 0.14664962535074721,
+   "limit": "measured",
+   "lo": 640,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": "agent-measured",
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.277618655407071,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 18.54447331658293,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 143.20336226457928,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 291.47201298372727,
+     "meets": true,
+     "n": 320,
+     "slo": 0.9681857265692175,
+     "window": "steady"
+    },
+    {
+     "in_progress": 594.0048434403192,
+     "meets": true,
+     "n": 640,
+     "slo": 0.9041696113074205,
+     "window": "steady"
+    },
+    {
+     "in_progress": 631.0630409974127,
+     "meets": false,
+     "n": 680,
+     "slo": 0.834113712374582,
+     "window": "steady"
+    },
+    {
+     "in_progress": 668.9751809509589,
+     "meets": false,
+     "n": 720,
+     "slo": 0.7948847809572044,
+     "window": "steady"
+    },
+    {
+     "in_progress": 740.9772676628746,
+     "meets": false,
+     "n": 800,
+     "slo": 0.7506282842129313,
+     "window": "steady"
+    },
+    {
+     "in_progress": 882.802862010313,
+     "meets": false,
+     "n": 960,
+     "slo": 0.47132003798670463,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1178.3217128096596,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.29609815250731153,
+     "window": "steady"
+    }
+   ],
+   "seconds": 231.0,
+   "seed": 1,
+   "sessions_in_progress": 594.0048434403192,
+   "sessions_per_chip": 2.6518073367871393,
+   "share": null,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9041696113074205,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": null,
+   "tp_force": null,
+   "usd_capital": 0.04041223412095443,
+   "usd_energy": 0.0003690928602020095,
+   "usd_per_task": 0.04078132698115644,
+   "wait_ms": null,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8385307927174754,
+   "cell": "70B shape t=0, 90% tool share",
+   "chips_per_instance": 112,
+   "design": "spd-fp8-mid",
+   "devices": 224,
+   "fp8": true,
+   "hi": 2240,
+   "key": "70B shape t=0, 90% tool share|1|spd-fp8-mid",
+   "kv_peak_frac": 0.9902573654902037,
+   "light_chips_per_instance": 112,
+   "light_latency_p50_s": 839.3385483385306,
+   "light_pp": 16,
+   "light_tok_s_user_p50": 503.9120854823897,
+   "light_tool_share": 0.9873120633867217,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.0037461853512468224,
+   "light_ttft_p95_s": 0.011308541248354231,
+   "limit": "measured",
+   "lo": 2080,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 36.195784292620964,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.81613535808341,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 134.0850845575192,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 266.2090953665529,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 534.8477566428323,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1070.9867580122418,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1604.798093047612,
+     "meets": true,
+     "n": 1920,
+     "slo": 0.9641427785281905,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1738.7804097247465,
+     "meets": true,
+     "n": 2080,
+     "slo": 0.9172242445253366,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1873.5986547461418,
+     "meets": false,
+     "n": 2240,
+     "slo": 0.8628803679341142,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2139.6174122544912,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.7778904284480492,
+     "window": "steady"
+    }
+   ],
+   "seconds": 1632.1,
+   "seed": 1,
+   "sessions_in_progress": 1738.7804097247465,
+   "sessions_per_chip": 7.7624125434140465,
+   "share": 0.9,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9172242445253366,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.08716718258759963,
+   "usd_energy": 0.0007612855889427187,
+   "usd_per_task": 0.08792846817654235,
+   "wait_ms": 20862.478,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8212957609518744,
+   "cell": "70B shape t=0, 90% tool share",
+   "chips_per_instance": 80,
+   "design": "hyb-fp8-mid",
+   "devices": 160,
+   "fp8": true,
+   "hi": 1760,
+   "key": "70B shape t=0, 90% tool share|1|hyb-fp8-mid",
+   "kv_peak_frac": 0.9902924698754056,
+   "light_chips_per_instance": 80,
+   "light_latency_p50_s": 839.488108713767,
+   "light_pp": 10,
+   "light_tok_s_user_p50": 494.5801228413879,
+   "light_tool_share": 0.987246814297951,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.0031697967471018273,
+   "light_ttft_p95_s": 0.01136837897672649,
+   "limit": "measured",
+   "lo": 1600,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 36.19726015445017,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.81606612148377,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 134.0875778607964,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 266.2085844080498,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 534.8541422953095,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1070.9637324744676,
+     "meets": true,
+     "n": 1280,
+     "slo": 0.9929555094642823,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1337.4262138739512,
+     "meets": true,
+     "n": 1600,
+     "slo": 0.9140143660024644,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1472.0321098745137,
+     "meets": false,
+     "n": 1760,
+     "slo": 0.8496177182815008,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1604.4568305161515,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.8049051978588223,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2139.494444125465,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.3622845555931058,
+     "window": "steady"
+    }
+   ],
+   "seconds": 1622.5,
+   "seed": 1,
+   "sessions_in_progress": 1337.4262138739512,
+   "sessions_per_chip": 8.358913836712194,
+   "share": 0.9,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9140143660024644,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.08076083955754114,
+   "usd_energy": 0.0008050160295582409,
+   "usd_per_task": 0.08156585558709938,
+   "wait_ms": 20862.478,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9922721073338584,
+   "cell": "70B shape t=1, 2% tool share",
+   "chips_per_instance": 112,
+   "design": "spd-fp8-mid",
+   "devices": 224,
+   "fp8": true,
+   "hi": 760,
+   "key": "70B shape t=1, 2% tool share|1|spd-fp8-mid",
+   "kv_peak_frac": 0.3630911165507758,
+   "light_chips_per_instance": 112,
+   "light_latency_p50_s": 21.456427889197393,
+   "light_pp": 16,
+   "light_tok_s_user_p50": 626.5557659881058,
+   "light_tool_share": 0.16629733040598937,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.0034830981504683223,
+   "light_ttft_p95_s": 0.005059510873024919,
+   "limit": "measured",
+   "lo": 720,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 7.436735836509884,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 14.83920646113222,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 37.73544968391704,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 76.42280299602768,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 156.38478081611407,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 179.99811328749587,
+     "meets": true,
+     "n": 720,
+     "slo": 0.9347719470328593,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 184.62063141010236,
+     "meets": false,
+     "n": 760,
+     "slo": 0.8675034867503487,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 200.55582733285402,
+     "meets": false,
+     "n": 800,
+     "slo": 0.8200354609929078,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 238.88318183779157,
+     "meets": false,
+     "n": 960,
+     "slo": 0.6247240618101545,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 1074.445467522908,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.3836791147994468,
+     "window": "steady"
+    }
+   ],
+   "seconds": 333.7,
+   "seed": 1,
+   "sessions_in_progress": 179.99811328749587,
+   "sessions_per_chip": 0.8035630057477494,
+   "share": 0.02,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9347719470328593,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 1.0,
+   "tp_force": null,
+   "usd_capital": 0.038663324794616934,
+   "usd_energy": 0.00020697739121369315,
+   "usd_per_task": 0.038870302185830624,
+   "wait_ms": 1427.873,
+   "window": "whole run"
+  },
+  {
+   "busy_frac": 0.992390685989385,
+   "cell": "70B shape t=1, 2% tool share",
+   "chips_per_instance": 80,
+   "design": "hyb-fp8-mid",
+   "devices": 160,
+   "fp8": true,
+   "hi": 800,
+   "key": "70B shape t=1, 2% tool share|1|hyb-fp8-mid",
+   "kv_peak_frac": 0.5436550618269089,
+   "light_chips_per_instance": 80,
+   "light_latency_p50_s": 23.49908133001871,
+   "light_pp": 10,
+   "light_tok_s_user_p50": 595.3251638802647,
+   "light_tool_share": 0.1600973622699649,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.0023179853021702,
+   "light_ttft_p95_s": 0.0036102230400274493,
+   "limit": "measured",
+   "lo": 760,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 7.607629776617441,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 13.754642550530168,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 30.96133974545309,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 65.36244661250525,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 147.23122368183604,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 168.08869037711298,
+     "meets": true,
+     "n": 720,
+     "slo": 0.988719960765081,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 177.81816904258068,
+     "meets": true,
+     "n": 760,
+     "slo": 0.9474662947466295,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 183.58616051001977,
+     "meets": false,
+     "n": 800,
+     "slo": 0.8949468085106383,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 218.6097303123381,
+     "meets": false,
+     "n": 960,
+     "slo": 0.6688741721854304,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 1034.3465808668548,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.4201936376210235,
+     "window": "steady"
+    }
+   ],
+   "seconds": 333.0,
+   "seed": 1,
+   "sessions_in_progress": 177.81816904258068,
+   "sessions_per_chip": 1.1113635565161293,
+   "share": 0.02,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9474662947466295,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 1.0,
+   "tp_force": null,
+   "usd_capital": 0.027587091972983757,
+   "usd_energy": 0.00015111766307565296,
+   "usd_per_task": 0.02773820963605941,
+   "wait_ms": 1427.873,
+   "window": "whole run"
+  },
+  {
+   "busy_frac": 0.9536485341696587,
+   "cell": "8B shape t=0, 2% tool share",
+   "chips_per_instance": 10,
+   "design": "hyb-fp8-mid",
+   "devices": 20,
+   "fp8": true,
+   "hi": 360,
+   "key": "8B shape t=0, 2% tool share|1|hyb-fp8-mid",
+   "kv_peak_frac": 0.9902569504788997,
+   "light_chips_per_instance": 10,
+   "light_latency_p50_s": 6.34039758209488,
+   "light_pp": 2,
+   "light_tok_s_user_p50": 866.6347987461689,
+   "light_tool_share": 0.08974521160443352,
+   "light_tp": 5,
+   "light_ttft_p50_s": 0.002814821438040127,
+   "light_ttft_p95_s": 0.01118709678473806,
+   "limit": "measured",
+   "lo": 340,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.987532731696842,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 25.911188293524688,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 123.71699802616611,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 253.97863433673297,
+     "meets": true,
+     "n": 320,
+     "slo": 0.9607061082797843,
+     "window": "steady"
+    },
+    {
+     "in_progress": 272.51514231085156,
+     "meets": true,
+     "n": 340,
+     "slo": 0.9189055429864253,
+     "window": "steady"
+    },
+    {
+     "in_progress": 287.43894752092615,
+     "meets": false,
+     "n": 360,
+     "slo": 0.8329818085947799,
+     "window": "steady"
+    },
+    {
+     "in_progress": 322.36688319462405,
+     "meets": false,
+     "n": 400,
+     "slo": 0.6686376251960903,
+     "window": "steady"
+    },
+    {
+     "in_progress": 391.52736151112373,
+     "meets": false,
+     "n": 480,
+     "slo": 0.25999299614788135,
+     "window": "steady"
+    },
+    {
+     "in_progress": 527.6131402440151,
+     "meets": false,
+     "n": 640,
+     "slo": 0.06974555856669677,
+     "window": "steady"
+    }
+   ],
+   "seconds": 193.3,
+   "seed": 1,
+   "sessions_in_progress": 272.51514231085156,
+   "sessions_per_chip": 13.625757115542578,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "8b",
+   "slo_at_probe": 0.9189055429864253,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.006329884433307067,
+   "usd_energy": 9.540818852067388e-05,
+   "usd_per_task": 0.006425292621827741,
+   "wait_ms": 14.804,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9943120964894686,
+   "cell": "8B shape t=0, 2% tool share",
+   "chips_per_instance": 10,
+   "design": "spd-fp8-mid",
+   "devices": 20,
+   "fp8": true,
+   "hi": 360,
+   "key": "8B shape t=0, 2% tool share|1|spd-fp8-mid",
+   "kv_peak_frac": 0.9902618050127917,
+   "light_chips_per_instance": 10,
+   "light_latency_p50_s": 6.348487582094901,
+   "light_pp": 2,
+   "light_tok_s_user_p50": 866.6347987461689,
+   "light_tool_share": 0.089633736792771,
+   "light_tp": 5,
+   "light_ttft_p50_s": 0.0029757039029476573,
+   "light_ttft_p95_s": 0.011434151498889378,
+   "limit": "measured",
+   "lo": 340,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 12.434988597003956,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 25.903552243095586,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 123.90722378190773,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 254.0067025888838,
+     "meets": true,
+     "n": 320,
+     "slo": 0.9755521087229485,
+     "window": "steady"
+    },
+    {
+     "in_progress": 273.64855971623393,
+     "meets": true,
+     "n": 340,
+     "slo": 0.9049066742081447,
+     "window": "steady"
+    },
+    {
+     "in_progress": 287.7427984515056,
+     "meets": false,
+     "n": 360,
+     "slo": 0.8315976799367255,
+     "window": "steady"
+    },
+    {
+     "in_progress": 324.9399635989261,
+     "meets": false,
+     "n": 400,
+     "slo": 0.7449619886569325,
+     "window": "steady"
+    },
+    {
+     "in_progress": 391.1846974171925,
+     "meets": false,
+     "n": 480,
+     "slo": 0.26664665566061335,
+     "window": "steady"
+    },
+    {
+     "in_progress": 527.4241506809369,
+     "meets": false,
+     "n": 640,
+     "slo": 0.0644384221619994,
+     "window": "steady"
+    }
+   ],
+   "seconds": 196.1,
+   "seed": 1,
+   "sessions_in_progress": 273.64855971623393,
+   "sessions_per_chip": 13.682427985811696,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "8b",
+   "slo_at_probe": 0.9049066742081447,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.006501930623227654,
+   "usd_energy": 0.00010136664918831856,
+   "usd_per_task": 0.006603297272415973,
+   "wait_ms": 14.804,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9816391998682882,
+   "cell": "8B shape t=0, 2% tool share",
+   "chips_per_instance": 1,
+   "design": "cap8-fp8-mid",
+   "devices": 2,
+   "fp8": true,
+   "hi": 120,
+   "key": "8B shape t=0, 2% tool share|1|cap8-fp8-mid",
+   "kv_peak_frac": 0.9907009727183933,
+   "light_chips_per_instance": 1,
+   "light_latency_p50_s": 17.948522311998847,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 327.9964090078527,
+   "light_tool_share": 0.03257074324206226,
+   "light_tp": 1,
+   "light_ttft_p50_s": 0.01603487030457984,
+   "light_ttft_p95_s": 0.0855967141834526,
+   "limit": "measured",
+   "lo": 110,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 32.885668376191404,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 64.3717964203694,
+     "meets": true,
+     "n": 80,
+     "slo": 0.9991537376586742,
+     "window": "steady"
+    },
+    {
+     "in_progress": 82.08090169776945,
+     "meets": true,
+     "n": 100,
+     "slo": 0.9932513858761147,
+     "window": "steady"
+    },
+    {
+     "in_progress": 90.41668206979631,
+     "meets": true,
+     "n": 110,
+     "slo": 0.9973076060130133,
+     "window": "steady"
+    },
+    {
+     "in_progress": 98.47452631583901,
+     "meets": false,
+     "n": 120,
+     "slo": 0.8344601120339965,
+     "window": "steady"
+    },
+    {
+     "in_progress": 133.87609791910484,
+     "meets": false,
+     "n": 160,
+     "slo": 0.34974920200638393,
+     "window": "steady"
+    }
+   ],
+   "seconds": 28.4,
+   "seed": 1,
+   "sessions_in_progress": 90.41668206979631,
+   "sessions_per_chip": 45.208341034898154,
+   "share": 0.02,
+   "simulated": 7,
+   "size": "8b",
+   "slo_at_probe": 0.9973076060130133,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.002042369897976139,
+   "usd_energy": 3.8296013704651414e-05,
+   "usd_per_task": 0.00208066591168079,
+   "wait_ms": 14.804,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9294128176810856,
+   "cell": "8B shape t=0, 2% tool share",
+   "chips_per_instance": 10,
+   "design": "spd-fp8-hi",
+   "devices": 20,
+   "fp8": true,
+   "hi": 360,
+   "key": "8B shape t=0, 2% tool share|1|spd-fp8-hi",
+   "kv_peak_frac": 0.9902812231483594,
+   "light_chips_per_instance": 10,
+   "light_latency_p50_s": 10.180335882095058,
+   "light_pp": 2,
+   "light_tok_s_user_p50": 534.0848548775582,
+   "light_tool_share": 0.058220500814439906,
+   "light_tp": 5,
+   "light_ttft_p50_s": 0.0045017896036370075,
+   "light_ttft_p95_s": 0.013806609021838057,
+   "limit": "measured",
+   "lo": 340,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 13.630016303157129,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 26.347394876388574,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 128.92852090250673,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 257.90110137199576,
+     "meets": true,
+     "n": 320,
+     "slo": 0.969052367235394,
+     "window": "steady"
+    },
+    {
+     "in_progress": 277.3444804227226,
+     "meets": true,
+     "n": 340,
+     "slo": 0.9035633484162896,
+     "window": "steady"
+    },
+    {
+     "in_progress": 292.14675099026755,
+     "meets": false,
+     "n": 360,
+     "slo": 0.8354205114684946,
+     "window": "steady"
+    },
+    {
+     "in_progress": 326.4259986998633,
+     "meets": false,
+     "n": 400,
+     "slo": 0.5999758658139255,
+     "window": "steady"
+    },
+    {
+     "in_progress": 394.367339753599,
+     "meets": false,
+     "n": 480,
+     "slo": 0.21912051628395618,
+     "window": "steady"
+    },
+    {
+     "in_progress": 530.6288781196196,
+     "meets": false,
+     "n": 640,
+     "slo": 0.04494128274616079,
+     "window": "steady"
+    }
+   ],
+   "seconds": 193.6,
+   "seed": 1,
+   "sessions_in_progress": 277.3444804227226,
+   "sessions_per_chip": 13.86722402113613,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "8b",
+   "slo_at_probe": 0.9035633484162896,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.007065204294780814,
+   "usd_energy": 0.00010461602046319363,
+   "usd_per_task": 0.0071698203152440075,
+   "wait_ms": 14.804,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.7955557854782016,
+   "cell": "8B shape t=0, 2% tool share",
+   "chips_per_instance": 10,
+   "design": "hyb-fp8-hi",
+   "devices": 20,
+   "fp8": true,
+   "hi": 360,
+   "key": "8B shape t=0, 2% tool share|1|hyb-fp8-hi",
+   "kv_peak_frac": 0.9903540411567383,
+   "light_chips_per_instance": 10,
+   "light_latency_p50_s": 10.14393088209506,
+   "light_pp": 2,
+   "light_tok_s_user_p50": 534.0848548775582,
+   "light_tool_share": 0.05845093064114935,
+   "light_tp": 5,
+   "light_ttft_p50_s": 0.003578317673046172,
+   "light_ttft_p95_s": 0.012021522626355363,
+   "limit": "measured",
+   "lo": 340,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 12.943230261347264,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 25.19680932311696,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 124.71329409200624,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 255.47114150964396,
+     "meets": true,
+     "n": 320,
+     "slo": 0.9548711130807297,
+     "window": "steady"
+    },
+    {
+     "in_progress": 274.8248091421814,
+     "meets": true,
+     "n": 340,
+     "slo": 0.919683257918552,
+     "window": "steady"
+    },
+    {
+     "in_progress": 291.58319446369205,
+     "meets": false,
+     "n": 360,
+     "slo": 0.8139335618244133,
+     "window": "steady"
+    },
+    {
+     "in_progress": 325.0630879812085,
+     "meets": false,
+     "n": 400,
+     "slo": 0.6993483769759865,
+     "window": "steady"
+    },
+    {
+     "in_progress": 392.26598023572706,
+     "meets": false,
+     "n": 480,
+     "slo": 0.24308369603281804,
+     "window": "steady"
+    },
+    {
+     "in_progress": 527.8999411607635,
+     "meets": false,
+     "n": 640,
+     "slo": 0.05713640469738031,
+     "window": "steady"
+    }
+   ],
+   "seconds": 191.9,
+   "seed": 1,
+   "sessions_in_progress": 274.8248091421814,
+   "sessions_per_chip": 13.741240457109068,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "8b",
+   "slo_at_probe": 0.919683257918552,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.006594835735596612,
+   "usd_energy": 9.784890342767835e-05,
+   "usd_per_task": 0.00669268463902429,
+   "wait_ms": 14.804,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9816391998682882,
+   "cell": "8B shape t=0, 2% tool share",
+   "chips_per_instance": 1,
+   "design": "cap8-fp8-hi",
+   "devices": 2,
+   "fp8": true,
+   "hi": 120,
+   "key": "8B shape t=0, 2% tool share|1|cap8-fp8-hi",
+   "kv_peak_frac": 0.9907009727183933,
+   "light_chips_per_instance": 1,
+   "light_latency_p50_s": 17.948522311998847,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 327.9964090078527,
+   "light_tool_share": 0.03257074324206226,
+   "light_tp": 1,
+   "light_ttft_p50_s": 0.01603487030457984,
+   "light_ttft_p95_s": 0.0855967141834526,
+   "limit": "measured",
+   "lo": 110,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 32.885668376191404,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 64.3717964203694,
+     "meets": true,
+     "n": 80,
+     "slo": 0.9991537376586742,
+     "window": "steady"
+    },
+    {
+     "in_progress": 82.08090169776945,
+     "meets": true,
+     "n": 100,
+     "slo": 0.9932513858761147,
+     "window": "steady"
+    },
+    {
+     "in_progress": 90.41668206979631,
+     "meets": true,
+     "n": 110,
+     "slo": 0.9973076060130133,
+     "window": "steady"
+    },
+    {
+     "in_progress": 98.47452631583901,
+     "meets": false,
+     "n": 120,
+     "slo": 0.8344601120339965,
+     "window": "steady"
+    },
+    {
+     "in_progress": 133.87609791910484,
+     "meets": false,
+     "n": 160,
+     "slo": 0.34974920200638393,
+     "window": "steady"
+    }
+   ],
+   "seconds": 27.7,
+   "seed": 1,
+   "sessions_in_progress": 90.41668206979631,
+   "sessions_per_chip": 45.208341034898154,
+   "share": 0.02,
+   "simulated": 7,
+   "size": "8b",
+   "slo_at_probe": 0.9973076060130133,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.002042369897976139,
+   "usd_energy": 3.8296013704651414e-05,
+   "usd_per_task": 0.00208066591168079,
+   "wait_ms": 14.804,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9582015830108587,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 112,
+   "design": "spd-fp8-mid",
+   "devices": 224,
+   "fp8": true,
+   "hi": 1280,
+   "key": "70B shape t=0, 2% tool share|2|spd-fp8-mid",
+   "kv_peak_frac": 0.9900753209347988,
+   "light_chips_per_instance": 112,
+   "light_latency_p50_s": 7.859377719929558,
+   "light_pp": 16,
+   "light_tok_s_user_p50": 429.67012137775805,
+   "light_tool_share": 0.13156129155846585,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.0038836154482737584,
+   "light_ttft_p95_s": 0.010987746081738692,
+   "limit": "measured",
+   "lo": 1200,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.103857539632182,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 22.179354267708387,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 52.075799626845765,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 112.57346352553586,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 528.7169846094647,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 807.387571118033,
+     "meets": true,
+     "n": 960,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 945.2295267552565,
+     "meets": true,
+     "n": 1120,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1016.8885132672075,
+     "meets": true,
+     "n": 1200,
+     "slo": 0.9953016955574501,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1085.2416784449495,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.8563886518771331,
+     "window": "steady"
+    }
+   ],
+   "seconds": 215.8,
+   "seed": 2,
+   "sessions_in_progress": 1016.8885132672075,
+   "sessions_per_chip": 4.539680862800034,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "70b",
+   "slo_at_probe": 0.9953016955574501,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.0168719470040057,
+   "usd_energy": 0.00018396279895828131,
+   "usd_per_task": 0.01705590980296398,
+   "wait_ms": 36.134,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.943329673227015,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 80,
+   "design": "hyb-fp8-mid",
+   "devices": 160,
+   "fp8": true,
+   "hi": 1120,
+   "key": "70B shape t=0, 2% tool share|2|hyb-fp8-mid",
+   "kv_peak_frac": 0.9903212936091714,
+   "light_chips_per_instance": 80,
+   "light_latency_p50_s": 8.079502375208378,
+   "light_pp": 10,
+   "light_tok_s_user_p50": 430.6726649173455,
+   "light_tool_share": 0.13304128566774498,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.0033508013206073883,
+   "light_ttft_p95_s": 0.011624539632691722,
+   "limit": "measured",
+   "lo": 1040,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.110923130015891,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 22.653271530865027,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 49.97296924347373,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 109.63792683650765,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 530.704491445838,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 809.8686666340557,
+     "meets": true,
+     "n": 960,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 878.9613757548667,
+     "meets": true,
+     "n": 1040,
+     "slo": 0.9858202586489857,
+     "window": "steady"
+    },
+    {
+     "in_progress": 948.8412475426003,
+     "meets": false,
+     "n": 1120,
+     "slo": 0.7668551279713053,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1087.691383988081,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.2769660125142207,
+     "window": "steady"
+    }
+   ],
+   "seconds": 364.6,
+   "seed": 2,
+   "sessions_in_progress": 878.9613757548667,
+   "sessions_per_chip": 5.493508598467917,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "70b",
+   "slo_at_probe": 0.9858202586489857,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.016387425731247383,
+   "usd_energy": 0.0002007890181596449,
+   "usd_per_task": 0.016588214749407026,
+   "wait_ms": 36.134,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.749955328835654,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 80,
+   "design": "hyb-fp8-mid",
+   "devices": 160,
+   "fp8": true,
+   "hi": 1280,
+   "key": "70B shape t=0, 2% tool share|3|hyb-fp8-mid",
+   "kv_peak_frac": 0.9901286297045264,
+   "light_chips_per_instance": 80,
+   "light_latency_p50_s": 6.825848395317564,
+   "light_pp": 10,
+   "light_tok_s_user_p50": 457.9801102279959,
+   "light_tool_share": 0.13728756259360808,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.00353957308577435,
+   "light_ttft_p95_s": 0.011708789123986207,
+   "limit": "measured",
+   "lo": 1200,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 9.707360168902204,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 19.50574388434501,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 44.342224150013344,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 99.54891516003242,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 499.83360600532137,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 765.5402401523567,
+     "meets": true,
+     "n": 960,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 900.0585693050782,
+     "meets": true,
+     "n": 1120,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 968.2923728969774,
+     "meets": true,
+     "n": 1200,
+     "slo": 0.9128174933506589,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1037.2001558748855,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.5522921818527677,
+     "window": "steady"
+    }
+   ],
+   "seconds": 304.7,
+   "seed": 3,
+   "sessions_in_progress": 968.2923728969774,
+   "sessions_per_chip": 6.051827330606109,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "70b",
+   "slo_at_probe": 0.9128174933506589,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.02219912779798574,
+   "usd_energy": 0.0003334486251677679,
+   "usd_per_task": 0.022532576423153507,
+   "wait_ms": 40.147,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9863131922937514,
+   "cell": "70B shape t=0, 2% tool share",
+   "chips_per_instance": 112,
+   "design": "spd-fp8-mid",
+   "devices": 224,
+   "fp8": true,
+   "hi": 1440,
+   "key": "70B shape t=0, 2% tool share|3|spd-fp8-mid",
+   "kv_peak_frac": 0.9900558161610054,
+   "light_chips_per_instance": 112,
+   "light_latency_p50_s": 7.865074810875541,
+   "light_pp": 16,
+   "light_tok_s_user_p50": 456.74463051012793,
+   "light_tool_share": 0.1366802073088527,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.004388981981144013,
+   "light_ttft_p95_s": 0.011885637508932234,
+   "limit": "measured",
+   "lo": 1360,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 9.502101926439828,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 18.44909656218817,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 46.04084506492117,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 91.98499830157053,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 197.19113217628532,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 1030.646516236009,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1097.0580207497464,
+     "meets": true,
+     "n": 1360,
+     "slo": 0.9957850557807512,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1166.191704040003,
+     "meets": false,
+     "n": 1440,
+     "slo": 0.8278259986802701,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1300.8437599803633,
+     "meets": false,
+     "n": 1600,
+     "slo": 0.6341381623071763,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1574.8987687912356,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.09947464595705802,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2122.5268941674126,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.025093804163571605,
+     "window": "steady"
+    }
+   ],
+   "seconds": 1109.2,
+   "seed": 3,
+   "sessions_in_progress": 1097.0580207497464,
+   "sessions_per_chip": 4.897580449775654,
+   "share": 0.02,
+   "simulated": 12,
+   "size": "70b",
+   "slo_at_probe": 0.9957850557807512,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 0.39999999999999997,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.01491190016870203,
+   "usd_energy": 0.00017051283295868206,
+   "usd_per_task": 0.015082413001660713,
+   "wait_ms": 40.147,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9178098658324388,
+   "cell": "70B `agent-measured` preset",
+   "chips_per_instance": 112,
+   "design": "spd-fp8-hi",
+   "devices": 224,
+   "fp8": true,
+   "hi": 480,
+   "key": "70B `agent-measured` preset|1|spd-fp8-hi",
+   "kv_peak_frac": 0.9678322936205302,
+   "light_chips_per_instance": 112,
+   "light_latency_p50_s": 105.1580488565364,
+   "light_pp": 16,
+   "light_tok_s_user_p50": 168.01840837646222,
+   "light_tool_share": 0.4013612513944282,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.014267722847847608,
+   "light_ttft_p95_s": 0.2766096706822623,
+   "limit": "measured",
+   "lo": 440,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": "agent-measured",
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 11.659184001451177,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 72.87002697111812,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 146.02949696191516,
+     "meets": true,
+     "n": 160,
+     "slo": 0.9983425414364641,
+     "window": "steady"
+    },
+    {
+     "in_progress": 299.78735621692715,
+     "meets": true,
+     "n": 320,
+     "slo": 0.9641731155058756,
+     "window": "steady"
+    },
+    {
+     "in_progress": 374.81113675969254,
+     "meets": true,
+     "n": 400,
+     "slo": 0.9590366869232501,
+     "window": "steady"
+    },
+    {
+     "in_progress": 413.173533090903,
+     "meets": true,
+     "n": 440,
+     "slo": 0.9541511771995044,
+     "window": "steady"
+    },
+    {
+     "in_progress": 450.8476792460721,
+     "meets": false,
+     "n": 480,
+     "slo": 0.8943969610636278,
+     "window": "steady"
+    },
+    {
+     "in_progress": 603.5079843708913,
+     "meets": false,
+     "n": 640,
+     "slo": 0.6804240282685512,
+     "window": "steady"
+    }
+   ],
+   "seconds": 110.3,
+   "seed": 1,
+   "sessions_in_progress": 413.173533090903,
+   "sessions_per_chip": 1.844524701298674,
+   "share": null,
+   "simulated": 9,
+   "size": "70b",
+   "slo_at_probe": 0.9541511771995044,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": null,
+   "tp_force": null,
+   "usd_capital": 0.06406273438831239,
+   "usd_energy": 0.00045402338880751826,
+   "usd_per_task": 0.0645167577771199,
+   "wait_ms": null,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9145297822725784,
+   "cell": "70B `agent-measured` preset",
+   "chips_per_instance": 80,
+   "design": "hyb-fp8-hi",
+   "devices": 160,
+   "fp8": true,
+   "hi": 440,
+   "key": "70B `agent-measured` preset|1|hyb-fp8-hi",
+   "kv_peak_frac": 0.9903364639953639,
+   "light_chips_per_instance": 80,
+   "light_latency_p50_s": 108.28821322249306,
+   "light_pp": 10,
+   "light_tok_s_user_p50": 159.44745925023508,
+   "light_tool_share": 0.3904287340081865,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.009659092622513299,
+   "light_ttft_p95_s": 0.22461195875845874,
+   "limit": "measured",
+   "lo": 400,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": "agent-measured",
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 36.12773558124642,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 72.705197744241,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 145.63726434496556,
+     "meets": true,
+     "n": 160,
+     "slo": 0.9994475138121547,
+     "window": "steady"
+    },
+    {
+     "in_progress": 297.6706205175498,
+     "meets": true,
+     "n": 320,
+     "slo": 0.9653195758096876,
+     "window": "steady"
+    },
+    {
+     "in_progress": 372.3256461693649,
+     "meets": true,
+     "n": 400,
+     "slo": 0.9367544451946883,
+     "window": "steady"
+    },
+    {
+     "in_progress": 409.4979868184337,
+     "meets": false,
+     "n": 440,
+     "slo": 0.8515076414704668,
+     "window": "steady"
+    },
+    {
+     "in_progress": 447.86734274753763,
+     "meets": false,
+     "n": 480,
+     "slo": 0.7865147198480532,
+     "window": "steady"
+    },
+    {
+     "in_progress": 589.8120847380492,
+     "meets": false,
+     "n": 640,
+     "slo": 0.4709540636042403,
+     "window": "steady"
+    }
+   ],
+   "seconds": 111.4,
+   "seed": 1,
+   "sessions_in_progress": 372.3256461693649,
+   "sessions_per_chip": 2.327035288558531,
+   "share": null,
+   "simulated": 9,
+   "size": "70b",
+   "slo_at_probe": 0.9367544451946883,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": null,
+   "tp_force": null,
+   "usd_capital": 0.04688505483559106,
+   "usd_energy": 0.00037957278023106796,
+   "usd_per_task": 0.047264627615822126,
+   "wait_ms": null,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8694408985439931,
+   "cell": "70B `agent-measured` preset",
+   "chips_per_instance": 3,
+   "design": "cap-fp8-hi",
+   "devices": 6,
+   "fp8": true,
+   "hi": 50,
+   "key": "70B `agent-measured` preset|1|cap-fp8-hi",
+   "kv_peak_frac": 0.9911760210107973,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 184.43204291033075,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 87.17521036293299,
+   "light_tool_share": 0.24657570432172576,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.044401970339578156,
+   "light_ttft_p95_s": 4.015214887278773,
+   "limit": "measured",
+   "lo": 45,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": "agent-measured",
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 38.49974226118282,
+     "meets": true,
+     "n": 40,
+     "slo": 0.974937343358396,
+     "window": "steady"
+    },
+    {
+     "in_progress": 43.54578128063967,
+     "meets": true,
+     "n": 45,
+     "slo": 0.9341317365269461,
+     "window": "steady"
+    },
+    {
+     "in_progress": 47.72415460220249,
+     "meets": false,
+     "n": 50,
+     "slo": 0.8461538461538461,
+     "window": "steady"
+    },
+    {
+     "in_progress": 56.656834104780984,
+     "meets": false,
+     "n": 60,
+     "slo": 0.6637426900584795,
+     "window": "steady"
+    },
+    {
+     "in_progress": 74.65130452016047,
+     "meets": false,
+     "n": 80,
+     "slo": 0.3598130841121495,
+     "window": "steady"
+    }
+   ],
+   "seconds": 18.4,
+   "seed": 1,
+   "sessions_in_progress": 43.54578128063967,
+   "sessions_per_chip": 7.2576302134399455,
+   "share": null,
+   "simulated": 6,
+   "size": "70b",
+   "slo_at_probe": 0.9341317365269461,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": null,
+   "tp_force": 3,
+   "usd_capital": 0.024903963343254322,
+   "usd_energy": 0.0003865653040959989,
+   "usd_per_task": 0.025290528647350322,
+   "wait_ms": null,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8371194637905667,
+   "cell": "70B shape t=0, 90% tool share",
+   "chips_per_instance": 112,
+   "design": "spd-fp8-hi",
+   "devices": 224,
+   "fp8": true,
+   "hi": 1920,
+   "key": "70B shape t=0, 90% tool share|1|spd-fp8-hi",
+   "kv_peak_frac": 0.990260616285836,
+   "light_chips_per_instance": 112,
+   "light_latency_p50_s": 858.7640358414005,
+   "light_pp": 16,
+   "light_tok_s_user_p50": 212.64151850716456,
+   "light_tool_share": 0.9718106592633962,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.010597538109095694,
+   "light_ttft_p95_s": 0.025056358594611083,
+   "limit": "measured",
+   "lo": 1760,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 36.25284310491511,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.78574112457068,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 134.14203579927786,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 266.09565207456194,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 535.9214600068318,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1072.712945303524,
+     "meets": true,
+     "n": 1280,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1340.0845773735202,
+     "meets": true,
+     "n": 1600,
+     "slo": 0.9893907973431911,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1474.7581064515718,
+     "meets": true,
+     "n": 1760,
+     "slo": 0.9523304220063669,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1607.7458466034689,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.8628870878983441,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2143.664574504305,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.4863317186737261,
+     "window": "steady"
+    }
+   ],
+   "seconds": 1077.6,
+   "seed": 1,
+   "sessions_in_progress": 1474.7581064515718,
+   "sessions_per_chip": 6.5837415466588025,
+   "share": 0.9,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9523304220063669,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.10197805243068923,
+   "usd_energy": 0.000594198239370417,
+   "usd_per_task": 0.10257225067005965,
+   "wait_ms": 20862.478,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.5788110597135766,
+   "cell": "70B shape t=0, 90% tool share",
+   "chips_per_instance": 3,
+   "design": "cap-fp8-hi",
+   "devices": 6,
+   "fp8": true,
+   "hi": 140,
+   "key": "70B shape t=0, 90% tool share|1|cap-fp8-hi",
+   "kv_peak_frac": 0.9918430304462015,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 886.8643203027945,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 121.71506370151245,
+   "light_tool_share": 0.9512883214752598,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.0399656436153748,
+   "light_ttft_p95_s": 0.196451587281274,
+   "limit": "measured",
+   "lo": 130,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 36.33926537052811,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.72405092256447,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 100.70199904676603,
+     "meets": true,
+     "n": 120,
+     "slo": 0.9551864013907668,
+     "window": "steady"
+    },
+    {
+     "in_progress": 110.09220913825828,
+     "meets": true,
+     "n": 130,
+     "slo": 0.9206834532374101,
+     "window": "steady"
+    },
+    {
+     "in_progress": 117.86642088958958,
+     "meets": false,
+     "n": 140,
+     "slo": 0.869580119965724,
+     "window": "steady"
+    },
+    {
+     "in_progress": 134.47513344182187,
+     "meets": false,
+     "n": 160,
+     "slo": 0.7686578507371941,
+     "window": "steady"
+    }
+   ],
+   "seconds": 86.7,
+   "seed": 1,
+   "sessions_in_progress": 110.09220913825828,
+   "sessions_per_chip": 18.348701523043047,
+   "share": 0.9,
+   "simulated": 7,
+   "size": "70b",
+   "slo_at_probe": 0.9206834532374101,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": 3,
+   "usd_capital": 0.05234007878257413,
+   "usd_energy": 0.0005930917136295753,
+   "usd_per_task": 0.052933170496203705,
+   "wait_ms": 20862.478,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9861499144406737,
+   "cell": "70B shape t=1, 2% tool share",
+   "chips_per_instance": 112,
+   "design": "spd-fp8-hi",
+   "devices": 224,
+   "fp8": true,
+   "hi": 640,
+   "key": "70B shape t=1, 2% tool share|1|spd-fp8-hi",
+   "kv_peak_frac": 0.301523214473409,
+   "light_chips_per_instance": 112,
+   "light_latency_p50_s": 54.83372477953624,
+   "light_pp": 16,
+   "light_tok_s_user_p50": 232.45093655219216,
+   "light_tool_share": 0.0699578287183849,
+   "light_tp": 7,
+   "light_ttft_p50_s": 0.012502252000018643,
+   "light_ttft_p95_s": 0.014335032233589118,
+   "limit": "measured",
+   "lo": 600,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "sram+hbm-kv",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 8.260416032112566,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 71.09805665792338,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 147.4154390718557,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 294.78501303463463,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 441.2229210210112,
+     "meets": true,
+     "n": 480,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 513.7674924102762,
+     "meets": true,
+     "n": 560,
+     "slo": 0.9524111675126904,
+     "window": "steady"
+    },
+    {
+     "in_progress": 549.762993437997,
+     "meets": true,
+     "n": 600,
+     "slo": 0.9061946902654867,
+     "window": "steady"
+    },
+    {
+     "in_progress": 584.4302312782183,
+     "meets": false,
+     "n": 640,
+     "slo": 0.8386917960088692,
+     "window": "steady"
+    }
+   ],
+   "seconds": 156.0,
+   "seed": 1,
+   "sessions_in_progress": 549.762993437997,
+   "sessions_per_chip": 2.454299077848201,
+   "share": 0.02,
+   "simulated": 9,
+   "size": "70b",
+   "slo_at_probe": 0.9061946902654867,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 1.0,
+   "tp_force": null,
+   "usd_capital": 0.02930490360041295,
+   "usd_energy": 0.00017648736376025073,
+   "usd_per_task": 0.0294813909641732,
+   "wait_ms": 1427.873,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.8603453128123467,
+   "cell": "70B shape t=0, 90% tool share",
+   "chips_per_instance": 80,
+   "design": "hyb-fp8-hi",
+   "devices": 160,
+   "fp8": true,
+   "hi": 1520,
+   "key": "70B shape t=0, 90% tool share|1|hyb-fp8-hi",
+   "kv_peak_frac": 0.9902697142961169,
+   "light_chips_per_instance": 80,
+   "light_latency_p50_s": 861.8241927307657,
+   "light_pp": 10,
+   "light_tok_s_user_p50": 193.35080436287444,
+   "light_tool_share": 0.9694808473527778,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.006424718882499292,
+   "light_ttft_p95_s": 0.01806475792756146,
+   "limit": "measured",
+   "lo": 1440,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 36.26279225795946,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 67.78065895588678,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 134.1505671182046,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 266.0723182342216,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 535.4292766303414,
+     "meets": true,
+     "n": 640,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1071.7851145968882,
+     "meets": true,
+     "n": 1280,
+     "slo": 0.9823981164863501,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1204.366933252512,
+     "meets": true,
+     "n": 1440,
+     "slo": 0.9182216885953941,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1272.6606557452346,
+     "meets": false,
+     "n": 1520,
+     "slo": 0.8801958684972918,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1338.4344538815722,
+     "meets": false,
+     "n": 1600,
+     "slo": 0.8465272142578066,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1606.0860887550134,
+     "meets": false,
+     "n": 1920,
+     "slo": 0.6629771374255841,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2141.737470073328,
+     "meets": false,
+     "n": 2560,
+     "slo": 0.3078085689609853,
+     "window": "steady"
+    }
+   ],
+   "seconds": 1349.7,
+   "seed": 1,
+   "sessions_in_progress": 1204.366933252512,
+   "sessions_per_chip": 7.527293332828199,
+   "share": 0.9,
+   "simulated": 12,
+   "size": "70b",
+   "slo_at_probe": 0.9182216885953941,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 0.0,
+   "tp_force": null,
+   "usd_capital": 0.09142996647116323,
+   "usd_energy": 0.0007155524090054103,
+   "usd_per_task": 0.09214551888016864,
+   "wait_ms": 20862.478,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9625127309485645,
+   "cell": "70B shape t=1, 2% tool share",
+   "chips_per_instance": 3,
+   "design": "cap-fp8-hi",
+   "devices": 6,
+   "fp8": true,
+   "hi": 400,
+   "key": "70B shape t=1, 2% tool share|1|cap-fp8-hi",
+   "kv_peak_frac": 1.0,
+   "light_chips_per_instance": 3,
+   "light_latency_p50_s": 97.98139253018114,
+   "light_pp": 1,
+   "light_tok_s_user_p50": 125.00296528746449,
+   "light_tool_share": 0.03932074452312958,
+   "light_tp": 3,
+   "light_ttft_p50_s": 0.015616775357251811,
+   "light_ttft_p95_s": 0.02939874554052535,
+   "limit": "measured",
+   "lo": 380,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hbm-4",
+   "preset": null,
+   "rule_usd_per_hour": 2.132701421800948,
+   "runs": [
+    {
+     "in_progress": 8.854809078904509,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 73.32685108128895,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 147.49483310535874,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 294.0087562601479,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 331.3002492845083,
+     "meets": true,
+     "n": 360,
+     "slo": 1.0,
+     "window": "steady"
+    },
+    {
+     "in_progress": 348.6671908146949,
+     "meets": true,
+     "n": 380,
+     "slo": 0.9628942486085343,
+     "window": "steady"
+    },
+    {
+     "in_progress": 367.6774826646098,
+     "meets": false,
+     "n": 400,
+     "slo": 0.8844444444444445,
+     "window": "steady"
+    },
+    {
+     "in_progress": 441.5521524745107,
+     "meets": false,
+     "n": 480,
+     "slo": 0.7917586460632818,
+     "window": "steady"
+    },
+    {
+     "in_progress": 582.4488620793298,
+     "meets": false,
+     "n": 640,
+     "slo": 0.3253880266075388,
+     "window": "steady"
+    }
+   ],
+   "seconds": 138.3,
+   "seed": 1,
+   "sessions_in_progress": 348.6671908146949,
+   "sessions_per_chip": 58.11119846911581,
+   "share": 0.02,
+   "simulated": 10,
+   "size": "70b",
+   "slo_at_probe": 0.9628942486085343,
+   "sram_gib": 0.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 1.0,
+   "tp_force": 3,
+   "usd_capital": 0.0030035945140947946,
+   "usd_energy": 8.002073607932698e-05,
+   "usd_per_task": 0.0030836152501741215,
+   "wait_ms": 1427.873,
+   "window": "steady"
+  },
+  {
+   "busy_frac": 0.9678634871539377,
+   "cell": "70B shape t=1, 2% tool share",
+   "chips_per_instance": 80,
+   "design": "hyb-fp8-hi",
+   "devices": 160,
+   "fp8": true,
+   "hi": 680,
+   "key": "70B shape t=1, 2% tool share|1|hyb-fp8-hi",
+   "kv_peak_frac": 0.47218433839670254,
+   "light_chips_per_instance": 80,
+   "light_latency_p50_s": 60.91783123788987,
+   "light_pp": 10,
+   "light_tok_s_user_p50": 207.2497934485039,
+   "light_tool_share": 0.06304472418678347,
+   "light_tp": 8,
+   "light_ttft_p50_s": 0.0061473454360765345,
+   "light_ttft_p95_s": 0.009502329067871074,
+   "limit": "measured",
+   "lo": 640,
+   "meets_target": true,
+   "n_max": 20480,
+   "placement": "hyb-hbm1",
+   "preset": null,
+   "rule_usd_per_hour": 1.568965706119776,
+   "runs": [
+    {
+     "in_progress": 8.351956469814658,
+     "meets": true,
+     "n": 40,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 15.647965651514713,
+     "meets": true,
+     "n": 80,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 32.81945799083188,
+     "meets": true,
+     "n": 160,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 68.65276131592634,
+     "meets": true,
+     "n": 320,
+     "slo": 1.0,
+     "window": "whole run"
+    },
+    {
+     "in_progress": 563.6945817119285,
+     "meets": true,
+     "n": 640,
+     "slo": 0.9151884700665188,
+     "window": "steady"
+    },
+    {
+     "in_progress": 598.0041509674915,
+     "meets": false,
+     "n": 680,
+     "slo": 0.8626430801248699,
+     "window": "steady"
+    },
+    {
+     "in_progress": 631.4862898906572,
+     "meets": false,
+     "n": 720,
+     "slo": 0.7984306032368809,
+     "window": "steady"
+    },
+    {
+     "in_progress": 702.0601059090241,
+     "meets": false,
+     "n": 800,
+     "slo": 0.7043439716312057,
+     "window": "steady"
+    },
+    {
+     "in_progress": 839.7576334202496,
+     "meets": false,
+     "n": 960,
+     "slo": 0.5264900662251656,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1121.3152649672004,
+     "meets": false,
+     "n": 1280,
+     "slo": 0.36099585062240663,
+     "window": "steady"
+    }
+   ],
+   "seconds": 281.2,
+   "seed": 1,
+   "sessions_in_progress": 563.6945817119285,
+   "sessions_per_chip": 3.5230911356995533,
+   "share": 0.02,
+   "simulated": 11,
+   "size": "70b",
+   "slo_at_probe": 0.9151884700665188,
+   "sram_gib": 1.0,
+   "status": "bracketed",
+   "step_us": 1.7999999999999998,
+   "t": 1.0,
+   "tp_force": null,
+   "usd_capital": 0.0140380920670706,
+   "usd_energy": 0.00010384872509697815,
+   "usd_per_task": 0.014141940792167577,
+   "wait_ms": 1427.873,
+   "window": "steady"
+  }
+ ]
+}
