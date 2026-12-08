@@ -103,8 +103,8 @@ SPEC = {
         detail="The detail: the three candidates, bottlenecks, what to build for, memory without HBM, the DGX Spark run, the end of prefill as a load release, rack power swings and chip-to-chip links"),
     "proposals.html": dict(
         q="What would a system built from these findings look like, and what is each design for?",
-        a="Five proposals, each naming what it optimises and the evidence under it: many chips joined by fast links, with a larger memory tier for waiting sessions, "
-          "a capacity-first agent server, a split fleet, a small-model appliance on LPDDR and a prefix-reuse cluster. They are candidate designs, not results.",
+        a="Which design to build depends on what you sell: the fastest answer per user, the least hardware and electricity per task, the lowest energy per task, "
+          "a mix of people and agents, or no HBM; each of the five proposals below is a candidate design, not a result.",
         finds=[("Best for the fastest answer per user: many chips joined by fast links serve one user 3.7 times faster than capacity-first with 8-bit weights, at 1.45x to 1.82x its cost per task on 70B coding at 0.4 microseconds per ring step; with 16-bit weights they cost 0.67x on 70B coding (1.8 high: 0.80x, inside the noise band); reasoning work and small models cost more.", "3.7x faster", ("R4", "judg")),
                ("Best for cost per task, reasoning work and not depending on fast chip-to-chip links: with 8-bit weights at 0.4 microseconds per ring step, a capacity-first server is the cheapest per task in all 5 workloads simulated; with 16-bit weights speed-first is 0.72x in the coding corner and 10.3x in reasoning.", "5 of 5 workloads", ("R4",)),
                ("Best for people and agents on one service: a speed-first pool is about 30% cheaper (0.7x the cost) on short interactive 70B turns; the two-pool fleet is not yet simulated.", "30% cheaper", ("R4", "judg")),
@@ -407,6 +407,8 @@ def frame(body, path):
     if not LEAD.search(hero):
         raise SystemExit(f"editorial.py: no lead paragraph in the hero of {path}")
     hero = LEAD.sub(lambda _: qa, hero, count=1)
+    if path == "proposals.html":      # no outer drawer: the answer, the choose box, the five cards, then the comparison and the terms in their own drawers
+        return body[:m.start()] + hero + rest + next_question(path)
     if sp.get("graphic") == "gpu":
         fig = gpu_graphic()
     elif "graphic" in sp and sp["graphic"] is None:

@@ -1069,3 +1069,18 @@ svg.chart.mc .pt{stroke:var(--bg2);stroke-width:1.5}svg.chart.mc text.endl.mc1{f
 .psfb{margin:0 0 6px}.psnear{margin:6px 0 0}[data-sec][hidden],.psfb[hidden],.psnear[hidden]{display:none}
 .psnearb{font:inherit;font-weight:600;color:var(--fg);background:var(--bg2);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 12px;text-align:left;cursor:pointer}
 .psel{scroll-margin-top:72px}.pselh{scroll-margin-top:72px}
+
+/* PROP-FLOW: /proposals reads easily; each card shows five things and keeps the rest in closed drawers */
+ul.choose.chq{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 18px}
+ul.choose.chq li{font-size:15px;line-height:1.45}
+ul.choose.chq a{color:var(--fg);text-decoration:none;font-weight:600}
+ul.choose.chq a:hover,ul.choose.chq a:focus-visible{text-decoration:underline}
+ul.choose.chq .cn{display:inline-block;min-width:1.5em;text-align:center;border-radius:4px;background:var(--acc);color:var(--bg);font:600 13px/1.5 var(--mono);margin-right:4px}
+ul.choose.chq .cq{display:block;font-size:13px;color:var(--mut)}ul.choose.chq .cq a{font-weight:500}
+#choose details.drawer{margin-top:12px}
+.pcard .pwhat{font-size:15px;line-height:1.5}
+.pcard .pdraws{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:4px}
+.pcard .pdraws details.drawer{margin:0}
+.pcard .pdraws details.drawer>summary{font-size:14.5px}
+.pbody>.ptop{align-self:start}
+li.fi{margin:0;padding:2px 0}

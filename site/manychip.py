@@ -11,6 +11,7 @@ inv48_hybrid_sram_kv.json (the hybrid and its KV tier), inv51_multichip_external
 (the all-reduce count), inv50_*.json (disaggregation, read at build time if present), the screening table (chunked prefill, same-device split)
 and inv03_trace_stats.json (the size of a tool result). Standard library only.
 """
+import costdef
 import glob
 import json
 import math
@@ -398,7 +399,8 @@ def entry():
     # the sentences below state these orderings; the page does not build if the data stops supporting them
     assert all(R8[k][d] > 1 + NOISE for k in R8 for d in ("spd", "hyb") if R8[k][d] is not None and k != "coding90"), "capacity-first is no longer the cheapest outside the 90% cell"
     assert all(R8[k]["lp"] < min(R8[k]["spd"], R8[k]["hyb"]) for k in ("coding90", "reasoning")) and all(R8[k]["lp"] > max(R8[k]["spd"], R8[k]["hyb"]) for k in ("coding", "measured")), "DRAM against SRAM ordering changed"
-    s8 = P(f'Capacity-first is the cheapest design in every workload run. The LPDDR5X design is dearer than both SRAM designs on coding and the measured trace, and cheaper than both at 90% tool share ({fx(R8["coding90"]["lp"])}) and on reasoning.')
+    _cd = costdef.facts()
+    s8 = P(f'Capacity-first is the cheapest design in every workload run, in hardware and electricity per task; hardware is almost all of it, electricity about {_cd["s_lo"]} to {_cd["s_hi"]} on 70B coding, and energy per task is close ({_cd["cap_kj"]} kJ against {_cd["spd_kj"]} kJ for speed-first; see energy). The LPDDR5X design is dearer than both SRAM designs on coding and the measured trace, and cheaper than both at 90% tool share ({fx(R8["coding90"]["lp"])}) and on reasoning.')
     fig8 = (f'<figure class="fig" id="mc-fig-cost8"><figcaption><b>At 8-bit weights: cost per successful task against capacity-first at 8-bit weights, every many-chip design</b></figcaption>{wrap(chart_cost8(rows8_), "Cost against capacity-first at 8-bit weights by workload and design")}'
             + legend([("mc1", "SRAM weights, speed-first"), ("mc3", "SRAM weights, hybrid"), ("mc2", "DRAM weights, LPDDR5X, 16 chips"), ("mc4", "DRAM weights, GDDR6, 16 chips")])
             + f'<p class="src">{tag("R4")} Link {mid_:g} microseconds a ring step, 2026 middle prices, 8-bit weights in every design and in the reference; a point is missing where a design was not run at 8 bits in that workload (8B for the DRAM designs); seed noise {calc(f"{NOISE * 100:.0f}", J49)}%. Sources: {blob(M52)}, {blob(M51)}.</p></figure>')

@@ -42,6 +42,7 @@ import dram  # noqa: E402
 import hostcpu  # noqa: E402
 import refs  # noqa: E402
 import proposals  # noqa: E402
+import costdef  # noqa: E402
 import editorial  # noqa: E402
 import hp  # noqa: E402
 import release  # noqa: E402
@@ -294,6 +295,9 @@ def build():
         body = flow.flow(add_viewpoint(body, path), path)
         body = refs.inject_lever(path, body)
         body = editorial.frame(body, path)
+        if path != "glossary.html" and costdef.needs_definition(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", "", body, flags=re.S))):
+            hm = editorial.HERO.search(body)      # what "cost" counts, once, under the hero (brief PROP-FLOW, 8 Dec)
+            body = body[:hm.end()] + costdef.definition() + body[hm.end():] if hm else costdef.definition() + body
         scr = '<script src="/app.js"></script>'
         if path == "approaches.html":
             scr += '\n<script src="/approaches.js"></script>'

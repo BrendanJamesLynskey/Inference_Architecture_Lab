@@ -37,6 +37,11 @@ def levers_doc():
 
 def glossary():
     g = yaml.safe_load(read("site/glossary.yaml"))
+    for grp in g["groups"]:
+        for t in grp["terms"]:
+            if t["id"] == "cost-per-task":      # the electricity share is read from the results files, never typed here
+                import costdef
+                t["def"] = " ".join(t["def"].split()) + " " + costdef.glossary_tail()
     return g, {t["id"]: t for grp in g["groups"] for t in grp["terms"]}
 
 

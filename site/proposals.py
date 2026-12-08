@@ -18,6 +18,8 @@ import re
 from html import escape
 
 import arch
+import costdef
+import editorial
 import entrant
 import flow
 import lab
@@ -261,7 +263,7 @@ def diagram5():
     xs = [14 + i * 128 for i in range(3)]
     for i, x in enumerate(xs):
         body.append(f'<rect class="chip" x="{x}" y="28" width="112" height="90" rx="8"/>' + _t(x + 56, 44, f"Chip {i + 1}" if i < 2 else "Chip k", "b", "middle")
-                    + _t(x + 56, 58, "compute + controller", "s mut", "middle") + _t(x + 56, 70, "(1,000 TFLOP/s)", "s mut", "middle")
+                    + _t(x + 56, 58, "compute + control", "s mut", "middle") + _t(x + 56, 70, "(1,000 TFLOP/s)", "s mut", "middle")
                     + _t(x + 56, 86, "SRAM: its layers'", "s", "middle") + _t(x + 56, 99, "weights", "s", "middle"))
         if i < 2:
             body.append(f'<path class="lnk" d="M{x + 112} 73 H{x + 128}" marker-end="url(#d5-ah)"/>')
@@ -274,7 +276,7 @@ def diagram5():
         for j in range(3):
             body.append(f'<rect class="kb {cls[(i + j) % 4]}" x="{x + 20 + j * 25}" y="161" width="19" height="20" rx="3"/>')
         body.append(f'<circle class="dot a3d" r="3.5" cx="{x + 56}" cy="128" style="--sx:0px;--sy:30px"/>')
-    for k, tx in enumerate(("Each box is one chip (160 to 280 at 70B, INV-48 data).", "Activations pass chip to chip over the links; each chip's", "controller reads its own weights from SRAM and its own KV", "from its memory stack (HBM or LPDDR5X). Each chip has its", "own logic and a compiled schedule; nothing outside it", "drives the addresses.")):
+    for k, tx in enumerate(("Each box is one chip (160 to 280 at 70B).", "Activations pass chip to chip over the links; each chip's", "controller reads its own weights from SRAM and its own KV", "from its memory stack (HBM or LPDDR5X). Each chip has its", "own logic and a compiled schedule; nothing outside it", "drives the addresses.")):
         body.append(_t(200, 208 + k * 13, tx, "cap2", "middle"))
     body.append('<rect class="nb" x="96" y="284" width="208" height="14" rx="4"/>' + _t(200, 294, "The lab's speed-first chip, resized", "s mut", "middle"))
     svg = _svg("d5", "Weights resident in SRAM, KV in each chip's own memory", "A dataflow sketch of three chips in a row joined by links. Each chip has its own compute and controller and holds its layers' weights in SRAM; under each chip is its own memory box holding the KV for those layers, and data pulses move from the box to its chip on each pass.", "".join(body))
@@ -488,6 +490,7 @@ def card1():
                                               f'At {l49} and 16-bit weights speed-first is {sp49["x"]} in the coding corner ({pct_cheaper(sp49["raw"])}); capacity-first stays cheaper in reasoning work ({rs49["x"]}), at 8B ({e8_49["x"]}) and at the interactive knee', tag("R4"))
     key = (w8s["x"], f'what the many-chip speed-first design costs per task against this one on 70B coding with 8-bit weights on both, and more in every other workload simulated (reasoning {r8})', tag("R4"))
     exc_pct = pct_cheaper(float(entrant.exc_mid().rstrip("x")), 1)
+    kls = f'what the many-chip speed-first design costs per task against this one, on 70B coding with 8-bit weights on both'
     best = [f'cheapest per task at 8-bit weights in all {q["nw"]} workloads simulated', "reasoning and long-context work", "not depending on fast chip-to-chip links", "cheapest per task with many interactive sessions in flight"]
     weak = (f'one user\'s speed (the many-chip design is {q["fast"]} faster at 8-bit weights), 70B coding work with 16-bit weights, where speed-first is {pct_cheaper(sp49["raw"])} ({sp49["x"]}, {sp49["seeds"]} seeds; with 8-bit weights it is dearer), '
             f'and short interactive turns of a large model (speed-first about {exc_pct} with 16-bit weights)')
@@ -531,7 +534,7 @@ def card1():
     risks.append('The 8-bit comparison keeps the KV cache at its existing precision on both designs; an 8-bit KV cache would help both and was not simulated (judgement).')
     nxt = ['Next: simulate a keep, park or drop policy with a measured copy rate and layout, against INV-20\'s design (R4).',
            f'Measure a layer-ordered, overlapped copy of parked KV on a GPU host, for the resume time it gives ({R1G}, not yet run).']
-    return dict(n=2, id="p-capacity", title="A capacity-first agent server", opt=opt, why=why, key=key, bullets=bullets,
+    return dict(n=2, id="p-capacity", kls=kls, title="A capacity-first agent server", opt=opt, why=why, key=key, bullets=bullets,
                 diag=diagram1(), short=('A chip and runtime built to hold many sessions cheaply. It parks the KV of sessions in a tool wait in cheap host memory and returns it layer by layer when the tool answers. '
                                         'It optimises cost per successful task, not the speed of one session. The idle-power measure sits here: gating saves energy, not cost per task.'),
                 how=how, ev=ev, nofix=nofix, risks=risks, nxt=nxt, dec=(3, 4, 6, 8, 12), rqs=(15, 17, 24, 25), tags=tag("R4") + " " + R1G + " " + LIT + " " + JT,
@@ -562,6 +565,7 @@ def card2():
     exc = entrant.exc_mid()
     pc2 = pct_cheaper(float(exc.rstrip("x")), 1)
     key = (pc2, f'per successful task for speed-first than for capacity-first, on short interactive turns of a 70B model where a person waits ({exc} the cost), at 2026 middle memory prices (assumes 10 s for a first call, {ln}); the two-pool fleet is not yet simulated', tag("R4") + " " + JT)
+    kls = f'per task for speed-first than for capacity-first on short interactive turns of a 70B model, at 2026 middle memory prices; the fleet is not yet simulated'
     best = ["people and agents on one service", "fast answers for people waiting"]
     hline = f'for speed-first on short interactive 70B turns ({exc} the cost, at 5 µs links); the fleet is not yet simulated'
     choose = f'proposal 3, a speed-first pool for the turns a person waits on beside a capacity pool (the fleet is not yet simulated)'
@@ -587,7 +591,7 @@ def card2():
              'The cost of the whole fleet has not been simulated; one seed per mix; one corpus of 52 users.']
     nxt = ['Next: simulate a routed two-pool fleet with INV-24\'s usage mixes, finding the pool split and the break-even mix (R4).',
            'Measure how often a harness can label a call as one a person waits on.']
-    return dict(n=3, id="p-split", title="A split fleet: speed for people, capacity for agents", opt=opt, why=why, key=key, bullets=bullets,
+    return dict(n=3, id="p-split", kls=kls, title="A split fleet: speed for people, capacity for agents", opt=opt, why=why, key=key, bullets=bullets,
                 diag=diagram2(), short=('Two pools behind one router. A small speed-first pool serves the first token of a turn a person waits on; the capacity pool serves agent sub-calls and unattended work. '
                                         'The exception it exploits is simulated; the fleet as one system is not.'),
                 how=how, ev=ev, nofix=nofix, risks=risks, nxt=nxt, dec=(3, 4, 12), rqs=(15, 17), tags=tag("R4") + " " + LIT + " " + JT,
@@ -633,6 +637,7 @@ def card3():
         f'<a href="/levers/speculative">INV-22c</a>: {lk} on {calc("71,786", MD22C)} recorded assistant turns, so lookup is a cheap block, not a reason to buy the chip. {gb}',
     ]
     key = ("No HBM", f'needed: it serves 8B-class models from LPDDR5X, but costs {lo35} to {hi35} what the best GPU does per successful task at 8B at 2026 and 2027 memory prices; at 70B no BF16 variant meets the latency target', tag("R4") + " " + JT)
+    kls = f'needed: it serves 8B-class models from LPDDR5X, but costs {lo35} to {hi35} what the best GPU does per task at 8B'
     best = ["building without HBM", "small models and sub-agents"]
     hline = f'needed, but it costs {lo35} to {hi35} what the best GPU does per task at 8B'
     weak = f'cost against a GPU, {lo35} to {hi35} the best GPU at 8B, and 70B models'
@@ -658,7 +663,7 @@ def card3():
              'Routing at 8,533 MT/s over 17 to 23 layers is the board\'s first test: the layer count is a first-order model, not a stack-up tool.']
     nxt = ['Next: simulate the 4-channel chip directly (R4), so the cost is simulated, not scaled.',
            (f'The GB10 check is done; next, repeat it with 70B in FP8 and with a prefill-only timing ({R1G}); then a lookup run on a model at the chip\'s size ({R1G}).' if gb10 else f'The GB10 measurement (running); then a lookup run on a model at the chip\'s size ({R1G}).')]
-    return dict(n=4, id="p-lpddr", title="A small-model appliance on LPDDR, without HBM", opt=opt, why=why, key=key, bullets=bullets,
+    return dict(n=4, id="p-lpddr", kls=kls, title="A small-model appliance on LPDDR, without HBM", opt=opt, why=why, key=key, bullets=bullets,
                 diag=diagram3(), short=('A package of eight LPDDR5X parts around one chip, serving 8B-class sub-agents and tool-calling models. It is the proposal that needs no HBM, '
                                         'and the lab says plainly that it costs more than the best GPU at that size: it is for a buyer who cannot get HBM, or who wants no interposer.'),
                 how=how, ev=ev, nofix=nofix, risks=risks, nxt=nxt, dec=(3, 4, 9, 12), rqs=(19, 23, 24, 25), tags=tag("R4") + " " + LIT + " " + JT,
@@ -681,6 +686,7 @@ def card4():
         f'<a href="/what-pays#workload">INV-23</a>: the cached share of input is 95.2% (Claude interactive) to 98.5% (the author). SGLang\'s cache-aware balancer raised a hit rate from 20% to 75% {cite("preble", "sglang04")}.',
     ]
     key = ("15% to 36%", 'less energy per task with prefix caching, measured on a real L4 GPU (1B model, one repeat); system simulations agree in sign on all five workloads', R1G + " " + tag("R4"))
+    kls = 'less energy per task with prefix caching, measured on a real L4 GPU (1B model, one repeat)'
     best = ["energy per task", "workloads that share long prompts"]
     hline = 'less energy per task with prefix caching, measured on an L4 GPU'
     weak = 'a harness that rewrites or truncates context, which drops the hit rate'
@@ -701,7 +707,7 @@ def card4():
              'Co-location against disaggregation is judgement: the lab found disaggregation not robust but did not simulate a cache-aware cluster.']
     nxt = ['Next: simulate cache-aware routing over several replicas at the measured hit rates (R4), with and without disaggregation.',
            f'Repeat INV-04\'s prefix-caching run with two replicas and a routing policy, with a spread ({R1G}, not yet run).']
-    return dict(n=5, id="p-prefix", title="A prefix-reuse cluster", opt=opt, why=why, key=key, bullets=bullets,
+    return dict(n=5, id="p-prefix", kls=kls, title="A prefix-reuse cluster", opt=opt, why=why, key=key, bullets=bullets,
                 diag=diagram4(), short=('Many replicas behind a router that sends each turn to the replica holding its prefix, with one shared KV pool behind them. '
                                         'It optimises cost and energy where input is nearly all repeated prefix. Its evidence is the strongest of the five because part of it is measured on a GPU.'),
                 how=how, ev=ev, nofix=nofix, risks=risks, nxt=nxt, dec=(1, 3, 4, 6), rqs=(13, 15), tags=R1G + " " + tag("R4") + " " + LIT + " " + JT,
@@ -746,12 +752,14 @@ def card5():
     en_h, en_c = L48["hyb-hbm1"]["energy_kj_per_task"], L48["capacity"]["energy_kj_per_task"]
     assert en_h < en_c, "INV-48: the hybrid no longer uses less energy per coding task; the text needs rewording"
     en = f'{calc(f"{en_h:.1f}", M48J)} kJ against {calc(f"{en_c:.1f}", M48J)} kJ for capacity-first (70B coding, 2% tool share, 16-bit weights, INV-48)'
+    _cd = costdef.facts()
     wlive = ('<div class="wlive"><p class="wlh">Where the weights live: on-chip SRAM across the chips (the lab\'s speed-first chip, sized to the model)</p>'
              f'<p class="wlk">Pros</p><ul><li>Fastest answer per user: {q["alone8"]}, {fast} faster than capacity-first.</li><li>With 16-bit weights only, cheapest per task for 70B coding agents: {m1["x"]} capacity-first\'s at 16-bit weights.</li><li>Less energy per coding task: {en}.</li></ul>'
              f'<p class="wlk">Cons</p><ul><li>With 8-bit weights capacity-first is cheaper per task in every one of the {nwt} workloads simulated ({w8s["x"]} for speed-first sizing and {w8h["x"]} for the hybrid on 70B coding, both against capacity-first with 8-bit weights): the weights were never read from external memory here, so 8-bit weights save this design little, while capacity-first halves its weight reads and gains room for KV.</li>'
              f'<li>{c70} chips for a 70B model ({s70} by INV-08\'s sizing rule, 16-bit weights), fixed by the model\'s size.</li>'
              f'<li>Needs sub-microsecond links: at the high step of {calc(f"{J(M49J)["step_us"]["scale-up-switch"]["high"]:g}", M49J)} microseconds it is {mh["x"]}, inside the noise band.</li>'
-             f'<li>Reasoning work and small models cost more ({r49["x"]} and {e49["x"]} at 16-bit weights).</li><li>Waiting sessions need a DRAM tier.</li></ul>'
+             f'<li>Reasoning work and small models cost more ({r49["x"]} and {e49["x"]} at 16-bit weights).</li><li>Waiting sessions need a DRAM tier.</li>'
+             f'<li>Energy per task on 70B coding at 8-bit weights is {_cd["hyb_kj"]} kJ for the hybrid, {_cd["spd_kj"]} kJ for speed-first and {_cd["cap_kj"]} kJ for capacity-first ({_cd["hyb_x"]} for the hybrid); electricity is only about {_cd["s_lo"]} to {_cd["s_hi"]} of cost per task there, so the cost gap above is hardware, not power.</li></ul>'
              '<p class="wlh">Or external DRAM on each chip: 16 LPDDR5X chips, FP8 weights, at the evidenced 0.4 \u00b5s link (ratios against capacity-first at BF16; <a href="/proposals#p-capacity">proposal 2</a>)</p>'
              '<p class="wlk">Pros</p><ul><li>The cheapest many-chip form when coding agents mostly wait on tools: 0.66x capacity-first\'s cost at 90% tool share (one seed, not yet a result; 1.2x, level, against capacity-first at FP8).</li>'
              f'<li>Beats SRAM weights on reasoning work at 8-bit weights: {q["lp8"]} capacity-first\'s cost per task against {q["span"](W52[3])} for the SRAM designs (INV-52).</li></ul>'
@@ -773,6 +781,7 @@ def card5():
     pc5 = pct_cheaper(m1["raw"])
     key_full = (fast, f'faster for one user than capacity-first with 8-bit weights on both ({q["sp8"]} against {q["cp8"]} tokens a second), at {w8s["x"]} to {w8h["x"]} its cost per task on 70B coding. With 16-bit weights on both it is {pc5} per successful task than capacity-first ({m1["x"]}) for 70B coding agents at 2% tool share, at {l49}; {m1["seeds"]} seeds. At the high step it is {mh["x"]}, inside the noise band; at 90% tool share, level ({n90["x"]}, one seed)', tag("R4") + " " + JT)
     key = (fast, f'faster for one user than capacity-first with 8-bit weights ({q["sp8"]} against {q["cp8"]} tokens a second), at {w8s["x"]} to {w8h["x"]} its cost per task on 70B coding', tag("R4") + " " + JT)
+    kls = f'faster for one user than capacity-first, both with 8-bit weights ({q["sp8"]} against {q["cp8"]} tokens a second); it costs {w8s["x"]} to {w8h["x"]} as much per task on 70B coding'
     best = [f'fastest answer per user ({fast} capacity-first\'s, 8-bit weights)', f'cheapest per task on 70B coding only with 16-bit weights ({m1["x"]})']
     weak = f'cost per task at 8-bit weights, where capacity-first is cheaper in all {nwt} workloads simulated ({w8s["x"]} to {w8h["x"]} on 70B coding, reasoning {q["span"](W52[3])}, 8B {q["span"](W52[4])}); needs sub-microsecond links'
     choose = f'proposal 1, {m1["x"]} of capacity-first\'s cost on 70B coding with 16-bit weights, {m1["seeds"]} seeds (with 8-bit weights {w8s["x"]} to {w8h["x"]})'
@@ -802,7 +811,7 @@ def card5():
              'Die, heat and rack-power figures of proposal 3 were derived for the 280-chip sizing and are not re-derived for 160 chips (judgement).']
     nxt = ['Next: simulate an 8-bit KV cache on both designs; it would help both, and is not simulated (R4).',
            'Run seeds 2 and 3 at 1.8 microseconds a ring step, where INV-52 has one seed (R4).']
-    return dict(n=1, id="p-hybrid", title="Many chips joined by fast links", opt=opt, wlive=wlive, why=why, key=key, bullets=bullets,
+    return dict(n=1, id="p-hybrid", kls=kls, diagnote="Each box is one chip: a 70B model needs 160 chips of this design and 280 of the speed-first design (INV-48 data).", title="Many chips joined by fast links", opt=opt, wlive=wlive, why=why, key=key, bullets=bullets,
                 diag=diagram5(), short=('The lab\'s speed-first chip, resized so that the weights fill the SRAM of as few chips as hold them, with a memory tier per chip sized for the KV of sessions that are waiting on tools. '
                                         f'It is for the fastest answer per user, about {fast} capacity-first\'s tokens a second; with 8-bit weights it costs more per task than capacity-first in every workload simulated, and with 16-bit weights it is cheaper only in the 70B coding corner.'),
                 how=how, ev=ev, nofix=nofix, risks=risks, nxt=nxt, dec=(3, 9, 12), rqs=(15, 24), tags=tag("R4") + " " + JT,
@@ -823,38 +832,66 @@ def many_chips_link():
 # ----------------------------------------------------------------------------------------------------------------------
 # Cards, table, page
 # ----------------------------------------------------------------------------------------------------------------------
+def first_sentence(t):
+    """The first sentence of a plain sentence group (the card's visible 'what it is'), and the rest."""
+    m = re.search(r"(?<=[a-z0-9)])\.\s+(?=[A-Z])", t)
+    return (t[:m.start() + 1], t[m.end():]) if m else (t, "")
+
+
+WHERE = {1: "Weights in on-chip SRAM across the chips (or in external DRAM on each chip); the KV in a memory tier on each chip.",
+         2: "Weights resident in HBM; the KV of live sessions in HBM, and parked in host DRAM while a session waits on a tool.",
+         3: "The speed pool keeps its weights in on-chip SRAM; the capacity pool keeps weights and live KV in HBM and parks KV in host memory.",
+         4: "Weights and KV both sit in eight LPDDR5X packages beside the chip, in FP8.",
+         5: "The KV sits on the replica that holds the prefix and in a shared tiered pool (device, host, SSD); this design does not change where the weights live."}
+FLAGS_SHOWN = 2
+
+
 def card_html(c):
     big, lab_, rung = c["key"]
+    kls = c.get("kls") or lab_
     bl = "".join(f"<li>{b}</li>" for b in c["bullets"])
     li = lambda xs: "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
+
     def once(h):
         i = h.find(FIRST)
         return h[:i + len(FIRST)] + h[i + len(FIRST):].replace(FIRST, FE) if i >= 0 else h
+    what, rest = first_sentence(c["short"])
+    inshort = lambda t: f'<p class="inshort"><b>In short.</b> {t}</p>'
+    # 1. why it wins / where it loses
+    also = ""
+    if len(c["best"]) > FLAGS_SHOWN:
+        also = f'<dt>Also best for</dt><dd>{escape("; ".join(c["best"][FLAGS_SHOWN:]))}.</dd>'
+    weak = f'<dt>Weak at</dt><dd>{c["weak"]}.</dd>' if c.get("weak") else ""
+    d1 = (f'<details class="drawer" id="{c["id"]}-wins"><summary>Why it wins / where it loses</summary>{inshort(rest)}'
+          f'<dl class="rec"><dt>What is optimised</dt><dd>{c["opt"]}</dd><dt>Why</dt><dd>{c["why"]}</dd>{also}{weak}'
+          f'<dt>What it does not fix</dt><dd>{li(c["nofix"])}</dd><dt>Risks</dt><dd>{li(c["risks"])}</dd></dl></details>')
+    # 2. where the weights and KV live
+    d2 = (f'<details class="drawer" id="{c["id"]}-where"><summary>Where the weights and KV live</summary>{inshort(WHERE[c["n"]])}'
+          f'{c.get("wlive", "")}<dl class="rec"><dt>How it works</dt><dd>{li(c["how"])}</dd></dl></details>')
+    # 3. evidence
     full = ""
     if c.get("why_full"):
         full = f'<dt>The full reasoning, with the 5 microsecond history</dt><dd><p>{c["why_full"]}</p><p>{c["key_full"][0]} {c["key_full"][1]}</p></dd>'
-    full += f'<dt>The evidence at a glance</dt><dd><ul>{bl}</ul></dd>'
-    drawer = (f'<details class="drawer" id="{c["id"]}-more"><summary>How it works, evidence, what it does not fix, risks and the next test</summary>'
-              f'<p class="inshort"><b>In short.</b> {c["short"]}</p>'
-              f'<dl class="rec">{full}<dt>How it works</dt><dd>{li(c["how"])}</dd>'
-              f'<dt>Evidence</dt><dd>{li(c["ev"])}</dd>'
-              f'<dt>What it does not fix</dt><dd>{li(c["nofix"])}</dd>'
-              f'<dt>Risks</dt><dd>{li(c["risks"])}</dd>'
-              f'<dt>What would test it next</dt><dd>{li(c["nxt"])}</dd>'
-              f'<dt>Draws on</dt><dd>{dec(*c["dec"])} of <a href="/architect">the 14</a>; {", ".join(rq(n) for n in c["rqs"])} on <a href="/questions">Questions</a>.</dd></dl></details>')
-    drawer = once(drawer)
-    drawer = c.get("whydraw", "") + drawer
-    flags = "".join(f'<li class="bf"><span class="bfk">Best for:</span> {escape(b)}</li>' for b in c["best"])
-    weak = f'<p class="weak"><b>Weak at:</b> {c["weak"]}.</p>' if c.get("weak") else ""
-    badge = ('<p class="linkbadge">Figures at a 0.4 \u00b5s link step, the evidenced default; range 0.17 to 1.8 \u00b5s.</p>' if c.get("link") else "")
+    badge = ('<dt>Link step</dt><dd>Figures at a 0.4 \u00b5s link step, the evidenced default; range 0.17 to 1.8 \u00b5s.</dd>' if c.get("link") else "")
+    dia = f'<dt>The diagram</dt><dd>{c["diagnote"]}</dd>' if c.get("diagnote") else ""
+    d3 = (f'<details class="drawer" id="{c["id"]}-evidence"><summary>Evidence</summary>{inshort(str(big) + " " + lab_)}'
+          f'<dl class="rec">{badge}{dia}{full}<dt>The evidence at a glance</dt><dd><ul>{bl}</ul></dd>'
+          f'<dt>Evidence</dt><dd>{li(c["ev"])}</dd>'
+          f'<dt>What would test it next</dt><dd>{li(c["nxt"])}</dd>'
+          f'<dt>Draws on</dt><dd>{dec(*c["dec"])} of <a href="/architect">the 14</a>; {", ".join(rq(n) for n in c["rqs"])} on <a href="/questions">Questions</a>.</dd></dl></details>')
+    drawers = once(d1 + d2 + d3)
+    if c.get("whydraw"):
+        drawers += c["whydraw"].replace("</summary>", '</summary><p class="inshort"><b>In short.</b> Six reasons a builder would pick it, each with its number and source.</p>', 1)
+    if c.get("sel"):
+        drawers += (f'<details class="drawer" id="{c["id"]}-selector"><summary>Design selector</summary>'
+                    f'{inshort("Pick a simulated design, workload and link step to see its numbers against capacity-first.")}{c["sel"]}</details>')
+    flags = "".join(f'<li class="bf"><span class="bfk">Best for:</span> {escape(b)}</li>' for b in c["best"][:FLAGS_SHOWN])
     return (f'<li class="lcard pcard" id="{c["id"]}"><p class="qid">PROPOSAL {c["n"]}</p><h3>{escape(c["title"])}</h3>'
-            f'<ul class="bestfor" aria-label="Best for">{flags}</ul>{badge}{weak}'
+            f'<ul class="bestfor" aria-label="Best for">{flags}</ul>'
             f'<div class="pbody"><div class="ptop">'
-            f'<p class="pline"><b class="pl-k">What is optimised</b> {c["opt"]}</p>'
-            f'<p class="pline"><b class="pl-k">Why</b> {c["why"]}</p>'
-            f'<p class="qkey"><span class="kn">{big}</span><span class="kl">{lab_}</span></p>'
-            f'<p class="qstat">{rung}</p>{c.get("wlive", "")}</div>{c.get("sel", "")}{c["diag"]}'
-            f'</div>{drawer}</li>')
+            f'<p class="qkey"><span class="kn">{big}</span><span class="kl">{kls}</span></p>'
+            f'<p class="qstat">{rung}</p><p class="pwhat">{what}</p></div>{c["diag"]}'
+            f'</div><div class="pdraws">{drawers}</div></li>')
 
 
 def table(cards):
@@ -918,7 +955,7 @@ def body():
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/approaches">Approaches in the field</a> · proposals</p>'
             '<h1>Systems optimised for agentic inference</h1>'
             f'<p class="lead">{lead}</p>'
-            '<nav class="lnav" aria-label="On this page"><a href="#choose">Choose by what matters most</a><a href="#terms">Terms used on this page</a><a href="#proposals">The five proposals</a><a href="#compare">Comparison →</a><a href="/questions">Questions for building a new agentic system →</a></nav></div></section>')
+            '<nav class="lnav" aria-label="On this page"><a href="#choose">Choose by what matters most</a><a href="#proposals">The five proposals</a><a href="#compare">Comparison →</a><a href="#terms">Terms used on this page</a><a href="/questions">Questions for building a new agentic system →</a></nav></div></section>')
     by = {c["n"]: c for c in cards}
     a = lambda n, sfx="": f'<a href="#{by[n]["id"]}">proposal {n}</a>' + by[n]["choose" + sfx].split(f"proposal {n}", 1)[1]   # noqa: E731
     rows = [("Lowest cost per agent task", f'{a(2)}; with 16-bit weights, for coding work, {a(1)}.'),
@@ -926,18 +963,30 @@ def body():
             ("Fastest answer per user", f'{a(1, "2")}; for the turns a person waits on, also <a href="#{by[3]["id"]}">proposal 3</a>.'),
             ("Building without HBM", a(4) + "."),
             ("A mix of people and agents on one service", a(3) + ".")]
+    link = lambda n: f'<a href="#{by[n]["id"]}"><b class="cn">{n}</b> {escape(by[n]["title"])}</a>'   # noqa: E731
+    quick = [("Fastest answer per user", link(1)), ("Least hardware and electricity per task", link(2) + ' <span class="cq">at 16-bit weights, for coding work: ' + link(1) + '</span>'),
+             ("Lowest energy per task", link(5)), ("Building without HBM", link(4)), ("People and agents on one service", link(3))]
+    fl = "".join(f'<li class="fi"><b>{k}</b> {t} {editorial.tg(*tg)}</li>' for t, k, tg in editorial.SPEC["proposals.html"]["finds"])
     sec_choose = ('<section id="choose" data-name="choose by what matters most"><div class="wrap"><h2>Choose by what matters most</h2>'
-                  '<p class="src">Figures at the evidenced link step of 0.4 microseconds per ring step unless a line says otherwise.</p><ul class="choose">' + "".join(f'<li><b>{k}</b> {v}</li>' for k, v in rows) + '</ul></div></section>')
-    sec_terms = (f'<section id="terms" data-name="terms used on this page"><div class="wrap"><h2>Terms used on this page</h2>'
-                 f'<p>Each term is defined on <a href="/glossary">the glossary page</a>, and its first use below links there: {terms_links()}.</p></div></section>')
-    sec_cards = ('<section id="proposals" data-name="the five proposals"><div class="wrap"><h2>Five proposals, each with its evidence</h2>'
-                 '<p>These are proposals: candidate designs written from what this lab has measured and simulated. A judgement tag marks a statement that is not a result.</p>'
+                  '<ul class="choose chq">' + "".join(f'<li><b>{k}</b> {v}</li>' for k, v in quick) + '</ul>'
+                  '<details class="drawer" id="choose-figures"><summary>Each choice with its figures</summary>'
+                  '<p class="inshort"><b>In short.</b> Each row above, with the figure that supports it.</p>'
+                  '<p class="src">Figures at the evidenced link step of 0.4 microseconds per ring step unless a line says otherwise.</p><ul class="choose">'
+                  + "".join(f'<li><b>{k}</b> {v}</li>' for k, v in rows) + '</ul><ul class="choose">' + fl + '</ul></details></div></section>')
+    sec_terms = (f'<section data-name="terms used on this page"><div class="wrap"><details class="drawer" id="terms"><summary>Terms used on this page</summary>'
+                 f'<p class="inshort"><b>In short.</b> Each term is defined on <a href="/glossary">the glossary page</a>; its first use below links there.</p>'
+                 f'<p>{terms_links()}.</p></details></div></section>')
+    sec_cards = ('<section id="proposals" data-name="the five proposals"><div class="wrap"><h2>Five proposals</h2>'
+                 '<p class="src">These are proposals: candidate designs written from what this lab has measured and simulated. A judgement tag marks a statement that is not a result.</p>'
                  f'<ul class="lgrid pgrid">{"".join(card_html(c) for c in cards)}</ul>'
+                 '<details class="drawer" id="sources"><summary>Where the numbers come from</summary>'
+                 '<p class="inshort"><b>In short.</b> Every number is read from a result file or quoted from one; board, cooling and packaging statements are first estimates.</p>'
                  '<p class="src">Every number is read from a result file of the lab or quoted from it word for word; the literature tag marks published work, numbered as on <a href="/references">the references page</a>. '
-                 f'Board, cooling and packaging statements are first estimates from INV-27 and INV-27b ({blob(MD27)}, {blob(MD27B)}), pending the owner\'s board review.</p></div></section>')
-    sec_cmp = (f'<section id="compare" data-name="comparison"><div class="wrap"><h2>The five side by side</h2><p>Each row repeats what the proposal optimises and why, then its best-fit workload, rung, biggest risk and next test.</p>'
-               f'{table(cards)}{nothing_fixes()}</div></section>')
-    html = hero + sec_choose + sec_terms + sec_cards + sec_cmp
+                 f'Board, cooling and packaging statements are first estimates from INV-27 and INV-27b ({blob(MD27)}, {blob(MD27B)}), pending the owner\'s board review.</p></details></div></section>')
+    sec_cmp = ('<section data-name="comparison"><div class="wrap"><details class="drawer" id="compare"><summary>The five side by side</summary>'
+               '<p class="inshort"><b>In short.</b> Each row repeats what the proposal optimises and why, then its best-fit workload, rung, biggest risk and next test.</p>'
+               f'{table(cards)}{nothing_fixes()}</details></div></section>')
+    html = hero + sec_choose + sec_cards + sec_cmp + sec_terms
     return html
 
 

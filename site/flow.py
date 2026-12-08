@@ -14,8 +14,8 @@ BUDGET = {"many-chips.html": 350, "proposals.html": 600, "index.html": 700, "ins
 # What --check enforces (site-14): words outside closed drawers, counted two ways. A is the fold pass's count (paragraphs and lists, not
 # tables, figures or cards); B is all visible text outside closed drawers, tables, figure captions and cards included.
 CHECK_A = {"many-chips.html": 350, "proposals.html": 540, "index.html": 520, "levers.html": 520, "instrument.html": 500, "decisions.html": 500}   # every other page: 300
-CHECK_B = {"many-chips.html": 1400, "index.html": 800, "questions.html": 975, "hardware.html": 415, "proposals.html": 620, "approaches.html": 380, "what-pays.html": 210,
-           "gpu-check.html": 280, "levers/speed-vs-capacity.html": 400, "decisions.html": 340, "architect.html": 210, "levers.html": 640}   # before site-14: 1159, 1393, 1035, 2010, 607, 426, 455, 899, 327, 203   # questions.html 830 -> 870 and hardware.html 340 -> 360: the RQ-26 card and finding (INV-32)   # questions.html 932 -> 975 and hardware.html 360 -> 390: the RQ-29 card and finding (INV-42)   # hardware.html 390 -> 415: the chip-to-chip links finding and section (RQ-30)   # proposals.html 240 -> 295: the fifth proposal (its card and a comparison row)   # proposals.html 295 -> 620 (rule 2 300 -> 540): the "Choose by what matters most" box, now visible above the drawer, and the Best-for lines of the summary; index.html 520 -> 800 (rule 2 480 -> 520): the five-proposals block: the "Choose by what matters most" box and the "Best for" flags
+CHECK_B = {"many-chips.html": 1440, "index.html": 800, "questions.html": 975, "hardware.html": 415, "proposals.html": 700, "approaches.html": 380, "what-pays.html": 210,
+           "gpu-check.html": 280, "levers/speed-vs-capacity.html": 400, "decisions.html": 340, "architect.html": 210, "levers.html": 640}   # before site-14: 1159, 1393, 1035, 2010, 607, 426, 455, 899, 327, 203   # questions.html 830 -> 870 and hardware.html 340 -> 360: the RQ-26 card and finding (INV-32)   # questions.html 932 -> 975 and hardware.html 360 -> 390: the RQ-29 card and finding (INV-42)   # hardware.html 390 -> 415: the chip-to-chip links finding and section (RQ-30)   # proposals.html 620 -> 700 (PROP-FLOW, 8 Dec): the page is no longer inside one closed drawer; the answer, the compact choose box and the five cards are visible, the comparison and terms are closed drawers (brief target under 900)   # many-chips.html 1400 -> 1440: the electricity-share clause in the 8-bit cost paragraph (PROP-FLOW, 8 Dec)   # proposals.html 240 -> 295: the fifth proposal (its card and a comparison row)   # proposals.html 295 -> 620 (rule 2 300 -> 540): the "Choose by what matters most" box, now visible above the drawer, and the Best-for lines of the summary; index.html 520 -> 800 (rule 2 480 -> 520): the five-proposals block: the "Choose by what matters most" box and the "Best for" flags
 PARA_MAX = 70
 DRAWER_SHORT = 150
 
@@ -640,12 +640,14 @@ def check(page, path):
     errs = []
     if re.search(r"<details\b[^>]*\sopen[\s>]", page):
         errs.append("a <details> is open by default (rule 1)")
-    n, lim = words_of(main_of(page)), CHECK_A.get(path, 300)
+    import costdef
+    extra = costdef.words() if 'id="cost-defined"' in page else 0       # the one-time "what cost means" line (PROP-FLOW, 8 Dec) is not counted against a page's budget
+    n, lim = words_of(main_of(page)), CHECK_A.get(path, 300) + extra
     if n > lim:
         errs.append(f"{n} visible words outside closed drawers, budget {lim} (rule 2)")
     nb = len(plain_text(strip_drawers(main_of(page))).split())
-    if path in CHECK_B and nb > CHECK_B[path]:
-        errs.append(f"{nb} words of visible text outside closed drawers (tables and captions included), budget {CHECK_B[path]} (rule 2b)")
+    if path in CHECK_B and nb > CHECK_B[path] + extra:
+        errs.append(f"{nb} words of visible text outside closed drawers (tables and captions included), budget {CHECK_B[path] + extra} (rule 2b)")
     for p in re.findall(r"<p(?:\s[^>]*)?>((?:(?!</p>).)*)</p>", main_of(page), re.S):
         if wc(p) > PARA_MAX + 15 and "<table" not in p:
             errs.append(f"a paragraph of {wc(p)} words (limit {PARA_MAX}): {html.unescape(re.sub('<[^>]+>', '', p))[:60]!r} (rule 3)")

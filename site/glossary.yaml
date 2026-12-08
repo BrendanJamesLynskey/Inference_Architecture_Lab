@@ -241,8 +241,9 @@ groups:
       - id: cost-per-task
         term: Cost per successful task
         def: >-
-          The cluster's capital and electricity over the tasks that finish within their latency targets, per task.
-          The price of a device-hour is an assumed rule, so compare designs, not dollars.
+          The cluster's hardware and electricity over the tasks that finish within their latency targets, per task:
+          priced device-hours (the hardware, by the simulator's price rule) plus electricity (energy, times a power-usage
+          factor of 1.3, times $0.08 per kilowatt-hour). The price of a device-hour is an assumed rule, so compare designs, not dollars.
       - id: hbm
         term: HBM (high-bandwidth memory)
         def: >-
