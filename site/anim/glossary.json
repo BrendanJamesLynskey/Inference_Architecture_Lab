@@ -135,6 +135,15 @@
   "def": "The part of a call that writes the output, one token after another, each depending on the last."
  },
  {
+  "id": "transformer-block",
+  "term": "Transformer block (layer)",
+  "names": [
+   "Transformer block",
+   "layer"
+  ],
+  "def": "The unit a transformer model repeats: an attention part, then a feed-forward part, each with a normalisation step and an add-back (residual) connection."
+ },
+ {
   "id": "kv-cache",
   "term": "KV cache",
   "names": [

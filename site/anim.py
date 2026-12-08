@@ -510,28 +510,28 @@ def anim7():
     bx = lambda i: 118 + i * (BW + GAP)
 
     def frame(stage, cap, lab):
-        o = [T(8, 18, "Drafter (cheap): guesses the next 4 tokens", "mut", "start", 11), R(X0, 28, 100, 30, "box"), T(X0 + 50, 47, "text so far", "mut", "middle", 11)]
+        o = [T(8, 18, "Drafter (cheap): guesses the next 4 tokens", "mut", "start", 11.5), R(X0, 28, 100, 30, "box"), T(X0 + 50, 47, "text so far", "mut", "middle", 11.5)]
         for i in range(k):
             if stage == 0:
                 o.append(f'<rect x="{bx(i)}" y="28" width="{BW}" height="30" rx="3" class="seg-none" stroke-dasharray="3 3"/>')
             else:
-                o += [R(bx(i), 28, BW, 30, "waitfill" if stage in (1, 2) else "box", 3), T(bx(i) + BW / 2, 47, f"guess {i + 1}", "ink", "middle", 11)]
-        o.append(T(8, 100, "Big model: checks all 4 in one pass", "mut", "start", 11))
+                o += [R(bx(i), 28, BW, 30, "waitfill" if stage in (1, 2) else "box", 3), T(bx(i) + BW / 2, 47, f"guess {i + 1}", "ink", "middle", 11.5)]
+        o.append(T(8, 100, "Big model: checks all 4 in one pass", "mut", "start", 11.5))
         o.append(R(X0, 110, bx(k - 1) + BW - X0, 28, "busy" if stage == 2 else "box", 3))
-        o.append(T((X0 + bx(k - 1) + BW) / 2, 129, "one pass over text so far and the 4 guesses" if stage >= 2 else "waiting", "onacc" if stage == 2 else "mut", "middle", 11))
+        o.append(T((X0 + bx(k - 1) + BW) / 2, 129, "one pass over text so far and the 4 guesses" if stage >= 2 else "waiting", "onacc" if stage == 2 else "mut", "middle", 11.5))
         if stage >= 3:
             for i in range(k):
                 ok = i < kept
-                o += [R(bx(i), 148, BW, 22, "busy" if ok else "waitfill", 3), T(bx(i) + BW / 2, 163, "kept" if ok else "wrong", "onacc" if ok else "ink", "middle", 11)]
-        o.append(T(8, 202, "Written by this pass", "mut", "start", 11))
+                o += [R(bx(i), 148, BW, 22, "busy" if ok else "waitfill", 3), T(bx(i) + BW / 2, 163, "kept" if ok else "wrong", "onacc" if ok else "ink", "middle", 11.5)]
+        o.append(T(8, 202, "Written by this pass", "mut", "start", 11.5))
         if stage >= 3:
             o.append(R(X0, 210, 100, 30, "box"))
-            o.append(T(X0 + 50, 229, "text so far", "mut", "middle", 11))
+            o.append(T(X0 + 50, 229, "text so far", "mut", "middle", 11.5))
             for i in range(kept):
-                o += [R(bx(i), 210, BW, 30, "busy", 3), T(bx(i) + BW / 2, 229, f"token {i + 1}", "onacc", "middle", 11)]
+                o += [R(bx(i), 210, BW, 30, "busy", 3), T(bx(i) + BW / 2, 229, f"token {i + 1}", "onacc", "middle", 11.5)]
         if stage >= 4:
-            o += [R(bx(kept), 210, BW + 12, 30, "box strong", 3), T(bx(kept) + BW / 2 + 6, 229, "model's own", "ink", "middle", 10)]
-            o.append(T(8, 264, f"{kept + 1} tokens from one pass (one drawn case), instead of 1", "ink", "start", 12))
+            o += [R(bx(kept), 210, BW + 12, 30, "box strong", 3), T(bx(kept) + BW / 2 + 6, 229, "own token", "ink", "middle", 11.5)]
+            o.append(T(8, 264, f"{kept + 1} tokens in one pass instead of 1 (drawn case)", "ink", "start", 12))
         if stage >= 5:
             o.append(T(8, 284, f"Measured: {per_pass:.2f} tokens a pass on average", "ink", "start", 12))
         return {"s": "".join(o), "c": cap, "l": lab}
@@ -630,17 +630,17 @@ def anim9():
     X0, WD = 8, 344
     sx = lambda v: WD * v / total
     ends = [sum(b[2] for b in blocks[:i + 1]) for i in range(len(blocks))]
-    bw, gap = 44, 6
+    bw, gap = 47, 2
 
     def frame(step, cap, lab, prefill=False):
         done = ends[step - 1] if 1 <= step <= len(blocks) else (total if step > len(blocks) else 0)
-        o = [T(X0, 16, "One token, first of a context, through the engine", "mut", "start", 11)]
+        o = [T(X0, 16, "One token, first of a context, through the engine", "mut", "start", 11.5)]
         for i, (nm, _w, cy) in enumerate(blocks):
             x = X0 + i * (bw + gap)
             cls = "stg cur" if step == i + 1 else ("stg done" if (i + 1 < step or step > len(blocks)) else "stg")
             skipped = prefill and i >= 5
-            o += [R(x, 26, bw, 34, "box" if skipped else cls, 3), T(x + bw / 2, 47, nm, "mut" if skipped else ("onacc" if step == i + 1 else "ink"), "middle", 10)]
-        o.append(T(X0, 84, "Cycles so far, drawn to scale", "mut", "start", 11))
+            o += [R(x, 26, bw, 34, "box" if skipped else cls, 3), T(x + bw / 2, 47, nm, "mut" if skipped else ("onacc" if step == i + 1 else "ink"), "middle", 11.5)]
+        o.append(T(X0, 84, "Cycles so far, drawn to scale", "mut", "start", 11.5))
         o.append(R(X0, 92, WD, 22, "seg-none", 2))
         x = X0
         for i, (nm, _w, cy) in enumerate(blocks):
@@ -656,15 +656,15 @@ def anim9():
             nm, words, cy = blocks[step - 1]
             o += [T(X0, 168, f"{cy:,} cycles, {100 * cy / total:.1f}% of the token" if cy else f"{cy:,} cycles", "ink", "start", 13), T(X0, 188, words, "mut", "start", 12)]
         if prefill:
-            o.append(T(X0, 214, "Full token", "mut", "start", 11))
+            o.append(T(X0, 214, "Full token", "mut", "start", 11.5))
             o.append(R(X0, 220, sx(total), 14, "kvfill", 1))
-            o.append(T(X0, 258, "Prefill token", "mut", "start", 11))
+            o.append(T(X0, 258, "Prefill token", "mut", "start", 11.5))
             o.append(R(X0, 264, sx(pre), 14, "busy", 1))
             o.append(R(X0 + sx(pre), 264, sx(total - pre), 14, "seg-none", 1))
-            o.append(T(X0 + sx(total), 250, f"{total:,}", "ink", "end", 11))
-            o.append(T(X0 + sx(pre), 292, f"{pre:,}", "ink", "end", 11))
+            o.append(T(X0 + sx(total), 250, f"{total:,}", "ink", "end", 11.5))
+            o.append(T(X0 + sx(pre), 292, f"{pre:,}", "ink", "end", 11.5))
         elif step > len(blocks):
-            o.append(T(X0, 214, f"Each later position adds {c['per_position']} cycles: attention reads more KV cache.", "mut", "start", 11))
+            o.append(T(X0, 214, f"Each later position adds {c['per_position']} cycles: attention reads more KV cache.", "mut", "start", 11.5))
         return {"s": "".join(o), "c": cap, "l": lab}
 
     fr = [frame(0, f"The first token of a context. Its path through the engine takes {total:,} clock cycles at 50 MHz; the bar will show where they go, to scale.", "start")]

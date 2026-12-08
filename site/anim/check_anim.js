@@ -93,7 +93,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // step 0, a middle step and the last step show the model's own frame and the numbers it is computed from; Replay stays paused; play advances; text is at least 11 px on screen;
   // with reduced motion there is no play button; no horizontal scroll; no console errors.
   const NEW = [
-    { page: "speculative.html", id: "speculative", label: "Play the check", first: [/text so far/, /guess 1/], mid: 3, midHas: /kept/, lastHas: /3\.81 tokens a pass/, lastCap: /6,085 passes wrote 23,187 tokens, 3\.81 a pass/ },
+    { page: "speculative.html", id: "speculative", label: "Play the check", first: [/text so far/, /Drafter/], mid: 3, midHas: /kept/, lastHas: /3\.81 tokens a pass/, lastCap: /6,085 passes wrote 23,187 tokens, 3\.81 a pass/ },
     { page: "pools.html", id: "pools", label: "Play the two pools", first: [/Prefill pool/, /Decode pool/], mid: 3, midHas: /decoding/, lastHas: /free for the next prompt/, lastCap: /Whether that pays/, busy: { 0: 6, 3: 12, 5: 6 } },
     { page: "tokenwalk.html", id: "tokenwalk", label: "Play one token", first: [/0 of 119,626 cycles/], mid: 5, midHas: /86,096 of 119,626 cycles/, lastHas: /Prefill token/, lastCap: /86,096 cycles, 28% fewer/ },
   ];
