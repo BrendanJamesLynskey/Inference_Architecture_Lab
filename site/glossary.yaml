@@ -90,6 +90,15 @@ groups:
           The part of a call that writes the output, one token after another, each depending on the last. Every new
           token needs the model's weights and the whole KV cache read once, so at small batch decode is limited by
           memory bandwidth, not arithmetic. Prefill is the other part: the whole input handled at once.
+      - id: transformer-block
+        term: Transformer block (layer)
+        def: >-
+          The unit a transformer model repeats: an attention part, then a feed-forward part, each with a
+          normalisation step and an add-back (residual) connection. A model is a stack of these blocks, all the same
+          shape but each with its own weights: the 70B model in this lab has 80, the 8B has 32 and the test engine
+          has 2. Also called a layer or decoder layer; this site says "layer". Each layer keeps its own KV cache
+          entries, so KV size grows with the number of layers. On the test-engine page "block" has its hardware
+          sense instead: a circuit, such as the LayerNorm block.
       - id: kv-cache
         term: KV cache
         def: >-
