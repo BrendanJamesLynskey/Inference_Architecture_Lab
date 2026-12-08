@@ -28,7 +28,7 @@ def c(s):
 
 
 def xr(x):
-    return f"{x:.1f}x" if x >= 1.95 or x < 0.95 else f"{x:.2f}x"
+    return f"{x:.1f}x" if x >= 1.95 else f"{x:.2f}x"
 
 
 def facts():
