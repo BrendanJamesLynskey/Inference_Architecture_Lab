@@ -72,7 +72,7 @@ def section():
     fig = heroes.fig(D["site_fig_title"], chart,
                      f'{tag("R4")} Dark bars: cost per task, 2026 middle prices, 8-bit weights and an 8-bit KV cache, with a draft head on the target\'s own chips at its cheapest setting run (drafted tokens 2, 4 or 8; acceptance 0.5, 0.7 or 0.9, an assumption), divided by capacity-first at its own cheapest setting. '
                      'Each design has a light bar (no speculation) above its dark bar (with the draft head); speed-first first, then the hybrid. Seed 1. Right of the line: dearer.',
-                     legend([("c1", "speed-first, SRAM weights"), ("c2", "hybrid, SRAM weights")]), fid="specdesign-fig")
+                     legend([("c1 lt", "speed-first, no speculation"), ("c1", "speed-first, draft head"), ("c2 lt", "hybrid, no speculation"), ("c2", "hybrid, draft head")]), fid="specdesign-fig")
     sp = S["speed_gap"]
     cut, pl, px = D["cutoff"], D["placement"], S["proxy_own"][CODING]
     x1 = lambda k: cut[k]["by_ctx"]["4096"]["crossing_b"]   # noqa: E731
