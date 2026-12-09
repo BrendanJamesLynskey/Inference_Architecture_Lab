@@ -9366,7 +9366,7 @@
  },
  "rung": "R4 (system-level simulation priced with a die-cost model; nothing measured on hardware)",
  "schema": "inv53_speculative_v1",
- "site_answer": "Capacity-first stays the cheapest or level in all five workloads. With each design at its best draft-head setting the many-chip designs cost 1.48x to 9.92x of it per task (coding 1.72x and 1.74x). One user is served 2.67x to 3.29x faster, and the speed gap grows from 3.97x to 4.90x. Acceptance is an assumed value.",
+ "site_answer": "Capacity-first stays the cheapest or level in all five workloads. With each design at its best draft-head setting the many-chip designs cost 1.48x to 9.92x of it per task (coding 1.72x and 1.74x). One user is served 2.67x to 3.29x faster, and the speed gap grows from 3.97x to 4.90x. Acceptance is an assumed value, and these ratios are one seed: with speculation on, one seed's cost per task moves up to threefold (the tables below give the five-seed spread).",
  "site_fig_title": "With a draft head capacity-first is still the cheapest or level in all five workloads, each design at its best setting",
  "site_title": "Speculative decoding speeds up every design 2.67x to 3.29x for one user, and capacity-first stays cheapest or level on cost per task",
  "summary": {

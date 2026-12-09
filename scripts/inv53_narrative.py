@@ -14,7 +14,6 @@ def narrative(R, g):
     # the claims the text makes
     assert min(bv) > 1.28, "a design is inside the noise band of capacity-first at its best setting in some cell: reword"
     assert all(cod[k]["n"] >= 5 for k in cod) and cod["hyb"]["min"] < 1.0 < cod["hyb"]["max"], "seed range of the coding main point changed: reword"
-    assert min(others) > 1.28 or True
     assert sg["spd"]["main"] > sg["spd"]["none"] and sg["hyb"]["main"] > sg["hyb"]["none"], "the one-user speed gap no longer widens: reword"
     assert prox[CODING]["cap"]["ratio"] < min(prox[CODING]["spd"]["ratio"], prox[CODING]["hyb"]["ratio"]), "the latency-over-sessions cross-check no longer favours capacity-first: reword"
     title = f"Speculative decoding speeds up every design {xr(min(gains))} to {xr(max(gains))} for one user, and capacity-first stays cheapest or level on cost per task"
@@ -22,7 +21,7 @@ def narrative(R, g):
     allbv = [bvb[c][k]["ratio"] for c in g.CELLS for k in ("spd", "hyb")]
     ans = (f"Capacity-first stays the cheapest or level in all five workloads. With each design at its best draft-head setting the many-chip designs cost {xr(min(allbv))} to {xr(max(allbv))} of it per task "
            f"(coding {xr(bvb[CODING]['spd']['ratio'])} and {xr(bvb[CODING]['hyb']['ratio'])}). One user is served {xr(min(gains))} to {xr(max(gains))} faster, and the speed gap grows from {xr(sg['spd']['none'])} to {xr(sg['spd']['main'])}. "
-           "Acceptance is an assumed value.")
+           "Acceptance is an assumed value, and these ratios are one seed: with speculation on, one seed's cost per task moves up to threefold (the tables below give the five-seed spread).")
     answer = ("## Answer\n\n**Speculation does not change the ranking: with every design at its best draft-head setting, capacity-first is the cheapest or level in all five workloads, and it widens the speed gap for one user instead of narrowing the cost gap.** "
               f"At 8-bit weights and an 8-bit KV cache (both read from the built jobs), 0.4 microseconds a ring step, 2026 middle prices:\n\n"
               f"- **Cost per task, each design at its best head setting, against capacity-first at its own** (seed 1, the settings run in each cell are in the tables): 70B coding {xr(bvb[CODING]['spd']['ratio'])} (speed-first) and {xr(bvb[CODING]['hyb']['ratio'])} (hybrid), "
