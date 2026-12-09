@@ -58,6 +58,7 @@ import heroes  # noqa: E402
 import attention  # noqa: E402
 import sessionsheld  # noqa: E402
 import fourbit  # noqa: E402
+import specdesign  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
@@ -305,6 +306,7 @@ def build():
         body = attention.inject(path, body)      # INV-55: other attention types, on the KV precision lever page
         body = sessionsheld.inject(path, body)   # INV-56: sessions held with parked KV, on the park and resume lever page
         body = fourbit.inject(path, body)        # INV-54: 4-bit weights with the 8-bit KV cache, on the weights-precision lever page
+        body = specdesign.inject(path, body)     # INV-53: speculative decoding on the like-for-like designs, on the speculative-decoding lever page
         if path != "glossary.html" and costdef.needs_definition(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", "", body, flags=re.S))):
             hm = editorial.HERO.search(body)      # what "cost" counts, once, under the hero (brief PROP-FLOW, 8 Dec)
             body = body[:hm.end()] + costdef.definition() + body[hm.end():] if hm else costdef.definition() + body

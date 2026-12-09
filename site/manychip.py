@@ -34,6 +34,7 @@ J48, M48 = f"{INV}/inv48_hybrid_sram_kv.json", f"{INV}/inv48_hybrid_sram_kv.md"
 J51, M51 = f"{INV}/inv51_multichip_external_ram.json", f"{INV}/inv51_multichip_external_ram.md"
 J52, M52 = f"{INV}/inv52_sram_fp8.json", f"{INV}/inv52_sram_fp8.md"
 J54, M54 = f"{INV}/inv54_4bit_weights.json", f"{INV}/inv54_4bit_weights.md"
+J53, M53 = f"{INV}/inv53_speculative.json", f"{INV}/inv53_speculative.md"
 JL, ML = f"{INV}/links_arithmetic.json", f"{INV}/links_arithmetic.md"
 J03 = f"{INV}/inv03_trace_stats.json"
 DER = '<span class="mtag rn" title="Arithmetic on the lab\'s inputs and published link figures; nothing is simulated or measured here">derived</span>'
@@ -518,8 +519,16 @@ def entry():
            + d4rows + '</tbody></table></div>'
            + P(f'<p class="src">Cost per task against capacity-first at 4-bit weights ({calc("1", J54)} by definition), 2026 middle prices (LPDDR5X $13 a GB), 8-bit KV cache on every design. SRAM designs: {R4["coding"]["spd_chips"]} chips a copy at 70B; capacity-first on the cheapest of one, two and three chips in each workload; '
                f'the 8B LPDDR5X design was not run. Ratios of a different precision are not shown. {DER} {blob(M54)}.</p>') + '</details>')
+    D53 = J(J53)
+    S53 = D53["summary"]
+    cod53 = "70B shape t=0, 2% tool share"
+    assert all(v["weight_format"] == "fp8" and v["kv_format"] == "fp8" and v["kv_bytes"] == 1.0 for v in D53["precision"].values()), "INV-53: the built job configuration no longer reads 8-bit weights and an 8-bit KV cache"
+    assert all(S53["bestvbest"][c][d]["ratio"] > 1 + NOISE for c in S53["bestvbest"] for d in ("spd", "hyb")), "INV-53: capacity-first is no longer the cheapest at its best setting in every workload; the sentence needs rewording"
+    assert S53["speed_gap"]["spd"]["main"] > S53["speed_gap"]["spd"]["none"], "INV-53: the one-user speed gap no longer widens with speculation; the sentence needs rewording"
+    s53 = P(f'With speculative decoding (INV-53: a draft head on each design\'s own chips, 8-bit weights and an 8-bit KV cache, acceptance an assumed value) the ranking does not change: with each design at its best setting capacity-first stays the cheapest, '
+            f'speed-first costing {fx(S53["bestvbest"][cod53]["spd"]["ratio"])} and the hybrid {fx(S53["bestvbest"][cod53]["hyb"]["ratio"])} of it on the coding agent (70B, one seed), and the one-user speed gap of speed-first to capacity-first grows from {fx(S53["speed_gap"]["spd"]["none"], 1)} to {fx(S53["speed_gap"]["spd"]["main"], 1)}.')
     d16 = ('<details class="drawer" id="mc-cost16"><summary>The same comparison at 16-bit weights for the SRAM designs, and what changed</summary>' + P(s4_16) + fig4 + tbl + '</details>')
-    sec4 = drawer("mc-weights", "Cost by workload and where the weights live", f'<p>{s4}</p><p>{s8}</p>{d8}<p>{s44}</p>{d44}{d16}{d4}')
+    sec4 = drawer("mc-weights", "Cost by workload and where the weights live", f'<p>{s4}</p><p>{s8}</p>{d8}<p>{s44}</p>{d44}<p>{s53}</p>{d16}{d4}')
 
 
     # ---- 5. what it needs
